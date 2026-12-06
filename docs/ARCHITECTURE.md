@@ -41,6 +41,7 @@ src
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api) y schema.d.ts generado
 │   └── utils.ts           # cn() de shadcn
+├── main.tsx               # punto de entrada: monta `App`
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
