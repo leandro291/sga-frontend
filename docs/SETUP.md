@@ -144,9 +144,7 @@ VITE_CLERK_PUBLISHABLE_KEY=
 
 **Tema** (`src/index.css`): tokens de color, letra y espacio, y su conexión con shadcn, en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
-**Clerk**: `ClerkProvider` envuelve la app en `app/provider.tsx`, por fuera de `RouterProvider`, con
-`publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}`. El token (`getToken()` de `useAuth`) se añade a cada
-petición con un middleware de `openapi-fetch` (`Authorization: Bearer`). Detalle en [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router-por-construir).
+**Clerk**: aún no está instalado; el plan está en [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router-por-construir).
 
 **`biome.json`**: hace cumplir la regla de capas con `noRestrictedImports` por carpeta. Qué prohíbe y qué no detecta:
 [ARCHITECTURE.md](ARCHITECTURE.md#cómo-se-hace-cumplir); la configuración vigente, en [`biome.json`](../biome.json).
