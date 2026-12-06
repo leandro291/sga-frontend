@@ -110,6 +110,6 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 ## Regla de clases
 
 - En el código propio, clases de función: `bg-accion`, `text-marino`.
-- Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn.
+- Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
 - La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
 - Nunca hexadecimales sueltos.

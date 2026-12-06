@@ -46,7 +46,7 @@ Datos: `src/lib/api/client.ts` exporta `fetchClient` (openapi-fetch) y `$api` (o
   petición sin handler falla la prueba; los handlers se añaden con `server.use(...)` en cada test.
 - **Estilos**: clases de función del tema (`bg-accion`, `text-marino`, `text-texto-2`…) y tokens de letra
   (`text-13`) en vez de `text-sm` o `text-[13px]`; las de shadcn (`bg-primary`…) solo dentro de
-  `src/components/ui` (aún no creado). Detalle en `docs/DESIGN-SYSTEM.md`.
+  `src/components/ui` (aún no creado) y la capa `@layer base` de `src/index.css`, que genera shadcn. Detalle en `docs/DESIGN-SYSTEM.md`.
 - **Entorno**: `.env` está ignorado; solo se versiona `.env.example` (hoy solo `VITE_API_URL`). Las pruebas
   fijan `VITE_API_URL` en `vite.config.ts`.
 - **`GET /api/v1/salud` responde 503 con cuerpo** (`{ api, base_datos: 'error' }`) si la BD cae: openapi-fetch
