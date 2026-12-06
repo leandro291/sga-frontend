@@ -1,0 +1,115 @@
+# DESIGN-SYSTEM · sga-frontend
+
+Tokens, fuente, espacios y reglas de contenido, y cómo se usan con Tailwind v4 y shadcn. Fuentes: el lienzo
+«SGA · Rediseño visual» (claude.ai) y `src/index.css`. **`src/index.css` es la fuente de los valores**: aquí se
+listan con su función; si difieren, manda el CSS y se corrige este documento. Estructura del código:
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Dirección
+
+Identidad propia con azul cobalto y dorado de base, y aire para que la vista descanse (letra mayor y más espacio
+que un panel de administración típico). Parte de la estructura del SGA actual, pero sin imitar a Openbravo
+(`PRODUCT.md`). Hoy solo hay diseño de escritorio; el del celular y el modo oscuro están pendientes en el lienzo.
+
+## Tokens
+
+### Color (`--color-*` en `@theme`)
+
+| Grupo | Token | Valor | Para qué |
+|---|---|---|---|
+| Marca | `marino` | `#131e43` | barra, títulos |
+| | `marino-2` | `#2442a8` | elemento activo, texto informativo |
+| | `accion` | `#2f5be0` | acción principal y enlaces |
+| | `accion-suave` | `#e9eeff` | chips, selección |
+| | `resalte` | `#f2b705` | pestaña activa, «ahora» |
+| | `dorado` | `#d2a646` | acento |
+| | `dorado-suave` | `#fbf2dc` | fondo de acento |
+| | `dorado-texto` | `#7a5a10` | texto sobre fondo dorado |
+| Superficies | `fondo` | `#f6f7fb` | fondo de página y texto sobre marino |
+| | `superficie` | `#ffffff` | tarjetas, diálogos, campos |
+| | `atenuado` | `#eef0f7` | fondos secundarios |
+| | `borde` | `#e0e4ee` | separadores y bordes de tarjeta |
+| | `borde-campo` | `#c2c8da` | borde de campos de formulario |
+| Texto | `texto` | `#12182e` | texto principal |
+| | `texto-2` | `#535c77` | texto secundario |
+| | `sobre-marino-tenue` | `#aeb8de` | texto tenue sobre marino |
+| Estados | `exito` | `#1d6b45` | confirmación |
+| | `exito-suave` | `#e3f3ea` | fondo de éxito |
+| | `aviso` | `#8a5300` | advertencia |
+| | `aviso-suave` | `#fcefd9` | fondo de aviso |
+| | `peligro` | `#b3261e` | error, acción destructiva, nota desaprobatoria |
+| | `peligro-suave` | `#fce9e7` | fondo de error |
+| Notas | `nota-aprobada` | `#0b5ed7` | nota aprobatoria |
+
+### Letra (`--text-*`) y espacio
+
+| Token | Valor | Equivale a |
+|---|---|---|
+| `--text-12` | `0.75rem` | 12 px |
+| `--text-13` | `0.8125rem` | 13 px |
+| `--text-15` | `0.9375rem` | 15 px |
+| `--text-16` | `1rem` | 16 px |
+| `--text-17` | `1.0625rem` | 17 px |
+| `--text-18` | `1.125rem` | 18 px |
+| `--text-20` | `1.25rem` | 20 px |
+| `--spacing` | `0.25rem` | paso de 4 px: de él salen alturas, rellenos y márgenes |
+
+Son nombres por valor, no por función, como en el lienzo. Se mantienen los tamaños por defecto de Tailwind, pero el
+código propio no los usa.
+
+## Fuente
+
+Atkinson Hyperlegible Next, pesos 400 a 800, desde Google Fonts con `preconnect` (`index.html`). `--font-sans` la
+declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos incluidos.
+
+## Tamaños en escritorio
+
+- **Letra:** `text-12` a `text-20` (12, 13, 15, 16, 17, 18 y 20 px).
+- **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
+  números pares de píxeles.
+- **Escala de `--spacing`:** el número de la clase multiplica 4 px: `h-11` = 44 px, `p-2.5` = 10 px. Tailwind v4
+  acepta cualquier número, también medios pasos, porque genera `calc(var(--spacing) * n)` (comprobado con Context7
+  y compilando `h-13.5` y `p-2.5`).
+- `text-13` y los demás fijan solo `font-size`: el interlineado se pone aparte (`leading-*`).
+- **Prohibido en el código propio** (fuera de `components/ui`): `text-sm` y similares, y valores sueltos
+  (`text-[13px]`, `h-[44px]`).
+- Celular: pendiente en el lienzo.
+
+## Reglas de contenido
+
+- Nota aprobatoria `nota-aprobada` (#0b5ed7) y desaprobatoria `peligro` (#b3261e), sin rótulos visibles pero con
+  texto accesible (para lectores de pantalla). No hay token propio para la desaprobatoria: es `peligro`.
+- Sin textos explicativos pequeños: solo datos, etiquetas, acciones y errores breves.
+- Sin escudo ni nombre de la universidad.
+- Las acciones principales siempre visibles, no escondidas en pestañas ni desplegables.
+- Créditos solo como texto, sin gráficos ni cuadrículas.
+- Accesibilidad: contraste AA en los pares de texto; objetivos táctiles de 44 px (el mínimo AA de WCAG 2.2 es
+  24 px; el proyecto fija 44); todo se maneja con teclado; foco visible con `:focus-visible` (si se quita el
+  contorno nativo, el reemplazo tiene contraste 3:1 y `outline-offset`).
+
+## Con Tailwind v4 y shadcn
+
+- Cada `--color-*` de `@theme` crea sus clases: `bg-marino`, `text-texto-2`, `border-borde`, `ring-accion`…
+- shadcn usa variables propias definidas en `:root` de `src/index.css`, que apuntan a los tokens:
+
+| shadcn | Token | shadcn | Token |
+|---|---|---|---|
+| `background` | `fondo` | `muted`, `secondary` | `atenuado` |
+| `foreground`, `*-foreground` de card y popover y `secondary-foreground` | `texto` | `muted-foreground` | `texto-2` |
+| `card`, `popover` | `superficie` | `accent` | `accion-suave` |
+| `primary`, `ring` | `accion` | `accent-foreground` | `marino-2` |
+| `primary-foreground` | `superficie` | `destructive` | `peligro` |
+| `border` | `borde` | `input` | `borde-campo` |
+
+- Los gráficos (`chart-*`) y la barra lateral (`sidebar-*`) siguen con los grises de shadcn.
+- Sin modo oscuro: no hay bloque `.dark`.
+- `src/index.css` excluye del escaneo de clases de Tailwind `docs/`, `changelog/` y `CLAUDE.md` (`@source not`): sus ejemplos de código no deben generar CSS.
+- Los componentes de shadcn se añaden cuando una pantalla los usa (`pnpm dlx shadcn@latest add <componente>`);
+  no se copian por adelantado.
+
+## Regla de clases
+
+- En el código propio, clases de función: `bg-accion`, `text-marino`.
+- Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
+- La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
+- Nunca hexadecimales sueltos.
