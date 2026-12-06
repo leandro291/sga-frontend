@@ -3,6 +3,13 @@
 SPA de la intranet SGA (React 19 + Vite + TypeScript + Tailwind v4) que consume la API de `sga-backend`.
 Instalación y requisitos: `docs/SETUP.md`.
 
+## Documentos
+
+Lee solo el que necesites; no se cargan solos.
+
+- `docs/SETUP.md`: al instalar, correr los comandos de calidad o revisar la configuración inicial.
+- Mapa de documentos comunes (specs, agentes, diseño): `../CLAUDE.md`, que ya se carga solo.
+
 ## Comandos
 
 ```bash
@@ -41,7 +48,7 @@ Datos: `src/lib/api/client.ts` exporta `fetchClient` (openapi-fetch) y `$api` (o
   petición sin handler falla la prueba; los handlers se añaden con `server.use(...)` en cada test.
 - **Estilos**: usa las clases de función del tema (`bg-accion`, `text-marino`, `text-texto-2`, `text-peligro`…);
   los tokens viven en `src/index.css`. Las clases/variables de shadcn (`bg-primary`…) solo dentro de
-  `src/components/ui`.
+  `src/components/ui` (aún no creado).
 - **Entorno**: `.env` está ignorado; solo se versiona `.env.example` (hoy solo `VITE_API_URL`). Las pruebas
   fijan `VITE_API_URL` en `vite.config.ts`.
 - **`GET /api/v1/salud` responde 503 con cuerpo** (`{ api, base_datos: 'error' }`) si la BD cae: openapi-fetch
