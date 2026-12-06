@@ -22,27 +22,28 @@ pnpm dlx shadcn@latest init               # después de configurar Tailwind y el
 
 ## 3. Dependencias
 
-Se instalan cuando la primera feature las necesite (YAGNI). Esta es la lista decidida y para qué sirve cada una.
+Esta es la lista **decidida** (el stack), no lo que ya hay en `package.json`: la columna Estado marca qué está instalado.
+Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 
-| Paquete | Para qué |
-|---|---|
-| `@tanstack/react-router` + `@tanstack/router-plugin` | rutas por archivos y tipadas |
-| `@tanstack/react-query` | datos del servidor: caché, reintentos, estados de carga |
-| `openapi-fetch` + `openapi-react-query` | cliente tipado de la API y hooks `$api.useQuery` |
-| `openapi-typescript` (dev) | genera los tipos desde el OpenAPI de FastAPI |
-| `tailwindcss` + `@tailwindcss/vite` | estilos (Tailwind v4, tokens en CSS) |
-| shadcn/ui (CLI) | componentes base copiados en `src/components/ui` |
-| `@tanstack/react-table` | tablas (notas, matrícula, reportes) |
-| `react-hook-form` + `zod` + `@hookform/resolvers` | formularios y validación rápida en el cliente |
-| `date-fns` | fechas |
-| `@fullcalendar/react` (+ plugins) | calendario de horarios |
-| `lucide-react` | iconos |
-| `zustand` | estado global del cliente (solo preferencias de interfaz) |
-| `@clerk/react` | inicio de sesión y sesión |
-| `vitest` + `jsdom` + `@testing-library/react` + `@testing-library/user-event` + `@testing-library/jest-dom` (dev) | pruebas unitarias y de componentes |
-| `msw` (dev) | simular la API en pruebas |
-| `@playwright/test` (dev) | pruebas de extremo a extremo |
-| `@biomejs/biome` (dev) | linter y formateador |
+| Paquete | Para qué | Estado |
+|---|---|---|
+| `@tanstack/react-router` + `@tanstack/router-plugin` | rutas por archivos y tipadas | instalado |
+| `@tanstack/react-query` | datos del servidor: caché, reintentos, estados de carga | instalado |
+| `openapi-fetch` + `openapi-react-query` | cliente tipado de la API y hooks `$api.useQuery` | instalado |
+| `openapi-typescript` (dev) | genera los tipos desde el OpenAPI de FastAPI | instalado |
+| `tailwindcss` + `@tailwindcss/vite` | estilos (Tailwind v4, tokens en CSS) | instalado |
+| shadcn/ui (CLI) | componentes base copiados en `src/components/ui` | instalado (sin componentes aún) |
+| `@tanstack/react-table` | tablas (notas, matrícula, reportes) | **pendiente** |
+| `react-hook-form` + `zod` + `@hookform/resolvers` | formularios y validación rápida en el cliente | `zod` instalado; el resto **pendiente** |
+| `date-fns` | fechas | **pendiente** |
+| `@fullcalendar/react` (+ plugins) | calendario de horarios | **pendiente** |
+| `lucide-react` | iconos | **pendiente** |
+| `zustand` | estado global del cliente (solo preferencias de interfaz) | **pendiente** |
+| `@clerk/react` | inicio de sesión y sesión | **pendiente** |
+| `vitest` + `jsdom` + `@testing-library/react` + `@testing-library/user-event` + `@testing-library/jest-dom` (dev) | pruebas unitarias y de componentes | instalado, salvo `user-event` (**pendiente**) |
+| `msw` (dev) | simular la API en pruebas | instalado |
+| `@playwright/test` (dev) | pruebas de extremo a extremo | **pendiente** |
+| `@biomejs/biome` (dev) | linter y formateador | instalado |
 
 ## 4. Arquitectura de carpetas
 
@@ -107,31 +108,7 @@ export const Route = createFileRoute('/_auth/horario')({ component: MiHorario })
 
 ## 6. Configuración inicial
 
-**`vite.config.ts`**: el plugin del router va **antes** que `react()`.
-
-```ts
-/// <reference types="vitest/config" />
-import path from 'node:path'
-import tailwindcss from '@tailwindcss/vite'
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  plugins: [
-    tanstackRouter({
-      target: 'react',
-      autoCodeSplitting: true,
-      routesDirectory: './src/app/routes',
-      generatedRouteTree: './src/app/routeTree.gen.ts',
-    }),
-    react(),
-    tailwindcss(),
-  ],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  test: { environment: 'jsdom', setupFiles: ['./src/testing/setup.ts'] },
-})
-```
+**`vite.config.ts`**: ver [`vite.config.ts`](../vite.config.ts). Lo esencial: el plugin del router va **antes** que `react()`.
 
 **`tsconfig.json`**: alias `"paths": { "@/*": ["./src/*"] }` (lo pide shadcn).
 
@@ -139,7 +116,6 @@ export default defineConfig({
 
 ```
 VITE_API_URL=http://localhost:8000
-VITE_CLERK_PUBLISHABLE_KEY=
 ```
 
 **Tema** (`src/index.css`): tokens de color, letra y espacio, y su conexión con shadcn, en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
@@ -158,18 +134,17 @@ VITE_CLERK_PUBLISHABLE_KEY=
 | `pnpm lint` | `biome check .` |
 | `pnpm typecheck` | `tsc -b` |
 | `pnpm test` | `vitest run` |
-| `pnpm e2e` | `playwright test` |
 | `pnpm gen:api` | `openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts` |
 
 ## 8. Pruebas
 
 - Un test mínimo por comportamiento nuevo: el más pequeño que falla si la lógica se rompe.
 - Pruebas junto al código (`mi-horario.test.tsx`); mocks y handlers de MSW en `src/testing`.
-- E2E en `e2e/` con Playwright y `@clerk/testing` para iniciar sesión.
+- E2E (pendiente) en `e2e/` con Playwright y `@clerk/testing` para iniciar sesión.
 
 ## 9. Ramas, commits y CI
 
 - `main` = producción, `develop` = desarrollo (por defecto). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`.
 - Commits con Conventional Commits en español: `feat: agrega horario del estudiante`.
-- CI (GitHub Actions, se crea con el esqueleto): en cada PR corre `lint`, `typecheck` y `test`.
+- CI: el workflow está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y en cada PR corre `lint`, `typecheck` y `test`.
 - El flujo de trabajo con agentes (spec → developer → reviewer) está en `CLAUDE.md` de la carpeta `Proyecto-SGA`.
