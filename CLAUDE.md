@@ -18,10 +18,10 @@ Flujo `shared → features → app`, alias `@/` → `src/`; Biome lo hace cumpli
 
 ## Documentos
 
-Léelos solo cuando hagan falta. Lo común a ambos repos: `../CLAUDE.md`.
+Léelos solo cuando hagan falta. Reglas comunes de ambos repos: `CLAUDE.md` de la carpeta contenedora `Proyecto-SGA/` (solo local; Claude Code lo carga solo).
 
 - `docs/SETUP.md`: al instalar, correr comandos de calidad o revisar la configuración.
 - `docs/ARCHITECTURE.md`: al crear una feature o tocar capas, rutas, datos, Clerk o `biome.json`.
 - `docs/DESIGN-SYSTEM.md`: al escribir estilos o pantallas.
 - [SYSTEM-DESIGN del backend](https://github.com/leandro291/sga-backend/blob/develop/docs/SYSTEM-DESIGN.md): requisitos y flujos.
-- `changelog/`: una entrada por PR (plantilla en `../docs/PLANTILLA-CHANGELOG.md`).
+- `changelog/`: una entrada por PR; copia el formato de las entradas existentes en `changelog/`.

@@ -15,6 +15,7 @@
 - `CLAUDE.md` con los enlaces a los documentos nuevos y `changelog/` con esta entrada y la del esqueleto.
 - `CLAUDE.md` recortado de 53 a 27 líneas (comandos, arquitectura, cosas no obvias y mapa de documentos; el detalle vive en `docs/`).
 - `docs/SETUP.md`: fila de `cn` (^0.5.2, reemplaza a `clsx` + `tailwind-merge`, usado en `src/lib/utils.ts`) en las dependencias.
+- `CLAUDE.md` autónomo: ya no remite a archivos de la raíz.
 
 ## Por qué
 Las decisiones del front estaban en el Drive, que ya no es accesible; ahora quedan en el repo, cada dato en un solo lugar.
