@@ -103,6 +103,7 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 
 - Los gráficos (`chart-*`) y la barra lateral (`sidebar-*`) siguen con los grises de shadcn.
 - Sin modo oscuro: no hay bloque `.dark`.
+- `src/index.css` excluye del escaneo de clases de Tailwind `docs/`, `changelog/` y `CLAUDE.md` (`@source not`): sus ejemplos de código no deben generar CSS.
 - Los componentes de shadcn se añaden cuando una pantalla los usa (`pnpm dlx shadcn@latest add <componente>`);
   no se copian por adelantado.
 
