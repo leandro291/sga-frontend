@@ -33,7 +33,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@/features/*", "@/app/*"],
+                    "group": ["@/features/**", "@/app/**"],
                     "message": "Lo compartido no importa de features ni de app."
                   }
                 ]
@@ -53,7 +53,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@/features/*", "@/app/*"],
+                    "group": ["@/features/**", "@/app/**"],
                     "message": "Una feature no importa de otras features ni de app."
                   }
                 ]

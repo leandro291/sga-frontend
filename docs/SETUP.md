@@ -219,14 +219,14 @@ petición con un middleware de `openapi-fetch` (`Authorization: Bearer`). Detall
   "overrides": [
     {
       "includes": ["src/components/**", "src/hooks/**", "src/lib/**", "src/types/**", "src/utils/**", "src/config/**", "src/stores/**"],
-      "linter": { "rules": { "style": { "noRestrictedImports": { "level": "on", "options": {
-        "patterns": [{ "group": ["@/features/*", "@/app/*"], "message": "Lo compartido no importa de features ni de app." }]
+      "linter": { "rules": { "style": { "noRestrictedImports": { "level": "error", "options": {
+        "patterns": [{ "group": ["@/features/**", "@/app/**"], "message": "Lo compartido no importa de features ni de app." }]
       } } } } }
     },
     {
       "includes": ["src/features/**"],
-      "linter": { "rules": { "style": { "noRestrictedImports": { "level": "on", "options": {
-        "patterns": [{ "group": ["@/features/*", "@/app/*"], "message": "Una feature no importa de otras features ni de app." }]
+      "linter": { "rules": { "style": { "noRestrictedImports": { "level": "error", "options": {
+        "patterns": [{ "group": ["@/features/**", "@/app/**"], "message": "Una feature no importa de otras features ni de app." }]
       } } } } }
     }
   ]
