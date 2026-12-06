@@ -1,7 +1,7 @@
 # docs: documentación del frontend
 
 - **Fecha:** 2026-12-06
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/4
 - **Spec:** 2026-12-06-documentacion-front.md
 
 ## Qué cambió
