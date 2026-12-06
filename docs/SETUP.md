@@ -33,6 +33,7 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 | `openapi-typescript` (dev) | genera los tipos desde el OpenAPI de FastAPI | instalado |
 | `tailwindcss` + `@tailwindcss/vite` | estilos (Tailwind v4, tokens en CSS) | instalado |
 | shadcn/ui (CLI) | componentes base copiados en `src/components/ui` | instalado (sin componentes aún) |
+| `cn` | helper de clases (paquete de shadcn-ui que reemplaza a `clsx` + `tailwind-merge`), en `src/lib/utils.ts` | instalado |
 | `@tanstack/react-table` | tablas (notas, matrícula, reportes) | **pendiente** |
 | `react-hook-form` + `zod` + `@hookform/resolvers` | formularios y validación rápida en el cliente | `zod` instalado; el resto **pendiente** |
 | `date-fns` | fechas | **pendiente** |
@@ -47,8 +48,7 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 
 ## 4. Arquitectura de carpetas
 
-El código solo se importa en una dirección, `shared → features → app`, y Biome lo hace cumplir. Árbol, capas,
-features y reglas: [ARCHITECTURE.md](ARCHITECTURE.md).
+El código solo se importa en una dirección, `shared → features → app`, y Biome lo hace cumplir. Árbol, capas, features y reglas: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 5. Ejemplo: cómo se construye una pantalla
 
