@@ -13,6 +13,8 @@
 - `docs/SETUP.md` al día: `.env.example` solo con `VITE_API_URL`, enlace a `vite.config.ts`, sin `pnpm e2e`, CI existente y columna Estado (instalado/pendiente) en las dependencias.
 - Regla de clases: la excepción de shadcn incluye la capa `@layer base` de `src/index.css` (`DESIGN-SYSTEM.md` y `CLAUDE.md`); `ARCHITECTURE.md` suma `main.tsx` al árbol.
 - `CLAUDE.md` con los enlaces a los documentos nuevos y `changelog/` con esta entrada y la del esqueleto.
+- `CLAUDE.md` recortado de 53 a 27 líneas (comandos, arquitectura, cosas no obvias y mapa de documentos; el detalle vive en `docs/`).
+- `docs/SETUP.md`: fila de `cn` (^0.5.2, reemplaza a `clsx` + `tailwind-merge`, usado en `src/lib/utils.ts`) en las dependencias.
 
 ## Por qué
 Las decisiones del front estaban en el Drive, que ya no es accesible; ahora quedan en el repo, cada dato en un solo lugar.
