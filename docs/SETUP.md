@@ -34,7 +34,7 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 | `tailwindcss` + `@tailwindcss/vite` | estilos (Tailwind v4, tokens en CSS) | instalado |
 | shadcn/ui (CLI) | componentes base copiados en `src/components/ui` | instalado (sin componentes aún) |
 | `cn` | helper de clases (paquete de shadcn-ui que reemplaza a `clsx` + `tailwind-merge`), en `src/lib/utils.ts` | instalado |
-| `@tanstack/react-table` | tablas (notas, matrícula, reportes) | **pendiente** |
+| `@tanstack/react-table` | tablas (notas, matrícula, asistencia) | **pendiente** |
 | `react-hook-form` + `zod` + `@hookform/resolvers` | formularios y validación rápida en el cliente | `zod` instalado; el resto **pendiente** |
 | `date-fns` | fechas | **pendiente** |
 | `@fullcalendar/react` (+ plugins) | calendario de horarios | **pendiente** |
