@@ -59,15 +59,12 @@ Nombres de features en español y archivos en kebab-case.
 |---|---|---|
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` | inicio de sesión, sesión y roles | `identidad` |
-| `admin` | usuarios y catálogos | `estructura_academica`, `planes_estudio`, `programacion`, `identidad` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
 | `matricula` | matrícula con sus validaciones | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
-| `tramites` | solicitudes y seguimiento | `tramites` |
-| `constancias` | solicitud, descarga y verificación | `constancias` |
-| `reportes` | reportes básicos | `reportes` |
+| `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
 
 Solo `salud` existe; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
