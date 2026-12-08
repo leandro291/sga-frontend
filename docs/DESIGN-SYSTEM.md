@@ -47,6 +47,7 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 |---|---|---|
 | `--text-12` | `0.75rem` | 12 px |
 | `--text-13` | `0.8125rem` | 13 px |
+| `--text-14` | `0.875rem` | 14 px (error de un campo) |
 | `--text-15` | `0.9375rem` | 15 px |
 | `--text-16` | `1rem` | 16 px |
 | `--text-17` | `1.0625rem` | 17 px |
@@ -65,7 +66,7 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 
 ## Tamaños en escritorio
 
-- **Letra:** `text-12` a `text-22` (12, 13, 15, 16, 17, 18, 20 y 22 px).
+- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px).
 - **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
   números pares de píxeles.
 - **Escala de `--spacing`:** el número de la clase multiplica 4 px: `h-11` = 44 px, `p-2.5` = 10 px. Tailwind v4
