@@ -1,7 +1,7 @@
 # feat: campo de archivo compartido
 
 - **Fecha:** 2026-12-08
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/11
 - **Spec:** 2026-12-08-cloudinary.md
 
 ## Qué cambió
