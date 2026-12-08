@@ -23,7 +23,8 @@ function IconoDocumento({ tamano }: { tamano: number }) {
 /**
  * PDF a pantalla completa en un `<dialog>` modal: Esc, foco atrapado y vuelta
  * del foco al botón que lo abrió los da el navegador. En escritorio lo pinta
- * el visor del navegador; en el celular solo se descarga.
+ * el visor del navegador; en el celular solo se descarga. El iframe se monta
+ * solo abierto y en escritorio, para no pedir el PDF de más.
  */
 export function VisorPDF({
   nombre,
@@ -38,6 +39,9 @@ export function VisorPDF({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titulo = useId()
+  // ponytail: se mide al renderizar; girar o redimensionar con el visor abierto
+  // no lo cambia. Escuchar 'change' de matchMedia si eso llega a importar.
+  const escritorio = abierto && matchMedia('(min-width: 64rem)').matches
 
   useEffect(() => {
     const dialogo = ref.current
@@ -82,7 +86,13 @@ export function VisorPDF({
         </button>
       </div>
       <div className="min-h-0 flex-1 px-8 py-9.5 max-lg:hidden">
-        <iframe src={url} title={nombre} className="size-full bg-superficie" />
+        {escritorio && (
+          <iframe
+            src={url}
+            title={nombre}
+            className="size-full bg-superficie"
+          />
+        )}
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center lg:hidden">
         <IconoDocumento tamano={40} />
