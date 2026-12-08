@@ -4,6 +4,7 @@
   Secciones: campo «Archivo PDF del sílabo» (ms-sil, formulario del sílabo en la cabecera del curso),
   campo «Archivo» (ms-file, formulario «Agregar material» de una semana) y sus validaciones (onSil, onFile).
   Referencia para src/components/campo-archivo.tsx; no se sirve ni se compila.
+  Ajustado al tope de Cloudinary Free (10 MB); el lienzo de claude.ai, versión 1796616865-0dfb, dice 50 MB.
 -->
 
 <!-- Campo del sílabo -->
@@ -14,7 +15,7 @@
 
 <!-- Validación (script del lienzo) -->
 <script type="text/plain">
-const MAXT = 120, MAXMB = 50, EXT = ['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP'];
+const MAXT = 120, MAXMB = 10, EXT = ['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP'];
 
 // Borde del campo «Archivo»
 fileErr: fErr, fileInv: fErr ? 'true' : 'false', fileBd: fErr ? '2px solid var(--c-peligro, #B3261E)' : '1px dashed var(--c-borde-campo, #858EA8)',

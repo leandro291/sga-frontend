@@ -15,9 +15,9 @@ it.each([
   ],
   ['un vacío', new File([], 'vacio.pdf'), 'El archivo está vacío.'],
   [
-    '50 MB + 1 byte',
-    new File([new Uint8Array(50 * 1024 * 1024 + 1)], 'grande.zip'),
-    'El archivo pesa más de 50 MB.',
+    '10 MB + 1 byte',
+    new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'grande.zip'),
+    'El archivo pesa más de 10 MB.',
   ],
 ])('rechaza %s con el texto del lienzo', (_, archivo, texto) => {
   const alCambiar = vi.fn()

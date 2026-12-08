@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
-// Igual que el CHECK de `material.bytes` en el backend: 50 MB.
-const MAX_BYTES = 50 * 1024 * 1024
+// Igual que el CHECK de `material.bytes` en el backend: 10 MB.
+const MAX_BYTES = 10 * 1024 * 1024
 
 /** Texto del lienzo para un archivo que no pasa; vacío si sirve. */
 function validar(archivo: File, formatos: string[]) {
@@ -17,13 +17,13 @@ function validar(archivo: File, formatos: string[]) {
         : `${formatos.slice(0, -1).join(', ')} o ${formatos.at(-1)}`
     return `Formato no permitido. Usa ${lista}.`
   }
-  if (archivo.size > MAX_BYTES) return 'El archivo pesa más de 50 MB.'
+  if (archivo.size > MAX_BYTES) return 'El archivo pesa más de 10 MB.'
   if (archivo.size === 0) return 'El archivo está vacío.'
   return ''
 }
 
 /**
- * Campo de archivo con validación rápida (formato, vacío y 50 MB); el backend
+ * Campo de archivo con validación rápida (formato, vacío y 10 MB); el backend
  * valida de nuevo. No sube nada: entrega el archivo válido, o `null`, por
  * `alCambiar`. `error` muestra el error del servidor.
  */
