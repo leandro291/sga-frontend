@@ -14,19 +14,21 @@ export function PuertaAcceso({ children }: { children: ReactNode }) {
 
   if (isPending)
     return (
-      <p role="status" className="p-6 text-texto-2">
-        Cargando…
-      </p>
+      <main>
+        <p role="status" className="p-6 text-texto-2">
+          Cargando…
+        </p>
+      </main>
     )
   if (!error) return children
 
   const aviso = avisos[error.cause as number]
   return (
-    <section className="mx-auto max-w-md p-6">
+    <main className="mx-auto max-w-md p-6">
       <p role="alert" className="text-peligro">
         {aviso?.mensaje ?? 'No se pudo conectar con la API.'}
       </p>
       {aviso && <CerrarSesion texto={aviso.boton} />}
-    </section>
+    </main>
   )
 }

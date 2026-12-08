@@ -6,8 +6,8 @@ export const Route = createFileRoute('/ingresar')({
     if (context.auth.isSignedIn) throw redirect({ to: '/' })
   },
   component: () => (
-    <section className="grid min-h-dvh place-items-center p-6">
+    <main className="grid min-h-dvh place-items-center p-6">
       <SignIn />
-    </section>
+    </main>
   ),
 })

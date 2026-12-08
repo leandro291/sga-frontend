@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
-import { MiSesion } from './mi-sesion'
 import { PuertaAcceso } from './puerta-acceso'
 
 const signOut = vi.fn()
@@ -18,7 +17,7 @@ function montar() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PuertaAcceso>
-        <MiSesion />
+        <p>Contenido</p>
       </PuertaAcceso>
     </QueryClientProvider>,
   )
@@ -32,7 +31,7 @@ function responderYo(status: number) {
   )
 }
 
-it('muestra nombre y rol', async () => {
+it('200 pinta la página', async () => {
   server.use(
     http.get(URL_YO, () =>
       HttpResponse.json({
@@ -46,10 +45,7 @@ it('muestra nombre y rol', async () => {
     ),
   )
   montar()
-  expect(
-    await screen.findByRole('heading', { name: 'Alejandra Quispe Rojas' }),
-  ).toBeInTheDocument()
-  expect(screen.getByText('estudiante')).toBeInTheDocument()
+  expect(await screen.findByText('Contenido')).toBeInTheDocument()
 })
 
 it('403 muestra sin acceso', async () => {
