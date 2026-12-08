@@ -34,7 +34,8 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/ui/         # (*) componentes de shadcn/ui
+├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana
+│   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
 ├── features/              # una carpeta por funcionalidad (hoy salud, auth y barra-sga)
 ├── hooks/                 # (*)
@@ -47,6 +48,7 @@ src
 ├── types/                 # (*)
 └── utils/                 # (*)
 e2e/                       # (*) Playwright, fuera de src
+muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 ```
 
 Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `types/`, `utils/`).
@@ -80,14 +82,16 @@ pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin 
 | TanStack Query | `QueryClient` en `app/provider.tsx` |
 | Cliente de la API | `lib/api/client.ts`; cada feature expone sus hooks en su `api/` con `$api.useQuery` |
 | shadcn/ui + Tailwind | componentes en `components/ui`; el tema, en `src/index.css` |
-| TanStack Table, FullCalendar | genéricos en `components`; los de una sola feature, en su `components` |
+| Componentes compartidos | `components/`, un archivo kebab-case por componente; reciben datos y callbacks por props y no llaman a la API (cada pantalla conecta su hook). Cada uno tiene su muestra en `muestras/` (SETUP §7) |
+| TanStack Table | la tabla base en `components/tabla.tsx`; las de una sola feature, en su `components` |
+| Horario semanal | `components/horario-semanal.tsx`: grilla propia con utilidades de Tailwind, sin FullCalendar |
 | React Hook Form + Zod | esquemas y formularios en la feature que los usa; los comunes, en `lib` o `utils` |
 | Zustand | solo estado del cliente; compartido en `stores`, de una feature en su `stores`. Lo del servidor se queda en Query |
 | Vitest + MSW | pruebas junto al código; `testing/` guarda el arranque de MSW y el servidor |
 | Playwright | `e2e/` en la raíz del repo |
 
 Hoy están instalados: React, Router, Query, `openapi-fetch`, `openapi-react-query`, Clerk (`@clerk/react` y
-`@clerk/localizations`), Tailwind, shadcn, Zod, Vitest, Testing Library y MSW. El resto de la lista del [SETUP §3](SETUP.md) se instala cuando una feature lo pide.
+`@clerk/localizations`), Tailwind, shadcn, TanStack Table, Zod, Vitest, Testing Library y MSW. El resto de la lista del [SETUP §3](SETUP.md) se instala cuando una feature lo pide.
 
 ## Cómo se hace cumplir
 
@@ -109,7 +113,8 @@ para la revisión.
 | TanStack Query + `openapi-react-query` | caché, reintentos y estados de carga; hooks tipados por el esquema |
 | `openapi-typescript` + `openapi-fetch` | tipos y cliente salen del OpenAPI de FastAPI: un solo contrato |
 | shadcn/ui + Tailwind v4 | componentes copiados al repo, sin dependencia de una librería de UI; tokens en CSS |
-| TanStack Table, FullCalendar, React Hook Form + Zod, `date-fns`, `lucide-react` | tablas, calendario de horarios, formularios con validación rápida, fechas e iconos. Zod repite reglas de Pydantic: el backend valida siempre |
+| TanStack Table, React Hook Form + Zod, `date-fns`, `lucide-react` | tablas, formularios con validación rápida, fechas e iconos. Zod repite reglas de Pydantic: el backend valida siempre |
+| Horario con grilla propia, sin FullCalendar | FullCalendar solo recorta el inicio y el fin del día: el receso saldría como hueco y el lienzo pide «sin recesos»; además sumaría tres paquetes y un tema CSS. Las 8 franjas del seed van en `grid-rows-8` y `row-span-*`, con clases escritas completas para que Tailwind las genere |
 | Zustand | estado global del cliente, sin más ceremonia que un hook |
 | Biome, sin plugins de ESLint | un solo programa para lint y formato. Biome no ejecuta plugins de ESLint y no hay equivalente del de TanStack Query; si se echa de menos, una regla GritQL o ESLint solo con ese plugin |
 | Sin i18n | la interfaz es solo en español |
@@ -146,6 +151,6 @@ para la revisión.
 ## Pendiente
 
 - Qué va en Zustand (por ejemplo, preferencias de interfaz).
-- Errores y estados de carga: error boundaries, avisos (shadcn trae Sonner) y esqueletos.
+- Error boundaries y esqueletos.
 - Criterio de accesibilidad y cómo se comprueba (las reglas base están en DESIGN-SYSTEM).
 - Aviso en el CI si `schema.d.ts` se desfasa del backend.

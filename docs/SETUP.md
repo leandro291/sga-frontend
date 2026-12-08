@@ -34,10 +34,10 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 | `tailwindcss` + `@tailwindcss/vite` | estilos (Tailwind v4, tokens en CSS) | instalado |
 | shadcn/ui (CLI) | componentes base copiados en `src/components/ui` | instalado (sin componentes aún) |
 | `cn` | helper de clases (paquete de shadcn-ui que reemplaza a `clsx` + `tailwind-merge`), en `src/lib/utils.ts` | instalado |
-| `@tanstack/react-table` | tablas (notas, matrícula, asistencia) | **pendiente** |
+| `@tanstack/react-table` | tablas (notas, matrícula, asistencia); API de v9 (`useTable`, `tableFeatures`) | instalado |
 | `react-hook-form` + `zod` + `@hookform/resolvers` | formularios y validación rápida en el cliente | `zod` instalado; el resto **pendiente** |
 | `date-fns` | fechas | **pendiente** |
-| `@fullcalendar/react` (+ plugins) | calendario de horarios | **pendiente** |
+| `@fullcalendar/react` (+ plugins) | calendario de horarios | **descartado**: el horario es una grilla propia de Tailwind (`src/components/horario-semanal.tsx`) |
 | `lucide-react` | iconos | **pendiente** |
 | `zustand` | estado global del cliente (solo preferencias de interfaz) | **pendiente** |
 | `@clerk/react` + `@clerk/localizations` | inicio de sesión y sesión; `<SignIn />` en español (`esMX`) | instalado |
@@ -146,6 +146,12 @@ Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack
 | `pnpm test` | `vitest run` |
 | `pnpm gen:api` | `openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts` |
 
+**Muestras** (`muestras/`, solo desarrollo): una página por archivo de `src/components/`, con su nombre
+(`muestras/chip-estado.html` + `chip-estado.tsx`), datos del lienzo y sin Clerk, API ni rutas de la app; cada `.tsx` llama a
+`montar` (`muestras/montar.tsx`). Con `pnpm dev` se abren en `http://localhost:5173/muestras/<archivo>.html`. `vite build`
+solo toma `index.html`, así que no llegan a `dist/`; `typecheck` las revisa (`tsconfig.app.json`). Si una muestra recién
+creada no tiene sus clases de Tailwind, reinicia `pnpm dev`.
+
 ## 8. Pruebas
 
 - Un test mínimo por comportamiento nuevo: el más pequeño que falla si la lógica se rompe.
@@ -160,3 +166,14 @@ Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack
 - Commits con Conventional Commits en español: `feat: agrega horario del estudiante`.
 - CI: el workflow está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y en cada PR corre `lint`, `typecheck` y `test`.
 - El flujo de trabajo con agentes (spec → developer → reviewer) está en `CLAUDE.md` de la carpeta `Proyecto-SGA`.
+- **Worktree** (para trabajar dos ramas a la vez), desde `sga-frontend/`:
+
+  ```bash
+  git fetch origin
+  git worktree add --no-track -b feature/<tema> ../worktrees/<tema>/front origin/develop
+  cd ../worktrees/<tema>/front && pnpm install && cp ../../../sga-frontend/.env .   # .env está ignorado
+  pnpm dev --port 5174 --strictPort                                                  # si el clon principal usa 5173
+  ```
+
+  Para la app completa en 5174, suma `http://localhost:5174` a `CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES` del `.env` del
+  backend. Al terminar: `git worktree remove ../worktrees/<tema>/front` (desde `sga-frontend/`).
