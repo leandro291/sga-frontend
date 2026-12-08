@@ -34,7 +34,7 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana
+├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
 ├── features/              # una carpeta por funcionalidad (hoy salud, auth y barra-sga)
@@ -49,6 +49,7 @@ src
 └── utils/                 # (*)
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
+└── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
 Dockerfile                 # imagen: compila con pnpm y sirve dist/ con nginx (SETUP §7)
 nginx.conf                 # fallback de la SPA: lo que no es un archivo devuelve index.html
 ```
