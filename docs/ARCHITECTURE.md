@@ -30,16 +30,16 @@ src
 ├── app
 │   ├── routes/            # rutas de TanStack Router (archivos); aquí se arman las páginas
 │   ├── routeTree.gen.ts   # generado por el plugin (no se edita)
-│   ├── app.tsx            # AppProvider + RouterProvider
-│   ├── provider.tsx       # hoy solo QueryClientProvider; ClerkProvider llegará con el spec de Clerk
+│   ├── app.tsx            # AppProvider + RouterProvider con la sesión de Clerk en el contexto
+│   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
 ├── components/ui/         # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy solo salud)
+├── features/              # una carpeta por funcionalidad (hoy salud y auth)
 ├── hooks/                 # (*)
 ├── lib/
-│   ├── api/               # client.ts (openapi-fetch + $api) y schema.d.ts generado
+│   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
 │   └── utils.ts           # cn() de shadcn
 ├── main.tsx               # punto de entrada: monta `App`
 ├── stores/                # (*) Zustand
@@ -58,7 +58,7 @@ Nombres de features en español y archivos en kebab-case.
 | Feature | Para qué | Módulo del backend |
 |---|---|---|
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
-| `auth` | inicio de sesión, sesión y roles | `identidad` |
+| `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
 | `matricula` | matrícula con sus validaciones | `matricula` |
@@ -66,7 +66,7 @@ Nombres de features en español y archivos en kebab-case.
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
 
-Solo `salud` existe; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud` y `auth`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 
 ## Dónde va cada pieza
@@ -83,8 +83,8 @@ del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 | Vitest + MSW | pruebas junto al código; `testing/` guarda el arranque de MSW y el servidor |
 | Playwright | `e2e/` en la raíz del repo |
 
-Hoy están instalados: React, Router, Query, `openapi-fetch`, `openapi-react-query`, Tailwind, shadcn, Zod, Vitest,
-Testing Library y MSW. El resto de la lista del [SETUP §3](SETUP.md) se instala cuando una feature lo pide.
+Hoy están instalados: React, Router, Query, `openapi-fetch`, `openapi-react-query`, Clerk (`@clerk/react` y
+`@clerk/localizations`), Tailwind, shadcn, Zod, Vitest, Testing Library y MSW. El resto de la lista del [SETUP §3](SETUP.md) se instala cuando una feature lo pide.
 
 ## Cómo se hace cumplir
 
@@ -116,21 +116,24 @@ para la revisión.
 | `routeTree.gen.ts` y `schema.d.ts` versionados | el CI no tiene backend para generar los tipos; TanStack recomienda versionar el árbol de rutas. Biome los ignora |
 | MSW se enciende al cargar `testing/setup.ts` | `openapi-fetch` guarda `globalThis.fetch` al crear el cliente; MSW debe parchearlo antes |
 
-## Clerk con TanStack Router (por construir)
+## Clerk con TanStack Router
 
-Aún no hay código de Clerk; este es el plan, con la API ya consultada en la documentación de Clerk.
-
-- `ClerkProvider` envuelve la app por fuera de `RouterProvider`, con la clave pública de una variable `VITE_*`. El
-  router se crea una vez a nivel de módulo, así que se importa sin hooks.
-- Navegación: `ClerkProvider` recibe `routerPush` y `routerReplace` (los dos o ninguno). Clerk solo documenta el
-  ejemplo con React Router; con TanStack Router el equivalente es `router.navigate` (**por comprobar** de punta a punta).
-- Rutas protegidas: el router se crea con `auth: undefined!` en su contexto y se pasa el estado real con
-  `<RouterProvider router={router} context={{ auth }} />`. `beforeLoad` lee `context.auth` (no usa hooks) y lanza
-  `redirect({ to: '/sign-in' })` si no hay sesión. El contexto se tipa con `createRootRouteWithContext`.
-- No se pinta el router hasta que `isLoaded` de `useAuth` sea verdadero.
-- Token: un middleware de `openapi-fetch` (`client.use({ onRequest })`) llama a `getToken()` y pone
-  `Authorization: Bearer`. Como `getToken` solo está en `useAuth()`, un componente del proveedor guarda esa función
-  en `lib/api` y el middleware la llama en cada petición; `openapi-react-query` usa el mismo cliente.
+- `ClerkProvider` (`app/provider.tsx`) envuelve a `QueryClientProvider`, con `publishableKey` de `env`,
+  `afterSignOutUrl="/ingresar"` y `localization={esMX}`. No recibe `routerPush` ni `routerReplace`: al entrar y al salir
+  Clerk recarga la página, y así la caché de Query no guarda nada de la persona anterior (cuesta un parpadeo).
+- `app/app.tsx` muestra «Cargando…» hasta que `isLoaded` de `useAuth()` es verdadero; luego registra `getToken` en
+  `lib/api` y pinta `<RouterProvider context={{ auth: { isSignedIn } }} />`. El router se crea una vez con
+  `auth: undefined!` y el contexto se tipa con `createRootRouteWithContext` (`routes/__root.tsx`).
+- Rutas: `/ingresar` (pública) pinta `<SignIn />` con navegación por hash (la de serie en React), sin ruta comodín ni
+  registro; con sesión, su `beforeLoad` lleva a `/`. Las privadas cuelgan de `routes/_auth.tsx` (ruta de diseño sin
+  segmento), cuyo `beforeLoad` lanza `redirect({ to: '/ingresar' })` sin sesión. `/salud` sigue pública.
+- Token: `lib/api/client.ts` expone `registrarToken()`; un middleware `onRequest` de `openapi-fetch` pone
+  `Authorization: Bearer <token>` cuando hay token. `$api` y `fetchClient` lo mandan en todas las llamadas.
+- `_auth` pinta `PuertaAcceso` (`features/auth`), que pide `GET /api/v1/yo` con `useYo` (`fetchClient`, sin reintentos,
+  el código HTTP en `error.cause`): 200 pinta la página; 403 «Tu cuenta no tiene acceso.»; 401 «Tu sesión no es
+  válida.» (con sesión de Clerk viva es un error de configuración, por eso no se cierra la sesión sola); otro error,
+  «No se pudo conectar con la API.». Los botones llaman a `useClerk().signOut()` (`CerrarSesion`).
+- `/` (`MiSesion`) muestra nombre, rol y «Cerrar sesión» hasta que la 0.8 y la 1.1 traigan la barra y el inicio por rol.
 
 ## Pendiente
 
