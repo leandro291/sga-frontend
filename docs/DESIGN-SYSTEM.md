@@ -29,7 +29,7 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | | `superficie` | `#ffffff` | tarjetas, diálogos, campos |
 | | `atenuado` | `#eef0f7` | fondos secundarios |
 | | `borde` | `#e0e4ee` | separadores y bordes de tarjeta |
-| | `borde-campo` | `#c2c8da` | borde de campos de formulario |
+| | `borde-campo` | `#858ea8` | borde de campos de formulario |
 | Texto | `texto` | `#12182e` | texto principal |
 | | `texto-2` | `#535c77` | texto secundario |
 | | `sobre-marino-tenue` | `#aeb8de` | texto tenue sobre marino |
