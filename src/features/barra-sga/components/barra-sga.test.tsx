@@ -161,3 +161,15 @@ it('Ctrl K', async () => {
   fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
   expect(menu).toHaveAttribute('open')
 })
+
+it('panel con Cerrar primero', async () => {
+  await montar()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Perfil: Alejandra Quispe, Alumno' }),
+  )
+  const panel = screen.getByRole('dialog', { name: 'Perfil' })
+  const cerrar = within(panel).getByRole('button', { name: 'Cerrar Perfil' })
+  expect(cerrar).toHaveFocus()
+  fireEvent.click(cerrar)
+  expect(panel).not.toHaveAttribute('open')
+})

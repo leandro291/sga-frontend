@@ -26,6 +26,18 @@ function Panel({
         'inset-x-4 top-13.5 ml-auto w-auto max-w-95 overflow-hidden rounded-lg border border-borde shadow-marino/20 shadow-xl backdrop:bg-transparent max-lg:inset-x-0 max-lg:top-14 max-lg:max-w-none max-lg:rounded-none',
       )}
     >
+      {/* Primero en el DOM: showModal() lo enfoca y no una acción (Cerrar sesión). */}
+      <button
+        type="button"
+        aria-label={`Cerrar ${nombre}`}
+        onClick={dialogo.cerrar}
+        className={cn(
+          foco,
+          'absolute top-1.5 right-1.5 flex size-11 items-center justify-center rounded-md text-marino',
+        )}
+      >
+        <Icono d={TRAZOS.cerrar} />
+      </button>
       {children}
     </dialog>
   )
@@ -47,7 +59,7 @@ export function PanelAlertas({
   const sinNada = leidas || alertas.length === 0
   return (
     <Panel id="sga-alertas" nombre="Alertas" dialogo={dialogo}>
-      <div className="flex min-h-13.5 items-center justify-between gap-4 border-atenuado border-b py-2.5 pr-3.5 pl-7.5">
+      <div className="flex min-h-13.5 items-center justify-between gap-4 border-atenuado border-b py-2.5 pr-15 pl-7.5">
         <h2 className="font-semibold text-15 text-marino">Alertas</h2>
         <button
           type="button"
@@ -55,7 +67,7 @@ export function PanelAlertas({
           onClick={alMarcarLeidas}
           className={cn(
             foco,
-            'h-10 rounded-sm px-4.5 font-semibold text-15',
+            'h-11 rounded-sm px-4.5 font-semibold text-15',
             sinNada ? 'text-texto-2' : 'text-accion',
           )}
         >
@@ -117,7 +129,7 @@ export function PanelAyuda({
 }) {
   return (
     <Panel id="sga-ayuda" nombre="Ayuda" dialogo={dialogo}>
-      <div className="flex flex-col gap-2 border-atenuado border-b px-7.5 py-6">
+      <div className="flex flex-col gap-2 border-atenuado border-b py-6 pr-15 pl-7.5">
         <h2 className={rotulo}>Sobre {ventana.titulo}</h2>
         <p className="text-15 leading-normal">{ventana.ayuda}</p>
       </div>
@@ -147,7 +159,7 @@ export function PanelPerfil({
 }) {
   return (
     <Panel id="sga-perfil" nombre="Perfil" dialogo={dialogo}>
-      <div className="flex items-center gap-4 border-atenuado border-b px-7.5 py-6">
+      <div className="flex items-center gap-4 border-atenuado border-b py-6 pr-15 pl-7.5">
         <span
           aria-hidden="true"
           className="flex h-13 w-11 flex-none items-center justify-center rounded-full bg-accion-suave font-semibold text-16 text-marino-2"
