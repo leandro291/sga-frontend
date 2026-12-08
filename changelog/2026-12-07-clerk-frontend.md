@@ -1,7 +1,7 @@
 # feat: inicio de sesión con Clerk en el frontend
 
 - **Fecha:** 2026-12-07
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/6
 - **Spec:** 2026-12-07-clerk-frontend.md
 
 ## Qué cambió
@@ -17,6 +17,6 @@
 La API ya exige sesión (0.6); el front tiene que saber quién lo usa y mandar su token.
 
 ## Riesgo
-Que `<SignIn />` con navegación por hash no conviva con TanStack Router o que Clerk no ponga `http://localhost:5173` en el
-`azp` (se vería «Tu sesión no es válida.»): se comprueba de punta a punta. `@clerk/react` fija `react ~19.3`.
+Probado de punta a punta por el director (`<SignIn />` con TanStack Router, `azp` de `http://localhost:5173`, 200 y 403
+reales). `@clerk/react` fija `react ~19.3`.
 El bundle principal sube a ~590 kB por Clerk (aviso de Vite de chunk mayor de 500 kB).
