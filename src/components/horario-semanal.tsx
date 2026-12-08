@@ -57,7 +57,16 @@ const FILA = [
   'row-start-7',
   'row-start-8',
 ]
-const ALTO = ['row-span-1', 'row-span-2', 'row-span-3']
+const ALTO = [
+  'row-span-1',
+  'row-span-2',
+  'row-span-3',
+  'row-span-4',
+  'row-span-5',
+  'row-span-6',
+  'row-span-7',
+  'row-span-8',
+]
 // Clases que se cruzan, lado a lado: ancho y lugar según cuántas y cuál es.
 const LADO: Record<number, string[]> = {
   1: ['w-full'],
