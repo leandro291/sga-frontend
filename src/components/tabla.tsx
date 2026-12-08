@@ -41,7 +41,7 @@ export function Tabla<T extends RowData>({
       aria-label={titulo}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: la región se desplaza con el teclado (guía responsive-table).
       tabIndex={0}
-      className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2"
+      className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2"
     >
       <table className="w-full border-collapse whitespace-nowrap text-15">
         <thead>
