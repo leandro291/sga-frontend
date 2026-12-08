@@ -1,7 +1,7 @@
 # fix: sube el contraste del borde de los campos
 
 - **Fecha:** 2026-12-08
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/7
 - **Spec:** build normal
 
 ## Qué cambió
