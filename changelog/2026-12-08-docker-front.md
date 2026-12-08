@@ -1,7 +1,7 @@
 # chore: imagen Docker del frontend
 
 - **Fecha:** 2026-12-08
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/10
 - **Spec:** 2026-12-08-docker-front.md
 
 ## Qué cambió
