@@ -13,6 +13,7 @@ export function useYo() {
       if (!data) throw new Error('GET /api/v1/yo', { cause: response.status })
       return data
     },
+    enabled: !!userId,
     retry: false,
   })
 }

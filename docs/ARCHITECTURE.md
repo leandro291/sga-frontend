@@ -121,16 +121,17 @@ para la revisión.
 - `ClerkProvider` (`app/provider.tsx`) envuelve a `QueryClientProvider`, con `publishableKey` de `env`,
   `afterSignOutUrl="/ingresar"` y `localization={esMX}`. No recibe `routerPush` ni `routerReplace`: al entrar y al salir
   Clerk recarga la página, y así la caché de Query no guarda nada de la persona anterior (cuesta un parpadeo).
-- `app/app.tsx` muestra «Cargando…» hasta que `isLoaded` de `useAuth()` es verdadero; luego registra `getToken` en
-  `lib/api` y pinta `<RouterProvider context={{ auth: { isSignedIn } }} />`. El router se crea una vez con
+- `app/app.tsx` registra al importar el `getToken` suelto de `@clerk/react` (espera a que Clerk cargue y da `null` sin
+  sesión) en `lib/api`; muestra «Cargando…» (`role="status"`) hasta que `isLoaded` de `useAuth()` es verdadero y luego
+  pinta `<RouterProvider context={{ auth: { isSignedIn } }} />`. El router se crea una vez con
   `auth: undefined!` y el contexto se tipa con `createRootRouteWithContext` (`routes/__root.tsx`).
 - Rutas: `/ingresar` (pública) pinta `<SignIn />` con navegación por hash (la de serie en React), sin ruta comodín ni
   registro; con sesión, su `beforeLoad` lleva a `/`. Las privadas cuelgan de `routes/_auth.tsx` (ruta de diseño sin
   segmento), cuyo `beforeLoad` lanza `redirect({ to: '/ingresar' })` sin sesión. `/salud` sigue pública.
 - Token: `lib/api/client.ts` expone `registrarToken()`; un middleware `onRequest` de `openapi-fetch` pone
   `Authorization: Bearer <token>` cuando hay token. `$api` y `fetchClient` lo mandan en todas las llamadas.
-- `_auth` pinta `PuertaAcceso` (`features/auth`), que pide `GET /api/v1/yo` con `useYo` (`fetchClient`, sin reintentos,
-  el código HTTP en `error.cause`): 200 pinta la página; 403 «Tu cuenta no tiene acceso.»; 401 «Tu sesión no es
+- `_auth` pinta `PuertaAcceso` (`features/auth`), que pide `GET /api/v1/yo` con `useYo` (`fetchClient`, clave
+  `['yo', userId]`, sin reintentos, el código HTTP en `error.cause`): 200 pinta la página; 403 «Tu cuenta no tiene acceso.»; 401 «Tu sesión no es
   válida.» (con sesión de Clerk viva es un error de configuración, por eso no se cierra la sesión sola); otro error,
   «No se pudo conectar con la API.». Los botones llaman a `useClerk().signOut()` (`CerrarSesion`).
 - `/` (`MiSesion`) muestra nombre, rol y «Cerrar sesión» hasta que la 0.8 y la 1.1 traigan la barra y el inicio por rol.
