@@ -36,7 +36,7 @@ src
 ├── assets/                # (*) imágenes y archivos estáticos
 ├── components/ui/         # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud y auth)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth y barra-sga)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -59,6 +59,7 @@ Nombres de features en español y archivos en kebab-case.
 |---|---|---|
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
+| `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
 | `matricula` | matrícula con sus validaciones | `matricula` |
@@ -66,8 +67,10 @@ Nombres de features en español y archivos en kebab-case.
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
 
-Existen `salud` y `auth`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth` y `barra-sga`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
+Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
+pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
 
 ## Dónde va cada pieza
 
@@ -134,7 +137,11 @@ para la revisión.
   `['yo', userId]`, sin reintentos, el código HTTP en `error.cause`): 200 pinta la página; 403 «Tu cuenta no tiene acceso.»; 401 «Tu sesión no es
   válida.» (con sesión de Clerk viva es un error de configuración, por eso no se cierra la sesión sola); otro error,
   «No se pudo conectar con la API.». Los botones llaman a `useClerk().signOut()` (`CerrarSesion`).
-- `/` (`MiSesion`) muestra nombre, rol y «Cerrar sesión» hasta que la 0.8 y la 1.1 traigan la barra y el inicio por rol.
+- `_auth` arma la página: `PuertaAcceso` → `BarraSGA` (`<header>`; `persona` de `useYo` y `alCerrarSesion` con
+  `useClerk().signOut`) + `<main id="contenido">`. Se juntan en la ruta porque una feature no importa de otra.
+  `__root` no pinta `<main>`: `/ingresar`, `/salud` y los avisos de `PuertaAcceso` llevan el suyo.
+- `/` pinta solo el título «Espacio de trabajo»; nombre, rol y «Cerrar sesión» están en la barra. El contenido
+  llega con la 2.1 y la 5.1.
 
 ## Pendiente
 
