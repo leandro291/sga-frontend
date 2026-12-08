@@ -14,6 +14,7 @@ Flujo `shared → features → app`, alias `@/` → `src/`; Biome lo hace cumpli
 - MSW se enciende al cargar `src/testing/setup.ts`; toda petición sin handler falla la prueba.
 - `GET /api/v1/salud` responde 503 con cuerpo: openapi-fetch lo entrega en `error`, no en `data`.
 - `.env` está ignorado; solo se versiona `.env.example`. `VITE_CLERK_PUBLISHABLE_KEY` es obligatoria (Zod la exige).
+- Una variable `VITE_*` nueva también va como `ARG` en el `Dockerfile`: se incrusta al construir y la imagen no lee `.env`.
 - `useYo` llama a `/api/v1/yo` con `fetchClient` (no `$api.useQuery`) para tener el código HTTP: 401 y 403 traen el mismo `{detail}`.
 - Clases: las de función del tema (`bg-accion`); las de shadcn solo en `components/ui` y `@layer base` (`docs/DESIGN-SYSTEM.md`).
 
