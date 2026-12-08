@@ -7,7 +7,10 @@ import { MiSesion } from './mi-sesion'
 import { PuertaAcceso } from './puerta-acceso'
 
 const signOut = vi.fn()
-vi.mock('@clerk/react', () => ({ useClerk: () => ({ signOut }) }))
+vi.mock('@clerk/react', () => ({
+  useAuth: () => ({ userId: 'user_1' }),
+  useClerk: () => ({ signOut }),
+}))
 
 const URL_YO = 'http://localhost:8000/api/v1/yo'
 

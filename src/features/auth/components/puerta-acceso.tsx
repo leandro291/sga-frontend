@@ -12,7 +12,12 @@ const avisos: Record<number, { mensaje: string; boton: string }> = {
 export function PuertaAcceso({ children }: { children: ReactNode }) {
   const { isPending, error } = useYo()
 
-  if (isPending) return <p className="p-6 text-texto-2">Cargando…</p>
+  if (isPending)
+    return (
+      <p role="status" className="p-6 text-texto-2">
+        Cargando…
+      </p>
+    )
   if (!error) return children
 
   const aviso = avisos[error.cause as number]
