@@ -58,3 +58,22 @@ it('un PDF válido llama a alCambiar y quita el error', () => {
     'false',
   )
 })
+
+it('acepta un archivo de 10 MB justos', () => {
+  const alCambiar = vi.fn()
+  render(
+    <CampoArchivo
+      id="ms-file"
+      etiqueta="Archivo"
+      formatos={['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP']}
+      alCambiar={alCambiar}
+    />,
+  )
+  const justo = new File([new Uint8Array(10 * 1024 * 1024)], 'justo.zip')
+  elegir(justo)
+  expect(alCambiar).toHaveBeenLastCalledWith(justo)
+  expect(screen.getByLabelText('Archivo')).toHaveAttribute(
+    'aria-invalid',
+    'false',
+  )
+})
