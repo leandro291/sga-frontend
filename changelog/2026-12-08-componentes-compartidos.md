@@ -6,11 +6,11 @@
 
 ## Qué cambió
 - `src/components/`: `ChipEstado` (7 tonos), estados de carga, error y vacío, `Aviso` con su región viva `Avisos`, `Tabla`
-  (TanStack Table 9.3.1), `VisorPDF` (`<dialog>` a pantalla completa; el PDF se pide solo al abrirlo en escritorio), `HorarioSemanal` (grilla propia de Tailwind, sin
+  (TanStack Table 9.3.1), `VisorPDF` (`<dialog>` a pantalla completa; el PDF se pide solo al abrirlo en escritorio y sigue al ancho al girar o redimensionar), `HorarioSemanal` (grilla propia de Tailwind, sin
   FullCalendar) y `BandaVentana` + `BarraTitulo`. Reciben datos y callbacks por props; ninguno llama a la API.
 - Escritorio y celular en el DOM, ocultos con clases en el corte `lg`.
 - `muestras/`: una página por componente (`/muestras/<archivo>.html` con `pnpm dev`), fuera de `dist/`; `typecheck` las revisa.
-- 11 pruebas nuevas (aviso, tabla, visor, horario y banda).
+- 12 pruebas nuevas (aviso, tabla, visor, horario y banda).
 - ARCHITECTURE y SETUP: `components/` y `muestras/`, TanStack Table instalada, FullCalendar descartado y cómo usar un worktree.
 
 ## Por qué

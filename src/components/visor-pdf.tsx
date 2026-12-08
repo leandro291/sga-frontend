@@ -1,4 +1,14 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
+
+const ESCRITORIO = '(min-width: 64rem)'
+
+function suscribir(aviso: () => void) {
+  const consulta = matchMedia(ESCRITORIO)
+  consulta.addEventListener('change', aviso)
+  return () => consulta.removeEventListener('change', aviso)
+}
+
+const esEscritorio = () => matchMedia(ESCRITORIO).matches
 
 const DOCUMENTO = 'M14 3H6v18h12V7zM14 3v4h4'
 
@@ -24,7 +34,8 @@ function IconoDocumento({ tamano }: { tamano: number }) {
  * PDF a pantalla completa en un `<dialog>` modal: Esc, foco atrapado y vuelta
  * del foco al botón que lo abrió los da el navegador. En escritorio lo pinta
  * el visor del navegador; en el celular solo se descarga. El iframe se monta
- * solo abierto y en escritorio, para no pedir el PDF de más.
+ * solo abierto y en escritorio, para no pedir el PDF de más; sigue al ancho
+ * de la ventana si se gira o redimensiona.
  */
 export function VisorPDF({
   nombre,
@@ -39,9 +50,7 @@ export function VisorPDF({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titulo = useId()
-  // ponytail: se mide al renderizar; girar o redimensionar con el visor abierto
-  // no lo cambia. Escuchar 'change' de matchMedia si eso llega a importar.
-  const escritorio = abierto && matchMedia('(min-width: 64rem)').matches
+  const escritorio = useSyncExternalStore(suscribir, esEscritorio) && abierto
 
   useEffect(() => {
     const dialogo = ref.current

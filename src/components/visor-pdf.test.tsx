@@ -1,12 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeAll, expect, it, vi } from 'vitest'
 import { VisorPDF } from './visor-pdf'
 
 // jsdom no trae showModal, close ni matchMedia.
 let escritorio = true
+const avisos = new Set<() => void>()
 beforeAll(() => {
   window.matchMedia = (consulta) =>
-    ({ matches: escritorio, media: consulta }) as MediaQueryList
+    ({
+      matches: escritorio,
+      media: consulta,
+      addEventListener: (_: string, aviso: () => void) => avisos.add(aviso),
+      removeEventListener: (_: string, aviso: () => void) =>
+        avisos.delete(aviso),
+    }) as unknown as MediaQueryList
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute('open', '')
   }
@@ -41,6 +48,26 @@ it('no monta el iframe cerrado ni en el celular', () => {
 
   escritorio = false
   rerender(<VisorPDF {...props} abierto />)
+  expect(screen.queryByTitle(NOMBRE)).toBeNull()
+  escritorio = true
+})
+
+it('abierto, sigue al ancho de la ventana al redimensionar', () => {
+  const cambiarA = (ancho: boolean) =>
+    act(() => {
+      escritorio = ancho
+      for (const aviso of avisos) aviso()
+    })
+  cambiarA(false)
+  render(
+    <VisorPDF nombre={NOMBRE} url="/ejemplo.pdf" abierto alCerrar={() => {}} />,
+  )
+  expect(screen.queryByTitle(NOMBRE)).toBeNull()
+
+  cambiarA(true)
+  expect(screen.getByTitle(NOMBRE).tagName).toBe('IFRAME')
+
+  cambiarA(false)
   expect(screen.queryByTitle(NOMBRE)).toBeNull()
   escritorio = true
 })
