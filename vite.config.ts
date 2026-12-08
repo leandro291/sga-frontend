@@ -19,7 +19,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/testing/setup.ts'],
-    env: { VITE_API_URL: 'http://localhost:8000' },
+    env: {
+      VITE_API_URL: 'http://localhost:8000',
+      VITE_CLERK_PUBLISHABLE_KEY: 'pk_test_falsa',
+    },
   },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
 })
