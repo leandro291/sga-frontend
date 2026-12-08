@@ -2,7 +2,12 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!src/app/routeTree.gen.ts", "!src/lib/api/schema.d.ts"]
+    "includes": [
+      "**",
+      "!src/app/routeTree.gen.ts",
+      "!src/lib/api/schema.d.ts",
+      "!muestras/lienzo"
+    ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
   "javascript": {

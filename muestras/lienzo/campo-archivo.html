@@ -1,0 +1,34 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivo: project/MaterialSemanas.dc.html.
+  Secciones: campo «Archivo PDF del sílabo» (ms-sil, formulario del sílabo en la cabecera del curso),
+  campo «Archivo» (ms-file, formulario «Agregar material» de una semana) y sus validaciones (onSil, onFile).
+  Referencia para src/components/campo-archivo.tsx; no se sirve ni se compila.
+-->
+
+<!-- Campo del sílabo -->
+<span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-sil" style="font-size:15px;font-weight:600">Archivo PDF del sílabo</label><input id="ms-sil" type="file" accept=".pdf,application/pdf" onChange="{{onSil}}" aria-invalid="{{silInv}}" aria-describedby="ms-sil-err" style="box-sizing:border-box;padding:12px;border:{{silBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-sil-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{silErr}}</span></span>
+
+<!-- Campo del material (tipo «Archivo») -->
+<span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-file" style="font-size:15px;font-weight:600">Archivo</label><input id="ms-file" type="file" accept=".pdf,.pptx,.docx,.xlsx,.zip" onChange="{{w.onFile}}" aria-invalid="{{w.fileInv}}" aria-describedby="ms-file-err" style="box-sizing:border-box;padding:12px;border:{{w.fileBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-file-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{w.fileErr}}</span></span>
+
+<!-- Validación (script del lienzo) -->
+<script type="text/plain">
+const MAXT = 120, MAXMB = 50, EXT = ['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP'];
+
+// Borde del campo «Archivo»
+fileErr: fErr, fileInv: fErr ? 'true' : 'false', fileBd: fErr ? '2px solid var(--c-peligro, #B3261E)' : '1px dashed var(--c-borde-campo, #858EA8)',
+
+onFile: e => { const fl = e.target.files && e.target.files[0]; if (!fl) return this.setState({ file: '', fileErr: '' });
+  const ext = fl.name.indexOf('.') > 0 ? fl.name.split('.').pop().toUpperCase() : '';
+  const err = EXT.indexOf(ext) < 0 ? 'Formato no permitido. Usa PDF, PPTX, DOCX, XLSX o ZIP.' : fl.size > MAXMB * 1048576 ? 'El archivo pesa más de ' + MAXMB + ' MB.' : fl.size === 0 ? 'El archivo está vacío.' : '';
+  this.setState({ file: err ? '' : fl.name, fileErr: err }); },
+
+// Borde del campo del sílabo
+silInv: S.silErr ? 'true' : 'false', silErr: S.silErr, silBd: S.silErr ? '2px solid var(--c-peligro, #B3261E)' : '1px dashed var(--c-borde-campo, #858EA8)',
+
+onSil: e => { const fl = e.target.files && e.target.files[0]; if (!fl) return this.setState({ silFile: '', silErr: '' });
+  const ext = fl.name.indexOf('.') > 0 ? fl.name.split('.').pop().toUpperCase() : '';
+  const err = ext !== 'PDF' ? 'Formato no permitido. Usa un archivo PDF.' : fl.size > MAXMB * 1048576 ? 'El archivo pesa más de ' + MAXMB + ' MB.' : fl.size === 0 ? 'El archivo está vacío.' : '';
+  this.setState({ silFile: err ? '' : fl.name, silErr: err }); },
+</script>
