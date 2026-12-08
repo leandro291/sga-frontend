@@ -72,10 +72,22 @@ export function BarraSGA({
   // Ctrl K reemplaza el atajo del navegador, como dibuja el lienzo.
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        abrirMenu()
-      }
+      // Solo Ctrl K o Cmd K, sin repetir y fuera de campos (el filtro incluido).
+      if (
+        e.key.toLowerCase() !== 'k' ||
+        e.altKey ||
+        e.shiftKey ||
+        e.ctrlKey === e.metaKey ||
+        e.repeat
+      )
+        return
+      if (
+        e.target instanceof Element &&
+        e.target.closest('input, textarea, select, [contenteditable]')
+      )
+        return
+      e.preventDefault()
+      abrirMenu()
     }
     document.addEventListener('keydown', alTeclear)
     return () => document.removeEventListener('keydown', alTeclear)

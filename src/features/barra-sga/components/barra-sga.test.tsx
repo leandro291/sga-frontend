@@ -152,3 +152,12 @@ it('menú del celular', async () => {
     within(menu).getByRole('button', { name: 'Cerrar sesión' }),
   ).toBeVisible()
 })
+
+it('Ctrl K', async () => {
+  await montar()
+  const menu = document.getElementById('sga-menu')
+  fireEvent.keyDown(document.body, { key: 'K', ctrlKey: true, shiftKey: true })
+  expect(menu).not.toHaveAttribute('open')
+  fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+  expect(menu).toHaveAttribute('open')
+})
