@@ -198,6 +198,9 @@ export function HorarioSemanal({
     // ponytail: una sesión fuera de las franjas no se dibuja en la grilla (sí en la lista).
     if (fila < 0 || largo < 1) return []
     for (let k = 0; k < largo; k++) ocupadas.add(`${d.s.dia}-${fila + k}`)
+    // ponytail: el grupo son las que pisan a esta, no el racimo transitivo. Si A
+    // pisa a B y a C pero B y C no se pisan, A sale en 1/3 y B y C en la mitad.
+    // Armar racimos por día con columnas si llegan cruces de 3 clases.
     const grupo = sesiones.filter((o) => o === d.s || seCruzan(d.s, o))
     const lado =
       LADO[Math.min(grupo.length, 3)][Math.min(grupo.indexOf(d.s), 2)]
