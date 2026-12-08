@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react'
+import { useYo } from '../api/use-yo'
+import { CerrarSesion } from './cerrar-sesion'
+
+// Con sesión de Clerk viva, un 401 es un error de configuración (azp, clave):
+// no se cierra la sesión sola para que no pase en silencio.
+const avisos: Record<number, { mensaje: string; boton: string }> = {
+  401: { mensaje: 'Tu sesión no es válida.', boton: 'Ingresar de nuevo' },
+  403: { mensaje: 'Tu cuenta no tiene acceso.', boton: 'Cerrar sesión' },
+}
+
+export function PuertaAcceso({ children }: { children: ReactNode }) {
+  const { isPending, error } = useYo()
+
+  if (isPending)
+    return (
+      <p role="status" className="p-6 text-texto-2">
+        Cargando…
+      </p>
+    )
+  if (!error) return children
+
+  const aviso = avisos[error.cause as number]
+  return (
+    <section className="mx-auto max-w-md p-6">
+      <p role="alert" className="text-peligro">
+        {aviso?.mensaje ?? 'No se pudo conectar con la API.'}
+      </p>
+      {aviso && <CerrarSesion texto={aviso.boton} />}
+    </section>
+  )
+}

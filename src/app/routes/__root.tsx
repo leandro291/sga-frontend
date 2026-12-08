@@ -1,6 +1,10 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 
-export const Route = createRootRoute({
+export interface ContextoRouter {
+  auth: { isSignedIn: boolean }
+}
+
+export const Route = createRootRouteWithContext<ContextoRouter>()({
   component: () => (
     <main>
       <Outlet />

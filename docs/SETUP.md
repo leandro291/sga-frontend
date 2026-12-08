@@ -40,7 +40,7 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 | `@fullcalendar/react` (+ plugins) | calendario de horarios | **pendiente** |
 | `lucide-react` | iconos | **pendiente** |
 | `zustand` | estado global del cliente (solo preferencias de interfaz) | **pendiente** |
-| `@clerk/react` | inicio de sesión y sesión | **pendiente** |
+| `@clerk/react` + `@clerk/localizations` | inicio de sesión y sesión; `<SignIn />` en español (`esMX`) | instalado |
 | `vitest` + `jsdom` + `@testing-library/react` + `@testing-library/user-event` + `@testing-library/jest-dom` (dev) | pruebas unitarias y de componentes | instalado, salvo `user-event` (**pendiente**) |
 | `msw` (dev) | simular la API en pruebas | instalado |
 | `@playwright/test` (dev) | pruebas de extremo a extremo | **pendiente** |
@@ -116,11 +116,21 @@ export const Route = createFileRoute('/_auth/horario')({ component: MiHorario })
 
 ```
 VITE_API_URL=http://localhost:8000
+VITE_CLERK_PUBLISHABLE_KEY=
 ```
+
+`VITE_CLERK_PUBLISHABLE_KEY` es obligatoria: sin ella (o si no empieza con `pk_`) la app no arranca y Zod la nombra.
 
 **Tema** (`src/index.css`): tokens de color, letra y espacio, y su conexión con shadcn, en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
-**Clerk**: aún no está instalado; el plan está en [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router-por-construir).
+**Clerk** (se instaló a mano con `pnpm add`, sin `clerk init` ni `clerk env pull`). Pasos manuales, una vez:
+
+1. Dashboard de Clerk (instancia de desarrollo) → **API keys**: copiar la **Publishable key** (`pk_test_…`) en `.env` como
+   `VITE_CLERK_PUBLISHABLE_KEY` (si no hay `.env`, `cp .env.example .env`). La Secret key nunca va al front.
+2. **User & authentication**: solo código por correo, sin contraseña (las cuentas de demo no tienen) y modo Invite-only.
+3. El backend necesita `CLERK_AUTHORIZED_PARTIES=http://localhost:5173` (ver el SETUP del backend).
+
+Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router).
 
 **`biome.json`**: hace cumplir la regla de capas con `noRestrictedImports` por carpeta. Qué prohíbe y qué no detecta:
 [ARCHITECTURE.md](ARCHITECTURE.md#cómo-se-hace-cumplir); la configuración vigente, en [`biome.json`](../biome.json).
@@ -140,6 +150,8 @@ VITE_API_URL=http://localhost:8000
 
 - Un test mínimo por comportamiento nuevo: el más pequeño que falla si la lógica se rompe.
 - Pruebas junto al código (`mi-horario.test.tsx`); mocks y handlers de MSW en `src/testing`.
+- Ninguna prueba llama a Clerk: `vi.mock('@clerk/react')` (con fábrica si hace falta, p. ej. `useClerk` con un `signOut` falso).
+  Las rutas se prueban con `createMemoryHistory` y el contexto `{ auth: { isSignedIn } }` (ver `src/app/router.test.tsx`).
 - E2E (pendiente) en `e2e/` con Playwright y `@clerk/testing` para iniciar sesión.
 
 ## 9. Ramas, commits y CI

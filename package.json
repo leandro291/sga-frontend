@@ -13,6 +13,8 @@
     "gen:api": "openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.29.2",
+    "@clerk/react": "^6.20.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.5",
     "@tanstack/react-router": "^1.171.0",
