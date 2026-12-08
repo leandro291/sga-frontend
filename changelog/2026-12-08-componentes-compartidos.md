@@ -1,7 +1,7 @@
 # feat: componentes compartidos del front
 
 - **Fecha:** 2026-12-08
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/9
 - **Spec:** 2026-12-08-componentes-compartidos.md
 
 ## Qué cambió
