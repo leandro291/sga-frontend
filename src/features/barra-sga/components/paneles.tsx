@@ -67,7 +67,7 @@ export function PanelAlertas({
           onClick={alMarcarLeidas}
           className={cn(
             foco,
-            'h-11 rounded-sm px-4.5 font-semibold text-15',
+            'h-11 whitespace-nowrap rounded-sm px-4.5 font-semibold text-15',
             sinNada ? 'text-texto-2' : 'text-accion',
           )}
         >

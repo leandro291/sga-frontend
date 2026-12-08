@@ -11,7 +11,9 @@ server.listen({ onUnhandledFrame: 'error' })
 // y enfocar el primer control, como hace el navegador.
 HTMLDialogElement.prototype.showModal = function () {
   this.setAttribute('open', '')
-  this.querySelector<HTMLElement>('button, input, a[href]')?.focus()
+  this.querySelector<HTMLElement>(
+    'button:not(:disabled), input:not(:disabled), a[href]',
+  )?.focus()
 }
 HTMLDialogElement.prototype.close = function () {
   if (!this.open) return

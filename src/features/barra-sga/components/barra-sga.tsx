@@ -74,7 +74,7 @@ export function BarraSGA({
     const alTeclear = (e: KeyboardEvent) => {
       // Solo Ctrl K o Cmd K, sin repetir y fuera de campos (el filtro incluido).
       if (
-        e.key.toLowerCase() !== 'k' ||
+        e.key?.toLowerCase() !== 'k' ||
         e.altKey ||
         e.shiftKey ||
         e.ctrlKey === e.metaKey ||
