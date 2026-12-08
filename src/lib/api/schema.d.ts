@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/yo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Yo
+         * @description La persona que inició sesión y sus roles (el front los usa para sus menús).
+         */
+        get: operations["yo_api_v1_yo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -37,6 +57,21 @@ export interface components {
              * @enum {string}
              */
             base_datos: "ok" | "error";
+        };
+        /** Yo */
+        Yo: {
+            /** Persona Id */
+            persona_id: number;
+            /** Nombres */
+            nombres: string;
+            /** Apellido Paterno */
+            apellido_paterno: string;
+            /** Apellido Materno */
+            apellido_materno: string;
+            /** Correo */
+            correo: string;
+            /** Roles */
+            roles: string[];
         };
     };
     responses: never;
@@ -72,6 +107,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Salud"];
+                };
+            };
+        };
+    };
+    yo_api_v1_yo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Yo"];
                 };
             };
         };
