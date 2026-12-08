@@ -11,6 +11,7 @@ Cómo está organizado y por qué: [ARCHITECTURE.md](ARCHITECTURE.md). Colores, 
 | Node.js | 24 LTS o más nuevo | Vite 8 exige `^20.19.0` o `>=22.12.0` |
 | pnpm | la última estable | gestor de paquetes del proyecto |
 | Git + GitHub CLI (`gh`) | recientes | ramas y PR |
+| Docker | reciente (probado con 29.9) | opcional: solo para construir la imagen (§7) |
 
 ## 2. Crear el proyecto (una sola vez)
 
@@ -152,6 +153,21 @@ Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack
 solo toma `index.html`, así que no llegan a `dist/`; `typecheck` las revisa (`tsconfig.app.json`). Si una muestra recién
 creada no tiene sus clases de Tailwind, reinicia `pnpm dev`.
 
+**Imagen Docker** (opcional, sin Node ni pnpm en la máquina): el `Dockerfile` compila con `pnpm build` en
+`ghcr.io/pnpm/pnpm:12` (Node 24) y sirve `dist/` con `nginx:stable-alpine`; `nginx.conf` devuelve `index.html` en las
+rutas de la SPA. Vite incrusta las `VITE_*` al construir, así que van como `--build-arg` (la imagen no lee `.env`, y
+`.dockerignore` lo deja fuera):
+
+```bash
+docker build --build-arg VITE_API_URL=http://localhost:8000 \
+  --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_test_… -t sga-frontend .
+docker run --rm -p 8080:80 sga-frontend          # http://localhost:8080
+```
+
+`VITE_API_URL` es opcional (por defecto `http://localhost:8000`). Sin la clave la imagen se construye igual, pero la app
+no arranca y Zod la nombra en la consola. Cambiar una variable pide reconstruir. Para iniciar sesión desde
+`http://localhost:8080`, súmalo a `CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES` del `.env` del backend.
+
 ## 8. Pruebas
 
 - Un test mínimo por comportamiento nuevo: el más pequeño que falla si la lógica se rompe.
@@ -165,6 +181,7 @@ creada no tiene sus clases de Tailwind, reinicia `pnpm dev`.
 - `main` = producción, `develop` = desarrollo (por defecto). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`.
 - Commits con Conventional Commits en español: `feat: agrega horario del estudiante`.
 - CI: el workflow está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y en cada PR corre `lint`, `typecheck` y `test`.
+  No construye la imagen Docker: se prueba a mano con `docker build` (§7).
 - El flujo de trabajo con agentes (spec → developer → reviewer) está en `CLAUDE.md` de la carpeta `Proyecto-SGA`.
 - **Worktree** (para trabajar dos ramas a la vez), desde `sga-frontend/`:
 
