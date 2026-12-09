@@ -52,6 +52,7 @@ export function VerificarPago({
       <button
         type="button"
         aria-busy={pago.ocupado}
+        aria-disabled={pago.ocupado}
         onClick={pago.verificar}
         className={`${ENLACE} ${alto} rounded-sm bg-transparent p-0`}
       >
@@ -61,7 +62,7 @@ export function VerificarPago({
   )
 }
 
-/** Región viva del resultado; vacía no ocupa lugar. */
+/** Región viva del resultado, el anuncio fiable (`aria-busy` en un botón no lo es); vacía no ocupa lugar. */
 export function EstadoPago({ mensaje }: { mensaje: string }) {
   return (
     <p role="status" className="text-14 text-texto-2 empty:hidden">

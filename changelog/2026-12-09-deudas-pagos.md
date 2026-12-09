@@ -18,7 +18,7 @@
 - La ventana «Deudas y pagos» del menú y de la alerta «Pago pendiente» ahora son enlaces a `/deudas` (`catalogo.ts`).
 - Matrícula, panel «Validación»: con la deuda pendiente, bajo «Deudas» van «Ver deudas y pagos» (enlace a `/deudas`) y
   «Verificar pago» (44 px en el celular). «Verificar pago» no paga ni escribe: vuelve a leer la matrícula
-  (`useReleerMatricula`) y lo dice en una región `role="status"`: «Todavía no vemos tu pago. Puede tardar 24 horas.»,
+  (`useReleerMatricula`; mientras tanto el botón lleva `aria-busy` y `aria-disabled`) y lo dice en una región `role="status"`: «Todavía no vemos tu pago. Puede tardar 24 horas.»,
   «Pago verificado.» (el panel pasa a «Pagado») o «No se pudo verificar. Inténtalo de nuevo.». El aviso «No se pudo
   matricular» lleva el mismo enlace cuando falta la deuda.
 - `/matricula`: un error al releer con datos en pantalla ya no reemplaza la página por «No se pudo cargar la matrícula.»

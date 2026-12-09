@@ -17,9 +17,7 @@ const leer = (respuesta: () => Response) =>
 function Pagina() {
   const { data } = useMatricula()
   const paneles = useRef<(HTMLElement | null)[]>([])
-  return (
-    data && <ValidacionMatricula matricula={data} paneles={paneles} />
-  )
+  return data && <ValidacionMatricula matricula={data} paneles={paneles} />
 }
 
 async function montar() {
@@ -42,6 +40,35 @@ it('sigue en deuda: muestra el texto de espera y deja el botón', async () => {
     await panel.findByText('Todavía no vemos tu pago. Puede tardar 24 horas.'),
   ).toBeInTheDocument()
   expect(panel.getByRole('button', { name: 'Verificar pago' })).toBeVisible()
+})
+
+it('mientras relee: botón ocupado y desactivado; el resultado lo anuncia la región de estado', async () => {
+  const panel = await montar()
+  let responder = () => {}
+  const espera = new Promise<void>((resolve) => {
+    responder = resolve
+  })
+  server.use(
+    http.get(URL_MATRICULA, async () => {
+      await espera
+      return HttpResponse.json(MATRICULA)
+    }),
+  )
+  const boton = panel.getByRole('button', { name: 'Verificar pago' })
+  // La región ya está en la página antes del resultado: así se anuncia el cambio.
+  const estado = panel.getByRole('status')
+  fireEvent.click(boton)
+  await waitFor(() => expect(boton).toHaveAttribute('aria-busy', 'true'))
+  expect(boton).toHaveAttribute('aria-disabled', 'true')
+  expect(estado).toBeEmptyDOMElement()
+  responder()
+  await waitFor(() =>
+    expect(estado).toHaveTextContent(
+      'Todavía no vemos tu pago. Puede tardar 24 horas.',
+    ),
+  )
+  expect(boton).toHaveAttribute('aria-busy', 'false')
+  expect(boton).toHaveAttribute('aria-disabled', 'false')
 })
 
 it('ya pagó: el panel pasa a «Pagado» y dice «Pago verificado.»', async () => {
