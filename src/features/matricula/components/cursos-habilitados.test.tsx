@@ -221,7 +221,7 @@ it('ISEE602: 01S con grupos de práctica y 02S sin grupos', () => {
   const menu = abrir(montar(), 'ISEE602')
   const s01 = within(menu.getByRole('group', { name: /^01S/ }))
   expect(s01.getAllByRole('radio')).toHaveLength(2)
-  expect(s01.getByRole('radio', { name: /90G \(P\)/ })).toBeInTheDocument()
+  expect(s01.getByRole('radio', { name: /90G.*Práctica/ })).toBeInTheDocument()
   const s02 = within(menu.getByRole('group', { name: /^02S/ }))
   expect(s02.getByRole('radio', { name: 'Elegir 02S' })).toBeChecked()
 })
@@ -266,10 +266,9 @@ it('elegir en un curso sin marcar cambia el horario y no guarda', () => {
   fireEvent.click(radio)
   expect(radio).toBeChecked()
   const isee605 = tr(tabla, 'ISEE605')
-  expect(isee605.querySelector('summary')).toHaveTextContent(/02S$/)
-  // El horario del par va debajo del submenú.
-  expect(isee605.querySelector('details + p')).toHaveTextContent(
-    '(T) Lun 08:00–09:40 · (P) Jue 09:40–11:20',
+  // El botón del submenú resume el par y su horario.
+  expect(isee605.querySelector('summary')).toHaveTextContent(
+    ': 02S (T) Lun 08:00–09:40 · (P) Jue 09:40–11:20',
   )
   expect(within(isee605).getByRole('checkbox')).toBeEnabled()
 })
@@ -288,4 +287,16 @@ it('un 422 al guardar muestra el aviso con el detail', async () => {
   const aviso = await screen.findByRole('alert')
   expect(aviso).toHaveTextContent('No se pudo guardar la matrícula')
   expect(aviso).toHaveTextContent('Esa sección no está disponible para ti.')
+})
+
+it('un grupo lleno dice «Lleno» y la barra de cupos marca lo ocupado', () => {
+  const tabla = montar()
+  const s02 = within(
+    abrir(tabla, 'ISEE601').getByRole('group', { name: /^02S/ }),
+  )
+  const g90 = s02.getByRole('radio', { name: /90G/ }).closest('label')
+  expect(g90).toHaveTextContent('Lleno')
+  // 0/22 libres: la barra va llena.
+  const barra = cupos(tabla, 'ISEE6E1').getByText('0/22').nextElementSibling
+  expect(barra?.firstElementChild).toHaveStyle({ width: '100%' })
 })

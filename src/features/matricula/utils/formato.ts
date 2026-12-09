@@ -58,12 +58,7 @@ const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 type Bloque = components['schemas']['Bloque']
 
-/** «(T) Lun 08:00–09:40 · (L) Mié 13:50–17:10»; `dia` va de 1 (lunes) a 7. */
-export function textoHorario(bloques: Bloque[]) {
-  return bloques
-    .map(
-      (b) =>
-        `(${b.tipo}) ${DIAS[b.dia - 1]} ${b.inicio.slice(0, 5)}–${b.fin.slice(0, 5)}`,
-    )
-    .join(' · ')
+/** «Lun 08:00–09:40»; `dia` va de 1 (lunes) a 7. */
+export function textoBloque(b: Bloque) {
+  return `${DIAS[b.dia - 1]} ${b.inicio.slice(0, 5)}–${b.fin.slice(0, 5)}`
 }

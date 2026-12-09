@@ -3,13 +3,15 @@ import { Aviso, Avisos } from '@/components/aviso'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { useGuardarBorrador } from '../api/use-matricula'
-import { textoCiclo, textoHorario } from '../utils/formato'
+import { textoBloque, textoCiclo } from '../utils/formato'
 
 type Matricula = components['schemas']['Matricula']
 type Curso = components['schemas']['CursoMatricula']
 type Eleccion = components['schemas']['Eleccion']
+type Bloque = components['schemas']['Bloque']
 
 const CONDICION = { obligatorio: 'Obligatorio', electivo: 'Electivo' }
+const TIPO = { T: 'Teoría', L: 'Laboratorio', P: 'Práctica' }
 
 const igual = (a: Eleccion, b: Eleccion) =>
   a.seccion === b.seccion && a.grupo === b.grupo
@@ -85,10 +87,6 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
       c,
       elegido,
       cupos: <CuposLibres {...cuposDe(c)} />,
-      horario: textoHorario([
-        ...(seccion?.bloques ?? []),
-        ...(grupo?.bloques ?? []),
-      ]),
       desactivada: bloqueada || par === null,
       secciones: (
         <ElegirHorario
@@ -99,6 +97,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
               ? [seccion.codigo, grupo?.codigo].filter(Boolean).join(' · ')
               : 'Cupo lleno'
           }
+          bloques={[...(seccion?.bloques ?? []), ...(grupo?.bloques ?? [])]}
           bloqueada={bloqueada}
           alElegir={(p) => alElegir(c, p)}
         />
@@ -191,12 +190,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   </td>
                   <td className="px-3.5 py-4">{CONDICION[f.c.condicion]}</td>
                   <td className="px-3.5 py-4">{textoCiclo(f.c.ciclo)}</td>
-                  <td className="p-3.5">
-                    {f.secciones}
-                    <p className="mt-2 text-13 text-texto-2 tabular-nums">
-                      {f.horario}
-                    </p>
-                  </td>
+                  <td className="p-3.5">{f.secciones}</td>
                   <td className="py-4 pr-5.5 pl-3.5">{f.cupos}</td>
                 </tr>
               ))}
@@ -250,10 +244,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   </span>
                 </span>
               </label>
-              <div className="ml-13 flex flex-col gap-2">
-                {f.secciones}
-                <p className="text-14 text-texto-2 tabular-nums">{f.horario}</p>
-              </div>
+              {f.secciones}
             </li>
           ))}
         </ul>
@@ -280,93 +271,201 @@ function detalleDe(error: unknown) {
 }
 
 /**
- * Submenú nativo: un radio por par sección y grupo, todos con el mismo `name`
- * para que Tab entre al marcado y las flechas recorran el resto. Mientras
- * guarda, los radios llevan `aria-disabled` y no cambian, así el foco se queda.
+ * Submenú nativo: una tarjeta por sección (su teoría arriba) y, debajo, sus
+ * grupos de laboratorio o práctica como opciones. Cada opción envuelve un radio
+ * nativo, oculto a la vista, con el mismo `name` para que Tab entre al marcado y
+ * las flechas recorran el resto. Mientras guarda, los radios llevan
+ * `aria-disabled` y no cambian, así el foco se queda.
  */
 function ElegirHorario({
   curso,
   par,
   resumen,
+  bloques,
   bloqueada,
   alElegir,
 }: {
   curso: Curso
   par: Eleccion | null
   resumen: string
+  bloques: Bloque[]
   bloqueada: boolean
   alElegir: (par: Eleccion) => void
 }) {
   const nombre = useId()
   const titulo = `Sección y grupo de ${curso.nombre}`
   return (
-    <details className="group">
-      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md border border-borde-campo bg-superficie px-3 font-bold text-14 text-marino tabular-nums focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 lg:min-h-8.5 lg:px-3.5 lg:font-semibold lg:text-13 [&::-webkit-details-marker]:hidden">
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.25"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <details className="group motion-safe:open:details-content:fade-in motion-safe:open:details-content:slide-in-from-top-2 motion-safe:open:details-content:animate-in">
+      <summary className="flex min-h-11 w-full cursor-pointer list-none items-center gap-3 rounded-lg border border-borde-campo bg-superficie py-2 pr-3 pl-2 lg:w-fit hover:border-accion focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 group-open:border-accion group-open:bg-accion-suave/60 motion-safe:transition-colors [&::-webkit-details-marker]:hidden">
+        <span
           aria-hidden="true"
-          className="-rotate-90 group-open:rotate-0 motion-safe:transition-transform"
+          className="flex size-8 flex-none items-center justify-center rounded-md bg-accion-suave text-marino-2 group-open:bg-superficie"
         >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-        <span className="sr-only">{titulo}: </span>
-        {resumen}
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="4" y="5" width="16" height="15" rx="2" />
+            <path d="M4 10h16M9 3v4M15 3v4" />
+          </svg>
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="sr-only">{titulo}: </span>
+          <span className="font-bold text-15 text-marino tabular-nums">
+            {resumen}
+          </span>{' '}
+          <span className="flex flex-wrap gap-x-1 text-13 text-texto-2 tabular-nums">
+            {bloques.map((b, n) => (
+              <span
+                key={`${b.tipo}${b.dia}${b.inicio}`}
+                className="whitespace-nowrap"
+              >
+                {n > 0 && ' · '}({b.tipo}) {textoBloque(b)}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="ml-auto flex flex-none items-center gap-1 pl-2 font-semibold text-13 text-marino-2"
+        >
+          {par ? 'Cambiar' : 'Ver'}
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="-rotate-90 group-open:rotate-0 motion-safe:transition-transform"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
       </summary>
-      <fieldset className="mt-2 flex flex-col gap-3 rounded-md border border-borde p-3">
+      <fieldset className="mt-3 flex min-w-0 flex-col gap-3">
         <legend className="sr-only">{titulo}</legend>
         {curso.secciones.map((s) => (
-          <fieldset key={s.id} className="flex flex-col">
-            <legend className="flex flex-wrap items-center gap-x-2 font-semibold text-13 text-marino tabular-nums">
-              {s.codigo}{' '}
-              <span className="font-normal text-texto-2">
-                {textoHorario(s.bloques)}
+          <fieldset
+            key={s.id}
+            className="min-w-0 rounded-lg border border-borde bg-superficie"
+          >
+            <legend className="float-left flex w-full flex-col gap-2 rounded-t-lg border-borde border-b bg-accion-suave/60 px-4 py-3">
+              <span className="flex items-center gap-3">
+                <span className="font-bold text-16 text-marino tabular-nums">
+                  {s.codigo}
+                </span>{' '}
+                <span className="ml-auto">
+                  <CuposLibres libres={s.libres} cupo={s.cupo} />
+                </span>
               </span>{' '}
-              <CuposLibres libres={s.libres} cupo={s.cupo} />
+              <Bloques bloques={s.bloques} />
             </legend>
-            {(s.grupos.length ? s.grupos : [null]).map((g) => {
-              const valor = { seccion: s.id, grupo: g?.id ?? null }
-              const elegido = par !== null && igual(par, valor)
-              const lleno = !s.libres || (g !== null && !g.libres)
-              return (
-                <label
-                  key={g?.id ?? s.id}
-                  className={cn(
-                    'flex min-h-11 items-center gap-2 text-14 tabular-nums lg:min-h-8 lg:text-13',
-                    lleno && !elegido && 'text-texto-2',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={nombre}
-                    checked={elegido}
-                    disabled={lleno && !elegido}
-                    aria-disabled={bloqueada || undefined}
-                    onChange={() => {
-                      if (!bloqueada) alElegir(valor)
-                    }}
-                    className="size-4.5 flex-none accent-accion"
-                  />
-                  {g ? (
-                    <>
-                      <span className="font-semibold">{g.codigo}</span>{' '}
-                      <span className="text-texto-2">
-                        {textoHorario(g.bloques)}
+            <div className="clear-left m-3 flex flex-col gap-2 border-accion-suave border-l-2 pl-3">
+              {(s.grupos.length ? s.grupos : [null]).map((g) => {
+                const valor = { seccion: s.id, grupo: g?.id ?? null }
+                const elegido = par !== null && igual(par, valor)
+                const lleno = !s.libres || (g !== null && !g.libres)
+                return (
+                  <label
+                    key={g?.id ?? s.id}
+                    className={cn(
+                      'relative flex items-start gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-accion has-focus-visible:outline-offset-2 motion-safe:transition-colors',
+                      elegido
+                        ? 'border-marino bg-marino text-fondo'
+                        : lleno
+                          ? 'cursor-not-allowed border-transparent bg-atenuado text-texto-2'
+                          : bloqueada
+                            ? 'cursor-progress border-borde bg-superficie'
+                            : 'cursor-pointer border-borde bg-superficie hover:border-accion hover:bg-accion-suave/40',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={nombre}
+                      checked={elegido}
+                      disabled={lleno && !elegido}
+                      aria-disabled={bloqueada || undefined}
+                      onChange={() => {
+                        if (!bloqueada) alElegir(valor)
+                      }}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="flex size-6 flex-none items-center justify-center"
+                    >
+                      <span
+                        className={cn(
+                          'flex size-5 items-center justify-center rounded-full border-2',
+                          elegido
+                            ? 'border-fondo bg-fondo text-marino'
+                            : lleno
+                              ? 'border-borde'
+                              : 'border-borde-campo',
+                        )}
+                      >
+                        {elegido && (
+                          <svg
+                            aria-hidden="true"
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        )}
+                      </span>
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex min-h-6 items-center gap-2">
+                        <span className="font-bold text-15 tabular-nums">
+                          {g ? g.codigo : `Elegir ${s.codigo}`}
+                        </span>
+                        {lleno && !elegido && (
+                          <>
+                            {' '}
+                            <span className="inline-flex h-6 items-center rounded-sm bg-superficie px-2 font-semibold text-13">
+                              Lleno
+                            </span>
+                          </>
+                        )}
+                        {g && (
+                          <>
+                            {' '}
+                            <span className="ml-auto">
+                              <CuposLibres
+                                libres={g.libres}
+                                cupo={g.cupo}
+                                sobreMarino={elegido}
+                              />
+                            </span>
+                          </>
+                        )}
                       </span>{' '}
-                      <CuposLibres libres={g.libres} cupo={g.cupo} />
-                    </>
-                  ) : (
-                    `Elegir ${s.codigo}`
-                  )}
-                </label>
-              )
-            })}
+                      {g && (
+                        <Bloques bloques={g.bloques} sobreMarino={elegido} />
+                      )}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
           </fieldset>
         ))}
       </fieldset>
@@ -374,17 +473,102 @@ function ElegirHorario({
   )
 }
 
-/** «21/22»; con 0 libres, el estilo de lleno. */
-function CuposLibres({ libres, cupo }: { libres: number; cupo: number }) {
+/** Un renglón por bloque: «L · Laboratorio» y, con un reloj, «Mié 13:50–17:10». */
+function Bloques({
+  bloques,
+  sobreMarino = false,
+}: {
+  bloques: Bloque[]
+  sobreMarino?: boolean
+}) {
+  return (
+    <span className="flex flex-col gap-1">
+      {bloques.map((b) => (
+        <span
+          key={`${b.tipo}${b.dia}${b.inicio}`}
+          className="flex flex-wrap items-center gap-x-2 gap-y-1"
+        >
+          <span
+            className={cn(
+              'inline-flex h-6 items-center gap-1 rounded-sm px-2 font-semibold text-13',
+              sobreMarino
+                ? 'bg-fondo/15 text-fondo'
+                : 'bg-accion-suave text-marino-2',
+            )}
+          >
+            <span aria-hidden="true">{b.tipo} ·</span>
+            {TIPO[b.tipo]}
+          </span>{' '}
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 text-14 tabular-nums',
+              sobreMarino ? 'text-sobre-marino-tenue' : 'text-texto-2',
+            )}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            {textoBloque(b)}
+          </span>{' '}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * «21/22» (libres/cupo) con una barra de lo ocupado; con 0 libres, el estilo de
+ * lleno. La barra es decorativa: el texto para lectores de pantalla ya da la cifra.
+ */
+function CuposLibres({
+  libres,
+  cupo,
+  sobreMarino = false,
+}: {
+  libres: number
+  cupo: number
+  sobreMarino?: boolean
+}) {
+  const ocupado = cupo ? ((cupo - libres) / cupo) * 100 : 100
   return (
     <span
       className={cn(
-        'inline-flex rounded-sm px-2 font-semibold text-14 tabular-nums',
-        libres ? 'text-marino' : 'bg-atenuado text-texto-2',
+        'inline-flex h-6 flex-none items-center gap-2 rounded-sm px-2 font-semibold text-14 tabular-nums',
+        sobreMarino
+          ? 'text-fondo'
+          : libres
+            ? 'text-marino'
+            : 'bg-atenuado text-texto-2',
       )}
     >
       <span aria-hidden="true">
         {libres}/{cupo}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'h-1.5 w-8 overflow-hidden rounded-full',
+          sobreMarino ? 'bg-fondo/25' : 'bg-borde',
+        )}
+      >
+        <span
+          className={cn(
+            'block h-full rounded-full motion-safe:transition-[width]',
+            sobreMarino ? 'bg-fondo' : libres ? 'bg-marino-2' : 'bg-texto-2',
+          )}
+          style={{ width: `${ocupado}%` }}
+        />
       </span>
       <span className="sr-only">
         {libres} {libres === 1 ? 'cupo libre' : 'cupos libres'} de {cupo}
