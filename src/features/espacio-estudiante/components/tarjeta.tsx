@@ -23,7 +23,7 @@ export function Tarjeta({
       )}
       {...resto}
     >
-      <div className="flex h-11 items-center justify-between gap-4 border-borde border-b px-4 lg:h-13 lg:px-8">
+      <div className="flex min-h-11 items-center justify-between gap-4 border-borde border-b px-4 py-2 lg:min-h-13 lg:px-8">
         <h2 id={id} className="font-semibold text-16 text-marino">
           {titulo}
         </h2>

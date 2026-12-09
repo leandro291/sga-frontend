@@ -22,13 +22,20 @@
     `marino` e icono `sobre-marino-tenue`. La barrita de «Accesos directos» pasa de `resalte` a `accion`.
   - La etiqueta «Ahora · termina a las HH:MM» sale igual en el celular (el lienzo dice solo «Ahora» y la hora en la línea
     de detalle); la clase terminada lleva la palabra «terminada» (WCAG 1.4.1: el estado no puede ser solo color).
-  - Espacios fuera de la escala 4·8·12·16·24·32 pasan al más cercano: 14 → 16 (o 12), 18 → 16, 22 → 24, 28 → 32,
-    30 → 32, 38 → 32 y 46 → 48 (= 12 × 4, igual que el relleno de la barra); 10 → 8. La letra de 13 px es el mínimo.
+  - Espacios fuera de la escala 4·8·12·16·24·32 pasan al más cercano: 10 → 8, 14 → 12 o 16, 18 → 16, 22 → 24, 28 → 32,
+    30 → 32, y 38, 46, 58 y 82 → 32 (también el relleno de la diapositiva). La letra de 13 px es el mínimo. Las cabeceras
+    de las tarjetas son `min-h` (52 px en escritorio, 44 en el celular) para que un título largo baje de renglón.
   - Los títulos usan `text-28` (escritorio y celular; el lienzo dibuja 26 px en el celular) y el anuncio, `text-44`
     en escritorio y `text-22` en el celular (tokens nuevos de la 2.1).
-  - «Ver programación horaria» solo aparece si la ventana tiene `ruta` (hoy no: 4.2). Los accesos son enlaces a
-    https://example.com/<servicio> con `target="_blank"`; el icono de salida lleva texto oculto.
-  - «Mi último trámite» es texto fijo (SYSTEM-DESIGN §1).
+  - Sin «Ver programación horaria» hasta que exista la pantalla (4.2); la feature no importa `barra-sga` para saberlo.
+    Los accesos son enlaces a https://example.com/<servicio> con `target="_blank"`, `rel="noopener noreferrer"` y el
+    icono de salida (en el celular también) con texto oculto «(se abre en otra pestaña)». La sección lleva
+    `aria-label="Accesos directos"`; en escritorio su título visible es «Enlaces estudiantiles» y «Accesos directos» es
+    el rótulo con la barrita; en el celular, un `h2` sin tarjeta.
+  - «Mi último trámite» es texto fijo (SYSTEM-DESIGN §1). Una sola lista sirve a escritorio (columna con hora) y celular
+    (en línea, sin hora); los pasos hechos llevan «Hecho:» oculto para el lector.
+  - «Mi matrícula»: «Plan» solo en escritorio, como el lienzo; «N matriculados» pasa a «N elegidos» si la matrícula está
+    en borrador. El enlace sale aunque no haya matrícula del periodo (queda la siguiente).
 -->
 
 <!-- ===== ESCRITORIO · Main.dc.html (main) ===== -->
