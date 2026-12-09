@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoDiaCorto } from '@/utils/fecha'
@@ -90,6 +91,13 @@ export function ClasesDeHoy({
           })}
         </ol>
       )}
+      {/* El foco va por dentro: la tarjeta recorta lo que sale de su borde. */}
+      <Link
+        to="/horario"
+        className="flex min-h-14 items-center border-borde border-t px-4 font-semibold text-15 text-accion hover:text-marino-2 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accion lg:min-h-13 lg:px-8"
+      >
+        Ver programación horaria
+      </Link>
     </Tarjeta>
   )
 }
