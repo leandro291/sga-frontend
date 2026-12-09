@@ -53,3 +53,22 @@ it('un día sin clases muestra «Sin clases este día»', () => {
   fireEvent.click(screen.getByRole('button', { name: /^Viernes 4/ }))
   expect(screen.getByText('Sin clases este día')).toBeInTheDocument()
 })
+
+it('sin lunes ni alElegir es una plantilla: sin fechas y sin botones', () => {
+  render(
+    <HorarioSemanal
+      sesiones={[
+        clase('ISEE501', 1, '08:00', '11:20'),
+        clase('ISEE502', 1, '09:40', '11:20'),
+      ]}
+    />,
+  )
+  expect(screen.queryByText(/\d (nov|dic)/)).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Curso ISEE501/ })).toBeNull()
+  expect(
+    screen.getAllByRole('article', { name: /Curso ISEE501/ }),
+  ).toHaveLength(2)
+  // Grilla y lista del celular, que abre en el primer día con clases.
+  expect(screen.getAllByText('Cruce')).toHaveLength(4)
+  expect(screen.getByRole('heading', { name: 'Lunes' })).toBeInTheDocument()
+})

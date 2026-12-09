@@ -70,6 +70,24 @@
 </div>
 </section>
 
+<!-- Escritorio: horario resultante (#m-sem) -->
+<section aria-labelledby="m-sem" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 22px;min-height:52px;box-sizing:border-box;padding:8px 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="m-sem" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Horario resultante</h2>
+<div aria-label="Leyenda" style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--c-texto-2, #535C77)"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:var(--c-marino, #131E43)"></span>(T) Teoría</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-accion-suave, #E9EEFF);border:1px solid var(--c-borde-campo, #858EA8)"></span>(P) Práctica</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-superficie, #FFFFFF);border:1.5px solid var(--c-accion, #2F5BE0)"></span>(L) Laboratorio</span></div></div>
+<div style="overflow-x:auto;padding:16px 22px 22px">
+<div style="min-width:820px;display:grid;grid-template-columns:{{gcols}};grid-template-rows:{{grows}};gap:6px">
+<sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><div style="grid-column:{{h.col}};grid-row:1;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--c-borde, #E0E4EE);font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{h.d}}</div></sc-for>
+<sc-for list="{{times}}" as="t" hint-placeholder-count="6"><div style="grid-column:1;grid-row:{{t.row}};display:flex;flex-direction:column;padding-top:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-weight:600;color:var(--c-texto, #12182E)">{{t.a}}</span><span>{{t.b}}</span></div></sc-for>
+<sc-for list="{{cells}}" as="e" hint-placeholder-count="30"><div aria-hidden="true" style="grid-column:{{e.col}};grid-row:{{e.row}};border:1px dashed var(--c-borde, #E0E4EE);border-radius:8px"></div></sc-for>
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="9"><div style="grid-column:{{b.col}};grid-row:{{b.row}};justify-self:start;width:{{b.w}};margin-left:{{b.ml}};box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:10px 14px;border-radius:8px;overflow:hidden;background:{{b.bg}};color:{{b.fg}};border:{{b.bd}}">
+<span style="display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:100%"><span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:{{b.sub}}">{{b.tipo}} {{b.id}}</span><sc-if value="{{b.cruce}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:10px;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E);font-size:12px;font-weight:700">Cruce</span></sc-if></span>
+<span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:{{b.lc}};overflow:hidden;font-size:15px;font-weight:600;line-height:1.3">{{b.n}}</span>
+<span style="font-size:13px;font-variant-numeric:tabular-nums;color:{{b.sub}}">{{b.h}}</span>
+</div></sc-for>
+</div>
+</div>
+</section>
+
 <!-- Celular: cabecera -->
 <section aria-label="Cabecera de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);gap:12px 16px">
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">N.º de matrícula</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">52-1068204</span></div>
@@ -94,6 +112,15 @@
 <sc-if value="{{c.hasSec}}" hint-placeholder-val="{{ true }}"><div style="margin-left:52px;display:flex;flex-direction:column;gap:8px"><div role="group" aria-label="Sección de {{c.n}}" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{c.secs}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.pr}}" disabled="{{s.dis}}" onClick="{{s.pick}}" style="min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:6px;font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;background:{{s.bg}};color:{{s.fg}};border:1px solid {{s.bd}}">{{s.k}}<span style="font-weight:500;color:{{s.cfg}}">{{s.cupo}}</span></button></sc-for></div><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.hor}}</span></div></sc-if>
 </div>
 </sc-for>
+</section>
+
+<!-- Celular: horario resultante (#mm-hor) -->
+<section aria-labelledby="mm-hor" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:44px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="mm-hor" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Horario resultante</h2></div>
+<sc-if value="{{sinHor}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--c-texto-2, #535C77)">Elige un curso para ver tu horario.</p></sc-if>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:84px minmax(0, 1fr);gap:0 8px;padding:12px 16px;border-top:{{d.bt}}"><span style="font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{d.d}}</span><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{d.items}}" as="s" hint-placeholder-count="2"><li style="display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:8px;padding-left:8px;border-left:3px solid {{s.bd}}"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.h}}</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{s.id}} · {{s.t}}</span></span><sc-if value="{{s.cr}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E)">Cruce</span></sc-if></li></sc-for>
+</ul></div></sc-for>
 </section>
 
 <!-- Script del lienzo (escritorio): cursos de ejemplo, chips y botones de sección -->

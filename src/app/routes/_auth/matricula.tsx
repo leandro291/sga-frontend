@@ -9,6 +9,7 @@ import {
 } from '@/features/matricula/api/use-matricula'
 import { CabeceraMatricula } from '@/features/matricula/components/cabecera-matricula'
 import { CursosHabilitados } from '@/features/matricula/components/cursos-habilitados'
+import { HorarioResultante } from '@/features/matricula/components/horario-resultante'
 import { ValidacionMatricula } from '@/features/matricula/components/validacion-matricula'
 
 function PaginaMatricula() {
@@ -45,6 +46,7 @@ function PaginaMatricula() {
         <CabeceraMatricula matricula={data} />
         <ValidacionMatricula matricula={data} paneles={paneles} />
         <CursosHabilitados matricula={data} guardar={guardar} />
+        <HorarioResultante matricula={data} />
       </div>
     </>
   )
