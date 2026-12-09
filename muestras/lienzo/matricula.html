@@ -25,7 +25,11 @@
   Spec 2026-12-08-matricula-completar-front.md (3.2) se aparta del lienzo en esto:
   - El botón y el diálogo dicen «Matricular» (director, 8 dic), no «Completar matrícula»; el diálogo avisa «Después no
     podrás cambiar tu matrícula.» y, ya matriculado, la pantalla queda de solo lectura: sin botón, y el panel dice «Ya te
-    matriculaste: tu matrícula no se puede cambiar.». Sin «Imprimir constancia» ni «Ver constancia» (3.3).
+    matriculaste: tu matrícula no se puede cambiar.».
+  - «Imprimir constancia» (3.3) va solo con la matrícula completada, en una fila propia sobre la cabecera (el lienzo no
+    lo dibuja; director, 9 dic): a la derecha en escritorio y de ancho completo en el celular, 44 px, con el estilo del
+    botón «Cancelar» del diálogo (#m-dlg: borde `borde-campo`, fondo `superficie`, texto `texto`, 15 px semibold). Abre
+    `VisorPDF` con el PDF del periodo (`GET /api/v1/matricula/{periodo}/constancia`). El aviso de éxito sigue sin botón.
   - Un curso sin marcar que haría pasar el total del máximo de créditos (22) no se puede marcar (director, 9 dic): su
     casilla va desactivada y, bajo el curso, el texto «Pasarías de 22 créditos» (13 px, semibold, `aviso`, enlazado con
     aria-describedby). En escritorio va en la columna «Curso» bajo los requisitos; en el celular, bajo la tarjeta, alineado
