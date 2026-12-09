@@ -174,7 +174,7 @@ export interface paths {
         };
         /**
          * Cursos Estudiante
-         * @description «Mis Cursos»: los cursos de cada periodo con matrícula completada.
+         * @description «Mis Cursos»: los cursos del periodo actual y de los pasados.
          */
         get: operations["cursos_estudiante_api_v1_estudiante_cursos_get"];
         put?: never;
@@ -361,7 +361,7 @@ export interface components {
         };
         /**
          * CursosEstudiante
-         * @description «Mis Cursos»: del periodo más nuevo al más viejo; vacío si nunca se matriculó.
+         * @description «Mis Cursos»: el periodo actual y los pasados, del más nuevo al más viejo.
          */
         CursosEstudiante: {
             /** Periodos */
@@ -504,7 +504,7 @@ export interface components {
         };
         /**
          * PeriodoCursado
-         * @description Un periodo con matrícula completada; `estado` lo calcula el back con `hoy()`.
+         * @description Un periodo ya empezado con matrícula completada; `estado` sale de `hoy()`.
          */
         PeriodoCursado: {
             /** Codigo */
@@ -523,7 +523,7 @@ export interface components {
              * Estado
              * @enum {string}
              */
-            estado: "en_curso" | "finalizado" | "por_iniciar";
+            estado: "en_curso" | "finalizado";
             /** Cursos */
             cursos: components["schemas"]["CursoCursado"][];
         };

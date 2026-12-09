@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useRef } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import type { components } from '@/lib/api/schema'
@@ -16,17 +16,14 @@ const ESTADOS = {
   en_curso: {
     tono: 'en-curso',
     texto: 'En curso',
+    opcion: 'Actual',
     resumen: 'periodo en curso',
   },
   finalizado: {
     tono: 'exito',
     texto: 'Finalizado',
+    opcion: 'Finalizado',
     resumen: 'periodo terminado',
-  },
-  por_iniciar: {
-    tono: 'pendiente',
-    texto: 'Por iniciar',
-    resumen: 'periodo por iniciar',
   },
 } as const
 
@@ -124,45 +121,53 @@ export function MisCursos({
   const n = elegido.cursos.length
   const cuantos = n === 1 ? '1 curso' : `${n} cursos`
   const estado = ESTADOS[elegido.estado]
+  const actual = periodos.find((p) => p.estado === 'en_curso')
+  const esActual = elegido.estado === 'en_curso'
+  const selector = useRef<HTMLSelectElement>(null)
 
   return (
     <section
       aria-label="Mis cursos del periodo"
       className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie"
     >
-      <div className="border-borde border-b bg-superficie px-4 py-2 lg:flex lg:flex-wrap lg:items-end lg:gap-x-7 lg:gap-y-4 lg:px-5.5 lg:py-4">
+      <div className="border-borde border-b bg-superficie px-4 py-3 lg:flex lg:flex-wrap lg:items-end lg:gap-x-7 lg:gap-y-4 lg:px-5.5 lg:py-4">
         <div className="flex flex-col gap-1.5">
-          <span
-            id={`${id}-periodo`}
-            className="text-13 text-texto-2 max-lg:hidden"
-          >
+          <label htmlFor={`${id}-periodo`} className="text-13 text-texto-2">
             Periodo
-          </span>
-          {/* biome-ignore lint/a11y/useSemanticElements: un fieldset no sirve de fila flex ni de grilla de botones. */}
-          <div
-            role="group"
-            aria-labelledby={`${id}-periodo`}
-            className="grid grid-cols-3 gap-2 lg:flex lg:flex-wrap lg:gap-0 lg:rounded-md lg:bg-atenuado lg:p-0.5"
-          >
-            {periodos.map((p) => (
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              ref={selector}
+              id={`${id}-periodo`}
+              value={elegido.codigo}
+              onChange={(e) => alElegir(e.target.value)}
+              className={`h-11 min-w-48 rounded-md border border-borde-campo bg-superficie px-3 font-semibold text-16 text-texto tabular-nums max-lg:flex-1 ${FOCO}`}
+            >
+              {periodos.map((p) => (
+                <option key={p.codigo} value={p.codigo}>
+                  {p.codigo} · {ESTADOS[p.estado].opcion}
+                </option>
+              ))}
+            </select>
+            <ChipEstado tono={esActual ? 'en-curso' : 'pendiente'}>
+              {esActual ? 'Actual' : 'Periodo pasado'}
+            </ChipEstado>
+            {!esActual && actual && (
               <button
-                key={p.codigo}
                 type="button"
-                aria-pressed={p.codigo === elegido.codigo}
-                onClick={() => alElegir(p.codigo)}
-                className={`group flex h-14 flex-col items-center justify-center gap-1 rounded-md border border-borde-campo bg-superficie text-texto aria-pressed:border-marino aria-pressed:bg-marino aria-pressed:text-fondo lg:h-11 lg:border-0 lg:bg-transparent lg:px-4.5 lg:text-texto-2 lg:aria-pressed:bg-superficie lg:aria-pressed:text-marino ${FOCO}`}
+                onClick={() => {
+                  alElegir(actual.codigo)
+                  // El botón desaparece: el foco pasa al desplegable.
+                  selector.current?.focus()
+                }}
+                className={`h-11 rounded-md border border-borde-campo bg-superficie px-4 font-semibold text-15 text-accion hover:bg-accion-suave max-lg:w-full ${FOCO}`}
               >
-                <span className="font-bold text-15 tabular-nums lg:font-semibold">
-                  {p.codigo}
-                </span>{' '}
-                <span className="text-14 text-texto-2 group-aria-pressed:text-sobre-marino-tenue lg:hidden">
-                  {ESTADOS[p.estado].texto}
-                </span>
+                Volver al periodo actual
               </button>
-            ))}
+            )}
           </div>
         </div>
-        <p className="self-center text-15 text-texto-2 max-lg:hidden">
+        <p className="flex h-11 items-center text-15 text-texto-2 max-lg:hidden">
           {cuantos} · {estado.resumen}
         </p>
       </div>

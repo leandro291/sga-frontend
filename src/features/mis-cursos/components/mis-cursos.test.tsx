@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
-import { EN_CURSO, PERIODOS } from '../testing/cursos'
+import { EN_CURSO, FINALIZADO, PERIODOS } from '../testing/cursos'
 import { MisCursos } from './mis-cursos'
 
 // Escritorio (tabla) y celular (tarjetas) están los dos en el DOM; los separa el CSS.
@@ -13,10 +13,9 @@ function Pantalla({ periodos = PERIODOS }) {
   )
 }
 
-const boton = (codigo: string) =>
-  within(screen.getByRole('group', { name: 'Periodo' })).getByRole('button', {
-    name: new RegExp(codigo),
-  })
+const selector = () => screen.getByRole('combobox', { name: 'Periodo' })
+const volver = () =>
+  screen.queryByRole('button', { name: 'Volver al periodo actual' })
 const fila = (curso: string) =>
   screen.getByRole('row', { name: new RegExp(curso) })
 const tarjeta = (curso: string) => screen.getByRole('article', { name: curso })
@@ -60,37 +59,42 @@ it('el enlace al aula virtual solo sale donde lo hay y abre otra pestaña', () =
   }
 })
 
-it('elegir otro periodo cambia los cursos y el estado', () => {
+it('abre en el periodo actual, marcado en el desplegable', () => {
   render(<Pantalla />)
-  expect(boton('2026B')).toHaveAttribute('aria-pressed', 'true')
-  expect(boton('2026A')).toHaveAttribute('aria-pressed', 'false')
+  expect(selector()).toHaveValue('2026B')
+  expect(screen.getAllByRole('option').map((o) => o.textContent)).toStrictEqual(
+    ['2026B · Actual', '2026A · Finalizado'],
+  )
+  expect(screen.getByText('Actual')).toBeInTheDocument()
+  expect(volver()).not.toBeInTheDocument()
+})
 
-  fireEvent.click(boton('2026A'))
-  expect(boton('2026A')).toHaveAttribute('aria-pressed', 'true')
-  expect(boton('2026B')).toHaveAttribute('aria-pressed', 'false')
+it('un periodo pasado se marca como tal y permite volver al actual', () => {
+  render(<Pantalla />)
+  fireEvent.change(selector(), { target: { value: '2026A' } })
+  expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
+  expect(screen.queryByText('Actual')).not.toBeInTheDocument()
   expect(screen.getByText('1 curso · periodo terminado')).toBeInTheDocument()
   expect(fila('ISEE402')).toHaveTextContent('Finalizado')
   expect(fila('ISEE402')).toHaveTextContent('(P) Sáb 09:40 a 11:20 · Aula 108')
   expect(screen.queryByText('Programación Web II')).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: /Volver al periodo/ }))
+  expect(selector()).toHaveValue('2026B')
+  expect(selector()).toHaveFocus()
+  expect(volver()).not.toBeInTheDocument()
+  expect(fila('ISEE503')).toHaveTextContent('En curso')
 })
 
-it('un periodo que no ha empezado dice «Por iniciar»', () => {
+it('sin periodo en curso no ofrece volver a él; el rango cruza de año', () => {
   render(
     <Pantalla
-      periodos={[
-        {
-          ...EN_CURSO,
-          codigo: '2027A',
-          inicio: '2026-12-28',
-          fin: '2027-04-10',
-          estado: 'por_iniciar',
-        },
-      ]}
+      periodos={[{ ...FINALIZADO, inicio: '2025-12-29', fin: '2026-04-10' }]}
     />,
   )
-  expect(fila('ISEE503')).toHaveTextContent('Por iniciar')
-  expect(screen.getByText('2 cursos · periodo por iniciar')).toBeInTheDocument()
+  expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
+  expect(volver()).not.toBeInTheDocument()
   expect(
-    screen.getByText('2 cursos · 28 dic 2026 – 10 abr 2027'),
+    screen.getByText('1 curso · 29 dic 2025 – 10 abr 2026'),
   ).toBeInTheDocument()
 })

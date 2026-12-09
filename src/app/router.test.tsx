@@ -277,15 +277,10 @@ it('cursos sin sesión redirige a ingresar', async () => {
 })
 
 it('cursos: abre el periodo en curso dentro de la barra, con su pestaña activa', async () => {
-  const siguiente = {
-    ...EN_CURSO,
-    codigo: '2027A',
-    estado: 'por_iniciar' as const,
-  }
   server.use(
     yo,
     http.get(URL_CURSOS, () =>
-      HttpResponse.json({ periodos: [siguiente, EN_CURSO, FINALIZADO] }),
+      HttpResponse.json({ periodos: [EN_CURSO, FINALIZADO] }),
     ),
   )
   pintar('/cursos')
@@ -297,10 +292,27 @@ it('cursos: abre el periodo en curso dentro de la barra, con su pestaña activa'
     within(pestanas).getByRole('link', { name: 'Mis Cursos' }),
   ).toHaveAttribute('aria-current', 'page')
 
-  fireEvent.click(screen.getByRole('button', { name: /2026A/ }))
+  fireEvent.change(screen.getByRole('combobox', { name: 'Periodo' }), {
+    target: { value: '2026A' },
+  })
   expect(
     screen.getByRole('heading', { name: 'Mis Cursos · 2026A' }),
   ).toBeInTheDocument()
+})
+
+it('cursos: sin periodo en curso abre el más reciente', async () => {
+  const anterior = { ...FINALIZADO, codigo: '2025B' }
+  server.use(
+    yo,
+    http.get(URL_CURSOS, () =>
+      HttpResponse.json({ periodos: [FINALIZADO, anterior] }),
+    ),
+  )
+  pintar('/cursos')
+  expect(
+    await screen.findByRole('heading', { name: 'Mis Cursos · 2026A' }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Periodo' })).toHaveValue('2026A')
 })
 
 it('cursos: si falla avisa y, al reintentar sin matrículas, dice que no hay cursos', async () => {

@@ -8,11 +8,13 @@
   - Sin enlaces a Notas, Asistencia ni «Sílabo y material» (ni en la fila, ni en la tarjeta, ni el botón de la banda):
     los agrega cada tarjeta (4.3, 8.1, 8.2).
   - Sin nota final: un periodo pasado dice solo «Finalizado» (en escritorio y celular).
-  - Salen todos los periodos con matrícula completada (el lienzo dibuja 2); en el celular van en 3 columnas.
-  - Un periodo que aún no empieza dice «Por iniciar» (chip `pendiente`) y su resumen «periodo por iniciar».
+  - Salen el periodo actual y todos los pasados con matrícula completada (el lienzo dibuja 2); uno que aún no
+    empieza no sale.
   - El horario sale completo, sin «+N más», y también en los periodos pasados del celular; sin horario, «—».
-  - El grupo del selector se llama «Periodo» (el lienzo dice «Calendario») y sus botones miden 44 px en escritorio
-    (el lienzo, 34).
+  - El periodo no se elige con botones (pedido del director, 9 dic, tras probar): un `<select>` nativo de 44 px con
+    etiqueta «Periodo» (el lienzo dice «Calendario»), igual en escritorio y celular, con opciones «2026B · Actual» y
+    «2026A · Finalizado». A su lado, chip «Actual» o «Periodo pasado»; en un pasado, además, «Volver al periodo actual».
+    Los dos bloques de botones de abajo quedan solo como registro del lienzo.
   - La columna se llama «Horario» y la cabecera de la tabla usa el estilo de `components/tabla.tsx`, no el azul suave.
   - «Sin enlace» sale en las tarjetas de cualquier periodo, igual que en escritorio.
 -->
