@@ -289,14 +289,14 @@ it('un 422 al guardar muestra el aviso con el detail', async () => {
   expect(aviso).toHaveTextContent('Esa sección no está disponible para ti.')
 })
 
-it('un grupo lleno dice «Lleno» y la barra de cupos marca lo ocupado', () => {
+it('un grupo lleno dice «Lleno» y la barra de cupos marca lo libre', () => {
   const tabla = montar()
   const s02 = within(
     abrir(tabla, 'ISEE601').getByRole('group', { name: /^02S/ }),
   )
   const g90 = s02.getByRole('radio', { name: /90G/ }).closest('label')
   expect(g90).toHaveTextContent('Lleno')
-  // 0/22 libres: la barra va llena.
+  // 0/22 libres: la barra va vacía.
   const barra = cupos(tabla, 'ISEE6E1').getByText('0/22').nextElementSibling
-  expect(barra?.firstElementChild).toHaveStyle({ width: '100%' })
+  expect(barra?.firstElementChild).toHaveStyle({ width: '0%' })
 })

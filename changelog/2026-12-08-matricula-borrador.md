@@ -10,7 +10,9 @@
   cada sección trae `libres` y sus `grupos`.
 - Feature `matricula`: `useMatricula` (con el código HTTP en `error.cause`) y `useGuardarBorrador` (la respuesta del
   `PUT` reemplaza la caché).
-- `CabeceraMatricula`: 8 datos en escritorio y 4 en el celular; plazo y ciclo formateados sin `date-fns`.
+- `CabeceraMatricula`: 6 datos en una fila en escritorio y 3 en el celular (N.º y tipo arriba y el plan debajo); plazo
+  y ciclo formateados sin `date-fns`. Sin «Estado documento» ni «Sede»: el estado ya va en el chip de la barra de
+  título y `sede` sigue en la API para la constancia.
 - `CursosHabilitados`: tabla en escritorio y tarjetas en el celular con los cursos que el estudiante puede matricular.
   Columna «Cupos libres» con «libres/cupo» (de la sección elegida o, sin marcar, la suma de sus secciones; lleno con
   fondo atenuado). Submenú nativo por curso (`details`, un `fieldset` por sección y un radio por grupo de laboratorio
@@ -21,12 +23,10 @@
 - Rediseño del submenú de sección y grupo: botón con calendario, «01S · 90G», el horario del par y «Cambiar»; una
   tarjeta por sección con su teoría arriba y sus grupos debajo como opciones enteras («L · Laboratorio» o
   «P · Práctica», día, hora y cupos), el elegido en marino con ✓ y el lleno atenuado con «Lleno». «libres/cupo» lleva
-  una barra de lo ocupado. Los radios siguen nativos (ocultos a la vista) y el horario pasa de la línea de debajo al
-  botón. `textoHorario` da paso a `textoBloque`.
+  una barra de lo libre (vacía con 0 libres). Los radios siguen nativos (ocultos a la vista) y el horario pasa de la
+  línea de debajo al botón. `textoHorario` da paso a `textoBloque`.
 - Ruta `/matricula` con banda, barra de título y chip «Borrador» o «Completada»; `404` → «No hay matrícula abierta.».
   El menú la enlaza.
-- La cabecera pierde «Estado documento» y «Sede» (el estado ya va en el chip de la barra de título; `sede` sigue en
-  la API para la constancia): 6 datos en una fila en escritorio y, en el celular, N.º y tipo arriba y el plan debajo.
 - Fragmento del lienzo en `muestras/lienzo/matricula.html`; su cabecera dice que «Cupos libres» y el submenú se
   apartan del lienzo.
 

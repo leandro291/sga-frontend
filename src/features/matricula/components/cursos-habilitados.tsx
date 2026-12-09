@@ -528,8 +528,8 @@ function Bloques({
 }
 
 /**
- * «21/22» (libres/cupo) con una barra de lo ocupado; con 0 libres, el estilo de
- * lleno. La barra es decorativa: el texto para lectores de pantalla ya da la cifra.
+ * «21/22» (libres/cupo) con una barra de lo libre; con 0 libres, la barra vacía y el
+ * estilo de lleno. La barra es decorativa: el texto para lectores de pantalla ya da la cifra.
  */
 function CuposLibres({
   libres,
@@ -540,7 +540,7 @@ function CuposLibres({
   cupo: number
   sobreMarino?: boolean
 }) {
-  const ocupado = cupo ? ((cupo - libres) / cupo) * 100 : 100
+  const libre = cupo ? (libres / cupo) * 100 : 0
   return (
     <span
       className={cn(
@@ -565,9 +565,9 @@ function CuposLibres({
         <span
           className={cn(
             'block h-full rounded-full motion-safe:transition-[width]',
-            sobreMarino ? 'bg-fondo' : libres ? 'bg-marino-2' : 'bg-texto-2',
+            sobreMarino ? 'bg-fondo' : 'bg-marino-2',
           )}
-          style={{ width: `${ocupado}%` }}
+          style={{ width: `${libre}%` }}
         />
       </span>
       <span className="sr-only">
