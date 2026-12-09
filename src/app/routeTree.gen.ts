@@ -14,6 +14,7 @@ import { Route as IngresarRouteImport } from './routes/ingresar'
 import { Route as SaludRouteImport } from './routes/salud'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthMatriculaRouteImport } from './routes/_auth/matricula'
+import { Route as VerificarCodigoRouteImport } from './routes/verificar.$codigo'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -39,17 +40,24 @@ const AuthMatriculaRoute = AuthMatriculaRouteImport.update({
   path: '/matricula',
   getParentRoute: () => AuthRoute,
 } as any)
+const VerificarCodigoRoute = VerificarCodigoRouteImport.update({
+  id: '/verificar/$codigo',
+  path: '/verificar/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/matricula': typeof AuthMatriculaRoute
+  '/verificar/$codigo': typeof VerificarCodigoRoute
 }
 export interface FileRoutesByTo {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/matricula': typeof AuthMatriculaRoute
+  '/verificar/$codigo': typeof VerificarCodigoRoute
   '/': typeof AuthIndexRoute
 }
 export interface FileRoutesById {
@@ -58,19 +66,21 @@ export interface FileRoutesById {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/_auth/matricula': typeof AuthMatriculaRoute
+  '/verificar/$codigo': typeof VerificarCodigoRoute
   '/_auth/': typeof AuthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ingresar' | '/salud' | '/matricula'
+  fullPaths: '/' | '/ingresar' | '/salud' | '/matricula' | '/verificar/$codigo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/ingresar' | '/salud' | '/matricula' | '/'
+  to: '/ingresar' | '/salud' | '/matricula' | '/verificar/$codigo' | '/'
   id:
     | '__root__'
     | '/_auth'
     | '/ingresar'
     | '/salud'
     | '/_auth/matricula'
+    | '/verificar/$codigo'
     | '/_auth/'
   fileRoutesById: FileRoutesById
 }
@@ -78,6 +88,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   IngresarRoute: typeof IngresarRoute
   SaludRoute: typeof SaludRoute
+  VerificarCodigoRoute: typeof VerificarCodigoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -117,6 +128,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthMatriculaRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/verificar/$codigo': {
+      id: '/verificar/$codigo'
+      path: '/verificar/$codigo'
+      fullPath: '/verificar/$codigo'
+      preLoaderRoute: typeof VerificarCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -136,6 +154,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   IngresarRoute: IngresarRoute,
   SaludRoute: SaludRoute,
+  VerificarCodigoRoute: VerificarCodigoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

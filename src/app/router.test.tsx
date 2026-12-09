@@ -46,6 +46,28 @@ it('con sesión ingresar redirige al inicio', async () => {
   expect(await destino('/ingresar', true)).toBe('/')
 })
 
+it.each([false, true])(
+  'verificar es pública (con sesión: %s): no redirige y no pinta la barra',
+  async (isSignedIn) => {
+    server.use(
+      http.get('http://localhost:8000/api/v1/verificar/abc', () =>
+        HttpResponse.json({ detail: 'No existe.' }, { status: 404 }),
+      ),
+    )
+    const router = crear('/verificar/abc', isSignedIn)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Documento no válido' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/verificar/abc')
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+  },
+)
+
 const yo = http.get('http://localhost:8000/api/v1/yo', () =>
   HttpResponse.json({
     persona_id: 1,
