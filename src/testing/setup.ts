@@ -20,6 +20,14 @@ HTMLDialogElement.prototype.close = function () {
   this.removeAttribute('open')
   this.dispatchEvent(new Event('close'))
 }
+// jsdom no trae matchMedia: por defecto nada pide menos movimiento.
+window.matchMedia = (query) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }) as unknown as MediaQueryList
 afterEach(() => {
   cleanup()
   server.resetHandlers()
