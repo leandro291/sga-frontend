@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga y matricula)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula y espacio-estudiante)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # (*)
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin Date ni zona horaria
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -65,6 +65,7 @@ Nombres de features en español y archivos en kebab-case.
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
+| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`) | `matricula` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
 | `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
@@ -72,7 +73,7 @@ Nombres de features en español y archivos en kebab-case.
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
 
-Existen `salud`, `auth`, `barra-sga` y `matricula`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula` y `espacio-estudiante`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -149,10 +150,16 @@ para la revisión.
 - `_auth` arma la página: `PuertaAcceso` → `BarraSGA` (`<header>`; `persona` de `useYo` y `alCerrarSesion` con
   `useClerk().signOut`) + `<main id="contenido">`. Se juntan en la ruta porque una feature no importa de otra.
   `__root` no pinta `<main>`: `/ingresar`, `/salud` y los avisos de `PuertaAcceso` llevan el suyo.
-- `/` pinta solo el título «Espacio de trabajo»; nombre, rol y «Cerrar sesión» están en la barra. El contenido
-  llega con la 2.1 y la 5.1.
+- `/` según el rol (`routes/_auth/index.tsx`, con `useYo` y `rolDe`): el estudiante ve `EspacioEstudiante`; los demás, solo el
+  título «Espacio de trabajo» (la del docente llega con la 5.1) y no piden el endpoint del estudiante (daría `403`).
+  Nombre, rol y «Cerrar sesión» están en la barra.
 
 ## Pendiente
+
+- Portada del estudiante (2.1): falta verla en un navegador real con Clerk (1440 y 390 px, carrusel con teclado, Tab);
+  se revisó el diseño con datos de ejemplo en 1440, 1024 y 390 px. En el celular el orden visual (clases primero) no es
+  el del Tab (anuncios primero). Sin «Ver programación horaria» hasta la 4.2, ni barra lateral de recientes, ni deuda
+  con monto (3.5). Anuncios, accesos y trámite son texto fijo y el plazo de «Matrícula 2027A» puede no coincidir con el real.
 
 - Qué va en Zustand (por ejemplo, preferencias de interfaz).
 - Error boundaries y esqueletos.
