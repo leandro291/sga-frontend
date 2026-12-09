@@ -46,6 +46,7 @@ const V = {
     icono: 'M9 3h6v4H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4',
     ayuda:
       'Elige cursos y secciones. La validación indica qué falta para completar la matrícula.',
+    ruta: '/matricula',
   },
   deudas: {
     id: 'deudas',

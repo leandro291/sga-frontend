@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IngresarRouteImport } from './routes/ingresar'
 import { Route as SaludRouteImport } from './routes/salud'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
+import { Route as AuthMatriculaRouteImport } from './routes/_auth/matricula'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -33,15 +34,22 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthMatriculaRoute = AuthMatriculaRouteImport.update({
+  id: '/matricula',
+  path: '/matricula',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
+  '/matricula': typeof AuthMatriculaRoute
 }
 export interface FileRoutesByTo {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
+  '/matricula': typeof AuthMatriculaRoute
   '/': typeof AuthIndexRoute
 }
 export interface FileRoutesById {
@@ -49,14 +57,21 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
+  '/_auth/matricula': typeof AuthMatriculaRoute
   '/_auth/': typeof AuthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ingresar' | '/salud'
+  fullPaths: '/' | '/ingresar' | '/salud' | '/matricula'
   fileRoutesByTo: FileRoutesByTo
-  to: '/ingresar' | '/salud' | '/'
-  id: '__root__' | '/_auth' | '/ingresar' | '/salud' | '/_auth/'
+  to: '/ingresar' | '/salud' | '/matricula' | '/'
+  id:
+    | '__root__'
+    | '/_auth'
+    | '/ingresar'
+    | '/salud'
+    | '/_auth/matricula'
+    | '/_auth/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,14 +110,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/matricula': {
+      id: '/_auth/matricula'
+      path: '/matricula'
+      fullPath: '/matricula'
+      preLoaderRoute: typeof AuthMatriculaRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
+  AuthMatriculaRoute: typeof AuthMatriculaRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthMatriculaRoute: AuthMatriculaRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 
