@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils'
 import type { resumen } from '../utils/resumen'
 
 const ETIQUETA = 'text-14 text-texto-2 lg:text-13'
@@ -26,10 +25,8 @@ export function Resumen({
         <div className="flex flex-col gap-1 lg:gap-0.5 lg:px-7 lg:py-4.5">
           <dt className={ETIQUETA}>Total pendiente</dt>
           <dd
-            className={cn(
-              'font-bold text-26 leading-tight tabular-nums',
-              hayDeuda ? 'text-peligro' : 'text-exito',
-            )}
+            // Sin `cn`: tailwind-merge toma `text-26` por un color y lo borra al ver `text-peligro`.
+            className={`font-bold text-26 leading-tight tabular-nums ${hayDeuda ? 'text-peligro' : 'text-exito'}`}
           >
             {total}
           </dd>

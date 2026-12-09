@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { cn } from '@/lib/utils'
 import { useReleerMatricula } from '../api/use-matricula'
 
 /**
@@ -30,6 +29,7 @@ export function useVerificarPago() {
 
 type Pago = ReturnType<typeof useVerificarPago>
 
+// Sin `cn`: tailwind-merge toma `text-15` por un color y lo borra junto a `text-accion`.
 const ENLACE =
   'flex items-center font-semibold text-15 text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
 
@@ -44,14 +44,14 @@ export function VerificarPago({
   const alto = movil ? 'min-h-11' : 'min-h-8'
   return (
     <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-      <Link to="/deudas" className={cn(ENLACE, alto)}>
+      <Link to="/deudas" className={`${ENLACE} ${alto}`}>
         Ver deudas y pagos
       </Link>
       <button
         type="button"
         aria-busy={pago.ocupado}
         onClick={pago.verificar}
-        className={cn(ENLACE, alto, 'rounded-sm bg-transparent p-0')}
+        className={`${ENLACE} ${alto} rounded-sm bg-transparent p-0`}
       >
         Verificar pago
       </button>
