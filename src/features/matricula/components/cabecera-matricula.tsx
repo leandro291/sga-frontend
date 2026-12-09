@@ -14,7 +14,7 @@ const DEUDA = {
   no: { clase: 'text-exito', icono: 'M5 12.5l4.5 4.5L19 7.5', texto: 'Sí' },
 }
 
-/** Datos de la matrícula: los 8 en escritorio; N.º, tipo, plan y sede en el celular. */
+/** Datos de la matrícula: los 6 en escritorio, en una fila; N.º, tipo y plan en el celular. */
 export function CabeceraMatricula({ matricula }: { matricula: Matricula }) {
   const numero = matricula.numero ?? '—'
   const deuda = DEUDA[matricula.deuda_pendiente ? 'si' : 'no']
@@ -24,10 +24,7 @@ export function CabeceraMatricula({ matricula }: { matricula: Matricula }) {
         aria-label="Cabecera de la matrícula"
         className="rounded-lg border border-borde bg-superficie px-7 py-5.5 max-lg:hidden"
       >
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(--spacing(42.5),1fr))] gap-x-8 gap-y-4.5">
-          <Dato etiqueta="Estado documento">
-            {matricula.estado === 'completado' ? 'Completado' : 'Borrador'}
-          </Dato>
+        <dl className="flex flex-wrap justify-between gap-x-8 gap-y-4.5">
           <Dato etiqueta="N.º de matrícula" numerico>
             {numero}
           </Dato>
@@ -37,7 +34,6 @@ export function CabeceraMatricula({ matricula }: { matricula: Matricula }) {
             {textoPlazo(matricula.plazo_inicio, matricula.plazo_fin)}
           </Dato>
           <Dato etiqueta="Plan académico">{matricula.plan}</Dato>
-          <Dato etiqueta="Sede">{matricula.sede}</Dato>
           <div className="flex flex-col gap-0.5">
             <dt className="text-13 text-texto-2">Deudas pagadas</dt>
             <dd
@@ -68,18 +64,15 @@ export function CabeceraMatricula({ matricula }: { matricula: Matricula }) {
         aria-label="Cabecera de la matrícula"
         className="rounded-lg border border-borde bg-superficie p-4 lg:hidden"
       >
-        <dl className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-x-4 gap-y-3">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
           <Dato etiqueta="N.º de matrícula" numerico movil>
             {numero}
           </Dato>
           <Dato etiqueta="Tipo" movil>
             Regular
           </Dato>
-          <Dato etiqueta="Plan académico" movil>
+          <Dato etiqueta="Plan académico" movil ancho>
             {matricula.plan}
-          </Dato>
-          <Dato etiqueta="Sede" movil>
-            {matricula.sede}
           </Dato>
         </dl>
       </section>
@@ -91,15 +84,23 @@ function Dato({
   etiqueta,
   numerico,
   movil,
+  ancho,
   children,
 }: {
   etiqueta: string
   numerico?: boolean
   movil?: boolean
+  ancho?: boolean
   children: string
 }) {
   return (
-    <div className={cn('flex flex-col', movil ? 'gap-1' : 'gap-0.5')}>
+    <div
+      className={cn(
+        'flex flex-col',
+        movil ? 'gap-1' : 'gap-0.5',
+        ancho && 'col-span-full',
+      )}
+    >
       <dt className={cn('text-texto-2', movil ? 'text-14' : 'text-13')}>
         {etiqueta}
       </dt>

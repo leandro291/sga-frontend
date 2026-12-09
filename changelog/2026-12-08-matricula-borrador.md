@@ -25,6 +25,8 @@
   botón. `textoHorario` da paso a `textoBloque`.
 - Ruta `/matricula` con banda, barra de título y chip «Borrador» o «Completada»; `404` → «No hay matrícula abierta.».
   El menú la enlaza.
+- La cabecera pierde «Estado documento» y «Sede» (el estado ya va en el chip de la barra de título; `sede` sigue en
+  la API para la constancia): 6 datos en una fila en escritorio y, en el celular, N.º y tipo arriba y el plan debajo.
 - Fragmento del lienzo en `muestras/lienzo/matricula.html`; su cabecera dice que «Cupos libres» y el submenú se
   apartan del lienzo.
 
