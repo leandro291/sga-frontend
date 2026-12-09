@@ -1,7 +1,7 @@
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import { fechaCorta } from '@/utils/fecha'
+import { soles } from '@/utils/moneda'
 import type { Pendiente } from '../utils/ejemplo'
-import { soles } from '../utils/resumen'
 
 const VACIO = 'No tienes deudas pendientes.'
 

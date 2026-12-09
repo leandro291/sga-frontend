@@ -1,5 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
+import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
 
 export type Persona = components['schemas']['Yo']
 export type Rol = 'estudiante' | 'docente'
@@ -163,7 +164,7 @@ export const ALERTAS: Record<Rol, Alerta[]> = {
     },
     {
       titulo: 'Pago pendiente',
-      texto: 'Derecho de matrícula 2027A · S/ 120.00',
+      texto: `Derecho de matrícula 2027A · ${soles(DERECHO_MATRICULA)}`,
       fecha: '01 dic',
       ventana: V.deudas,
     },

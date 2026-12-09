@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y fecha corta «26 mar 2027»), sin zona horaria (el día de la semana sale de `Date.UTC`)
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y fecha corta «26 mar 2027»), sin zona horaria (el día de la semana sale de `Date.UTC`); moneda.ts: `soles()` («S/ 120.00») y `DERECHO_MATRICULA`
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -182,6 +182,6 @@ para la revisión.
   del back, «Pendiente»).
 - Deudas y pagos (3.5): falta verla en un navegador real con Clerk (1440 y 390 px). Para ver el caso con deuda hay que
   poner `deuda_pendiente = true` a Alejandra en la base (el `UPDATE` está en el SETUP del backend, § seed; `false` para
-  volver). Los montos, conceptos y fechas son de ejemplo, y «S/ 120.00» está escrito en tres sitios (`validacion.ts`,
-  `cabecera-matricula.tsx` y `ejemplo.ts`) porque las features no se importan; se junta en la fase 10. La alerta «Pago
-  pendiente» de la barra es texto fijo y sale aunque no deba. «Ver código de pago» llega con la 3.6.
+  volver). Los montos, conceptos y fechas son de ejemplo; el derecho de matrícula sale de `DERECHO_MATRICULA`
+  (`utils/moneda.ts`, compartido porque las features no se importan) hasta que la fase 10 lo traiga de la base. La alerta
+  «Pago pendiente» de la barra es texto fijo y sale aunque no deba. «Ver código de pago» llega con la 3.6.

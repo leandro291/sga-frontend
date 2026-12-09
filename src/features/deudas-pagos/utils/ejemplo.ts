@@ -1,6 +1,8 @@
 // Datos de ejemplo fijos de la ventana «Deudas y pagos» (SYSTEM-DESIGN §1: el back solo guarda
 // si hay deuda, sin monto; la fase 10 los lleva a la base). Fechas «AAAA-MM-DD»; montos en soles.
 
+import { DERECHO_MATRICULA } from '@/utils/moneda'
+
 export type Pendiente = {
   concepto: string
   periodo: string
@@ -23,7 +25,7 @@ export const PENDIENTE: Pendiente = {
   periodo: '2027A',
   emision: '2026-12-02',
   vence: '2027-03-26',
-  monto: 120,
+  monto: DERECHO_MATRICULA,
 }
 
 /** Quien no debe el derecho de 2027A, lo pagó: este pago se suma arriba de los demás. */
@@ -32,7 +34,7 @@ export const PAGO_MATRICULA: Pago = {
   concepto: 'Derecho de matrícula',
   periodo: '2027A',
   recibo: 'R-0045-131207',
-  monto: 120,
+  monto: DERECHO_MATRICULA,
 }
 
 /** Del más reciente al más antiguo. */

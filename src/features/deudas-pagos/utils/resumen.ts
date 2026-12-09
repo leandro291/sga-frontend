@@ -1,8 +1,6 @@
 import { fechaCorta } from '@/utils/fecha'
+import { soles } from '@/utils/moneda'
 import { PAGO_MATRICULA, PAGOS, PENDIENTE } from './ejemplo'
-
-/** «S/ 120.00». */
-export const soles = (monto: number) => `S/ ${monto.toFixed(2)}`
 
 const suma = (montos: number[]) => montos.reduce((a, m) => a + m, 0)
 

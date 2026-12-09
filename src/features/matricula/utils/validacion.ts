@@ -1,5 +1,6 @@
 import { DIAS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
+import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
 
 type Matricula = components['schemas']['Matricula']
 
@@ -76,7 +77,9 @@ export function lineas(m: Matricula): Linea[] {
     },
     {
       titulo: 'Deudas',
-      valor: m.deuda_pendiente ? 'S/ 120.00 pendiente' : 'Pagado',
+      valor: m.deuda_pendiente
+        ? `${soles(DERECHO_MATRICULA)} pendiente`
+        : 'Pagado',
       breve: 'deudas pagadas',
       falta: m.deuda_pendiente ? 'pagar el derecho de matrícula' : null,
       deuda: true,

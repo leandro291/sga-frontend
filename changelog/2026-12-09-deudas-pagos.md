@@ -13,7 +13,8 @@
   matrícula · 2027A · S/ 120.00 · vence 26 mar 2027» (`S/ 265.00` pagados en 2026); sin deuda: «No tienes deudas pendientes.»,
   `S/ 0.00` en verde, `—` y el pago del 03 dic 2026 arriba (`S/ 385.00`). Sin «Ver código de pago» (3.6).
 - `schema.d.ts` regenerado con el back de la rama (`DeudaEstudiante` y la ruta nueva). `fechaCorta` en `utils/fecha.ts`
-  («26 mar 2027»). Token `--text-26` (cifras del resumen) en `index.css` y `DESIGN-SYSTEM.md`.
+  («26 mar 2027»). `utils/moneda.ts` nuevo: `soles()` y `DERECHO_MATRICULA`, que usan `deudas-pagos`, `matricula` y la
+  alerta «Pago pendiente» de la barra. Token `--text-26` (cifras del resumen) en `index.css` y `DESIGN-SYSTEM.md`.
 - La ventana «Deudas y pagos» del menú y de la alerta «Pago pendiente» ahora son enlaces a `/deudas` (`catalogo.ts`).
 - Matrícula, panel «Validación»: con la deuda pendiente, bajo «Deudas» van «Ver deudas y pagos» (enlace a `/deudas`) y
   «Verificar pago» (44 px en el celular). «Verificar pago» no paga ni escribe: vuelve a leer la matrícula
@@ -30,5 +31,5 @@ para ver el caso con deuda, el `UPDATE` reversible está en el SETUP del backend
 
 ## Riesgo
 Bajo. Depende de `GET /api/v1/estudiante/deuda` del back de la misma rama: sin esa ruta, `/deudas` muestra «No se pudieron
-cargar tus deudas y pagos.». Montos y fechas son de ejemplo; «S/ 120.00» está en tres sitios del front hasta la fase 10. La
-alerta «Pago pendiente» sigue siendo texto fijo.
+cargar tus deudas y pagos.». Montos y fechas son de ejemplo; el derecho de matrícula es una sola constante del front
+(`DERECHO_MATRICULA`) hasta la fase 10. La alerta «Pago pendiente» sigue siendo texto fijo.

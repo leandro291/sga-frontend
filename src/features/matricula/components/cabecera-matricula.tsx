@@ -1,15 +1,16 @@
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoPlazo } from '@/utils/fecha'
+import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
 
 type Matricula = components['schemas']['Matricula']
 
-// La deuda es estática (SYSTEM-DESIGN §1): el monto es texto fijo.
+// La deuda es estática (SYSTEM-DESIGN §1): el monto es fijo (`DERECHO_MATRICULA`).
 const DEUDA = {
   si: {
     clase: 'text-peligro',
     icono: 'M6 6l12 12M18 6L6 18',
-    texto: 'No · S/ 120.00',
+    texto: `No · ${soles(DERECHO_MATRICULA)}`,
   },
   no: { clase: 'text-exito', icono: 'M5 12.5l4.5 4.5L19 7.5', texto: 'Sí' },
 }
