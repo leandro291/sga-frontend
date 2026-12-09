@@ -41,10 +41,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/verificar/{codigo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verificar
+         * @description Público, sin sesión: de quién es el documento del QR y cuándo se emitió.
+         */
+        get: operations["verificar_api_v1_verificar__codigo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subir Material
+         * @description El docente sube el sílabo (solo PDF) o un archivo de una semana de su sección.
+         */
+        post: operations["subir_material_api_v1_secciones__seccion_id__material_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matricula": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Matricula
+         * @description La matrícula del próximo periodo: cursos del plan sin aprobar y sus secciones.
+         */
+        get: operations["ver_matricula_api_v1_matricula_get"];
+        /**
+         * Guardar Borrador
+         * @description Guarda las secciones elegidas (la lista completa) como borrador.
+         */
+        put: operations["guardar_borrador_api_v1_matricula_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Bloque */
+        Bloque: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+        };
+        /** Body_subir_material_api_v1_secciones__seccion_id__material_post */
+        Body_subir_material_api_v1_secciones__seccion_id__material_post: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "silabo" | "archivo";
+            /**
+             * Archivo
+             * Format: binary
+             */
+            archivo: string;
+            /** Semana */
+            semana?: number | null;
+            /** Titulo */
+            titulo?: string | null;
+        };
+        /**
+         * Borrador
+         * @description Las secciones elegidas, todas: reemplaza a las guardadas.
+         */
+        Borrador: {
+            /** Secciones */
+            secciones: number[];
+        };
+        /**
+         * CursoMatricula
+         * @description Un curso del plan sin aprobar; `secciones` vacía si no está habilitado o no se
+         *     dicta en el periodo.
+         */
+        CursoMatricula: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Creditos */
+            creditos: number;
+            /**
+             * Condicion
+             * @enum {string}
+             */
+            condicion: "obligatorio" | "electivo";
+            /** Ciclo */
+            ciclo: number;
+            /** Requisitos */
+            requisitos: components["schemas"]["RequisitoCurso"][];
+            /** Habilitado */
+            habilitado: boolean;
+            /** Elegida */
+            elegida: number | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDisponible"][];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * MaterialSubido
+         * @description El material recién subido; `url` es la descarga firmada (sin `cloudinary_*`).
+         */
+        MaterialSubido: {
+            /** Id */
+            id: number;
+            /** Seccion Id */
+            seccion_id: number;
+            /** Semana */
+            semana: number | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "silabo" | "archivo";
+            /** Titulo */
+            titulo: string;
+            /** Formato */
+            formato: string;
+            /** Bytes */
+            bytes: number;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * Matricula
+         * @description La matrícula del estudiante en el periodo que se matricula; `numero` y `estado`
+         *     son `null` hasta que guarda por primera vez.
+         */
+        Matricula: {
+            /** Periodo */
+            periodo: string;
+            /**
+             * Plazo Inicio
+             * Format: date
+             */
+            plazo_inicio: string;
+            /**
+             * Plazo Fin
+             * Format: date
+             */
+            plazo_fin: string;
+            /** Plan */
+            plan: string;
+            /** Sede */
+            sede: string;
+            /** Deuda Pendiente */
+            deuda_pendiente: boolean;
+            /** Numero */
+            numero: string | null;
+            /** Estado */
+            estado: ("borrador" | "completado") | null;
+            /** Cursos */
+            cursos: components["schemas"]["CursoMatricula"][];
+        };
+        /** RequisitoCurso */
+        RequisitoCurso: {
+            /** Codigo */
+            codigo: string;
+            /** Aprobado */
+            aprobado: boolean;
+        };
         /** Salud */
         Salud: {
             /**
@@ -57,6 +267,45 @@ export interface components {
              * @enum {string}
              */
             base_datos: "ok" | "error";
+        };
+        /** SeccionDisponible */
+        SeccionDisponible: {
+            /** Id */
+            id: number;
+            /** Codigo */
+            codigo: string;
+            /** Ocupados */
+            ocupados: number;
+            /** Cupo */
+            cupo: number;
+            /** Bloques */
+            bloques: components["schemas"]["Bloque"][];
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /**
+         * Verificacion
+         * @description Lo único que ve quien escanea el QR: de quién es y cuándo se emitió.
+         */
+        Verificacion: {
+            /** Titular */
+            titular: string;
+            /**
+             * Emitido En
+             * Format: date-time
+             */
+            emitido_en: string;
         };
         /** Yo */
         Yo: {
@@ -128,6 +377,205 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Yo"];
                 };
+            };
+        };
+    };
+    verificar_api_v1_verificar__codigo__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verificacion"];
+                };
+            };
+            /** @description No existe un documento con ese código. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subir_material_api_v1_secciones__seccion_id__material_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_subir_material_api_v1_secciones__seccion_id__material_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialSubido"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya hay un material con ese título o un sílabo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Formato no permitido, vacío o de más de 10 MB. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No se pudo subir el archivo. Inténtalo de nuevo. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_matricula_api_v1_matricula_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matricula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un periodo de matrícula. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_borrador_api_v1_matricula_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Borrador"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matricula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un periodo de matrícula. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La matrícula ya está completada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sección no disponible o dos de un mismo curso. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
