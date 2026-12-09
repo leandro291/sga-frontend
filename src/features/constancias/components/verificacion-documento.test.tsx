@@ -16,12 +16,12 @@ function pintar() {
 }
 
 it('verificación: cargando y luego válido, con la fecha en hora de Lima', async () => {
-  // 15:15 UTC = 10:15 en Lima, sin importar la zona del equipo.
+  // El back manda la hora con offset de Lima (-05:00): se muestra igual en cualquier zona.
   server.use(
     http.get(URL_VERIFICAR, () =>
       HttpResponse.json({
         titular: 'Alejandra Quispe Rojas',
-        emitido_en: '2026-12-03T15:15:00Z',
+        emitido_en: '2026-12-03T10:15:00-05:00',
       }),
     ),
   )
@@ -71,7 +71,7 @@ it('verificación: un 500 avisa y «Reintentar» vuelve a pedir', async () => {
         ? HttpResponse.json({}, { status: 500 })
         : HttpResponse.json({
             titular: 'Alejandra Quispe Rojas',
-            emitido_en: '2026-12-03T15:15:00Z',
+            emitido_en: '2026-12-03T10:15:00-05:00',
           })
     }),
   )
