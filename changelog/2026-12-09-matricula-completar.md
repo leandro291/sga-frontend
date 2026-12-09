@@ -1,7 +1,7 @@
 # feat: matrícula, validaciones y botón «Matricular»
 
 - **Fecha:** 2026-12-09
-- **PR:** pendiente
+- **PR:** [#16](https://github.com/leandro291/sga-frontend/pull/16)
 - **Spec:** 2026-12-08-matricula-completar-front.md
 
 ## Qué cambió
