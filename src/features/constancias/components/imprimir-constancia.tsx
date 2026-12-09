@@ -23,8 +23,8 @@ export function AvisoConstancia({
  * «Imprimir constancia»: pide el PDF con el token (`constancia`, de `useConstancia`; lo
  * crea quien lo usa para poner `AvisoConstancia` en su región de avisos), lo abre en el
  * visor y revoca la URL `blob:` al cerrarlo. Con error el botón queda disponible. Solo se
- * pinta con la matrícula completada (lo decide quien lo usa), que también pone el estilo
- * de la fila por `className`.
+ * pinta con la matrícula completada (lo decide quien lo usa), que también pone su estilo
+ * por `className` (sobre la franja marino en `/matricula`).
  */
 export function ImprimirConstancia({
   constancia,

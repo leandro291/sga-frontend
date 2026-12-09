@@ -187,9 +187,16 @@ it('matrícula: «Imprimir constancia» solo con la matrícula completada y abre
 
   server.use(matriculaCon('completado'))
   pintar('/matricula')
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Imprimir constancia' }),
-  )
+  // Banda (escritorio) y franja del celular: dos botones, uno se oculta por CSS.
+  const botones = await screen.findAllByRole('button', {
+    name: 'Imprimir constancia',
+  })
+  expect(botones).toHaveLength(2)
+  expect(
+    botones.every((b) => b.closest('.bg-marino') !== null),
+    'el botón va dentro de la franja marino',
+  ).toBe(true)
+  fireEvent.click(botones[0])
   expect(
     await screen.findByRole('heading', {
       name: 'Constancia_Matricula_2027A_52-1068204.pdf',
@@ -206,7 +213,7 @@ it('matrícula: si la constancia da 404 avisa y el botón sigue activo', async (
     ),
   )
   pintar('/matricula')
-  const boton = await screen.findByRole('button', {
+  const [boton] = await screen.findAllByRole('button', {
     name: 'Imprimir constancia',
   })
   fireEvent.click(boton)
@@ -228,7 +235,7 @@ it('matrícula completada: una sola región de avisos y el error de la constanci
   )
   pintar('/matricula')
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Imprimir constancia' }),
+    (await screen.findAllByRole('button', { name: 'Imprimir constancia' }))[0],
   )
   const aviso = await screen.findByText(
     'No se pudo abrir la constancia. Inténtalo de nuevo.',

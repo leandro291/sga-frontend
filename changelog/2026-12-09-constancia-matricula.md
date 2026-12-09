@@ -14,15 +14,19 @@
 - La portada recibe el botón por la prop `imprimir` (`EspacioEstudiante` → `MiMatricula`) que arma
   `app/routes/_auth/index.tsx`: una feature no importa de otra. El estilo de fila de la tarjeta pasa por `className`.
 - `/matricula` (`app/routes/_auth/matricula.tsx`) importa `ImprimirConstancia` directo: con `estado === 'completado'` y
-  `numero`, una fila sobre la cabecera con el botón (una sola instancia; 44 px y ancho completo en el celular, a la derecha
-  en escritorio; estilo del botón secundario del diálogo). Con borrador no aparece.
+  `numero`, el botón va dentro de la franja marino (director, 9 dic, tras probar en el navegador): en escritorio, como hijo
+  de `BandaVentana` (extremo derecho, junto al título y el chip «Completada»; `BandaVentana` no cambia); en el celular, de
+  ancho completo (44 px) en una fila `bg-marino` bajo `BarraTitulo`. Estilo para fondo oscuro con tokens (borde
+  `sobre-marino-tenue`, texto `fondo`, hover `fondo/10`, foco `fondo`). Son dos elementos (la banda y la barra son
+  excluyentes por CSS, como los dos botones «Matricular»), pero comparten la misma mutación `constancia` y la misma región
+  de avisos. Con borrador no aparece.
 - Una sola región de avisos por pantalla: `ImprimirConstancia` ya no monta `<Avisos>`; recibe `constancia` (`useConstancia`,
   que crea la ruta) y exporta `AvisoConstancia`. `/matricula` lo pasa a `Matricular` por la prop `avisos` (cae en su región) y
   la portada lo pone en su propio `<Avisos>`. Prueba: con la matrícula completada hay una región «Avisos» y el error cae en ella.
 - Botón «Imprimir constancia» (`imprimir-constancia.tsx`): solo con la matrícula completada; abre
   `VisorPDF` con el nombre `Constancia_Matricula_{periodo}_{numero}.pdf` y revoca la URL al cerrar. Mientras carga dice
   «Preparando…» (`aria-busy` y `aria-disabled`, el foco no se pierde); si falla, aviso «No se pudo abrir la constancia.
-  Inténtalo de nuevo.» y el botón sigue disponible. En el celular es una fila de 44 px bajo el enlace de la matrícula.
+  Inténtalo de nuevo.» y el botón sigue disponible. En el celular de la portada es una fila de 44 px bajo el enlace de la matrícula.
 - Fragmentos del lienzo (`espacio-estudiante.html` y `matricula.html`, el botón nuevo anotado como desviación) y
   `ARCHITECTURE.md` (feature `constancias`) al día.
 - El nombre del archivo lo arma el front y no se lee de `Content-Disposition`: el navegador no deja leer ese encabezado

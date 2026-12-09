@@ -26,10 +26,12 @@
   - El botón y el diálogo dicen «Matricular» (director, 8 dic), no «Completar matrícula»; el diálogo avisa «Después no
     podrás cambiar tu matrícula.» y, ya matriculado, la pantalla queda de solo lectura: sin botón, y el panel dice «Ya te
     matriculaste: tu matrícula no se puede cambiar.».
-  - «Imprimir constancia» (3.3) va solo con la matrícula completada, en una fila propia sobre la cabecera (el lienzo no
-    lo dibuja; director, 9 dic): a la derecha en escritorio y de ancho completo en el celular, 44 px, con el estilo del
-    botón «Cancelar» del diálogo (#m-dlg: borde `borde-campo`, fondo `superficie`, texto `texto`, 15 px semibold). Abre
-    `VisorPDF` con el PDF del periodo (`GET /api/v1/matricula/{periodo}/constancia`). El aviso de éxito sigue sin botón. Si la constancia falla, su aviso de error cae en la misma región de avisos (una sola en la pantalla).
+  - «Imprimir constancia» (3.3) va solo con la matrícula completada, dentro de la franja marino (el lienzo no lo dibuja;
+    director, 9 dic): en escritorio, al extremo derecho de la banda, en la misma línea que el título y el chip
+    «Completada»; en el celular, de ancho completo (44 px) en una fila de la misma franja bajo la barra de título.
+    Estilo para fondo oscuro: borde `sobre-marino-tenue`, texto `fondo`, hover `fondo/10`, foco `fondo`, 15 px semibold.
+    Abre `VisorPDF` con el PDF del periodo (`GET /api/v1/matricula/{periodo}/constancia`). El aviso de éxito sigue sin
+    botón. Si la constancia falla, su aviso de error cae en la misma región de avisos (una sola en la pantalla).
   - Un curso sin marcar que haría pasar el total del máximo de créditos (22) no se puede marcar (director, 9 dic): su
     casilla va desactivada y, bajo el curso, el texto «Pasarías de 22 créditos» (13 px, semibold, `aviso`, enlazado con
     aria-describedby). En escritorio va en la columna «Curso» bajo los requisitos; en el celular, bajo la tarjeta, alineado

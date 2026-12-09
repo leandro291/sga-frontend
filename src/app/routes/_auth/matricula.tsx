@@ -17,6 +17,11 @@ import { CursosHabilitados } from '@/features/matricula/components/cursos-habili
 import { HorarioResultante } from '@/features/matricula/components/horario-resultante'
 import { Matricular } from '@/features/matricula/components/matricular'
 import { ValidacionMatricula } from '@/features/matricula/components/validacion-matricula'
+import { cn } from '@/lib/utils'
+
+// Botón sobre la franja marino (escritorio y celular): borde y texto claros, foco claro.
+const BOTON_MARINO =
+  'justify-center rounded-lg border border-sobre-marino-tenue px-4.5 text-fondo hover:bg-fondo/10 hover:text-fondo focus-visible:outline-fondo'
 
 function PaginaMatricula() {
   const { data: yo } = useYo()
@@ -41,6 +46,18 @@ function PaginaMatricula() {
     data.estado === 'completado'
       ? ({ tono: 'exito', texto: 'Completada' } as const)
       : ({ tono: 'borrador', texto: 'Borrador' } as const)
+  // Con la matrícula completada; se pinta en la banda (escritorio) y bajo la barra (celular),
+  // que son excluyentes por CSS: solo uno se ve, y comparten la mutación `constancia`.
+  const numero = data.estado === 'completado' ? data.numero : null
+  const imprimir = (clase?: string) =>
+    numero ? (
+      <ImprimirConstancia
+        constancia={constancia}
+        periodo={data.periodo}
+        numero={numero}
+        className={cn(BOTON_MARINO, clase)}
+      />
+    ) : null
   return (
     <Matricular
       matricula={data}
@@ -58,19 +75,15 @@ function PaginaMatricula() {
             estado={estado}
           >
             {banda}
+            {imprimir()}
           </BandaVentana>
           <BarraTitulo titulo={titulo} estado={estado} />
+          {numero && (
+            <div className="bg-marino px-4 pb-3 lg:hidden">
+              {imprimir('w-full')}
+            </div>
+          )}
           <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
-            {data.estado === 'completado' && data.numero && (
-              <div className="flex lg:justify-end">
-                <ImprimirConstancia
-                  constancia={constancia}
-                  periodo={data.periodo}
-                  numero={data.numero}
-                  className="w-full justify-center rounded-lg border border-borde-campo bg-superficie px-5.5 text-texto hover:text-texto lg:w-auto"
-                />
-              </div>
-            )}
             <CabeceraMatricula matricula={data} />
             <ValidacionMatricula matricula={data} paneles={paneles} />
             <CursosHabilitados matricula={data} guardar={guardar} />
