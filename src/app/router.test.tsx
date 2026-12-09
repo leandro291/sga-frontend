@@ -319,6 +319,9 @@ it('deudas: el docente no pide la API del estudiante', async () => {
   expect(
     await screen.findByText('Esta ventana es solo para estudiantes.'),
   ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Deudas y pagos' }),
+  ).toBeInTheDocument()
   expect(pedido).not.toHaveBeenCalled()
 })
 

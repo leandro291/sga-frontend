@@ -12,7 +12,14 @@ const VOLVER =
 function PaginaDeudas() {
   const { data: yo } = useYo()
   if (!yo || rolDe(yo.roles) !== 'estudiante')
-    return <Vacio mensaje="Esta ventana es solo para estudiantes." />
+    return (
+      <>
+        <h1 className="px-7.5 pt-6 font-bold text-22 text-marino">
+          Deudas y pagos
+        </h1>
+        <Vacio mensaje="Esta ventana es solo para estudiantes." />
+      </>
+    )
   return (
     <>
       <BandaVentana
