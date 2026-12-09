@@ -1,7 +1,7 @@
 # feat: constancia de matrícula en PDF con QR (3.3, front)
 
 - **Fecha:** 2026-12-09
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/18
 - **Spec:** 2026-12-09-constancia-matricula.md
 
 ## Qué cambió
