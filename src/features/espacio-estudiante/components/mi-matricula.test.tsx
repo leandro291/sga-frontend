@@ -1,10 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { INICIO, SIGUIENTE } from '../testing/inicio'
 import { MiMatricula } from './mi-matricula'
@@ -25,7 +26,11 @@ async function pintar(props: Partial<Parameters<typeof MiMatricula>[0]> = {}) {
     }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
-  render(<RouterProvider router={router} />)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
   await screen.findByRole('heading', { level: 2 })
 }
 
@@ -54,6 +59,26 @@ it('mi matrícula: sin deuda dice «Al día»; con la siguiente completada, «Ve
   expect(
     screen.getByRole('link', { name: /^Ver matrícula 2027A/ }),
   ).toBeInTheDocument()
+})
+
+it('mi matrícula: «Imprimir constancia» solo con la matrícula completada', async () => {
+  await pintar()
+  expect(
+    screen.getByRole('button', { name: 'Imprimir constancia' }),
+  ).toBeInTheDocument()
+  cleanup()
+  await pintar({
+    matricula: {
+      numero: '52-1041877',
+      cursos: 5,
+      plan: 'Plan de estudios 2023',
+      estado: 'borrador',
+    },
+  })
+  expect(screen.queryByText('Imprimir constancia')).not.toBeInTheDocument()
+  cleanup()
+  await pintar({ matricula: null })
+  expect(screen.queryByText('Imprimir constancia')).not.toBeInTheDocument()
 })
 
 it('mi matrícula: sin matrícula, el texto vacío', async () => {
