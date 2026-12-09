@@ -87,3 +87,27 @@ it('verificación: un 500 avisa y «Reintentar» vuelve a pedir', async () => {
   ).toBeInTheDocument()
   expect(pedidos).toBe(2)
 })
+
+it('verificación: un error de red avisa y «Reintentar» vuelve a pedir', async () => {
+  let pedidos = 0
+  server.use(
+    http.get(URL_VERIFICAR, () => {
+      pedidos++
+      return pedidos === 1
+        ? HttpResponse.error()
+        : HttpResponse.json({
+            titular: 'Alejandra Quispe Rojas',
+            emitido_en: '2026-12-03T10:15:00-05:00',
+          })
+    }),
+  )
+  pintar()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'No se pudo verificar el documento. Inténtalo de nuevo.',
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByRole('heading', { name: 'Documento válido' }),
+  ).toBeInTheDocument()
+  expect(pedidos).toBe(2)
+})
