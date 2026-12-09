@@ -1,7 +1,7 @@
 # feat: deudas y pagos simulados (3.5, front)
 
 - **Fecha:** 2026-12-09
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/20
 - **Spec:** 2026-12-09-deudas-pagos.md
 
 ## Qué cambió
