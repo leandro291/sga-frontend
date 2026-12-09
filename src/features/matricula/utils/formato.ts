@@ -1,3 +1,4 @@
+import { DIAS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 
 // Textos de la matrícula, sin date-fns: las fechas llegan como `AAAA-MM-DD` y se
@@ -53,8 +54,6 @@ export function textoPlazo(inicio: string, fin: string) {
 export function textoCiclo(ciclo: number) {
   return `${String(ciclo).padStart(2, '0')} · ${ORDINALES[ciclo - 1]}`
 }
-
-const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 type Bloque = components['schemas']['Bloque']
 

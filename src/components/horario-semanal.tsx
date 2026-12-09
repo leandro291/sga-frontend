@@ -25,7 +25,7 @@ const FRANJAS = [
   ['20:30', '22:10'],
 ]
 
-const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+export const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const DIAS_LARGOS = [
   'Lunes',
   'Martes',
@@ -78,7 +78,8 @@ const LADO: Record<number, string[]> = {
   ],
 }
 
-const TIPOS = {
+/** Nombre y clases de cada tipo de sesión; las features usan `largo`. */
+export const TIPOS = {
   T: {
     largo: 'Teoría',
     bloque: 'bg-marino text-fondo',

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
+import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { useGuardarBorrador } from '../api/use-matricula'
@@ -11,7 +12,9 @@ type Eleccion = components['schemas']['Eleccion']
 type Bloque = components['schemas']['Bloque']
 
 const CONDICION = { obligatorio: 'Obligatorio', electivo: 'Electivo' }
-const TIPO = { T: 'Teoría', L: 'Laboratorio', P: 'Práctica' }
+// Curso elegido: fondo de acción y una franja marina a la izquierda (lo dorado
+// es solo para «Ahora»); la sombra interior no mueve el contenido.
+const FRANJA = 'shadow-[inset_4px_0_0_var(--color-marino)]'
 
 const igual = (a: Eleccion, b: Eleccion) =>
   a.seccion === b.seccion && a.grupo === b.grupo
@@ -55,7 +58,8 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
   // Sección y grupo de un curso sin marcar: se guardan al marcarlo.
   const [vistas, setVistas] = useState<Record<string, Eleccion>>({})
   const id = useId()
-  const bloqueada = matricula.estado === 'completado' || guardar.isPending
+  const completada = matricula.estado === 'completado'
+  const bloqueada = completada || guardar.isPending
 
   const parDe = (c: Curso) => c.elegida ?? vistas[c.codigo] ?? primerLibre(c)
 
@@ -98,7 +102,8 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
               : 'Cupo lleno'
           }
           bloques={[...(seccion?.bloques ?? []), ...(grupo?.bloques ?? [])]}
-          bloqueada={bloqueada}
+          completada={completada}
+          bloqueada={guardar.isPending}
           alElegir={(p) => alElegir(c, p)}
         />
       ),
@@ -156,10 +161,10 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   key={f.c.codigo}
                   className={cn(
                     'border-atenuado border-t align-top',
-                    f.elegido ? 'bg-dorado-suave' : 'bg-superficie',
+                    f.elegido ? 'bg-accion-suave' : 'bg-superficie',
                   )}
                 >
-                  <td className="py-4 pl-5.5">
+                  <td className={cn('py-4 pl-5.5', f.elegido && FRANJA)}>
                     <input
                       id={`${id}-${f.c.codigo}`}
                       type="checkbox"
@@ -217,7 +222,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
               key={f.c.codigo}
               className={cn(
                 'flex flex-col gap-2 border-atenuado px-4 py-3 not-first:border-t',
-                f.elegido ? 'bg-accion-suave' : 'bg-superficie',
+                f.elegido ? cn('bg-accion-suave', FRANJA) : 'bg-superficie',
               )}
             >
               <label className="flex gap-2">
@@ -275,13 +280,15 @@ function detalleDe(error: unknown) {
  * grupos de laboratorio o práctica como opciones. Cada opción envuelve un radio
  * nativo, oculto a la vista, con el mismo `name` para que Tab entre al marcado y
  * las flechas recorran el resto. Mientras guarda, los radios llevan
- * `aria-disabled` y no cambian, así el foco se queda.
+ * `aria-disabled` y no cambian, así el foco se queda; con la matrícula
+ * completada van `disabled` y el botón dice «Ver».
  */
 function ElegirHorario({
   curso,
   par,
   resumen,
   bloques,
+  completada,
   bloqueada,
   alElegir,
 }: {
@@ -289,6 +296,7 @@ function ElegirHorario({
   par: Eleccion | null
   resumen: string
   bloques: Bloque[]
+  completada: boolean
   bloqueada: boolean
   alElegir: (par: Eleccion) => void
 }) {
@@ -336,7 +344,7 @@ function ElegirHorario({
           aria-hidden="true"
           className="ml-auto flex flex-none items-center gap-1 pl-2 font-semibold text-13 text-marino-2"
         >
-          {par ? 'Cambiar' : 'Ver'}
+          {par && !completada ? 'Cambiar' : 'Ver'}
           <svg
             aria-hidden="true"
             width="14"
@@ -385,16 +393,18 @@ function ElegirHorario({
                         ? 'border-marino bg-marino text-fondo'
                         : lleno
                           ? 'cursor-not-allowed border-transparent bg-atenuado text-texto-2'
-                          : bloqueada
-                            ? 'cursor-progress border-borde bg-superficie'
-                            : 'cursor-pointer border-borde bg-superficie hover:border-accion hover:bg-accion-suave/40',
+                          : completada
+                            ? 'cursor-default border-borde bg-superficie'
+                            : bloqueada
+                              ? 'cursor-progress border-borde bg-superficie'
+                              : 'cursor-pointer border-borde bg-superficie hover:border-accion hover:bg-accion-suave/40',
                     )}
                   >
                     <input
                       type="radio"
                       name={nombre}
                       checked={elegido}
-                      disabled={lleno && !elegido}
+                      disabled={completada || (lleno && !elegido)}
                       aria-disabled={bloqueada || undefined}
                       onChange={() => {
                         if (!bloqueada) alElegir(valor)
@@ -497,7 +507,7 @@ function Bloques({
             )}
           >
             <span aria-hidden="true">{b.tipo} ·</span>
-            {TIPO[b.tipo]}
+            {TIPOS[b.tipo].largo}
           </span>{' '}
           <span
             className={cn(
@@ -520,7 +530,7 @@ function Bloques({
               <path d="M12 7.5V12l3 2" />
             </svg>
             {textoBloque(b)}
-          </span>{' '}
+          </span>
         </span>
       ))}
     </span>

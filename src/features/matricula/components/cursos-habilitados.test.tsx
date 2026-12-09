@@ -143,13 +143,13 @@ const MATRICULA: Matricula = {
   ],
 }
 
-function montar() {
+function montar(matricula = MATRICULA) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   render(
     <QueryClientProvider client={client}>
-      <CursosHabilitados matricula={MATRICULA} />
+      <CursosHabilitados matricula={matricula} />
     </QueryClientProvider>,
   )
   // Escritorio y celular están en el DOM: se prueba la tabla.
@@ -299,4 +299,16 @@ it('un grupo lleno dice «Lleno» y la barra de cupos marca lo libre', () => {
   // 0/22 libres: la barra va vacía.
   const barra = cupos(tabla, 'ISEE6E1').getByText('0/22').nextElementSibling
   expect(barra?.firstElementChild).toHaveStyle({ width: '0%' })
+})
+
+it('con la matrícula completada el submenú dice «Ver» y los radios no cambian', () => {
+  const tabla = montar({ ...MATRICULA, estado: 'completado' })
+  const menu = abrir(tabla, 'ISEE601')
+  expect(tr(tabla, 'ISEE601').querySelector('summary')).toHaveTextContent(
+    /Ver$/,
+  )
+  for (const radio of menu.getAllByRole('radio')) expect(radio).toBeDisabled()
+  const g91 = menu.getAllByRole('radio', { name: /91G/ })[0].closest('label')
+  expect(g91).toHaveClass('cursor-default')
+  expect(g91).not.toHaveClass('cursor-progress')
 })
