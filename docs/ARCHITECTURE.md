@@ -158,3 +158,17 @@ para la revisión.
 - Error boundaries y esqueletos.
 - Criterio de accesibilidad y cómo se comprueba (las reglas base están en DESIGN-SYSTEM).
 - Aviso en el CI si `schema.d.ts` se desfasa del backend.
+- Esc y vuelta del foco del `<dialog>` de confirmación de «Matricular»: los da el navegador, pero ninguna prueba los
+  comprueba (jsdom no los emula). Falta verlos en un navegador real, con una sesión de Clerk y un alumno que pueda
+  matricularse (Alejandra tiene deuda en el seed hasta la 3.5).
+- Menores que la revisión de la 3.2 dejó a propósito:
+  - `matricular.tsx` usa `max-h-[92dvh]` y `lg:max-w-[calc(100%-4rem)]`, valores sueltos que `DESIGN-SYSTEM.md`
+    desaconseja; se dejaron tal cual.
+  - El botón «Matricular» de la banda mide 40 px, igual que el lienzo, aunque la regla de accesibilidad dice 44 px.
+  - En el diálogo del celular, el orden visual y el del foco son inversos a propósito: el foco abre en la acción segura,
+    «Cancelar».
+- Guardado automático al cambiar un radio: la guía de buenas prácticas lo desaconseja; se mantiene por decisión del
+  director y por el aviso «Guardando… / Cambios guardados».
+- Tope de créditos: solo la pantalla impide marcar un curso que pase de 22 y `completar` lo rechaza; el `PUT` del
+  back todavía lo permite. Si se quiere que lo rechace, es un cambio de contrato y va por spec (ver `SYSTEM-DESIGN.md`
+  del back, «Pendiente»).

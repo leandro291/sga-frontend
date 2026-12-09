@@ -37,6 +37,7 @@
   (`curso.elegida`), no con la elegida en pantalla, así sus otros grupos no se abren si se llenó después.
 - `testing/matricula.ts` guarda la matrícula de ejemplo que comparten las pruebas de la feature.
 - Fragmentos del lienzo y sus desvíos en `muestras/lienzo/matricula.html`; `ARCHITECTURE.md` al día.
+- Pendientes anotados en `ARCHITECTURE.md`: Esc y foco del `<dialog>` sin probar en navegador real, menores que la revisión dejó a propósito, guardado automático del radio y tope de créditos.
 
 ## Por qué
 La 3.2 cierra el flujo de la matrícula: el estudiante ve qué falta, matricula con confirmación y, ya hecho, no puede
