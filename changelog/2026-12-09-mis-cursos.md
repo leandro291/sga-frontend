@@ -1,7 +1,7 @@
 # feat: Mis Cursos del estudiante (4.1, front)
 
 - **Fecha:** 2026-12-09
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/21
 - **Spec:** 2026-12-09-mis-cursos.md
 
 ## Qué cambió
