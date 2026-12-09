@@ -48,7 +48,8 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
       id: 'curso',
       header: 'Curso',
       cell: ({ row }) => (
-        <span className="font-medium">
+        // `Tabla` no parte líneas: nombre y docente sí, para que quepa en 1440 px.
+        <span className="whitespace-normal font-medium">
           <span className="font-semibold text-marino-2 tabular-nums">
             {row.original.codigo}
           </span>{' '}
@@ -62,7 +63,13 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
       header: 'Inicio – Fin',
       cell: () => <span className="text-texto-2 tabular-nums">{fechas}</span>,
     },
-    { accessorKey: 'docente', header: 'Docente' },
+    {
+      id: 'docente',
+      header: 'Docente',
+      cell: ({ row }) => (
+        <span className="whitespace-normal">{row.original.docente}</span>
+      ),
+    },
     {
       id: 'horario',
       header: 'Horario',
