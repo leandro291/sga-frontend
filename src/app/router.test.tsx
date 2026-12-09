@@ -7,6 +7,10 @@ import {
 import { render, screen } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
+import {
+  INICIO,
+  URL_INICIO,
+} from '@/features/espacio-estudiante/testing/inicio'
 import { server } from '@/testing/server'
 import { routeTree } from './routeTree.gen'
 
@@ -49,19 +53,84 @@ const yo = http.get('http://localhost:8000/api/v1/yo', () =>
   }),
 )
 
-it('pantalla dentro de la barra', async () => {
-  server.use(yo)
+const inicio = http.get(URL_INICIO, () => HttpResponse.json(INICIO))
+
+function pintar(ruta: string) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={crear('/', true)} />
+      <RouterProvider router={crear(ruta, true)} />
     </QueryClientProvider>,
   )
+}
+
+it('pantalla dentro de la barra', async () => {
+  server.use(yo, inicio)
+  pintar('/')
   const titulo = await screen.findByRole('heading', {
     level: 1,
     name: 'Espacio de trabajo',
   })
   expect(screen.getByRole('banner')).toBeInTheDocument()
   expect(screen.getByRole('main')).toContainElement(titulo)
+})
+
+it('inicio por rol: el estudiante ve su portada con los datos del back', async () => {
+  server.use(yo, inicio)
+  pintar('/')
+  expect(
+    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
+  ).toBeInTheDocument()
+  for (const bloque of [
+    'Mis clases de hoy',
+    'Mi matrícula 2026B',
+    'Anuncios académicos',
+    'Accesos directos',
+    'Mi último trámite',
+  ])
+    expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  expect(screen.getByText('Ahora · termina a las 13:00')).toBeInTheDocument()
+})
+
+it('inicio por rol: si falla el endpoint, avisa y deja reintentar', async () => {
+  server.use(
+    yo,
+    http.get(URL_INICIO, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/')
+  expect(
+    await screen.findByText('No se pudo cargar tu espacio de trabajo.'),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
+})
+
+it('inicio por rol: el docente no pide el endpoint del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    http.get('http://localhost:8000/api/v1/yo', () =>
+      HttpResponse.json({
+        persona_id: 2,
+        nombres: 'Mario',
+        apellido_paterno: 'Villanueva',
+        apellido_materno: 'Salas',
+        correo: 'mario.villanueva@unac.edu.pe',
+        roles: ['docente'],
+      }),
+    ),
+    http.get(URL_INICIO, () => {
+      pedido()
+      return HttpResponse.json(INICIO)
+    }),
+  )
+  pintar('/')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Espacio de trabajo',
+    }),
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  expect(pedido).not.toHaveBeenCalled()
 })
 
 it('matrícula sin periodo (404) muestra que no hay matrícula abierta', async () => {
