@@ -5,6 +5,13 @@ export type Inicio = components['schemas']['InicioEstudiante']
 
 export const URL_INICIO = 'http://localhost:8000/api/v1/estudiante/inicio'
 
+export const SIGUIENTE: NonNullable<Inicio['siguiente']> = {
+  periodo: '2027A',
+  plazo_inicio: '2027-03-15',
+  plazo_fin: '2027-03-26',
+  estado: 'borrador',
+}
+
 export const INICIO: Inicio = {
   fecha: '2026-12-03',
   hora: '11:20:03.123456',
@@ -58,10 +65,5 @@ export const INICIO: Inicio = {
     plan: 'Plan de estudios 2023',
   },
   deuda_pendiente: true,
-  siguiente: {
-    periodo: '2027A',
-    plazo_inicio: '2027-03-15',
-    plazo_fin: '2027-03-26',
-    estado: 'borrador',
-  },
+  siguiente: SIGUIENTE,
 }
