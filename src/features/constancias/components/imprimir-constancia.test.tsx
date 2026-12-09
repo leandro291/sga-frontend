@@ -2,16 +2,34 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
+import { Avisos } from '@/components/aviso'
 import { server } from '@/testing/server'
-import { ImprimirConstancia } from './imprimir-constancia'
+import { useConstancia } from '../api/use-constancia'
+import { AvisoConstancia, ImprimirConstancia } from './imprimir-constancia'
 
 const URL_CONSTANCIA = 'http://localhost:8000/api/v1/matricula/2027A/constancia'
 const NOMBRE = 'Constancia_Matricula_2027A_52-1068204.pdf'
 
+function Uso() {
+  const constancia = useConstancia()
+  return (
+    <>
+      <ImprimirConstancia
+        constancia={constancia}
+        periodo="2027A"
+        numero="52-1068204"
+      />
+      <Avisos>
+        <AvisoConstancia constancia={constancia} />
+      </Avisos>
+    </>
+  )
+}
+
 function pintar() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ImprimirConstancia periodo="2027A" numero="52-1068204" />
+      <Uso />
     </QueryClientProvider>,
   )
 }

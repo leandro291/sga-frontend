@@ -29,7 +29,7 @@
   - «Imprimir constancia» (3.3) va solo con la matrícula completada, en una fila propia sobre la cabecera (el lienzo no
     lo dibuja; director, 9 dic): a la derecha en escritorio y de ancho completo en el celular, 44 px, con el estilo del
     botón «Cancelar» del diálogo (#m-dlg: borde `borde-campo`, fondo `superficie`, texto `texto`, 15 px semibold). Abre
-    `VisorPDF` con el PDF del periodo (`GET /api/v1/matricula/{periodo}/constancia`). El aviso de éxito sigue sin botón.
+    `VisorPDF` con el PDF del periodo (`GET /api/v1/matricula/{periodo}/constancia`). El aviso de éxito sigue sin botón. Si la constancia falla, su aviso de error cae en la misma región de avisos (una sola en la pantalla).
   - Un curso sin marcar que haría pasar el total del máximo de créditos (22) no se puede marcar (director, 9 dic): su
     casilla va desactivada y, bajo el curso, el texto «Pasarías de 22 créditos» (13 px, semibold, `aviso`, enlazado con
     aria-describedby). En escritorio va en la columna «Curso» bajo los requisitos; en el celular, bajo la tarjeta, alineado

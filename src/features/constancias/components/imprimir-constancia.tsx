@@ -1,25 +1,42 @@
 import { useState } from 'react'
-import { Aviso, Avisos } from '@/components/aviso'
+import { Aviso } from '@/components/aviso'
 import { VisorPDF } from '@/components/visor-pdf'
 import { cn } from '@/lib/utils'
-import { useConstancia } from '../api/use-constancia'
+import type { useConstancia } from '../api/use-constancia'
+
+/** Aviso de error de la constancia: quien la usa lo pone dentro de su única región `Avisos`. */
+export function AvisoConstancia({
+  constancia,
+}: {
+  constancia: ReturnType<typeof useConstancia>
+}) {
+  return constancia.isError ? (
+    <Aviso
+      tono="peligro"
+      titulo="No se pudo abrir la constancia. Inténtalo de nuevo."
+      alCerrar={constancia.reset}
+    />
+  ) : null
+}
 
 /**
- * «Imprimir constancia»: pide el PDF con el token (hook), lo abre en el visor y
- * revoca la URL `blob:` al cerrarlo. Con error muestra un aviso y el botón queda
- * disponible. Solo se pinta con la matrícula completada (lo decide quien lo usa), que
- * también pone el estilo de la fila por `className`.
+ * «Imprimir constancia»: pide el PDF con el token (`constancia`, de `useConstancia`; lo
+ * crea quien lo usa para poner `AvisoConstancia` en su región de avisos), lo abre en el
+ * visor y revoca la URL `blob:` al cerrarlo. Con error el botón queda disponible. Solo se
+ * pinta con la matrícula completada (lo decide quien lo usa), que también pone el estilo
+ * de la fila por `className`.
  */
 export function ImprimirConstancia({
+  constancia,
   periodo,
   numero,
   className,
 }: {
+  constancia: ReturnType<typeof useConstancia>
   periodo: string
   numero: string
   className?: string
 }) {
-  const constancia = useConstancia()
   const [abierta, setAbierta] = useState<{ url: string; nombre: string }>()
   const ocupado = constancia.isPending
 
@@ -48,15 +65,6 @@ export function ImprimirConstancia({
         {ocupado ? 'Preparando…' : 'Imprimir constancia'}
       </button>
       {abierta && <VisorPDF {...abierta} abierto alCerrar={cerrar} />}
-      <Avisos>
-        {constancia.isError && (
-          <Aviso
-            tono="peligro"
-            titulo="No se pudo abrir la constancia. Inténtalo de nuevo."
-            alCerrar={constancia.reset}
-          />
-        )}
-      </Avisos>
     </>
   )
 }

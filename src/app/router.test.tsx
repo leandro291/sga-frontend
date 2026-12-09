@@ -217,3 +217,23 @@ it('matrícula: si la constancia da 404 avisa y el botón sigue activo', async (
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
 })
+
+it('matrícula completada: una sola región de avisos y el error de la constancia cae en ella', async () => {
+  server.use(
+    yo,
+    matriculaCon('completado'),
+    http.get(URL_CONSTANCIA, () =>
+      HttpResponse.json({ detail: 'Sin matrícula.' }, { status: 404 }),
+    ),
+  )
+  pintar('/matricula')
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Imprimir constancia' }),
+  )
+  const aviso = await screen.findByText(
+    'No se pudo abrir la constancia. Inténtalo de nuevo.',
+  )
+  const regiones = screen.getAllByRole('region', { name: 'Avisos' })
+  expect(regiones).toHaveLength(1)
+  expect(regiones[0]).toContainElement(aviso)
+})

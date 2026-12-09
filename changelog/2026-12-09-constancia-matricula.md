@@ -16,6 +16,9 @@
 - `/matricula` (`app/routes/_auth/matricula.tsx`) importa `ImprimirConstancia` directo: con `estado === 'completado'` y
   `numero`, una fila sobre la cabecera con el botón (una sola instancia; 44 px y ancho completo en el celular, a la derecha
   en escritorio; estilo del botón secundario del diálogo). Con borrador no aparece.
+- Una sola región de avisos por pantalla: `ImprimirConstancia` ya no monta `<Avisos>`; recibe `constancia` (`useConstancia`,
+  que crea la ruta) y exporta `AvisoConstancia`. `/matricula` lo pasa a `Matricular` por la prop `avisos` (cae en su región) y
+  la portada lo pone en su propio `<Avisos>`. Prueba: con la matrícula completada hay una región «Avisos» y el error cae en ella.
 - Botón «Imprimir constancia» (`imprimir-constancia.tsx`): solo con la matrícula completada; abre
   `VisorPDF` con el nombre `Constancia_Matricula_{periodo}_{numero}.pdf` y revoca la URL al cerrar. Mientras carga dice
   «Preparando…» (`aria-busy` y `aria-disabled`, el foco no se pierde); si falla, aviso «No se pudo abrir la constancia.

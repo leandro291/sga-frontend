@@ -3,7 +3,11 @@ import { useRef } from 'react'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useYo } from '@/features/auth/api/use-yo'
-import { ImprimirConstancia } from '@/features/constancias/components/imprimir-constancia'
+import { useConstancia } from '@/features/constancias/api/use-constancia'
+import {
+  AvisoConstancia,
+  ImprimirConstancia,
+} from '@/features/constancias/components/imprimir-constancia'
 import {
   useGuardarBorrador,
   useMatricula,
@@ -18,6 +22,7 @@ function PaginaMatricula() {
   const { data: yo } = useYo()
   const { data, error, isPending, refetch } = useMatricula()
   const guardar = useGuardarBorrador()
+  const constancia = useConstancia()
   const paneles = useRef<(HTMLElement | null)[]>([])
 
   if (isPending) return <Cargando />
@@ -40,6 +45,7 @@ function PaginaMatricula() {
     <Matricular
       matricula={data}
       guardar={guardar}
+      avisos={<AvisoConstancia constancia={constancia} />}
       enfocar={() => {
         for (const panel of paneles.current) panel?.focus()
       }}
@@ -58,6 +64,7 @@ function PaginaMatricula() {
             {data.estado === 'completado' && data.numero && (
               <div className="flex lg:justify-end">
                 <ImprimirConstancia
+                  constancia={constancia}
                   periodo={data.periodo}
                   numero={data.numero}
                   className="w-full justify-center rounded-lg border border-borde-campo bg-superficie px-5.5 text-texto hover:text-texto lg:w-auto"

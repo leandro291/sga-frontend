@@ -22,11 +22,13 @@ export function Matricular({
   matricula,
   guardar,
   enfocar,
+  avisos,
   children,
 }: {
   matricula: Matricula
   guardar: ReturnType<typeof useGuardarBorrador>
   enfocar: () => void
+  avisos?: ReactNode
   children: (partes: { banda: ReactNode; barra: ReactNode }) => ReactNode
 }) {
   const completar = useCompletar()
@@ -227,6 +229,7 @@ export function Matricular({
             alCerrar={completar.reset}
           />
         )}
+        {avisos}
       </Avisos>
     </>
   )
