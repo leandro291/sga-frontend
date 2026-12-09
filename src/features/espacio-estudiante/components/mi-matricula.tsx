@@ -12,15 +12,21 @@ type Inicio = components['schemas']['InicioEstudiante']
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
 const EQUIS = 'M6 6l12 12M18 6L6 18'
 
-/** La matrícula del periodo en curso y el enlace a la del siguiente; la deuda es una sola línea (3.5 trae el detalle). */
+/**
+ * La matrícula del periodo en curso y el enlace a la del siguiente; la deuda es una sola línea (3.5 trae el detalle).
+ * `imprimir` pinta el botón de la constancia (lo pone `app/routes`: una feature no importa de otra) y se llama solo
+ * con la matrícula completada.
+ */
 export function MiMatricula({
   periodo,
   matricula,
   deudaPendiente,
   siguiente,
+  imprimir,
   className,
 }: Pick<Inicio, 'periodo' | 'matricula' | 'siguiente'> & {
   deudaPendiente: boolean
+  imprimir: (constancia: { periodo: string; numero: string }) => ReactNode
   className?: string
 }) {
   const completada = matricula?.estado === 'completado'
@@ -79,36 +85,45 @@ export function MiMatricula({
             No tienes matrícula en este periodo.
           </p>
         )}
-        {siguiente && (
-          <Link
-            to="/matricula"
-            className={cn(
-              'flex min-h-11 items-center justify-between gap-2 font-semibold text-15 text-accion hover:text-marino-2 max-lg:min-h-14 max-lg:border-atenuado max-lg:border-t max-lg:px-4',
-              foco,
+        {(siguiente || (completada && periodo)) && (
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:gap-6">
+            {siguiente && (
+              <Link
+                to="/matricula"
+                className={cn(
+                  'flex min-h-11 items-center justify-between gap-2 font-semibold text-15 text-accion hover:text-marino-2 max-lg:min-h-14 max-lg:border-atenuado max-lg:border-t max-lg:px-4',
+                  foco,
+                )}
+              >
+                <span className="flex flex-col">
+                  {siguiente.estado === 'completado' ? 'Ver' : 'Preparar'}{' '}
+                  matrícula {siguiente.periodo}
+                  <span className="font-normal text-14 text-texto-2 lg:hidden">
+                    Del{' '}
+                    {textoPlazo(siguiente.plazo_inicio, siguiente.plazo_fin)}
+                  </span>
+                </span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="lg:hidden"
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </Link>
             )}
-          >
-            <span className="flex flex-col">
-              {siguiente.estado === 'completado' ? 'Ver' : 'Preparar'} matrícula{' '}
-              {siguiente.periodo}
-              <span className="font-normal text-14 text-texto-2 lg:hidden">
-                Del {textoPlazo(siguiente.plazo_inicio, siguiente.plazo_fin)}
-              </span>
-            </span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="lg:hidden"
-            >
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </Link>
+            {completada &&
+              periodo &&
+              matricula &&
+              imprimir({ periodo, numero: matricula.numero })}
+          </div>
         )}
       </div>
     </Tarjeta>

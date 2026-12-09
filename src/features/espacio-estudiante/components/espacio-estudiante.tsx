@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import { textoDia } from '@/utils/fecha'
 import { useInicio } from '../api/use-inicio'
@@ -12,7 +13,9 @@ import { UltimoTramite } from './ultimo-tramite'
  * matrícula y trámite). Celular: una, en el orden de `max-lg:order-*` (las
  * columnas son `contents`). Ojo: el Tab sigue el orden de escritorio.
  */
-export function EspacioEstudiante() {
+export function EspacioEstudiante({
+  imprimir,
+}: Pick<ComponentProps<typeof MiMatricula>, 'imprimir'>) {
   const { data, error, isPending, refetch } = useInicio()
   return (
     <div className="flex flex-col gap-4 p-4 pb-6 lg:gap-8 lg:p-8">
@@ -50,6 +53,7 @@ export function EspacioEstudiante() {
               matricula={data.matricula}
               deudaPendiente={data.deuda_pendiente}
               siguiente={data.siguiente}
+              imprimir={imprimir}
               className="max-lg:order-3"
             />
             <UltimoTramite className="max-lg:order-4" />

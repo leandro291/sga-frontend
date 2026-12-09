@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula y espacio-estudiante)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante y constancias)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -65,15 +65,15 @@ Nombres de features en español y archivos en kebab-case.
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
-| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`) | `matricula` |
+| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia` | `matricula` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
 | `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
-| `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
+| `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Falta el reconocimiento y la página pública `/verificar/{código}` (3.4) | `constancias`, `matricula` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula` y `espacio-estudiante`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante` y `constancias`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.

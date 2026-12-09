@@ -10,7 +10,12 @@
 
   Se aparta a propósito del lienzo (spec 2026-12-09-espacio-estudiante-front.md, decisiones del director del 9 dic):
   - Sin la barra lateral «Ventanas recientes» y «Documentos recientes» (aside, fuera de este fragmento): el contenido
-    ocupa todo el ancho. Sin «Imprimir constancia» (3.3) ni el diálogo del PDF.
+    ocupa todo el ancho.
+  - «Imprimir constancia» (#w-imp, 3.3) sí va, solo con la matrícula completada y junto al enlace de la siguiente
+    matrícula. En el celular (#im-mat no lo dibuja) va como fila de 44 px bajo ese enlace, con su mismo borde superior
+    y relleno. Abre `VisorPDF` (muestras/visor-pdf.html) con el PDF del back en vez del diálogo del lienzo; «Preparando…»
+    mientras llega y, si falla, un aviso con el botón disponible. El botón lo recibe `MiMatricula` por la prop `imprimir`
+    (lo arma `app/routes/_auth/index.tsx` con `ImprimirConstancia`, de la feature `constancias`).
   - Sin carrera en el subtítulo: «Jueves 3 de diciembre · Periodo 2026B».
   - Deuda: una sola línea «Deudas: Al día / Pendiente» (con icono y texto); no «Deudas 2026B» ni «Deudas 2027A: S/ 120.00».
     El enlace «Preparar matrícula 2027A» pasa a «Ver matrícula 2027A» si ya la completó; en el celular lleva el plazo debajo.
