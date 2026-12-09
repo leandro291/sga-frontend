@@ -4,7 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
@@ -15,6 +15,11 @@ import {
   MATRICULA,
   URL_MATRICULA,
 } from '@/features/matricula/testing/matricula'
+import {
+  EN_CURSO,
+  FINALIZADO,
+  URL_CURSOS,
+} from '@/features/mis-cursos/testing/cursos'
 import { server } from '@/testing/server'
 import { routeTree } from './routeTree.gen'
 
@@ -265,4 +270,52 @@ it('matrícula completada: una sola región de avisos y el error de la constanci
   const regiones = screen.getAllByRole('region', { name: 'Avisos' })
   expect(regiones).toHaveLength(1)
   expect(regiones[0]).toContainElement(aviso)
+})
+
+it('cursos sin sesión redirige a ingresar', async () => {
+  expect(await destino('/cursos', false)).toBe('/ingresar')
+})
+
+it('cursos: abre el periodo en curso dentro de la barra, con su pestaña activa', async () => {
+  const siguiente = {
+    ...EN_CURSO,
+    codigo: '2027A',
+    estado: 'por_iniciar' as const,
+  }
+  server.use(
+    yo,
+    http.get(URL_CURSOS, () =>
+      HttpResponse.json({ periodos: [siguiente, EN_CURSO, FINALIZADO] }),
+    ),
+  )
+  pintar('/cursos')
+  expect(
+    await screen.findByRole('heading', { name: 'Mis Cursos · 2026B' }),
+  ).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Mis Cursos' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(screen.getByRole('button', { name: /2026A/ }))
+  expect(
+    screen.getByRole('heading', { name: 'Mis Cursos · 2026A' }),
+  ).toBeInTheDocument()
+})
+
+it('cursos: si falla avisa y, al reintentar sin matrículas, dice que no hay cursos', async () => {
+  server.use(
+    yo,
+    http.get(URL_CURSOS, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/cursos')
+  expect(
+    await screen.findByText('No se pudieron cargar tus cursos.'),
+  ).toBeInTheDocument()
+
+  server.use(http.get(URL_CURSOS, () => HttpResponse.json({ periodos: [] })))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('Aún no tienes cursos matriculados.'),
+  ).toBeInTheDocument()
 })
