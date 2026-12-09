@@ -90,12 +90,12 @@ export interface paths {
         };
         /**
          * Ver Matricula
-         * @description La matrícula del próximo periodo: cursos del plan sin aprobar y sus secciones.
+         * @description La matrícula del próximo periodo: cursos que puede matricular y sus secciones.
          */
         get: operations["ver_matricula_api_v1_matricula_get"];
         /**
          * Guardar Borrador
-         * @description Guarda las secciones elegidas (la lista completa) como borrador.
+         * @description Guarda las secciones y grupos elegidos (la lista completa) como borrador.
          */
         put: operations["guardar_borrador_api_v1_matricula_put"];
         post?: never;
@@ -148,16 +148,15 @@ export interface components {
         };
         /**
          * Borrador
-         * @description Las secciones elegidas, todas: reemplaza a las guardadas.
+         * @description Las secciones elegidas con su grupo, todas: reemplazan a las guardadas.
          */
         Borrador: {
             /** Secciones */
-            secciones: number[];
+            secciones: components["schemas"]["Eleccion"][];
         };
         /**
          * CursoMatricula
-         * @description Un curso del plan sin aprobar; `secciones` vacía si no está habilitado o no se
-         *     dicta en el periodo.
+         * @description Un curso que el estudiante puede matricular, con sus secciones del periodo.
          */
         CursoMatricula: {
             /** Codigo */
@@ -175,12 +174,32 @@ export interface components {
             ciclo: number;
             /** Requisitos */
             requisitos: components["schemas"]["RequisitoCurso"][];
-            /** Habilitado */
-            habilitado: boolean;
-            /** Elegida */
-            elegida: number | null;
+            elegida: components["schemas"]["Eleccion"] | null;
             /** Secciones */
             secciones: components["schemas"]["SeccionDisponible"][];
+        };
+        /**
+         * Eleccion
+         * @description Una sección y su grupo de laboratorio o práctica (`null` si no tiene grupos).
+         */
+        Eleccion: {
+            /** Seccion */
+            seccion: number;
+            /** Grupo */
+            grupo: number | null;
+        };
+        /** GrupoDisponible */
+        GrupoDisponible: {
+            /** Id */
+            id: number;
+            /** Codigo */
+            codigo: string;
+            /** Libres */
+            libres: number;
+            /** Cupo */
+            cupo: number;
+            /** Bloques */
+            bloques: components["schemas"]["Bloque"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -268,18 +287,23 @@ export interface components {
              */
             base_datos: "ok" | "error";
         };
-        /** SeccionDisponible */
+        /**
+         * SeccionDisponible
+         * @description `bloques` son los de la sección; los de cada grupo van en su grupo.
+         */
         SeccionDisponible: {
             /** Id */
             id: number;
             /** Codigo */
             codigo: string;
-            /** Ocupados */
-            ocupados: number;
+            /** Libres */
+            libres: number;
             /** Cupo */
             cupo: number;
             /** Bloques */
             bloques: components["schemas"]["Bloque"][];
+            /** Grupos */
+            grupos: components["schemas"]["GrupoDisponible"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -570,7 +594,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Sección no disponible o dos de un mismo curso. */
+            /** @description Sección no disponible, dos de un mismo curso o grupo que no es de su sección o que falta. */
             422: {
                 headers: {
                     [name: string]: unknown;

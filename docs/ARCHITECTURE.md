@@ -67,7 +67,7 @@ Nombres de features en español y archivos en kebab-case.
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
-| `matricula` (existe) | cursos habilitados y borrador (`GET` y `PUT /api/v1/matricula`); las validaciones llegan con la 3.2 | `matricula` |
+| `matricula` (existe) | cursos matriculables, sección y grupo elegidos y borrador (`GET` y `PUT /api/v1/matricula`); las validaciones llegan con la 3.2 | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |

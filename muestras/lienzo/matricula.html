@@ -6,6 +6,18 @@
   ejemplo, los chips de situación y los botones de sección.
   Referencia para src/features/matricula/components/cabecera-matricula.tsx y cursos-habilitados.tsx;
   no se sirve ni se compila.
+  Se aparta a propósito del lienzo (spec 2026-12-08-matricula-ajustes.md): la columna «Situación» y sus chips
+  pasan a «Cupos libres» («libres/cupo»), y «Sección · cupos» pasa a «Sección y grupo»: un submenú (details) para elegir
+  sección y grupo de laboratorio o práctica. Solo se listan los cursos matriculables, sin filas bloqueadas.
+  El submenú tampoco está en el lienzo: el botón lleva un calendario, «01S · 90G», el horario del par y la pista
+  «Cambiar» con flecha; abierto, una tarjeta por sección (cabecera en accion-suave con «T · Teoría» y su horario) y,
+  debajo, sus grupos como opciones enteras con borde («L · Laboratorio» o «P · Práctica», día, hora y cupos). El grupo
+  elegido va en relleno marino con ✓; el lleno, atenuado con «Lleno». Los cupos («21/22») llevan una barra de lo
+  libre. El horario ya no va en una línea gris debajo del submenú, y en el celular el submenú no lleva sangría.
+  La cabecera tampoco lleva «Estado documento» ni «Sede» (pedido del director): en escritorio los 6 datos van en una
+  fila repartida (flex con justify-between) y en el celular N.º y tipo van arriba y el plan ocupa la fila de abajo.
+  El curso elegido no va en dorado-suave (lo dorado es solo para «Ahora»): en escritorio y celular, accion-suave con
+  una franja marina de 4px a la izquierda. Con la matrícula completada, el submenú dice «Ver» en vez de «Cambiar».
 -->
 
 <!-- Escritorio: cabecera -->

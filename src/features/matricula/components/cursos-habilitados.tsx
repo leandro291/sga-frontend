@@ -1,23 +1,44 @@
 import { useId, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
-import { ChipEstado, type TonoEstado } from '@/components/chip-estado'
+import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { useGuardarBorrador } from '../api/use-matricula'
-import { textoCiclo, textoHorario } from '../utils/formato'
+import { textoBloque, textoCiclo } from '../utils/formato'
 
 type Matricula = components['schemas']['Matricula']
 type Curso = components['schemas']['CursoMatricula']
-type Seccion = components['schemas']['SeccionDisponible']
+type Eleccion = components['schemas']['Eleccion']
+type Bloque = components['schemas']['Bloque']
 
 const CONDICION = { obligatorio: 'Obligatorio', electivo: 'Electivo' }
+// Curso elegido: fondo de acción y una franja marina a la izquierda (lo dorado
+// es solo para «Ahora»); la sombra interior no mueve el contenido.
+const FRANJA = 'shadow-[inset_4px_0_0_var(--color-marino)]'
 
-const llena = (s: Seccion) => s.ocupados >= s.cupo
+const igual = (a: Eleccion, b: Eleccion) =>
+  a.seccion === b.seccion && a.grupo === b.grupo
 
-function situacion(c: Curso, elegido: boolean): [TonoEstado, string] {
-  if (!c.habilitado) return ['bloqueado', 'Prerrequisito pendiente']
-  if (!c.secciones.length) return ['pendiente', 'Sin secciones']
-  return elegido ? ['elegido', 'Elegido'] : ['pendiente', 'Disponible']
+/** El primer par sección y grupo con cupo libre en los dos. */
+function primerLibre(c: Curso): Eleccion | null {
+  for (const s of c.secciones) {
+    if (!s.libres) continue
+    if (!s.grupos.length) return { seccion: s.id, grupo: null }
+    const g = s.grupos.find((g) => g.libres > 0)
+    if (g) return { seccion: s.id, grupo: g.id }
+  }
+  return null
+}
+
+/** Marcado: la sección elegida; sin marcar, la suma de sus secciones. */
+function cuposDe(c: Curso) {
+  const secciones = c.elegida
+    ? c.secciones.filter((s) => s.id === c.elegida?.seccion)
+    : c.secciones
+  return secciones.reduce(
+    (t, s) => ({ libres: t.libres + s.libres, cupo: t.cupo + s.cupo }),
+    { libres: 0, cupo: 0 },
+  )
 }
 
 function textoRequisitos(c: Curso) {
@@ -28,66 +49,62 @@ function textoRequisitos(c: Curso) {
   return `Requiere ${lista.join(' · ')}`
 }
 
-/** Celular: solo nombra los prerrequisitos que faltan. */
-function textoPendientes(c: Curso) {
-  const faltan = c.requisitos.filter((r) => !r.aprobado).map((r) => r.codigo)
-  return faltan.length ? ` · requiere ${faltan.join(', ')}` : ''
-}
-
 /**
- * Cursos del plan sin aprobar: marcar un curso o cambiar la sección de uno
- * marcado guarda el borrador con la lista completa de secciones.
+ * Cursos que el estudiante puede matricular: marcar un curso o cambiar la
+ * sección o el grupo de uno marcado guarda el borrador con la lista completa.
  */
 export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
   const guardar = useGuardarBorrador()
-  // Sección elegida en un curso sin marcar: se guarda al marcarlo.
-  const [vistas, setVistas] = useState<Record<string, number>>({})
+  // Sección y grupo de un curso sin marcar: se guardan al marcarlo.
+  const [vistas, setVistas] = useState<Record<string, Eleccion>>({})
   const id = useId()
-  const bloqueada = matricula.estado === 'completado' || guardar.isPending
+  const completada = matricula.estado === 'completado'
+  const bloqueada = completada || guardar.isPending
 
-  const seccionDe = (c: Curso) =>
-    c.elegida ??
-    vistas[c.codigo] ??
-    c.secciones.find((s) => !llena(s))?.id ??
-    null
+  const parDe = (c: Curso) => c.elegida ?? vistas[c.codigo] ?? primerLibre(c)
 
-  function guardarCon(codigo: string, seccion: number | null) {
+  function guardarCon(codigo: string, par: Eleccion | null) {
     const secciones = matricula.cursos.flatMap((c) => {
-      const s = c.codigo === codigo ? seccion : c.elegida
-      return s === null ? [] : [s]
+      const e = c.codigo === codigo ? par : c.elegida
+      return e ? [e] : []
     })
     guardar.mutate({ body: { secciones } })
   }
 
   function alMarcar(c: Curso) {
-    if (c.elegida === null) return guardarCon(c.codigo, seccionDe(c))
+    if (c.elegida === null) return guardarCon(c.codigo, parDe(c))
     setVistas({ ...vistas, [c.codigo]: c.elegida })
     guardarCon(c.codigo, null)
   }
 
-  function alElegir(c: Curso, seccion: number) {
-    if (c.elegida === null) setVistas({ ...vistas, [c.codigo]: seccion })
-    else if (seccion !== c.elegida) guardarCon(c.codigo, seccion)
+  function alElegir(c: Curso, par: Eleccion) {
+    if (c.elegida === null) setVistas({ ...vistas, [c.codigo]: par })
+    else if (!igual(par, c.elegida)) guardarCon(c.codigo, par)
   }
 
   const filas = matricula.cursos.map((c) => {
     const elegido = c.elegida !== null
-    const seccion = seccionDe(c)
+    const par = parDe(c)
+    const seccion = c.secciones.find((s) => s.id === par?.seccion)
+    const grupo = seccion?.grupos.find((g) => g.id === par?.grupo)
     return {
       c,
       elegido,
-      seccion,
-      situacion: situacion(c, elegido),
-      horario: textoHorario(
-        c.secciones.find((s) => s.id === seccion)?.bloques ?? [],
-      ),
-      desactivada: bloqueada || !c.habilitado || seccion === null,
+      cupos: <CuposLibres {...cuposDe(c)} />,
+      desactivada: bloqueada || par === null,
       secciones: (
-        <BotonesSeccion
+        <ElegirHorario
           curso={c}
-          seccion={seccion}
-          bloqueada={bloqueada}
-          alElegir={(s) => alElegir(c, s)}
+          par={par}
+          resumen={
+            seccion
+              ? [seccion.codigo, grupo?.codigo].filter(Boolean).join(' · ')
+              : 'Cupo lleno'
+          }
+          bloques={[...(seccion?.bloques ?? []), ...(grupo?.bloques ?? [])]}
+          completada={completada}
+          bloqueada={guardar.isPending}
+          alElegir={(p) => alElegir(c, p)}
         />
       ),
     }
@@ -131,10 +148,10 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   Ciclo
                 </th>
                 <th scope="col" className="px-3.5 py-3 font-semibold">
-                  Sección · cupos
+                  Sección y grupo
                 </th>
                 <th scope="col" className="py-3 pr-5.5 pl-3.5 font-semibold">
-                  Situación
+                  Cupos libres
                 </th>
               </tr>
             </thead>
@@ -144,11 +161,10 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   key={f.c.codigo}
                   className={cn(
                     'border-atenuado border-t align-top',
-                    f.elegido ? 'bg-dorado-suave' : 'bg-superficie',
-                    !f.c.habilitado && 'text-texto-2',
+                    f.elegido ? 'bg-accion-suave' : 'bg-superficie',
                   )}
                 >
-                  <td className="py-4 pl-5.5">
+                  <td className={cn('py-4 pl-5.5', f.elegido && FRANJA)}>
                     <input
                       id={`${id}-${f.c.codigo}`}
                       type="checkbox"
@@ -164,12 +180,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                       className="flex flex-col gap-0.5"
                     >
                       <span className="font-semibold">
-                        <span
-                          className={cn(
-                            'tabular-nums',
-                            f.c.habilitado && 'text-marino-2',
-                          )}
-                        >
+                        <span className="text-marino-2 tabular-nums">
                           {f.c.codigo}
                         </span>{' '}
                         · {f.c.nombre}
@@ -184,25 +195,8 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   </td>
                   <td className="px-3.5 py-4">{CONDICION[f.c.condicion]}</td>
                   <td className="px-3.5 py-4">{textoCiclo(f.c.ciclo)}</td>
-                  <td className="p-3.5">
-                    {f.c.secciones.length ? (
-                      <>
-                        {f.secciones}
-                        <p className="mt-2 text-13 text-texto-2 tabular-nums">
-                          {f.horario}
-                        </p>
-                      </>
-                    ) : (
-                      <span className="text-13 text-texto-2">
-                        Sin secciones para ti
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-4 pr-5.5 pl-3.5">
-                    <ChipEstado tono={f.situacion[0]}>
-                      {f.situacion[1]}
-                    </ChipEstado>
-                  </td>
+                  <td className="p-3.5">{f.secciones}</td>
+                  <td className="py-4 pr-5.5 pl-3.5">{f.cupos}</td>
                 </tr>
               ))}
             </tbody>
@@ -228,12 +222,10 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
               key={f.c.codigo}
               className={cn(
                 'flex flex-col gap-2 border-atenuado px-4 py-3 not-first:border-t',
-                f.elegido ? 'bg-accion-suave' : 'bg-superficie',
+                f.elegido ? cn('bg-accion-suave', FRANJA) : 'bg-superficie',
               )}
             >
-              <label
-                className={cn('flex gap-2', !f.c.habilitado && 'text-texto-2')}
-              >
+              <label className="flex gap-2">
                 <span className="-mt-2.5 flex size-11 flex-none items-center justify-center">
                   <input
                     type="checkbox"
@@ -251,22 +243,13 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-14 text-texto-2 tabular-nums">
-                      {f.c.creditos} créditos{textoPendientes(f.c)}
+                      {f.c.creditos} créditos
                     </span>
-                    <ChipEstado tono={f.situacion[0]}>
-                      {f.situacion[1]}
-                    </ChipEstado>
+                    {f.cupos}
                   </span>
                 </span>
               </label>
-              {f.c.secciones.length > 0 && (
-                <div className="ml-13 flex flex-col gap-2">
-                  {f.secciones}
-                  <p className="text-14 text-texto-2 tabular-nums">
-                    {f.horario}
-                  </p>
-                </div>
-              )}
+              {f.secciones}
             </li>
           ))}
         </ul>
@@ -292,53 +275,314 @@ function detalleDe(error: unknown) {
     return String(error.detail)
 }
 
-function BotonesSeccion({
+/**
+ * Submenú nativo: una tarjeta por sección (su teoría arriba) y, debajo, sus
+ * grupos de laboratorio o práctica como opciones. Cada opción envuelve un radio
+ * nativo, oculto a la vista, con el mismo `name` para que Tab entre al marcado y
+ * las flechas recorran el resto. Mientras guarda, los radios llevan
+ * `aria-disabled` y no cambian, así el foco se queda; con la matrícula
+ * completada van `disabled` y el botón dice «Ver».
+ */
+function ElegirHorario({
   curso,
-  seccion,
+  par,
+  resumen,
+  bloques,
+  completada,
   bloqueada,
   alElegir,
 }: {
   curso: Curso
-  seccion: number | null
+  par: Eleccion | null
+  resumen: string
+  bloques: Bloque[]
+  completada: boolean
   bloqueada: boolean
-  alElegir: (seccion: number) => void
+  alElegir: (par: Eleccion) => void
+}) {
+  const nombre = useId()
+  const titulo = `Sección y grupo de ${curso.nombre}`
+  return (
+    <details className="group motion-safe:open:details-content:fade-in motion-safe:open:details-content:slide-in-from-top-2 motion-safe:open:details-content:animate-in">
+      <summary className="flex min-h-11 w-full cursor-pointer list-none items-center gap-3 rounded-lg border border-borde-campo bg-superficie py-2 pr-3 pl-2 lg:w-fit hover:border-accion focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 group-open:border-accion group-open:bg-accion-suave/60 motion-safe:transition-colors [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className="flex size-8 flex-none items-center justify-center rounded-md bg-accion-suave text-marino-2 group-open:bg-superficie"
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="4" y="5" width="16" height="15" rx="2" />
+            <path d="M4 10h16M9 3v4M15 3v4" />
+          </svg>
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="sr-only">{titulo}: </span>
+          <span className="font-bold text-15 text-marino tabular-nums">
+            {resumen}
+          </span>{' '}
+          <span className="flex flex-wrap gap-x-1 text-13 text-texto-2 tabular-nums">
+            {bloques.map((b, n) => (
+              <span
+                key={`${b.tipo}${b.dia}${b.inicio}`}
+                className="whitespace-nowrap"
+              >
+                {n > 0 && ' · '}({b.tipo}) {textoBloque(b)}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="ml-auto flex flex-none items-center gap-1 pl-2 font-semibold text-13 text-marino-2"
+        >
+          {par && !completada ? 'Cambiar' : 'Ver'}
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="-rotate-90 group-open:rotate-0 motion-safe:transition-transform"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+      </summary>
+      <fieldset className="mt-3 flex min-w-0 flex-col gap-3">
+        <legend className="sr-only">{titulo}</legend>
+        {curso.secciones.map((s) => (
+          <fieldset
+            key={s.id}
+            className="min-w-0 rounded-lg border border-borde bg-superficie"
+          >
+            <legend className="float-left flex w-full flex-col gap-2 rounded-t-lg border-borde border-b bg-accion-suave/60 px-4 py-3">
+              <span className="flex items-center gap-3">
+                <span className="font-bold text-16 text-marino tabular-nums">
+                  {s.codigo}
+                </span>{' '}
+                <span className="ml-auto">
+                  <CuposLibres libres={s.libres} cupo={s.cupo} />
+                </span>
+              </span>{' '}
+              <Bloques bloques={s.bloques} />
+            </legend>
+            <div className="clear-left m-3 flex flex-col gap-2 border-accion-suave border-l-2 pl-3">
+              {(s.grupos.length ? s.grupos : [null]).map((g) => {
+                const valor = { seccion: s.id, grupo: g?.id ?? null }
+                const elegido = par !== null && igual(par, valor)
+                const lleno = !s.libres || (g !== null && !g.libres)
+                return (
+                  <label
+                    key={g?.id ?? s.id}
+                    className={cn(
+                      'relative flex items-start gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-accion has-focus-visible:outline-offset-2 motion-safe:transition-colors',
+                      elegido
+                        ? 'border-marino bg-marino text-fondo'
+                        : lleno
+                          ? 'cursor-not-allowed border-transparent bg-atenuado text-texto-2'
+                          : completada
+                            ? 'cursor-default border-borde bg-superficie'
+                            : bloqueada
+                              ? 'cursor-progress border-borde bg-superficie'
+                              : 'cursor-pointer border-borde bg-superficie hover:border-accion hover:bg-accion-suave/40',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={nombre}
+                      checked={elegido}
+                      disabled={completada || (lleno && !elegido)}
+                      aria-disabled={bloqueada || undefined}
+                      onChange={() => {
+                        if (!bloqueada) alElegir(valor)
+                      }}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="flex size-6 flex-none items-center justify-center"
+                    >
+                      <span
+                        className={cn(
+                          'flex size-5 items-center justify-center rounded-full border-2',
+                          elegido
+                            ? 'border-fondo bg-fondo text-marino'
+                            : lleno
+                              ? 'border-borde'
+                              : 'border-borde-campo',
+                        )}
+                      >
+                        {elegido && (
+                          <svg
+                            aria-hidden="true"
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        )}
+                      </span>
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex min-h-6 items-center gap-2">
+                        <span className="font-bold text-15 tabular-nums">
+                          {g ? g.codigo : `Elegir ${s.codigo}`}
+                        </span>
+                        {lleno && !elegido && (
+                          <>
+                            {' '}
+                            <span className="inline-flex h-6 items-center rounded-sm bg-superficie px-2 font-semibold text-13">
+                              Lleno
+                            </span>
+                          </>
+                        )}
+                        {g && (
+                          <>
+                            {' '}
+                            <span className="ml-auto">
+                              <CuposLibres
+                                libres={g.libres}
+                                cupo={g.cupo}
+                                sobreMarino={elegido}
+                              />
+                            </span>
+                          </>
+                        )}
+                      </span>{' '}
+                      {g && (
+                        <Bloques bloques={g.bloques} sobreMarino={elegido} />
+                      )}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+        ))}
+      </fieldset>
+    </details>
+  )
+}
+
+/** Un renglón por bloque: «L · Laboratorio» y, con un reloj, «Mié 13:50–17:10». */
+function Bloques({
+  bloques,
+  sobreMarino = false,
+}: {
+  bloques: Bloque[]
+  sobreMarino?: boolean
 }) {
   return (
-    <fieldset
-      aria-label={`Sección de ${curso.nombre}`}
-      className="flex flex-wrap gap-2"
-    >
-      {curso.secciones.map((s) => {
-        const pulsada = s.id === seccion
-        const sinCupo = llena(s)
-        return (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={pulsada}
-            disabled={bloqueada || (sinCupo && !pulsada)}
-            onClick={() => alElegir(s.id)}
+    <span className="flex flex-col gap-1">
+      {bloques.map((b) => (
+        <span
+          key={`${b.tipo}${b.dia}${b.inicio}`}
+          className="flex flex-wrap items-center gap-x-2 gap-y-1"
+        >
+          <span
             className={cn(
-              'flex min-h-11 items-center gap-2 rounded-md border px-3 font-bold text-14 tabular-nums focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 lg:min-h-8.5 lg:px-3.5 lg:font-semibold lg:text-13',
-              pulsada
-                ? 'border-marino bg-marino text-fondo'
-                : sinCupo
-                  ? 'border-atenuado bg-atenuado text-texto-2'
-                  : 'border-borde-campo bg-superficie text-marino',
+              'inline-flex h-6 items-center gap-1 rounded-sm px-2 font-semibold text-13',
+              sobreMarino
+                ? 'bg-fondo/15 text-fondo'
+                : 'bg-accion-suave text-marino-2',
             )}
           >
-            {s.codigo}
-            <span
-              className={cn(
-                'font-medium',
-                pulsada ? 'text-sobre-marino-tenue' : 'text-texto-2',
-              )}
+            <span aria-hidden="true">{b.tipo} ·</span>
+            {TIPOS[b.tipo].largo}
+          </span>{' '}
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 text-14 tabular-nums',
+              sobreMarino ? 'text-sobre-marino-tenue' : 'text-texto-2',
+            )}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              {sinCupo ? 'Cupo lleno' : `${s.ocupados}/${s.cupo}`}
-            </span>
-          </button>
-        )
-      })}
-    </fieldset>
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            {textoBloque(b)}
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * «21/22» (libres/cupo) con una barra de lo libre; con 0 libres, la barra vacía y el
+ * estilo de lleno. La barra es decorativa: el texto para lectores de pantalla ya da la cifra.
+ */
+function CuposLibres({
+  libres,
+  cupo,
+  sobreMarino = false,
+}: {
+  libres: number
+  cupo: number
+  sobreMarino?: boolean
+}) {
+  const libre = cupo ? (libres / cupo) * 100 : 0
+  return (
+    <span
+      className={cn(
+        'inline-flex h-6 flex-none items-center gap-2 rounded-sm px-2 font-semibold text-14 tabular-nums',
+        sobreMarino
+          ? 'text-fondo'
+          : libres
+            ? 'text-marino'
+            : 'bg-atenuado text-texto-2',
+      )}
+    >
+      <span aria-hidden="true">
+        {libres}/{cupo}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'h-1.5 w-8 overflow-hidden rounded-full',
+          sobreMarino ? 'bg-fondo/25' : 'bg-borde',
+        )}
+      >
+        <span
+          className={cn(
+            'block h-full rounded-full motion-safe:transition-[width]',
+            sobreMarino ? 'bg-fondo' : 'bg-marino-2',
+          )}
+          style={{ width: `${libre}%` }}
+        />
+      </span>
+      <span className="sr-only">
+        {libres} {libres === 1 ? 'cupo libre' : 'cupos libres'} de {cupo}
+      </span>
+    </span>
   )
 }
