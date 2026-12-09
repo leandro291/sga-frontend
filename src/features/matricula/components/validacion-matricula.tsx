@@ -2,8 +2,9 @@ import type { RefObject } from 'react'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoPlazo } from '@/utils/fecha'
+import { useVerificarPago } from '../hooks/use-verificar-pago'
 import { type Linea, lineas, unir } from '../utils/validacion'
-import { EstadoPago, useVerificarPago, VerificarPago } from './verificar-pago'
+import { EstadoPago, VerificarPago } from './verificar-pago'
 
 type Matricula = components['schemas']['Matricula']
 
