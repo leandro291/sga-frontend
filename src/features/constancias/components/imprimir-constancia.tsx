@@ -58,7 +58,7 @@ export function ImprimirConstancia({
           constancia.mutate({ periodo, numero }, { onSuccess: setAbierta })
         }}
         className={cn(
-          'flex min-h-11 items-center text-left font-semibold text-15 text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 aria-disabled:cursor-progress',
+          'cursor-pointer flex min-h-11 items-center text-left font-semibold text-15 text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 aria-disabled:cursor-progress',
           className,
         )}
       >
