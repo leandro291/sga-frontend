@@ -32,6 +32,15 @@
 <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Deudas pagadas</span><span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:{{dpFg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dpIco}}"></path></svg>{{dpTxt}}</span></div>
 </section>
 
+<!-- Escritorio: validación (#m-res) -->
+<section aria-labelledby="m-res" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden;display:flex;flex-wrap:wrap">
+<div style="flex:1 0 150px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:14px 22px;background:var(--c-accion-suave, #E9EEFF)"><h2 id="m-res" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Validación</h2><span style="font-size:15px;font-weight:600;color:{{vFg}}">{{vTxt}}</span></div>
+<ul aria-label="Validaciones" style="flex:999 1 760px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr))">
+<sc-for list="{{checks}}" as="v" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:14px;min-height:68px;box-sizing:border-box;padding:14px 18px;border-left:1px solid var(--c-atenuado, #EEF0F7)"><span style="flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{v.bg}};color:{{v.fg}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{v.d}}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{v.t}}<span class="sr">{{v.sr}}</span></span><span style="font-size:15px;font-weight:600;line-height:1.35;color:{{v.vf}};font-variant-numeric:tabular-nums">{{v.x}}</span></span></li></sc-for>
+</ul>
+<p id="m-why" class="sr">{{why}}</p>
+</section>
+
 <!-- Escritorio: cursos habilitados -->
 <section aria-labelledby="m-hab" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
 <div style="display:flex;align-items:center;min-height:52px;box-sizing:border-box;padding:8px 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="m-hab" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Cursos habilitados <span style="font-weight:500;color:var(--c-texto-2, #535C77)">({{nCur}})</span></h2></div>
@@ -67,6 +76,13 @@
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Tipo</span><span style="font-size:15px;font-weight:600">Regular</span></div>
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Plan académico</span><span style="font-size:15px;font-weight:600">Plan de estudios 2023</span></div>
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:600">Callao</span></div>
+</section>
+
+<!-- Celular: validación -->
+<section aria-label="Validación de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;color:var(--c-texto-2, #535C77)">Plazo: 15 al 26 de marzo de 2027</span>
+<sc-for list="{{fallas}}" as="f" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:22px minmax(0, 1fr);gap:8px"><span style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">{{f.t}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{f.x}}</span></span></div></sc-for>
+<span style="display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4;color:var(--c-exito, #1D6B45);font-weight:500"><span style="flex:none;padding-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{{okTxt}}</span>
 </section>
 
 <!-- Celular: cursos habilitados (la casilla usa la clase .mm-ck del <style> del lienzo: 44 px, caja de 24 px, marcada en marino) -->
