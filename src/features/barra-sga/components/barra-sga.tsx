@@ -95,7 +95,7 @@ export function BarraSGA({
 
   return (
     <>
-      <header className="relative">
+      <header className="relative print:hidden">
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-marino focus:px-4 focus:py-2.5 focus:font-semibold focus:text-15 focus:text-fondo focus:outline-2 focus:outline-resalte focus:outline-offset-2"

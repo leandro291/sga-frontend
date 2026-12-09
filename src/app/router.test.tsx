@@ -331,3 +331,50 @@ it('cursos: si falla avisa y, al reintentar sin matrículas, dice que no hay cur
     await screen.findByText('Aún no tienes cursos matriculados.'),
   ).toBeInTheDocument()
 })
+
+const cursos = (...periodos: (typeof EN_CURSO)[]) =>
+  http.get(URL_CURSOS, () => HttpResponse.json({ periodos }))
+
+it('horario sin sesión redirige a ingresar', async () => {
+  expect(await destino('/horario', false)).toBe('/ingresar')
+})
+
+it('horario: la semana del periodo en curso, con su pestaña activa e «Imprimir»', async () => {
+  const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+  server.use(yo, inicio, cursos(EN_CURSO, FINALIZADO))
+  pintar('/horario')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Programación Horaria · 2026B',
+    }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('region', { name: 'Horario de la semana' }),
+  ).toHaveTextContent('Semana del 30 de noviembre al 5 de diciembre de 2026')
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Programación Horaria' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }))
+  expect(imprimir).toHaveBeenCalledOnce()
+})
+
+it('horario: si falla avisa y, al reintentar sin periodo en curso, dice que no hay clases', async () => {
+  server.use(
+    yo,
+    inicio,
+    http.get(URL_CURSOS, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/horario')
+  expect(
+    await screen.findByText('No se pudo cargar tu horario.'),
+  ).toBeInTheDocument()
+
+  server.use(cursos(FINALIZADO))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes clases en este periodo.'),
+  ).toBeInTheDocument()
+})

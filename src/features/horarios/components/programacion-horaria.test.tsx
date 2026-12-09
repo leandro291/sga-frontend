@@ -5,9 +5,29 @@ import { ProgramacionHoraria } from './programacion-horaria'
 
 // Escritorio (grilla y panel) y celular (lista del día) están los dos en el DOM.
 const montar = () =>
-  render(<ProgramacionHoraria cursos={CURSOS} fecha={FECHA} hora={HORA} />)
+  render(
+    <ProgramacionHoraria
+      periodo="2026B"
+      alumno="Alejandra Quispe Rojas"
+      cursos={CURSOS}
+      fecha={FECHA}
+      hora={HORA}
+    />,
+  )
+// La hoja impresa: título, alumno y su propia lista, sin botones.
+const hoja = () =>
+  screen.getByRole('heading', { name: 'Programación Horaria · 2026B' })
+    .parentElement as HTMLElement
 const panel = () =>
   screen.getByRole('complementary', { name: 'Detalle de la clase' })
+
+it('para imprimir deja una hoja con el periodo, el alumno y todas las clases', () => {
+  montar()
+  expect(hoja()).toHaveClass('hidden', 'print:block')
+  expect(hoja()).toHaveTextContent('Alejandra Quispe Rojas')
+  expect(within(hoja()).getAllByRole('row')).toHaveLength(4)
+  expect(within(hoja()).queryByRole('button')).not.toBeInTheDocument()
+})
 
 it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase en curso', () => {
   montar()
@@ -29,8 +49,8 @@ it('elegir una clase cambia el detalle y en el celular abre la hoja', () => {
   montar()
   fireEvent.click(screen.getByRole('button', { name: /^Programación Web II/ }))
 
-  const hoja = screen.getByRole('dialog', { name: 'Programación Web II' })
-  for (const detalle of [panel(), hoja]) {
+  const dialogo = screen.getByRole('dialog', { name: 'Programación Web II' })
+  for (const detalle of [panel(), dialogo]) {
     expect(detalle).toHaveTextContent('ISEE503 · (L) Laboratorio')
     expect(detalle).toHaveTextContent('Lab. de Cómputo 2 · 90G')
     const aula = within(detalle).getByRole('link', {
@@ -40,20 +60,24 @@ it('elegir una clase cambia el detalle y en el celular abre la hoja', () => {
     expect(aula).toHaveAttribute('target', '_blank')
   }
 
-  fireEvent.click(within(hoja).getByRole('button', { name: 'Cerrar' }))
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
 it('cambia a «Lista», con las mismas clases por día y hora, y el detalle sigue', () => {
   montar()
-  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  // Antes de cambiar, la única tabla es la de la hoja impresa.
+  expect(screen.getAllByRole('table')).toHaveLength(1)
   fireEvent.click(screen.getByRole('button', { name: 'Lista' }))
   expect(screen.getByRole('button', { name: 'Lista' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
 
-  const [, ...filas] = within(screen.getByRole('table')).getAllByRole('row')
+  const semana = screen.getByRole('region', { name: 'Horario de la semana' })
+  const [, ...filas] = within(within(semana).getByRole('table')).getAllByRole(
+    'row',
+  )
   expect(filas).toHaveLength(3)
   expect(filas[0]).toHaveTextContent(
     'ISEE503 · Programación Web II01S90G(L) Mié 08:00 a 11:20Lab. de Cómputo 2Ing. Rosa Huamaní',

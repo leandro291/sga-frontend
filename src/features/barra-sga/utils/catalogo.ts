@@ -69,6 +69,7 @@ const V = {
     titulo: 'Programación Horaria',
     icono: HORARIO,
     ayuda: 'Tus clases de la semana. Elige una clase para ver su detalle.',
+    ruta: '/horario',
   },
   material: {
     id: 'material',
