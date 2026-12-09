@@ -196,6 +196,84 @@ it('«Cupos libres»: la sección elegida, la suma sin marcar y lleno', () => {
   expect(fila(tabla, 'ISEE6E1').getByRole('checkbox')).toBeDisabled()
 })
 
+// Abre el submenú de un curso de la tabla y devuelve su contenido.
+function abrir(tabla: ReturnType<typeof montar>, codigo: string) {
+  const details = tr(tabla, codigo).querySelector('details') as HTMLElement
+  fireEvent.click(details.querySelector('summary') as HTMLElement)
+  expect(details).toHaveAttribute('open')
+  return within(details)
+}
+
+it('el submenú de ISEE601 muestra sus secciones con grupos', () => {
+  const tabla = montar()
+  expect(fila(tabla, 'ISEE601').getByText('01S · 90G')).toBeInTheDocument()
+  const menu = abrir(tabla, 'ISEE601')
+  const s01 = within(menu.getByRole('group', { name: /^01S/ }))
+  expect(s01.getByRole('radio', { name: /90G/ })).toBeChecked()
+  expect(s01.getByRole('radio', { name: /91G/ })).toBeEnabled()
+  const s02 = within(menu.getByRole('group', { name: /^02S/ }))
+  // 02S 90G está lleno.
+  expect(s02.getByRole('radio', { name: /90G/ })).toBeDisabled()
+  expect(s02.getByRole('radio', { name: /91G/ })).toBeEnabled()
+})
+
+it('ISEE602: 01S con grupos de práctica y 02S sin grupos', () => {
+  const menu = abrir(montar(), 'ISEE602')
+  const s01 = within(menu.getByRole('group', { name: /^01S/ }))
+  expect(s01.getAllByRole('radio')).toHaveLength(2)
+  expect(s01.getByRole('radio', { name: /90G \(P\)/ })).toBeInTheDocument()
+  const s02 = within(menu.getByRole('group', { name: /^02S/ }))
+  expect(s02.getByRole('radio', { name: 'Elegir 02S' })).toBeChecked()
+})
+
+it('elegir 91G en ISEE601 guarda y, mientras, los radios no cambian', async () => {
+  let enviado: unknown
+  let soltar = () => {}
+  const espera = new Promise<void>((r) => {
+    soltar = r
+  })
+  server.use(
+    http.put(URL_MATRICULA, async ({ request }) => {
+      enviado = await request.json()
+      await espera
+      return HttpResponse.json(MATRICULA)
+    }),
+  )
+  const menu = abrir(montar(), 'ISEE601')
+  const g91 = menu.getAllByRole('radio', { name: /91G/ })[0]
+  fireEvent.click(g91)
+  await expect.poll(() => g91.getAttribute('aria-disabled')).toBe('true')
+  // Guardando, otro clic no manda nada ni pierde el foco.
+  fireEvent.click(menu.getAllByRole('radio', { name: /91G/ })[1])
+  expect(menu.getAllByRole('radio', { name: /91G/ })[1]).not.toBeChecked()
+  soltar()
+  await expect
+    .poll(() => enviado)
+    .toEqual({
+      secciones: [
+        { seccion: 6011, grupo: 6112 },
+        { seccion: 6022, grupo: null },
+        { seccion: 603, grupo: 6030 },
+        { seccion: 604, grupo: 6040 },
+      ],
+    })
+})
+
+it('elegir en un curso sin marcar cambia el horario y no guarda', () => {
+  const tabla = montar()
+  const menu = abrir(tabla, 'ISEE605')
+  const radio = menu.getByRole('radio', { name: 'Elegir 02S' })
+  fireEvent.click(radio)
+  expect(radio).toBeChecked()
+  const isee605 = tr(tabla, 'ISEE605')
+  expect(isee605.querySelector('summary')).toHaveTextContent(/02S$/)
+  // El horario del par va debajo del submenú.
+  expect(isee605.querySelector('details + p')).toHaveTextContent(
+    '(T) Lun 08:00–09:40 · (P) Jue 09:40–11:20',
+  )
+  expect(within(isee605).getByRole('checkbox')).toBeEnabled()
+})
+
 it('un 422 al guardar muestra el aviso con el detail', async () => {
   server.use(
     http.put(URL_MATRICULA, () =>

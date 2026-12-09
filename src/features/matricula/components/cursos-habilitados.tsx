@@ -91,9 +91,14 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
       ]),
       desactivada: bloqueada || par === null,
       secciones: (
-        <BotonesSeccion
+        <ElegirHorario
           curso={c}
           par={par}
+          resumen={
+            seccion
+              ? [seccion.codigo, grupo?.codigo].filter(Boolean).join(' · ')
+              : 'Cupo lleno'
+          }
           bloqueada={bloqueada}
           alElegir={(p) => alElegir(c, p)}
         />
@@ -139,7 +144,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   Ciclo
                 </th>
                 <th scope="col" className="px-3.5 py-3 font-semibold">
-                  Sección · cupos
+                  Sección y grupo
                 </th>
                 <th scope="col" className="py-3 pr-5.5 pl-3.5 font-semibold">
                   Cupos libres
@@ -274,57 +279,98 @@ function detalleDe(error: unknown) {
     return String(error.detail)
 }
 
-function BotonesSeccion({
+/**
+ * Submenú nativo: un radio por par sección y grupo, todos con el mismo `name`
+ * para que Tab entre al marcado y las flechas recorran el resto. Mientras
+ * guarda, los radios llevan `aria-disabled` y no cambian, así el foco se queda.
+ */
+function ElegirHorario({
   curso,
   par,
+  resumen,
   bloqueada,
   alElegir,
 }: {
   curso: Curso
   par: Eleccion | null
+  resumen: string
   bloqueada: boolean
   alElegir: (par: Eleccion) => void
 }) {
+  const nombre = useId()
+  const titulo = `Sección y grupo de ${curso.nombre}`
   return (
-    <fieldset
-      aria-label={`Sección de ${curso.nombre}`}
-      className="flex flex-wrap gap-2"
-    >
-      {curso.secciones.map((s) => {
-        const pulsada = s.id === par?.seccion
-        const grupo = s.grupos.find((g) => g.libres > 0)
-        const sinCupo = !s.libres || (s.grupos.length > 0 && !grupo)
-        return (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={pulsada}
-            disabled={bloqueada || (sinCupo && !pulsada)}
-            onClick={() =>
-              alElegir({ seccion: s.id, grupo: grupo?.id ?? null })
-            }
-            className={cn(
-              'flex min-h-11 items-center gap-2 rounded-md border px-3 font-bold text-14 tabular-nums focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 lg:min-h-8.5 lg:px-3.5 lg:font-semibold lg:text-13',
-              pulsada
-                ? 'border-marino bg-marino text-fondo'
-                : sinCupo
-                  ? 'border-atenuado bg-atenuado text-texto-2'
-                  : 'border-borde-campo bg-superficie text-marino',
-            )}
-          >
-            {s.codigo}
-            <span
-              className={cn(
-                'font-medium',
-                pulsada ? 'text-sobre-marino-tenue' : 'text-texto-2',
-              )}
-            >
-              {sinCupo ? 'Cupo lleno' : `${s.libres}/${s.cupo}`}
-            </span>
-          </button>
-        )
-      })}
-    </fieldset>
+    <details className="group">
+      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md border border-borde-campo bg-superficie px-3 font-bold text-14 text-marino tabular-nums focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 lg:min-h-8.5 lg:px-3.5 lg:font-semibold lg:text-13 [&::-webkit-details-marker]:hidden">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="-rotate-90 group-open:rotate-0 motion-safe:transition-transform"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+        <span className="sr-only">{titulo}: </span>
+        {resumen}
+      </summary>
+      <fieldset className="mt-2 flex flex-col gap-3 rounded-md border border-borde p-3">
+        <legend className="sr-only">{titulo}</legend>
+        {curso.secciones.map((s) => (
+          <fieldset key={s.id} className="flex flex-col">
+            <legend className="flex flex-wrap items-center gap-x-2 font-semibold text-13 text-marino tabular-nums">
+              {s.codigo}{' '}
+              <span className="font-normal text-texto-2">
+                {textoHorario(s.bloques)}
+              </span>{' '}
+              <CuposLibres libres={s.libres} cupo={s.cupo} />
+            </legend>
+            {(s.grupos.length ? s.grupos : [null]).map((g) => {
+              const valor = { seccion: s.id, grupo: g?.id ?? null }
+              const elegido = par !== null && igual(par, valor)
+              const lleno = !s.libres || (g !== null && !g.libres)
+              return (
+                <label
+                  key={g?.id ?? s.id}
+                  className={cn(
+                    'flex min-h-11 items-center gap-2 text-14 tabular-nums lg:min-h-8 lg:text-13',
+                    lleno && !elegido && 'text-texto-2',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={nombre}
+                    checked={elegido}
+                    disabled={lleno && !elegido}
+                    aria-disabled={bloqueada || undefined}
+                    onChange={() => {
+                      if (!bloqueada) alElegir(valor)
+                    }}
+                    className="size-4.5 flex-none accent-accion"
+                  />
+                  {g ? (
+                    <>
+                      <span className="font-semibold">{g.codigo}</span>{' '}
+                      <span className="text-texto-2">
+                        {textoHorario(g.bloques)}
+                      </span>{' '}
+                      <CuposLibres libres={g.libres} cupo={g.cupo} />
+                    </>
+                  ) : (
+                    `Elegir ${s.codigo}`
+                  )}
+                </label>
+              )
+            })}
+          </fieldset>
+        ))}
+      </fieldset>
+    </details>
   )
 }
 
