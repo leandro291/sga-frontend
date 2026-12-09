@@ -71,7 +71,7 @@ Nombres de features en español y archivos en kebab-case.
 | `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
-| `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Falta el reconocimiento y la página pública `/verificar/{código}` (3.4) | `constancias`, `matricula` |
+| `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Falta el reconocimiento | `constancias`, `matricula` |
 
 Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante` y `constancias`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
@@ -140,7 +140,7 @@ para la revisión.
   `auth: undefined!` y el contexto se tipa con `createRootRouteWithContext` (`routes/__root.tsx`).
 - Rutas: `/ingresar` (pública) pinta `<SignIn />` con navegación por hash (la de serie en React), sin ruta comodín ni
   registro; con sesión, su `beforeLoad` lleva a `/`. Las privadas cuelgan de `routes/_auth.tsx` (ruta de diseño sin
-  segmento), cuyo `beforeLoad` lanza `redirect({ to: '/ingresar' })` sin sesión. `/salud` sigue pública.
+  segmento), cuyo `beforeLoad` lanza `redirect({ to: '/ingresar' })` sin sesión. `/salud` sigue pública, y `/verificar/$codigo` también: va fuera de `_auth` y sin `beforeLoad`, así que la ve cualquiera, con o sin sesión (a diferencia de `/ingresar`, no redirige a quien ya entró) y sin `BarraSGA`. Como `app.tsx` espera a Clerk, quien escanea ve «Cargando…» hasta que `isLoaded`, aunque no necesite sesión.
 - Token: `lib/api/client.ts` expone `registrarToken()`; un middleware `onRequest` de `openapi-fetch` pone
   `Authorization: Bearer <token>` cuando hay token. `$api` y `fetchClient` lo mandan en todas las llamadas.
 - `_auth` pinta `PuertaAcceso` (`features/auth`), que pide `GET /api/v1/yo` con `useYo` (`fetchClient`, clave
@@ -149,7 +149,7 @@ para la revisión.
   «No se pudo conectar con la API.». Los botones llaman a `useClerk().signOut()` (`CerrarSesion`).
 - `_auth` arma la página: `PuertaAcceso` → `BarraSGA` (`<header>`; `persona` de `useYo` y `alCerrarSesion` con
   `useClerk().signOut`) + `<main id="contenido">`. Se juntan en la ruta porque una feature no importa de otra.
-  `__root` no pinta `<main>`: `/ingresar`, `/salud` y los avisos de `PuertaAcceso` llevan el suyo.
+  `__root` no pinta `<main>`: `/ingresar`, `/salud`, `/verificar/$codigo` y los avisos de `PuertaAcceso` llevan el suyo.
 - `/` según el rol (`routes/_auth/index.tsx`, con `useYo` y `rolDe`): el estudiante ve `EspacioEstudiante`; los demás, solo el
   título «Espacio de trabajo» (la del docente llega con la 5.1) y no piden el endpoint del estudiante (daría `403`).
   Nombre, rol y «Cerrar sesión» están en la barra.
