@@ -105,6 +105,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/matricula/completar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Completar Matricula
+         * @description Matricula: pasa el borrador a completado si cumple las reglas, sin vuelta.
+         */
+        post: operations["completar_matricula_api_v1_matricula_completar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -153,6 +173,28 @@ export interface components {
         Borrador: {
             /** Secciones */
             secciones: components["schemas"]["Eleccion"][];
+        };
+        /** CorrequisitoFaltante */
+        CorrequisitoFaltante: {
+            /** Curso */
+            curso: string;
+            /** Requiere */
+            requiere: string;
+        };
+        /**
+         * Cruce
+         * @description Dos cursos elegidos con bloques que se pisan; `inicio` abre el cruce.
+         */
+        Cruce: {
+            /** Cursos */
+            cursos: string[];
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
         };
         /**
          * CursoMatricula
@@ -260,6 +302,9 @@ export interface components {
             sede: string;
             /** Deuda Pendiente */
             deuda_pendiente: boolean;
+            /** Max Creditos */
+            max_creditos: number;
+            validacion: components["schemas"]["Validacion"];
             /** Numero */
             numero: string | null;
             /** Estado */
@@ -304,6 +349,20 @@ export interface components {
             bloques: components["schemas"]["Bloque"][];
             /** Grupos */
             grupos: components["schemas"]["GrupoDisponible"][];
+        };
+        /**
+         * Validacion
+         * @description Lo que el borrador cumple hoy; una lista vacía = la regla se cumple.
+         */
+        Validacion: {
+            /** Creditos */
+            creditos: number;
+            /** Cruces */
+            cruces: components["schemas"]["Cruce"][];
+            /** Sin Cupo */
+            sin_cupo: string[];
+            /** Correquisitos */
+            correquisitos: components["schemas"]["CorrequisitoFaltante"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -587,7 +646,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description La matrícula ya está completada. */
+            /** @description La matrícula ya está completada, una sección o un grupo ya no tiene cupo, u otra matrícula se guardó a la vez. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -595,6 +654,61 @@ export interface operations {
                 content?: never;
             };
             /** @description Sección no disponible, dos de un mismo curso o grupo que no es de su sección o que falta. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    completar_matricula_api_v1_matricula_completar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matricula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No hay un periodo de matrícula. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La matrícula ya está completada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No cumple las reglas; el texto lista los motivos. */
             422: {
                 headers: {
                     [name: string]: unknown;
