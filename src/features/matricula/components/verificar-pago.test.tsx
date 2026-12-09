@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
+import { useRef } from 'react'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
 import { useMatricula } from '../api/use-matricula'
@@ -15,8 +16,9 @@ const leer = (respuesta: () => Response) =>
 // Hace lo que la página: el panel recibe lo que `useMatricula` tiene en la caché.
 function Pagina() {
   const { data } = useMatricula()
+  const paneles = useRef<(HTMLElement | null)[]>([])
   return (
-    data && <ValidacionMatricula matricula={data} paneles={{ current: [] }} />
+    data && <ValidacionMatricula matricula={data} paneles={paneles} />
   )
 }
 
@@ -51,6 +53,17 @@ it('ya pagó: el panel pasa a «Pagado» y dice «Pago verificado.»', async () 
   expect(
     panel.queryByRole('button', { name: 'Verificar pago' }),
   ).not.toBeInTheDocument()
+})
+
+it('ya pagó: el foco del botón que desaparece pasa a un panel, no al body', async () => {
+  const panel = await montar()
+  leer(() => HttpResponse.json({ ...MATRICULA, deuda_pendiente: false }))
+  const boton = panel.getByRole('button', { name: 'Verificar pago' })
+  boton.focus()
+  fireEvent.click(boton)
+  await panel.findByText('Pago verificado.')
+  expect(document.body).not.toHaveFocus()
+  expect(document.activeElement?.tagName).toBe('SECTION')
 })
 
 it('error al releer: avisa y deja el panel con los datos', async () => {

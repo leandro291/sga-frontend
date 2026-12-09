@@ -5,9 +5,10 @@ import { useReleerMatricula } from '../api/use-matricula'
 /**
  * «Verificar pago» no paga ni escribe: vuelve a leer la matrícula y dice qué
  * leyó el back (la validación es suya). Vive en el panel porque el mensaje debe
- * sobrevivir a que la regla pase a «Pagado» y su botón desaparezca.
+ * sobrevivir a que la regla pase a «Pagado» y su botón desaparezca; `alPagar`
+ * recibe entonces el foco que iba a quedar en el botón.
  */
-export function useVerificarPago() {
+export function useVerificarPago(alPagar: () => void) {
   const { releer, ocupado } = useReleerMatricula()
   const [mensaje, setMensaje] = useState('')
 
@@ -22,6 +23,7 @@ export function useVerificarPago() {
           ? 'Todavía no vemos tu pago. Puede tardar 24 horas.'
           : 'Pago verificado.',
     )
+    if (data && !data.deuda_pendiente) alPagar()
   }
 
   return { verificar, ocupado, mensaje }

@@ -54,7 +54,10 @@ export function ValidacionMatricula({
   matricula: Matricula
   paneles: RefObject<(HTMLElement | null)[]>
 }) {
-  const pago = useVerificarPago()
+  // Al verificar el pago su botón desaparece: el foco pasa al panel visible, como al matricular.
+  const pago = useVerificarPago(() => {
+    for (const panel of paneles.current) panel?.focus()
+  })
   const completada = matricula.estado === 'completado'
   const todas = lineas(matricula)
   const fallan = todas.filter((l) => l.falta)
