@@ -67,7 +67,7 @@ Nombres de features en español y archivos en kebab-case.
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
-| `matricula` (existe) | cursos matriculables, sección y grupo elegidos y borrador (`GET` y `PUT /api/v1/matricula`); las validaciones llegan con la 3.2 | `matricula` |
+| `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
@@ -87,7 +87,7 @@ pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin 
 | shadcn/ui + Tailwind | componentes en `components/ui`; el tema, en `src/index.css` |
 | Componentes compartidos | `components/`, un archivo kebab-case por componente; reciben datos y callbacks por props y no llaman a la API (cada pantalla conecta su hook). Cada uno tiene su muestra en `muestras/` (SETUP §7) |
 | TanStack Table | la tabla base en `components/tabla.tsx`; las de una sola feature, en su `components` |
-| Horario semanal | `components/horario-semanal.tsx`: grilla propia con utilidades de Tailwind, sin FullCalendar |
+| Horario semanal | `components/horario-semanal.tsx`: grilla propia con utilidades de Tailwind, sin FullCalendar; sin `lunes` ni `alElegir` es una plantilla sin fechas ni botones (el «Horario resultante» de la matrícula) |
 | React Hook Form + Zod | esquemas y formularios en la feature que los usa; los comunes, en `lib` o `utils` |
 | Zustand | solo estado del cliente; compartido en `stores`, de una feature en su `stores`. Lo del servidor se queda en Query |
 | Vitest + MSW | pruebas junto al código; `testing/` guarda el arranque de MSW y el servidor |

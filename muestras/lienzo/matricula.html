@@ -1,11 +1,13 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
   Archivos: project/Matricula.dc.html (escritorio) y project/MatriculaMovil.dc.html (celular).
-  Secciones: «Cabecera de la matrícula» (section[aria-label]) y «Cursos habilitados» (#m-hab) del escritorio;
-  «Cabecera de la matrícula» y «Cursos habilitados» (#mm-cur) del celular; del script, la lista de cursos de
+  Secciones: «Cabecera de la matrícula» (section[aria-label]), «Validación» (#m-res), «Cursos habilitados» (#m-hab),
+  «Horario resultante» (#m-sem), el botón de la banda (#m-completar), los avisos y el diálogo (#m-dlg) del escritorio;
+  «Cabecera de la matrícula», «Validación de la matrícula», «Cursos habilitados» (#mm-cur), «Horario resultante»
+  (#mm-hor), la barra de abajo (#mm-completar) y el diálogo (#mm-dlg) del celular; del script, la lista de cursos de
   ejemplo, los chips de situación y los botones de sección.
-  Referencia para src/features/matricula/components/cabecera-matricula.tsx y cursos-habilitados.tsx;
-  no se sirve ni se compila.
+  Referencia para src/features/matricula/components/ (cabecera-matricula, cursos-habilitados, validacion-matricula,
+  horario-resultante y matricular) y src/components/horario-semanal.tsx; no se sirve ni se compila.
   Se aparta a propósito del lienzo (spec 2026-12-08-matricula-ajustes.md): la columna «Situación» y sus chips
   pasan a «Cupos libres» («libres/cupo»), y «Sección · cupos» pasa a «Sección y grupo»: un submenú (details) para elegir
   sección y grupo de laboratorio o práctica. Solo se listan los cursos matriculables, sin filas bloqueadas.
@@ -18,6 +20,20 @@
   fila repartida (flex con justify-between) y en el celular N.º y tipo van arriba y el plan ocupa la fila de abajo.
   El curso elegido no va en dorado-suave (lo dorado es solo para «Ahora»): en escritorio y celular, accion-suave con
   una franja marina de 4px a la izquierda. Con la matrícula completada, el submenú dice «Ver» en vez de «Cambiar».
+  Spec 2026-12-08-matricula-completar-front.md (3.2) se aparta del lienzo en esto:
+  - El botón y el diálogo dicen «Matricular» (director, 8 dic), no «Completar matrícula»; el diálogo avisa «Después no
+    podrás cambiar tu matrícula.» y, ya matriculado, la pantalla queda de solo lectura: sin botón, y el panel dice «Ya te
+    matriculaste: tu matrícula no se puede cambiar.». Sin «Imprimir constancia» ni «Ver constancia» (3.3).
+  - La primera línea del panel es «Requisitos» («ISEE604 se lleva con ISEE605» o «Cumple»), no «Prerrequisitos»: la lista
+    solo trae cursos matriculables. Sin «Ver deudas y pagos» ni «Verificar pago» (3.5).
+  - El chip «Cruce de horario» (tono aviso) va en la columna «Curso», bajo los requisitos, y en el celular bajo el código;
+    la columna «Situación» ya no existe. La fila cruzada va en aviso-suave con la franja marina.
+  - Junto al botón hay un aviso de guardado («Guardando…», «✓ Cambios guardados», «No se pudo guardar») en una región
+    aria-live; en el celular va sobre el botón, en la barra fija.
+  - El «Horario resultante» es una semana tipo sin fechas (HorarioSemanal sin lunes ni alElegir) con solo el grupo
+    elegido de cada curso; el aula dice «Sec. 01S · 90G». El aviso de éxito no lleva botón de constancia.
+  - El diálogo es un <dialog> nativo: Esc, foco y vuelta del foco al botón los da el navegador; en el celular es una
+    hoja inferior.
 -->
 
 <!-- Escritorio: cabecera -->
