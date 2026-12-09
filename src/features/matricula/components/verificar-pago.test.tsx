@@ -1,0 +1,64 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { expect, it, vi } from 'vitest'
+import { server } from '@/testing/server'
+import { useMatricula } from '../api/use-matricula'
+import { MATRICULA, URL_MATRICULA } from '../testing/matricula'
+import { montarConRouter } from '../testing/montar'
+import { ValidacionMatricula } from './validacion-matricula'
+
+vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
+
+const leer = (respuesta: () => Response) =>
+  server.use(http.get(URL_MATRICULA, respuesta))
+
+// Hace lo que la página: el panel recibe lo que `useMatricula` tiene en la caché.
+function Pagina() {
+  const { data } = useMatricula()
+  return (
+    data && <ValidacionMatricula matricula={data} paneles={{ current: [] }} />
+  )
+}
+
+async function montar() {
+  leer(() => HttpResponse.json(MATRICULA))
+  await montarConRouter(<Pagina />)
+  // Escritorio y celular: se pulsa el de escritorio.
+  const panel = within(
+    await screen.findByRole('region', { name: 'Validación' }),
+  )
+  await waitFor(() =>
+    expect(panel.getByRole('button', { name: 'Verificar pago' })).toBeVisible(),
+  )
+  return panel
+}
+
+it('sigue en deuda: muestra el texto de espera y deja el botón', async () => {
+  const panel = await montar()
+  fireEvent.click(panel.getByRole('button', { name: 'Verificar pago' }))
+  expect(
+    await panel.findByText('Todavía no vemos tu pago. Puede tardar 24 horas.'),
+  ).toBeInTheDocument()
+  expect(panel.getByRole('button', { name: 'Verificar pago' })).toBeVisible()
+})
+
+it('ya pagó: el panel pasa a «Pagado» y dice «Pago verificado.»', async () => {
+  const panel = await montar()
+  leer(() => HttpResponse.json({ ...MATRICULA, deuda_pendiente: false }))
+  fireEvent.click(panel.getByRole('button', { name: 'Verificar pago' }))
+  expect(await panel.findByText('Pago verificado.')).toBeInTheDocument()
+  expect(panel.getByText('Pagado')).toBeInTheDocument()
+  expect(
+    panel.queryByRole('button', { name: 'Verificar pago' }),
+  ).not.toBeInTheDocument()
+})
+
+it('error al releer: avisa y deja el panel con los datos', async () => {
+  const panel = await montar()
+  leer(() => HttpResponse.json({}, { status: 500 }))
+  fireEvent.click(panel.getByRole('button', { name: 'Verificar pago' }))
+  expect(
+    await panel.findByText('No se pudo verificar. Inténtalo de nuevo.'),
+  ).toBeInTheDocument()
+  expect(panel.getByText('S/ 120.00 pendiente')).toBeInTheDocument()
+})

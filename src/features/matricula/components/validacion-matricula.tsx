@@ -3,6 +3,7 @@ import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoPlazo } from '@/utils/fecha'
 import { type Linea, lineas, unir } from '../utils/validacion'
+import { EstadoPago, useVerificarPago, VerificarPago } from './verificar-pago'
 
 type Matricula = components['schemas']['Matricula']
 
@@ -53,6 +54,7 @@ export function ValidacionMatricula({
   matricula: Matricula
   paneles: RefObject<(HTMLElement | null)[]>
 }) {
+  const pago = useVerificarPago()
   const completada = matricula.estado === 'completado'
   const todas = lineas(matricula)
   const fallan = todas.filter((l) => l.falta)
@@ -90,7 +92,7 @@ export function ValidacionMatricula({
             className="grid flex-[999_1_760px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
           >
             {todas.map((l) => (
-              <LineaEscritorio key={l.titulo} linea={l} />
+              <LineaEscritorio key={l.titulo} linea={l} pago={pago} />
             ))}
           </ul>
         )}
@@ -119,10 +121,12 @@ export function ValidacionMatricula({
                   <span className="text-14 text-texto-2 tabular-nums">
                     {l.valor}
                   </span>
+                  {l.deuda && <VerificarPago pago={pago} movil />}
                 </span>
               </div>
             ))}
             <CumpleMovil cumplen={todas.filter((l) => !l.falta)} />
+            <EstadoPago mensaje={pago.mensaje} />
           </>
         )}
       </section>
@@ -130,7 +134,13 @@ export function ValidacionMatricula({
   )
 }
 
-function LineaEscritorio({ linea }: { linea: Linea }) {
+function LineaEscritorio({
+  linea,
+  pago,
+}: {
+  linea: Linea
+  pago: ReturnType<typeof useVerificarPago>
+}) {
   const falla = linea.falta !== null
   return (
     <li className="flex min-h-17 items-center gap-3.5 border-atenuado border-l px-4.5 py-3.5">
@@ -148,6 +158,12 @@ function LineaEscritorio({ linea }: { linea: Linea }) {
         >
           {linea.valor}
         </span>
+        {linea.deuda && (
+          <>
+            {falla && <VerificarPago pago={pago} />}
+            <EstadoPago mensaje={pago.mensaje} />
+          </>
+        )}
       </span>
     </li>
   )

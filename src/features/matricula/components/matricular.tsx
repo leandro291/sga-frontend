@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import type { components } from '@/lib/api/schema'
@@ -209,6 +210,16 @@ export function Matricular({
                   <li key={f}>{f[0].toUpperCase() + f.slice(1)}</li>
                 ))}
               </ul>
+            }
+            accion={
+              matricula.deuda_pendiente && (
+                <Link
+                  to="/deudas"
+                  className="font-semibold text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2"
+                >
+                  Ver deudas y pagos
+                </Link>
+              )
             }
             alCerrar={() => setIntento(false)}
           />

@@ -6,13 +6,15 @@ type Matricula = components['schemas']['Matricula']
 /**
  * Una regla de la matrícula para el panel «Validación». `falta` dice qué hacer
  * cuando no se cumple (null si se cumple); `breve` es su nombre en la frase
- * «… : cumple» del celular. El front no calcula nada: lee la `validacion` del back.
+ * «… : cumple» del celular; `deuda` marca la regla de las deudas, la única con
+ * enlace y «Verificar pago». El front no calcula nada: lee la `validacion` del back.
  */
 export type Linea = {
   titulo: string
   valor: string
   breve: string
   falta: string | null
+  deuda?: true
 }
 
 const lista = (items: string[]) => items.join('; ')
@@ -77,6 +79,7 @@ export function lineas(m: Matricula): Linea[] {
       valor: m.deuda_pendiente ? 'S/ 120.00 pendiente' : 'Pagado',
       breve: 'deudas pagadas',
       falta: m.deuda_pendiente ? 'pagar el derecho de matrícula' : null,
+      deuda: true,
     },
   ]
 }

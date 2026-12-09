@@ -1,11 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { useRef } from 'react'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
 import { useGuardarBorrador, useMatricula } from '../api/use-matricula'
 import { MATRICULA, URL_MATRICULA } from '../testing/matricula'
+import { montarConRouter } from '../testing/montar'
 import { Matricular } from './matricular'
 import { ValidacionMatricula } from './validacion-matricula'
 
@@ -47,15 +47,7 @@ function Pagina() {
 
 async function montar(matricula: typeof MATRICULA) {
   server.use(http.get(URL_MATRICULA, () => HttpResponse.json(matricula)))
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <Pagina />
-    </QueryClientProvider>,
-  )
+  await montarConRouter(<Pagina />)
   // Banda (escritorio) y barra (celular) traen cada una su botón.
   return (await screen.findAllByRole('button', { name: 'Matricular' }))[0]
 }
@@ -72,6 +64,9 @@ it('con pendientes, «Matricular» muestra la lista y no llama al back', async (
   const aviso = await screen.findByRole('alert')
   expect(aviso).toHaveTextContent('No se pudo matricular')
   expect(aviso).toHaveTextContent('Pagar el derecho de matrícula')
+  expect(
+    within(aviso).getByRole('link', { name: 'Ver deudas y pagos' }),
+  ).toHaveAttribute('href', '/deudas')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(llamado).toBe(false)
 })
@@ -159,4 +154,18 @@ it('la barra del celular muestra «16 de 22»', async () => {
       'Para matricularte falta pagar el derecho de matrícula.',
     ),
   ).toHaveLength(2)
+})
+
+it('sin deuda, el aviso de lo que falta no lleva el enlace a las deudas', async () => {
+  // Falta otra regla: el cupo; la deuda no.
+  const sinCupo = {
+    ...SIN_DEUDA,
+    validacion: { ...SIN_DEUDA.validacion, sin_cupo: ['ISEE604'] },
+  }
+  fireEvent.click(await montar(sinCupo))
+  const aviso = await screen.findByRole('alert')
+  expect(aviso).toHaveTextContent('No se pudo matricular')
+  expect(
+    within(aviso).queryByRole('link', { name: 'Ver deudas y pagos' }),
+  ).not.toBeInTheDocument()
 })

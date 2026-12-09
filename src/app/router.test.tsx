@@ -321,3 +321,21 @@ it('deudas: el docente no pide la API del estudiante', async () => {
   ).toBeInTheDocument()
   expect(pedido).not.toHaveBeenCalled()
 })
+
+it('matrícula: si «Verificar pago» falla, la página conserva sus datos y lo avisa', async () => {
+  server.use(yo, matriculaCon('borrador'))
+  pintar('/matricula')
+  const [boton] = await screen.findAllByRole('button', {
+    name: 'Verificar pago',
+  })
+  server.use(
+    http.get(URL_MATRICULA, () => HttpResponse.json({}, { status: 500 })),
+  )
+  fireEvent.click(boton)
+  // Escritorio y celular: el mismo mensaje en cada panel.
+  expect(
+    await screen.findAllByText('No se pudo verificar. Inténtalo de nuevo.'),
+  ).toHaveLength(2)
+  expect(screen.queryByText('No se pudo cargar la matrícula.')).toBeNull()
+  expect(screen.getAllByText(/Matrícula · 2027A/).length).toBeGreaterThan(0)
+})

@@ -31,7 +31,8 @@ function PaginaMatricula() {
   const paneles = useRef<(HTMLElement | null)[]>([])
 
   if (isPending) return <Cargando />
-  if (error)
+  // Con datos en pantalla, un error al releer («Verificar pago») no los reemplaza.
+  if (!data)
     return error.cause === 404 ? (
       <Vacio mensaje="No hay matrícula abierta." />
     ) : (
