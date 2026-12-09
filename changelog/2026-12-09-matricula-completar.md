@@ -30,6 +30,11 @@
 - Corrección de la revisión: con el último cupo de su sección, el alumno ya puede cambiar de grupo en ella (los demás
   grupos de esa sección no salen «Lleno»); `DESIGN-SYSTEM.md` aclara que `resalte` también es el botón «Matricular» de
   la banda y `ARCHITECTURE.md` lista `testing/`.
+- Un curso sin marcar que haría pasar el total de `max_creditos` no se puede marcar: casilla desactivada y el texto
+  «Pasarías de 22 créditos» enlazado con `aria-describedby` (escritorio y celular). El total sale de
+  `validacion.creditos`; el back sigue rechazando los excesos. Desmarcar siempre se puede.
+- Corrección de la revisión: la sección «llena» de un curso sin marcar se mide con la sección guardada
+  (`curso.elegida`), no con la elegida en pantalla, así sus otros grupos no se abren si se llenó después.
 - `testing/matricula.ts` guarda la matrícula de ejemplo que comparten las pruebas de la feature.
 - Fragmentos del lienzo y sus desvíos en `muestras/lienzo/matricula.html`; `ARCHITECTURE.md` al día.
 

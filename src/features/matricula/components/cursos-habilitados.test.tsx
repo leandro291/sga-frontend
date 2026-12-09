@@ -240,3 +240,68 @@ it('marcar ISEE605 con el guardado pendiente deja el foco en la casilla', async 
   expect(casilla).toHaveFocus()
   soltar()
 })
+
+// ISEE605 (4 créditos) sobre un total de `creditos`.
+const conCreditos = (creditos: number) => ({
+  ...MATRICULA,
+  validacion: { ...MATRICULA.validacion, creditos },
+})
+
+it('un curso que pasaría de 22 créditos no se marca y dice por qué', () => {
+  const tabla = montar(conCreditos(19))
+  const casilla = fila(tabla, 'ISEE605').getByRole('checkbox')
+  expect(casilla).toBeDisabled()
+  const motivo = fila(tabla, 'ISEE605').getByText('Pasarías de 22 créditos')
+  expect(casilla).toHaveAccessibleDescription('Pasarías de 22 créditos')
+  expect(motivo).toHaveClass('text-13')
+  // Los marcados se pueden desmarcar y el que cabe no lleva motivo.
+  expect(fila(tabla, 'ISEE601').getByRole('checkbox')).toBeEnabled()
+})
+
+it('con el total ya sobre el máximo se desmarca, pero no se marca', () => {
+  const tabla = montar(conCreditos(24))
+  expect(fila(tabla, 'ISEE605').getByRole('checkbox')).toBeDisabled()
+  expect(fila(tabla, 'ISEE601').getByRole('checkbox')).toBeEnabled()
+})
+
+it('un curso que cabe en los 22 créditos se marca sin motivo', () => {
+  const tabla = montar(conCreditos(18))
+  expect(fila(tabla, 'ISEE605').getByRole('checkbox')).toBeEnabled()
+  expect(tabla.queryByText('Pasarías de 22 créditos')).not.toBeInTheDocument()
+})
+
+it('en el celular, la tarjeta del curso que pasaría lleva casilla y motivo', () => {
+  montar(conCreditos(19))
+  const lista = within(screen.getByRole('list'))
+  const tarjeta = lista.getByText('Curso ISEE605').closest('li') as HTMLElement
+  const casilla = within(tarjeta).getByRole('checkbox')
+  expect(casilla).toBeDisabled()
+  expect(casilla).toHaveAccessibleDescription('Pasarías de 22 créditos')
+})
+
+it('si la sección guardada se llena, sus otros grupos se cierran aunque el alumno la viera libre', () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  const con = (matricula: typeof MATRICULA) => (
+    <QueryClientProvider client={client}>
+      <Pagina matricula={matricula} />
+    </QueryClientProvider>
+  )
+  const { rerender } = render(con(MATRICULA))
+  const tabla = within(screen.getByRole('table'))
+  // ISEE605 sin marcar: el alumno elige 01S 91G en pantalla.
+  const menu = abrir(tabla, 'ISEE605')
+  fireEvent.click(menu.getAllByRole('radio', { name: /91G/ })[0])
+  const s01 = (m: ReturnType<typeof abrir>) =>
+    within(m.getByRole('group', { name: /^01S/ }))
+  expect(s01(menu).getByRole('radio', { name: /90G/ })).toBeEnabled()
+  // Después 01S se llena: el otro grupo ya no acepta a nadie.
+  const cursos = MATRICULA.cursos.map((c) =>
+    c.codigo === 'ISEE605'
+      ? { ...c, secciones: [{ ...c.secciones[0], libres: 0 }, c.secciones[1]] }
+      : c,
+  )
+  rerender(con({ ...MATRICULA, cursos }))
+  expect(s01(menu).getByRole('radio', { name: /90G/ })).toBeDisabled()
+})

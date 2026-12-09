@@ -77,8 +77,16 @@ export function CursosHabilitados({
     guardar.mutate({ body: { secciones } })
   }
 
+  // Un curso sin marcar que haría pasar el total del máximo no se puede marcar;
+  // desmarcar siempre se puede. El total y el máximo vienen del back.
+  const pasaria = (c: Curso) =>
+    !completada &&
+    c.elegida === null &&
+    matricula.validacion.creditos + c.creditos > matricula.max_creditos
+  const motivo = `Pasarías de ${matricula.max_creditos} créditos`
+
   function alMarcar(c: Curso) {
-    if (guardando) return
+    if (guardando || pasaria(c)) return
     if (c.elegida === null) return guardarCon(c.codigo, parDe(c))
     setVistas({ ...vistas, [c.codigo]: c.elegida })
     guardarCon(c.codigo, null)
@@ -101,8 +109,9 @@ export function CursosHabilitados({
       c,
       elegido,
       cruce,
+      pasaria: pasaria(c),
       cupos: <CuposLibres {...cuposDe(c)} />,
-      desactivada: completada || par === null,
+      desactivada: completada || par === null || pasaria(c),
       secciones: (
         <ElegirHorario
           curso={c}
@@ -186,6 +195,9 @@ export function CursosHabilitados({
                       type="checkbox"
                       checked={f.elegido}
                       disabled={f.desactivada}
+                      aria-describedby={
+                        f.pasaria ? `${id}-${f.c.codigo}-motivo` : undefined
+                      }
                       aria-disabled={guardando || undefined}
                       onChange={() => alMarcar(f.c)}
                       className="mt-px size-4.5 accent-accion"
@@ -207,6 +219,14 @@ export function CursosHabilitados({
                       </span>
                       {f.cruce && <ChipCruce />}
                     </label>
+                    {f.pasaria && (
+                      <p
+                        id={`${id}-${f.c.codigo}-motivo`}
+                        className="mt-1 font-semibold text-13 text-aviso"
+                      >
+                        {motivo}
+                      </p>
+                    )}
                   </td>
                   <td className="px-3.5 py-4 text-right tabular-nums">
                     {f.c.creditos}
@@ -252,6 +272,9 @@ export function CursosHabilitados({
                     checked={f.elegido}
                     disabled={f.desactivada}
                     aria-disabled={guardando || undefined}
+                    aria-describedby={
+                      f.pasaria ? `${id}-m-${f.c.codigo}-motivo` : undefined
+                    }
                     onChange={() => alMarcar(f.c)}
                     className="size-6 accent-marino"
                   />
@@ -271,6 +294,14 @@ export function CursosHabilitados({
                   </span>
                 </span>
               </label>
+              {f.pasaria && (
+                <p
+                  id={`${id}-m-${f.c.codigo}-motivo`}
+                  className="ml-13 font-semibold text-13 text-aviso"
+                >
+                  {motivo}
+                </p>
+              )}
               {f.secciones}
             </li>
           ))}
@@ -405,7 +436,7 @@ function ElegirHorario({
                 const valor = { seccion: s.id, grupo: g?.id ?? null }
                 const elegido = par !== null && igual(par, valor)
                 const lleno =
-                  (!s.libres && par?.seccion !== s.id) ||
+                  (!s.libres && curso.elegida?.seccion !== s.id) ||
                   (g !== null && !g.libres)
                 return (
                   <label
