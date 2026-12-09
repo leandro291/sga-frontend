@@ -1,0 +1,221 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivos: project/Main.dc.html (escritorio) y project/InicioMovil.dc.html con project/CarruselMovil.dc.html (celular).
+  Secciones: título y columnas (líneas 36-122 de Main), «Anuncios académicos» (#w-anun), «Accesos directos» (#w-enl),
+  «Mis clases de hoy» (#w-hoy), «Mi matrícula» (#w-mat) y «Mi último trámite» (#w-tra); en el celular, #im-hoy,
+  CarruselMovil (#cm-anun), #im-mat, #im-tra e #im-enl; del script, el carrusel, los accesos, las clases y los pasos
+  del trámite de ejemplo.
+  Referencia para src/features/espacio-estudiante/components/ (clases-de-hoy, mi-matricula, anuncios,
+  accesos-directos, ultimo-tramite y espacio-estudiante); no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-09-espacio-estudiante-front.md, decisiones del director del 9 dic):
+  - Sin la barra lateral «Ventanas recientes» y «Documentos recientes» (aside, fuera de este fragmento): el contenido
+    ocupa todo el ancho. Sin «Imprimir constancia» (3.3) ni el diálogo del PDF.
+  - Sin carrera en el subtítulo: «Jueves 3 de diciembre · Periodo 2026B».
+  - Deuda: una sola línea «Deudas: Al día / Pendiente» (con icono y texto); no «Deudas 2026B» ni «Deudas 2027A: S/ 120.00».
+    El enlace «Preparar matrícula 2027A» pasa a «Ver matrícula 2027A» si ya la completó; en el celular lleva el plazo debajo.
+  - Dorado y amarillo (`resalte`, `dorado-suave`) solo en «Ahora»: el punto y la etiqueta de la clase en curso y, en el
+    celular, el fondo de su fila. El carrusel y la barrita de «Accesos directos» no los usan. Diapositiva 1: fondo
+    `marino`, la etiqueta (era `resalte`) pasa a fondo `accion` con texto `superficie`. Diapositiva 2: igual que el
+    lienzo (`accion`; la etiqueta ya era `superficie`). Diapositiva 3 (era `dorado-suave`): fondo `marino-2`, texto
+    `fondo`, rótulo `accion-suave` (`sobre-marino-tenue` da 4,2:1 sobre `marino-2`), etiqueta `superficie` con texto
+    `marino` e icono `sobre-marino-tenue`. La barrita de «Accesos directos» pasa de `resalte` a `accion`.
+  - La etiqueta «Ahora · termina a las HH:MM» sale igual en el celular (el lienzo dice solo «Ahora» y la hora en la línea
+    de detalle); la clase terminada lleva la palabra «terminada» (WCAG 1.4.1: el estado no puede ser solo color).
+  - Espacios fuera de la escala 4·8·12·16·24·32 pasan al más cercano: 14 → 16 (o 12), 18 → 16, 22 → 24, 28 → 32,
+    30 → 32, 38 → 32 y 46 → 48 (= 12 × 4, igual que el relleno de la barra); 10 → 8. La letra de 13 px es el mínimo.
+  - Los títulos usan `text-28` (escritorio y celular; el lienzo dibuja 26 px en el celular) y el anuncio, `text-44`
+    en escritorio y `text-22` en el celular (tokens nuevos de la 2.1).
+  - «Ver programación horaria» solo aparece si la ventana tiene `ruta` (hoy no: 4.2). Los accesos son enlaces a
+    https://example.com/<servicio> con `target="_blank"`; el icono de salida lleva texto oculto.
+  - «Mi último trámite» es texto fijo (SYSTEM-DESIGN §1).
+-->
+
+<!-- ===== ESCRITORIO · Main.dc.html (main) ===== -->
+<main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:38px 46px 58px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B · Ingeniería de Sistemas</span></div>
+
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:28px">
+
+<section aria-labelledby="w-anun" aria-roledescription="carrusel" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 14px 0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-anun" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:400px;box-sizing:border-box;padding:58px 82px;gap:22px;background:{{car.s.bg}};color:{{car.s.fg}};text-decoration:none;overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;height:34px;padding:0 22px;border-radius:15px;font-size:15px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="240" height="240" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:54px;padding:0 14px 0 22px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:28px;height:52px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span style="margin-left:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:6px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<section aria-labelledby="w-enl" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-enl" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Enlaces estudiantiles</h2></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-marino, #131E43)"><span aria-hidden="true" style="width:4px;height:14px;border-radius:2px;background:var(--c-resalte, #F2B705)"></span>Accesos directos</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:14px">
+<sc-for list="{{enlaces}}" as="e" hint-placeholder-count="4"><a href="#" style="position:relative;display:flex;flex-direction:column;gap:16px;min-height:112px;box-sizing:border-box;padding:18px;border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;color:var(--c-texto, #12182E);text-decoration:none"><span style="width:40px;height:44px;border-radius:10px;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.d}}"></path></svg></span><span style="font-size:15px;font-weight:600">{{e.t}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;top:12px;right:12px;stroke:var(--c-texto-2, #535C77)"><path d="M8 16L16 8M9 8h7v7"></path></svg></a></sc-for>
+</div>
+</div>
+</section>
+</div>
+
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<section aria-labelledby="w-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mis clases de hoy</h2><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Jue 3 dic · 11:20</span></div>
+<ol style="list-style:none;margin:0;padding:8px 30px">
+<sc-for list="{{clases}}" as="c" hint-placeholder-count="4">
+<li style="display:grid;grid-template-columns:52px minmax(0, 1fr);gap:14px;padding:18px 0;border-top:{{c.bt}}">
+<span style="display:flex;flex-direction:column;font-size:15px;font-weight:600;color:{{c.fg}};font-variant-numeric:tabular-nums">{{c.ini}}<span style="font-weight:400;color:var(--c-texto-2, #535C77)">{{c.fin}}</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:{{c.fg}}"><sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--c-resalte, #F2B705);box-shadow:0 0 0 2px var(--c-marino, #131E43)"></span></sc-if>{{c.curso}}</span>
+<span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.det}}</span>
+<sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43)">Ahora · termina a las 13:00</span></sc-if>
+</span>
+</li>
+</sc-for>
+</ol>
+<a href="Horario.dc.html" style="display:flex;align-items:center;min-height:52px;padding:0 30px;border-top:1px solid var(--c-borde, #E0E4EE);font-size:15px;font-weight:600;text-decoration:none">Ver programación horaria</a>
+</section>
+
+<section aria-labelledby="w-mat" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-mat" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mi matrícula 2026B</h2><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-exito-suave, #E3F3EA);color:var(--c-exito, #1D6B45)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Completado</span></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:16px">
+<dl style="margin:0;display:grid;grid-template-columns:auto minmax(0, 1fr);gap:10px 22px;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Cursos</dt><dd style="margin:0;font-weight:500">5 matriculados · Regular</dd>
+<dt style="color:var(--c-texto-2, #535C77)">N.º</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">52-1041877</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Plan</dt><dd style="margin:0;font-weight:500">Plan de estudios 2023</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Deudas 2026B</dt><dd style="margin:0;font-weight:500;color:var(--c-exito, #1D6B45)">Pagadas</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Deudas 2027A</dt><dd style="margin:0;font-weight:600"><sc-if value="{{pag27}}" hint-placeholder-val="{{ false }}"><span style="color:var(--c-exito, #1D6B45);font-weight:500">Pagadas</span></sc-if><sc-if value="{{pen27}}" hint-placeholder-val="{{ true }}"><a href="DeudasPagos.dc.html" style="color:var(--c-peligro, #B3261E);text-decoration:none">S/ 120.00 pendiente</a></sc-if></dd>
+</dl>
+<div style="display:flex;gap:22px;flex-wrap:wrap"><a href="Matricula.dc.html" style="font-size:15px;font-weight:600;text-decoration:none">Preparar matrícula 2027A</a><button type="button" id="w-imp" aria-haspopup="dialog" onClick="{{abrirPdf}}" style="padding:0;border:0;background:transparent;color:var(--c-accion, #2F5BE0);font:inherit;font-size:15px;font-weight:600">Imprimir constancia</button></div>
+</div>
+</section>
+
+<section aria-labelledby="w-tra" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-tra" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mi último trámite</h2><span style="display:inline-flex;align-items:center;height:22px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);border:1px solid var(--c-borde-campo, #858EA8)">En proceso</span></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Constancia de estudios</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">TA-1338412 · S/ 12.50 · Gestor URA - Trámites</span></div>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{seg}}" as="s" hint-placeholder-count="4">
+<li style="display:grid;grid-template-columns:22px minmax(0, 1fr);gap:14px">
+<span style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{s.bg}};border:1.5px solid {{s.bd}};color:var(--c-fondo, #F6F7FB)"><sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span><sc-if value="{{s.line}}" hint-placeholder-val="{{ true }}"><span style="width:2px;flex:1;min-height:14px;background:{{s.lc}}"></span></sc-if></span>
+<span style="display:flex;justify-content:space-between;gap:10px;padding-bottom:16px;font-size:15px"><span style="font-weight:600;color:{{s.fg}}">{{s.t}}</span><span style="color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.f}}</span></span>
+</li>
+</sc-for>
+</ol>
+</div>
+</section>
+</div>
+</div>
+</main>
+
+<!-- ===== ESCRITORIO · script (carrusel, accesos, clases, pasos) ===== -->
+  carrusel() {
+    const S = [
+      ['Bienestar universitario · Comedor', 'Nuevo control de acceso con ticket QR', 'Desde el 3 de diciembre', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)', 'var(--c-accion, #2F5BE0)', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z'],
+      ['Registros académicos', 'Matrícula 2027A', 'Del 15 al 26 de marzo de 2027', 'var(--c-accion, #2F5BE0)', 'var(--c-superficie, #FFFFFF)', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-superficie, #FFFFFF)', 'var(--c-marino, #131E43)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2'],
+      ['Calendario académico', 'Cierre del semestre 2026B', 'Fin de clases: 19 de diciembre', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-marino, #131E43)', 'var(--c-dorado-texto, #7A5A10)', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-dorado, #D2A646)', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6']
+    ].map(([k, t, c, bg, fg, kfg, cbg, cfg, dfg, d]) => ({ k, t, c, bg, fg, kfg, cbg, cfg, dfg, d, alt: t + '. ' + c + '. ' + k }));
+    const { pausa } = this.state, i = this.state.i % S.length, go = n => this.setState({ i: (n + S.length) % S.length });
+    return { n: S.length, varios: S.length > 1, s: S[i], pos: (i + 1) + ' de ' + S.length, live: pausa ? 'polite' : 'off',
+      dots: S.map((x, n) => ({ n: n + 1, cur: n === i ? 'true' : 'false', w: n === i ? '22px' : '8px', bg: n === i ? 'var(--c-marino, #131E43)' : 'var(--c-texto-2, #535C77)', go: () => go(n) })),
+      prev: () => go(i - 1), next: () => go(i + 1), toggle: () => this.setState({ pausa: !pausa }),
+      pLbl: pausa ? 'Reanudar anuncios' : 'Pausar anuncios', pIc: pausa ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14' };
+  }
+    const enlaces = [
+      ['Comedor universitario', 'M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 4-3 8h3'],
+      ['Asistente DALIA', 'M8 10h.01M16 10h.01M5 6h14v10H9l-4 4z'],
+      ['Aula virtual', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+      ['Encuesta estudiantil', 'M9 4h6v3H9zM6 5h3M15 5h3v16H6V5M9 12l2 2 4-4']
+    ].map(([t, d]) => ({ t, d }));
+    const clases = [
+      { ini: '08:00', fin: '09:40', curso: 'Sistemas Digitales', det: '(T) Teoría · Aula 302 · terminada', fg: 'var(--c-texto-2, #535C77)', ahora: false },
+      { ini: '09:40', fin: '13:00', curso: 'Sistemas Digitales', det: '(P) Práctica · Aula 302 · 02S', fg: 'var(--c-texto, #12182E)', ahora: true },
+      { ini: '13:50', fin: '15:30', curso: 'Base de Datos III', det: '(T) Teoría · Aula 205 · 01S', fg: 'var(--c-texto, #12182E)', ahora: false },
+      { ini: '15:30', fin: '18:50', curso: 'Base de Datos III', det: '(L) Laboratorio · Lab. de Cómputo 3 · 90G', fg: 'var(--c-texto, #12182E)', ahora: false }
+    ].map((c, i) => ({ ...c, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    const seg = [['Enviado', '25 nov · 10:12', 1], ['Pagado', '26 nov · 09:05', 1], ['Recibido', '27 nov · 11:40', 1], ['Finalizado', 'pendiente', 0]].map(([t, f, ok], i, a) => ({
+      t, f, ok: !!ok, line: i < a.length - 1, bg: ok ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', bd: ok ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)', lc: a[i + 1] && a[i + 1][2] ? 'var(--c-marino, #131E43)' : 'var(--c-borde, #E0E4EE)', fg: ok ? 'var(--c-texto, #12182E)' : 'var(--c-texto-2, #535C77)'
+    }));
+
+<!-- ===== CELULAR · InicioMovil.dc.html (main) ===== -->
+<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-size:26px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B</span></div>
+
+<section aria-labelledby="im-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mis clases de hoy</h2></div>
+<sc-for list="{{clases}}" as="c" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:50px minmax(0, 1fr);gap:12px;padding:12px 16px;border-top:{{c.bt}};background:{{c.bg}}"><span style="display:flex;flex-direction:column;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:700;color:{{c.fg}}">{{c.ini}}</span>{{c.fin}}</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="display:flex;align-items:center;gap:8px"><span style="font-size:15px;font-weight:600;color:{{c.fg}}">{{c.curso}}</span><sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43);font-size:13px;font-weight:700">Ahora</span></sc-if></span><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{c.det}}</span></span></div></sc-for>
+<a href="HorarioMovil.dc.html" style="display:flex;align-items:center;min-height:56px;padding:0 16px;border-top:1px solid var(--c-atenuado, #EEF0F7);font-size:15px;font-weight:600;text-decoration:none">Ver Programación Horaria</a>
+</section>
+
+<dc-import name="CarruselMovil" rol="estudiante" hint-size="358px,368px"></dc-import>
+
+<section aria-labelledby="im-mat" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-mat" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mi matrícula 2026B</h2><span style="display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-exito-suave, #E3F3EA);color:var(--c-exito, #1D6B45)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Completado</span></div>
+<dl style="margin:0;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0, 1fr);gap:8px 12px;align-items:center;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Cursos</dt><dd style="margin:0;font-weight:500">5 matriculados · Regular</dd>
+<dt style="color:var(--c-texto-2, #535C77)">N.º</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">52-1041877</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Deudas 2026B</dt><dd style="margin:0;font-weight:500;color:var(--c-exito, #1D6B45)">Pagadas</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Deudas 2027A</dt><dd style="margin:0;font-weight:600"><sc-if value="{{pag27}}" hint-placeholder-val="{{ false }}"><span style="color:var(--c-exito, #1D6B45);font-weight:500">Pagadas</span></sc-if><sc-if value="{{pen27}}" hint-placeholder-val="{{ true }}"><a href="DeudasPagosMovil.dc.html" style="display:inline-flex;align-items:center;min-height:44px;color:var(--c-peligro, #B3261E);text-decoration:none">S/ 120.00 pendiente</a></sc-if></dd>
+</dl>
+<a href="MatriculaMovil.dc.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:0 16px;border-top:1px solid var(--c-atenuado, #EEF0F7);text-decoration:none"><span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600">Preparar matrícula 2027A</span><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Del 15 al 26 de marzo de 2027</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+</section>
+
+<section aria-labelledby="im-tra" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-tra" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mi último trámite</h2><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);border:1px solid var(--c-borde-campo, #858EA8)">En proceso</span></div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:12px">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">Constancia de estudios</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">TA-1338412 · S/ 12.50 · Gestor URA - Trámites</span></span>
+<ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr))"><sc-for list="{{seg}}" as="s" hint-placeholder-count="4"><li style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center"><span style="flex:none;width:20px;height:20px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{s.bg}};border:1.5px solid {{s.bd}};color:var(--c-fondo, #F6F7FB)"><sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span><span style="flex:1;height:2px;background:{{s.lc}}"></span></span><span style="font-size:14px;font-weight:600;color:{{s.fg}}">{{s.t}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.f}}</span></li></sc-for></ol>
+</div>
+</section>
+
+<section aria-labelledby="im-enl" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+<h2 id="im-enl" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Accesos directos</h2>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px"><sc-for list="{{enlaces}}" as="e" hint-placeholder-count="4"><a href="#" style="display:flex;flex-direction:column;gap:12px;min-height:96px;box-sizing:border-box;padding:16px;border-radius:10px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);color:var(--c-texto, #12182E);text-decoration:none"><span style="width:36px;height:36px;border-radius:8px;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.d}}"></path></svg></span><span style="font-size:15px;font-weight:600;line-height:1.3">{{e.t}}</span></a></sc-for></div>
+</section>
+</main>
+
+<!-- ===== CELULAR · CarruselMovil.dc.html ===== -->
+<section aria-labelledby="cm-anun" aria-roledescription="carrusel" style="width:100%;box-sizing:border-box;flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;min-height:56px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="cm-anun" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:248px;box-sizing:border-box;padding:24px 16px;gap:16px;background:{{car.s.bg}};color:{{car.s.fg}};overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px"><span style="font-size:14px;font-weight:600;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:16px;font-size:14px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;padding:8px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center;gap:8px"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span class="sr" aria-live="off">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<!-- ===== CELULAR · script (clases y pasos de ejemplo) ===== -->
+    const clases = [
+      ['08:00', '09:40', 'Sistemas Digitales', '(T) Teoría · Aula 302 · terminada', false, true],
+      ['09:40', '13:00', 'Sistemas Digitales', '(P) Práctica · Aula 302 · termina a las 13:00', true, false],
+      ['13:50', '15:30', 'Base de Datos III', '(T) Teoría · Aula 205 · 01S', false, false],
+      ['15:30', '18:50', 'Base de Datos III', '(L) Laboratorio · Lab. de Cómputo 3 · 90G', false, false]
+    ].map(([ini, fin, curso, det, ahora, done], i) => ({ ini, fin, curso, det, ahora, fg: done ? 'var(--c-texto-2, #535C77)' : 'var(--c-texto, #12182E)', bg: ahora ? 'var(--c-dorado-suave, #FBF2DC)' : 'var(--c-superficie, #FFFFFF)', bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    const seg = [['Enviado', '25 nov', 1], ['Pagado', '26 nov', 1], ['Recibido', '27 nov', 1], ['Finalizado', 'pendiente', 0]].map(([t, f, ok], i, a) => ({
+      t, f, ok: !!ok, bg: ok ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', bd: ok ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)', lc: i === a.length - 1 ? 'transparent' : a[i + 1][2] ? 'var(--c-marino, #131E43)' : 'var(--c-borde, #E0E4EE)', fg: ok ? 'var(--c-texto, #12182E)' : 'var(--c-texto-2, #535C77)'
+    }));
+    const enlaces = [
+      ['Comedor universitario', 'M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 4-3 8h3'],
+      ['Asistente DALIA', 'M8 10h.01M16 10h.01M5 6h14v10H9l-4 4z'],
+      ['Aula virtual', 'M3 5h18v11H3zM8 20h8M12 16v4'],

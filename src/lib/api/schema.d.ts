@@ -125,6 +125,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/inicio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inicio Estudiante
+         * @description La portada: clases de hoy, matrícula en curso, deuda y la siguiente matrícula.
+         */
+        get: operations["inicio_estudiante_api_v1_estudiante_inicio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -173,6 +193,40 @@ export interface components {
         Borrador: {
             /** Secciones */
             secciones: components["schemas"]["Eleccion"][];
+        };
+        /**
+         * ClaseDeHoy
+         * @description Una clase del día; `estado` lo calcula el back con la hora de `ahora()`.
+         */
+        ClaseDeHoy: {
+            /** Curso */
+            curso: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /** Seccion */
+            seccion: string;
+            /** Grupo */
+            grupo: string | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "terminada" | "ahora" | "pendiente";
         };
         /** CorrequisitoFaltante */
         CorrequisitoFaltante: {
@@ -249,6 +303,32 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * InicioEstudiante
+         * @description Lo que pinta la portada del estudiante. `periodo` y `matricula` son `null`
+         *     sin periodo en curso (y `matricula` también sin matrícula en él); `siguiente`,
+         *     sin periodo de matrícula. Las clases salen solo de una matrícula completada.
+         */
+        InicioEstudiante: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Hora
+             * Format: time
+             */
+            hora: string;
+            /** Periodo */
+            periodo: string | null;
+            /** Clases */
+            clases: components["schemas"]["ClaseDeHoy"][];
+            matricula: components["schemas"]["MatriculaActual"] | null;
+            /** Deuda Pendiente */
+            deuda_pendiente: boolean;
+            siguiente: components["schemas"]["SiguienteMatricula"] | null;
+        };
+        /**
          * MaterialSubido
          * @description El material recién subido; `url` es la descarga firmada (sin `cloudinary_*`).
          */
@@ -312,6 +392,23 @@ export interface components {
             /** Cursos */
             cursos: components["schemas"]["CursoMatricula"][];
         };
+        /**
+         * MatriculaActual
+         * @description La matrícula del estudiante en el periodo en curso.
+         */
+        MatriculaActual: {
+            /** Numero */
+            numero: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "borrador" | "completado";
+            /** Cursos */
+            cursos: number;
+            /** Plan */
+            plan: string;
+        };
         /** RequisitoCurso */
         RequisitoCurso: {
             /** Codigo */
@@ -349,6 +446,26 @@ export interface components {
             bloques: components["schemas"]["Bloque"][];
             /** Grupos */
             grupos: components["schemas"]["GrupoDisponible"][];
+        };
+        /**
+         * SiguienteMatricula
+         * @description El periodo que se matricula, con su plazo; `estado` es `null` si no empezó.
+         */
+        SiguienteMatricula: {
+            /** Periodo */
+            periodo: string;
+            /**
+             * Plazo Inicio
+             * Format: date
+             */
+            plazo_inicio: string;
+            /**
+             * Plazo Fin
+             * Format: date
+             */
+            plazo_fin: string;
+            /** Estado */
+            estado: ("borrador" | "completado") | null;
         };
         /**
          * Validacion
@@ -710,6 +827,40 @@ export interface operations {
             };
             /** @description No cumple las reglas; el texto lista los motivos. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inicio_estudiante_api_v1_estudiante_inicio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InicioEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
