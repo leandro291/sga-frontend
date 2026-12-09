@@ -4,13 +4,17 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import {
   INICIO,
   URL_INICIO,
 } from '@/features/espacio-estudiante/testing/inicio'
+import {
+  MATRICULA,
+  URL_MATRICULA,
+} from '@/features/matricula/testing/matricula'
 import { server } from '@/testing/server'
 import { routeTree } from './routeTree.gen'
 
@@ -151,4 +155,65 @@ it('matrícula sin periodo (404) muestra que no hay matrícula abierta', async (
   expect(
     await screen.findByText('No hay matrícula abierta.'),
   ).toBeInTheDocument()
+})
+
+const URL_CONSTANCIA = `${URL_MATRICULA}/2027A/constancia`
+const matriculaCon = (estado: 'borrador' | 'completado') =>
+  http.get(URL_MATRICULA, () => HttpResponse.json({ ...MATRICULA, estado }))
+
+afterEach(() => vi.restoreAllMocks())
+
+it('matrícula: «Imprimir constancia» solo con la matrícula completada y abre el visor', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+  server.use(
+    yo,
+    matriculaCon('borrador'),
+    http.get(
+      URL_CONSTANCIA,
+      () =>
+        new HttpResponse(new Blob(['%PDF-1.7']), {
+          headers: { 'Content-Type': 'application/pdf' },
+        }),
+    ),
+  )
+  const { unmount } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={crear('/matricula', true)} />
+    </QueryClientProvider>,
+  )
+  await screen.findAllByText(/Matrícula · 2027A/)
+  expect(screen.queryByText('Imprimir constancia')).not.toBeInTheDocument()
+  unmount()
+
+  server.use(matriculaCon('completado'))
+  pintar('/matricula')
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Imprimir constancia' }),
+  )
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Constancia_Matricula_2027A_52-1068204.pdf',
+    }),
+  ).toBeVisible()
+})
+
+it('matrícula: si la constancia da 404 avisa y el botón sigue activo', async () => {
+  server.use(
+    yo,
+    matriculaCon('completado'),
+    http.get(URL_CONSTANCIA, () =>
+      HttpResponse.json({ detail: 'Sin matrícula.' }, { status: 404 }),
+    ),
+  )
+  pintar('/matricula')
+  const boton = await screen.findByRole('button', {
+    name: 'Imprimir constancia',
+  })
+  fireEvent.click(boton)
+  expect(
+    await screen.findByText(
+      'No se pudo abrir la constancia. Inténtalo de nuevo.',
+    ),
+  ).toBeInTheDocument()
+  expect(boton).toHaveAttribute('aria-disabled', 'false')
 })

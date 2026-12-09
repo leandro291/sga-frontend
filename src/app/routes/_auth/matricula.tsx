@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useYo } from '@/features/auth/api/use-yo'
+import { ImprimirConstancia } from '@/features/constancias/components/imprimir-constancia'
 import {
   useGuardarBorrador,
   useMatricula,
@@ -54,6 +55,15 @@ function PaginaMatricula() {
           </BandaVentana>
           <BarraTitulo titulo={titulo} estado={estado} />
           <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
+            {data.estado === 'completado' && data.numero && (
+              <div className="flex lg:justify-end">
+                <ImprimirConstancia
+                  periodo={data.periodo}
+                  numero={data.numero}
+                  className="w-full justify-center rounded-lg border border-borde-campo bg-superficie px-5.5 text-texto hover:text-texto lg:w-auto"
+                />
+              </div>
+            )}
             <CabeceraMatricula matricula={data} />
             <ValidacionMatricula matricula={data} paneles={paneles} />
             <CursosHabilitados matricula={data} guardar={guardar} />
