@@ -1,19 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import type { components } from '@/lib/api/schema'
+import { MATRICULA } from '../testing/matricula'
 import { CabeceraMatricula } from './cabecera-matricula'
-
-const MATRICULA: components['schemas']['Matricula'] = {
-  periodo: '2027A',
-  plazo_inicio: '2027-03-15',
-  plazo_fin: '2027-03-26',
-  plan: 'Plan de estudios 2023',
-  sede: 'Callao',
-  deuda_pendiente: true,
-  numero: '52-1068204',
-  estado: 'borrador',
-  cursos: [],
-}
 
 it('pinta los 6 datos de la matrícula de Alejandra, sin estado ni sede', () => {
   render(<CabeceraMatricula matricula={MATRICULA} />)

@@ -1,146 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
-import { expect, it } from 'vitest'
-import type { components } from '@/lib/api/schema'
+import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
+import { useGuardarBorrador } from '../api/use-matricula'
+import { MATRICULA, URL_MATRICULA } from '../testing/matricula'
 import { CursosHabilitados } from './cursos-habilitados'
 
-type Curso = components['schemas']['CursoMatricula']
-type Matricula = components['schemas']['Matricula']
-type Bloque = components['schemas']['Bloque']
+vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
-const URL_MATRICULA = 'http://localhost:8000/api/v1/matricula'
-const T: Bloque = { tipo: 'T', dia: 1, inicio: '08:00:00', fin: '09:40:00' }
-const L: Bloque = { tipo: 'L', dia: 3, inicio: '13:50:00', fin: '17:10:00' }
-const P: Bloque = { tipo: 'P', dia: 4, inicio: '09:40:00', fin: '11:20:00' }
-
-function curso(codigo: string, otros: Partial<Curso> = {}): Curso {
-  return {
-    codigo,
-    nombre: `Curso ${codigo}`,
-    creditos: 4,
-    condicion: 'obligatorio',
-    ciclo: 6,
-    requisitos: [],
-    elegida: null,
-    secciones: [],
-    ...otros,
-  }
-}
-
-const grupo = (id: number, codigo: string, libres: number, bloque = L) => ({
-  id,
-  codigo,
-  libres,
-  cupo: 11,
-  bloques: [bloque],
-})
-
-// Parte de la lista de Alejandra (2027A): 4 elegidos del seed, ISEE605 sin
-// marcar con grupos de práctica e ISEE6E1 lleno.
-const MATRICULA: Matricula = {
-  periodo: '2027A',
-  plazo_inicio: '2027-03-15',
-  plazo_fin: '2027-03-26',
-  plan: 'Plan de estudios 2023',
-  sede: 'Callao',
-  deuda_pendiente: true,
-  numero: '52-1068204',
-  estado: 'borrador',
-  cursos: [
-    curso('ISEE601', {
-      elegida: { seccion: 6011, grupo: 6111 },
-      secciones: [
-        {
-          id: 6011,
-          codigo: '01S',
-          libres: 21,
-          cupo: 22,
-          bloques: [T],
-          grupos: [grupo(6111, '90G', 10), grupo(6112, '91G', 11)],
-        },
-        {
-          id: 6012,
-          codigo: '02S',
-          libres: 22,
-          cupo: 22,
-          bloques: [T],
-          grupos: [grupo(6121, '90G', 0), grupo(6122, '91G', 11)],
-        },
-      ],
-    }),
-    curso('ISEE602', {
-      elegida: { seccion: 6022, grupo: null },
-      secciones: [
-        {
-          id: 6021,
-          codigo: '01S',
-          libres: 22,
-          cupo: 22,
-          bloques: [T],
-          grupos: [grupo(6211, '90G', 11, P), grupo(6212, '91G', 11, P)],
-        },
-        {
-          id: 6022,
-          codigo: '02S',
-          libres: 21,
-          cupo: 22,
-          bloques: [T, P],
-          grupos: [],
-        },
-      ],
-    }),
-    ...[603, 604].map((n) =>
-      curso(`ISEE${n}`, {
-        elegida: { seccion: n, grupo: n * 10 },
-        secciones: [
-          {
-            id: n,
-            codigo: '01S',
-            libres: 21,
-            cupo: 22,
-            bloques: [T],
-            grupos: [grupo(n * 10, '90G', 10)],
-          },
-        ],
-      }),
-    ),
-    curso('ISEE605', {
-      requisitos: [{ codigo: 'ISEE501', aprobado: true }],
-      secciones: [
-        {
-          id: 6051,
-          codigo: '01S',
-          libres: 20,
-          cupo: 22,
-          bloques: [T],
-          grupos: [grupo(6511, '90G', 9, P), grupo(6512, '91G', 11, P)],
-        },
-        {
-          id: 6052,
-          codigo: '02S',
-          libres: 18,
-          cupo: 22,
-          bloques: [T, P],
-          grupos: [],
-        },
-      ],
-    }),
-    curso('ISEE6E1', {
-      condicion: 'electivo',
-      secciones: [
-        {
-          id: 6061,
-          codigo: '01S',
-          libres: 0,
-          cupo: 22,
-          bloques: [T],
-          grupos: [],
-        },
-      ],
-    }),
-  ],
+// La página pasa `guardar` a la tabla: aquí lo hace este arnés.
+function Pagina({ matricula }: { matricula: typeof MATRICULA }) {
+  const guardar = useGuardarBorrador()
+  return <CursosHabilitados matricula={matricula} guardar={guardar} />
 }
 
 function montar(matricula = MATRICULA) {
@@ -149,7 +21,7 @@ function montar(matricula = MATRICULA) {
   })
   render(
     <QueryClientProvider client={client}>
-      <CursosHabilitados matricula={matricula} />
+      <Pagina matricula={matricula} />
     </QueryClientProvider>,
   )
   // Escritorio y celular están en el DOM: se prueba la tabla.
@@ -217,6 +89,21 @@ it('el submenú de ISEE601 muestra sus secciones con grupos', () => {
   expect(s02.getByRole('radio', { name: /91G/ })).toBeEnabled()
 })
 
+it('con el último cupo de su sección, el alumno aún puede cambiar de grupo en ella', () => {
+  const [isee601, ...otros] = MATRICULA.cursos
+  const llena = {
+    ...isee601,
+    secciones: [{ ...isee601.secciones[0], libres: 0 }, isee601.secciones[1]],
+  }
+  const tabla = montar({ ...MATRICULA, cursos: [llena, ...otros] })
+  const menu = abrir(tabla, 'ISEE601')
+  const s01 = within(menu.getByRole('group', { name: /^01S/ }))
+  expect(s01.getByRole('radio', { name: /91G/ })).toBeEnabled()
+  // Otra sección sin cupo sí queda cerrada.
+  const s02 = within(menu.getByRole('group', { name: /^02S/ }))
+  expect(s02.getByRole('radio', { name: /90G/ })).toBeDisabled()
+})
+
 it('ISEE602: 01S con grupos de práctica y 02S sin grupos', () => {
   const menu = abrir(montar(), 'ISEE602')
   const s01 = within(menu.getByRole('group', { name: /^01S/ }))
@@ -273,22 +160,6 @@ it('elegir en un curso sin marcar cambia el horario y no guarda', () => {
   expect(within(isee605).getByRole('checkbox')).toBeEnabled()
 })
 
-it('un 422 al guardar muestra el aviso con el detail', async () => {
-  server.use(
-    http.put(URL_MATRICULA, () =>
-      HttpResponse.json(
-        { detail: 'Esa sección no está disponible para ti.' },
-        { status: 422 },
-      ),
-    ),
-  )
-  const tabla = montar()
-  fireEvent.click(fila(tabla, 'ISEE601').getByRole('checkbox'))
-  const aviso = await screen.findByRole('alert')
-  expect(aviso).toHaveTextContent('No se pudo guardar la matrícula')
-  expect(aviso).toHaveTextContent('Esa sección no está disponible para ti.')
-})
-
 it('un grupo lleno dice «Lleno» y la barra de cupos marca lo libre', () => {
   const tabla = montar()
   const s02 = within(
@@ -311,4 +182,126 @@ it('con la matrícula completada el submenú dice «Ver» y los radios no cambia
   const g91 = menu.getAllByRole('radio', { name: /91G/ })[0].closest('label')
   expect(g91).toHaveClass('cursor-default')
   expect(g91).not.toHaveClass('cursor-progress')
+})
+
+it('con la matrícula completada las opciones llenas no muestran cursor-not-allowed', () => {
+  const tabla = montar({ ...MATRICULA, estado: 'completado' })
+  const s02 = within(
+    abrir(tabla, 'ISEE601').getByRole('group', { name: /^02S/ }),
+  )
+  const g90 = s02.getByRole('radio', { name: /90G/ }).closest('label')
+  expect(g90).toHaveTextContent('Lleno')
+  expect(g90).toHaveClass('cursor-default')
+  expect(g90).not.toHaveClass('cursor-not-allowed')
+})
+
+it('el botón del submenú de un curso elegido lleva el borde marino', () => {
+  const tabla = montar()
+  const borde = (codigo: string) =>
+    tr(tabla, codigo).querySelector('summary') as HTMLElement
+  expect(borde('ISEE601')).toHaveClass('border-marino-2')
+  expect(borde('ISEE605')).toHaveClass('border-borde-campo')
+})
+
+const CRUCE = {
+  ...MATRICULA,
+  validacion: {
+    ...MATRICULA.validacion,
+    cruces: [{ cursos: ['ISEE602', 'ISEE603'], dia: 1, inicio: '08:00:00' }],
+  },
+}
+
+it('los dos cursos que se cruzan llevan «Cruce de horario» en la columna Curso', () => {
+  const tabla = montar(CRUCE)
+  for (const codigo of ['ISEE602', 'ISEE603']) {
+    const celda = within(tr(tabla, codigo).children[1] as HTMLElement)
+    expect(celda.getByText('Cruce de horario')).toBeInTheDocument()
+    expect(tr(tabla, codigo)).toHaveClass('bg-aviso-suave')
+  }
+  expect(tabla.getAllByText('Cruce de horario')).toHaveLength(2)
+})
+
+it('marcar ISEE605 con el guardado pendiente deja el foco en la casilla', async () => {
+  let soltar = () => {}
+  const espera = new Promise<void>((r) => {
+    soltar = r
+  })
+  server.use(
+    http.put(URL_MATRICULA, async () => {
+      await espera
+      return HttpResponse.json(MATRICULA)
+    }),
+  )
+  const casilla = fila(montar(), 'ISEE605').getByRole('checkbox')
+  casilla.focus()
+  fireEvent.click(casilla)
+  await expect.poll(() => casilla.getAttribute('aria-disabled')).toBe('true')
+  expect(casilla).toBeEnabled()
+  expect(casilla).toHaveFocus()
+  soltar()
+})
+
+// ISEE605 (4 créditos) sobre un total de `creditos`.
+const conCreditos = (creditos: number) => ({
+  ...MATRICULA,
+  validacion: { ...MATRICULA.validacion, creditos },
+})
+
+it('un curso que pasaría de 22 créditos no se marca y dice por qué', () => {
+  const tabla = montar(conCreditos(19))
+  const casilla = fila(tabla, 'ISEE605').getByRole('checkbox')
+  expect(casilla).toBeDisabled()
+  const motivo = fila(tabla, 'ISEE605').getByText('Pasarías de 22 créditos')
+  expect(casilla).toHaveAccessibleDescription('Pasarías de 22 créditos')
+  expect(motivo).toHaveClass('text-13')
+  // Los marcados se pueden desmarcar y el que cabe no lleva motivo.
+  expect(fila(tabla, 'ISEE601').getByRole('checkbox')).toBeEnabled()
+})
+
+it('con el total ya sobre el máximo se desmarca, pero no se marca', () => {
+  const tabla = montar(conCreditos(24))
+  expect(fila(tabla, 'ISEE605').getByRole('checkbox')).toBeDisabled()
+  expect(fila(tabla, 'ISEE601').getByRole('checkbox')).toBeEnabled()
+})
+
+it('un curso que cabe en los 22 créditos se marca sin motivo', () => {
+  const tabla = montar(conCreditos(18))
+  expect(fila(tabla, 'ISEE605').getByRole('checkbox')).toBeEnabled()
+  expect(tabla.queryByText('Pasarías de 22 créditos')).not.toBeInTheDocument()
+})
+
+it('en el celular, la tarjeta del curso que pasaría lleva casilla y motivo', () => {
+  montar(conCreditos(19))
+  const lista = within(screen.getByRole('list'))
+  const tarjeta = lista.getByText('Curso ISEE605').closest('li') as HTMLElement
+  const casilla = within(tarjeta).getByRole('checkbox')
+  expect(casilla).toBeDisabled()
+  expect(casilla).toHaveAccessibleDescription('Pasarías de 22 créditos')
+})
+
+it('si la sección guardada se llena, sus otros grupos se cierran aunque el alumno la viera libre', () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  const con = (matricula: typeof MATRICULA) => (
+    <QueryClientProvider client={client}>
+      <Pagina matricula={matricula} />
+    </QueryClientProvider>
+  )
+  const { rerender } = render(con(MATRICULA))
+  const tabla = within(screen.getByRole('table'))
+  // ISEE605 sin marcar: el alumno elige 01S 91G en pantalla.
+  const menu = abrir(tabla, 'ISEE605')
+  fireEvent.click(menu.getAllByRole('radio', { name: /91G/ })[0])
+  const s01 = (m: ReturnType<typeof abrir>) =>
+    within(m.getByRole('group', { name: /^01S/ }))
+  expect(s01(menu).getByRole('radio', { name: /90G/ })).toBeEnabled()
+  // Después 01S se llena: el otro grupo ya no acepta a nadie.
+  const cursos = MATRICULA.cursos.map((c) =>
+    c.codigo === 'ISEE605'
+      ? { ...c, secciones: [{ ...c.secciones[0], libres: 0 }, c.secciones[1]] }
+      : c,
+  )
+  rerender(con({ ...MATRICULA, cursos }))
+  expect(s01(menu).getByRole('radio', { name: /90G/ })).toBeDisabled()
 })

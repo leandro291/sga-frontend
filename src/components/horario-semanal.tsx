@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /** Una sesión de clase; `dia` va de 1 (lunes) a 7 y las horas en `HH:MM`. */
@@ -142,9 +142,46 @@ function Marcas({
 const seCruzan = (a: Sesion, b: Sesion) =>
   a !== b && a.dia === b.dia && a.inicio < b.fin && b.inicio < a.fin
 
+/** Una clase: un botón, o un bloque que solo se lee en la plantilla. */
+function Celda({
+  soloLectura,
+  alPulsar,
+  etiqueta,
+  pulsada,
+  className,
+  children,
+}: {
+  soloLectura: boolean
+  alPulsar: () => void
+  etiqueta: string
+  pulsada?: boolean
+  className: string
+  children: ReactNode
+}) {
+  if (soloLectura)
+    return (
+      <article aria-label={etiqueta} className={className}>
+        {children}
+      </article>
+    )
+  return (
+    <button
+      type="button"
+      aria-pressed={pulsada}
+      aria-label={etiqueta}
+      onClick={alPulsar}
+      className={className}
+    >
+      {children}
+    </button>
+  )
+}
+
 /**
  * Horario de una semana. Escritorio: grilla de días por franjas; celular:
- * selector de día y lista. `ahora` marca hoy, la clase en curso y las terminadas.
+ * selector de día y lista. Con `lunes` y `ahora` pone las fechas y marca hoy,
+ * la clase en curso y las terminadas. Sin `lunes` ni `alElegir` es una
+ * plantilla sin fechas: las clases no son botones.
  */
 export function HorarioSemanal({
   sesiones,
@@ -154,21 +191,27 @@ export function HorarioSemanal({
   alElegir,
 }: {
   sesiones: Sesion[]
-  lunes: Date
-  ahora: Date
+  lunes?: Date
+  ahora?: Date
   seleccionada?: string
   alElegir?: (id: string) => void
 }) {
   const nDias = sesiones.some((s) => s.dia === 7) ? 7 : 6
-  const fechas = Array.from(
-    { length: nDias },
-    (_, i) =>
-      new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i),
-  )
-  const hoy =
-    fechas.findIndex((f) => f.toDateString() === ahora.toDateString()) + 1
-  const hora = ahora.toTimeString().slice(0, 5)
-  const [dia, setDia] = useState(hoy || 1)
+  const fechas = lunes
+    ? Array.from(
+        { length: nDias },
+        (_, i) =>
+          new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i),
+      )
+    : []
+  const hoy = ahora
+    ? fechas.findIndex((f) => f.toDateString() === ahora.toDateString()) + 1
+    : 0
+  const hora = ahora?.toTimeString().slice(0, 5) ?? ''
+  // Sin fechas no hay «hoy»: abre en el primer día con clases.
+  const primero = sesiones.length ? Math.min(...sesiones.map((s) => s.dia)) : 1
+  const soloLectura = !lunes && !alElegir
+  const [dia, setDia] = useState(hoy || (lunes ? 1 : primero))
 
   const datos = sesiones.map((s) => {
     const otras = sesiones.filter((o) => seCruzan(s, o))
@@ -212,7 +255,8 @@ export function HorarioSemanal({
     .filter((d) => d.s.dia === dia)
     .sort((a, b) => a.s.inicio.localeCompare(b.s.inicio))
   const fecha = fechas[dia - 1]
-  const mes = new Intl.DateTimeFormat('es', { month: 'long' }).format(fecha)
+  const mes =
+    fecha && new Intl.DateTimeFormat('es', { month: 'long' }).format(fecha)
 
   return (
     <>
@@ -246,9 +290,9 @@ export function HorarioSemanal({
             </div>
             <div className="min-w-0 flex-1">
               <div className={cn('grid h-11 gap-1.5', COLUMNAS[nDias])}>
-                {fechas.map((f, i) => (
+                {DIAS.slice(0, nDias).map((nombre, i) => (
                   <p
-                    key={DIAS[i]}
+                    key={nombre}
                     className={cn(
                       'flex flex-col items-center justify-center border-b-3',
                       i + 1 === hoy
@@ -256,13 +300,15 @@ export function HorarioSemanal({
                         : 'border-transparent font-semibold',
                     )}
                   >
-                    <span className="text-15">{DIAS[i]}</span>
-                    <span className="font-normal text-13 text-texto-2 tabular-nums">
-                      {new Intl.DateTimeFormat('es', {
-                        day: 'numeric',
-                        month: 'short',
-                      }).format(f)}
-                    </span>
+                    <span className="text-15">{nombre}</span>
+                    {fechas[i] && (
+                      <span className="font-normal text-13 text-texto-2 tabular-nums">
+                        {new Intl.DateTimeFormat('es', {
+                          day: 'numeric',
+                          month: 'short',
+                        }).format(fechas[i])}
+                      </span>
+                    )}
                   </p>
                 ))}
               </div>
@@ -297,11 +343,11 @@ export function HorarioSemanal({
                       b.lado,
                     )}
                   >
-                    <button
-                      type="button"
-                      aria-pressed={b.s.id === seleccionada}
-                      aria-label={b.etiqueta}
-                      onClick={() => alElegir?.(b.s.id)}
+                    <Celda
+                      soloLectura={soloLectura}
+                      alPulsar={() => alElegir?.(b.s.id)}
+                      pulsada={b.s.id === seleccionada}
+                      etiqueta={b.etiqueta}
                       className={cn(
                         'flex size-full min-w-0 flex-col items-start gap-0.5 overflow-hidden rounded-md px-3 py-2 text-left',
                         b.t.bloque,
@@ -338,7 +384,7 @@ export function HorarioSemanal({
                       >
                         {b.s.inicio}–{b.s.fin} · {b.s.aula}
                       </span>
-                    </button>
+                    </Celda>
                   </div>
                 ))}
               </div>
@@ -355,16 +401,16 @@ export function HorarioSemanal({
             COLUMNAS[nDias],
           )}
         >
-          {fechas.map((f, i) => {
+          {DIAS.slice(0, nDias).map((nombre, i) => {
             const n = i + 1
             const elegido = n === dia
             const libre = !sesiones.some((s) => s.dia === n)
             return (
               <button
-                key={DIAS[i]}
+                key={nombre}
                 type="button"
                 aria-pressed={elegido}
-                aria-label={`${DIAS_LARGOS[i]} ${f.getDate()}${n === hoy ? ', hoy' : ''}${libre ? ', sin clases' : ''}`}
+                aria-label={`${DIAS_LARGOS[i]}${fechas[i] ? ` ${fechas[i].getDate()}` : ''}${n === hoy ? ', hoy' : ''}${libre ? ', sin clases' : ''}`}
                 onClick={() => setDia(n)}
                 className={cn(
                   'flex h-14 flex-col items-center justify-center gap-1 rounded-md border text-15 leading-5',
@@ -374,8 +420,12 @@ export function HorarioSemanal({
                   foco,
                 )}
               >
-                <span className="font-semibold">{DIAS[i]}</span>
-                <span className="font-bold tabular-nums">{f.getDate()}</span>
+                <span className="font-semibold">{nombre}</span>
+                {fechas[i] && (
+                  <span className="font-bold tabular-nums">
+                    {fechas[i].getDate()}
+                  </span>
+                )}
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -390,7 +440,8 @@ export function HorarioSemanal({
         <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
           <div className="flex flex-col gap-1">
             <h2 className="font-bold text-18 text-marino">
-              {DIAS_LARGOS[dia - 1]} {fecha.getDate()} de {mes}
+              {DIAS_LARGOS[dia - 1]}
+              {fecha && ` ${fecha.getDate()} de ${mes}`}
               {dia === hoy && ' · hoy'}
             </h2>
             <p className="text-15 text-texto-2">
@@ -400,11 +451,11 @@ export function HorarioSemanal({
             </p>
           </div>
           {delDia.map((d) => (
-            <button
+            <Celda
               key={d.s.id}
-              type="button"
-              aria-label={d.etiqueta}
-              onClick={() => alElegir?.(d.s.id)}
+              soloLectura={soloLectura}
+              alPulsar={() => alElegir?.(d.s.id)}
+              etiqueta={d.etiqueta}
               className={cn(
                 'flex min-h-21 w-full items-center gap-3 rounded-lg bg-superficie p-3 text-left text-15',
                 d.otras.length || d.enCurso ? d.borde : 'border border-borde',
@@ -438,21 +489,23 @@ export function HorarioSemanal({
                 <span className="font-semibold leading-snug">{d.s.nombre}</span>
                 <span className="text-texto-2">{d.s.aula}</span>
               </span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="flex-none text-marino-2"
-              >
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
+              {!soloLectura && (
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="flex-none text-marino-2"
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              )}
+            </Celda>
           ))}
           {delDia.length === 0 && (
             <p className="rounded-lg border border-borde-campo border-dashed bg-superficie p-4 font-semibold text-15">

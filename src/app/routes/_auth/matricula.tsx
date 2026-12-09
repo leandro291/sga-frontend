@@ -1,14 +1,23 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useRef } from 'react'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useYo } from '@/features/auth/api/use-yo'
-import { useMatricula } from '@/features/matricula/api/use-matricula'
+import {
+  useGuardarBorrador,
+  useMatricula,
+} from '@/features/matricula/api/use-matricula'
 import { CabeceraMatricula } from '@/features/matricula/components/cabecera-matricula'
 import { CursosHabilitados } from '@/features/matricula/components/cursos-habilitados'
+import { HorarioResultante } from '@/features/matricula/components/horario-resultante'
+import { Matricular } from '@/features/matricula/components/matricular'
+import { ValidacionMatricula } from '@/features/matricula/components/validacion-matricula'
 
 function PaginaMatricula() {
   const { data: yo } = useYo()
   const { data, error, isPending, refetch } = useMatricula()
+  const guardar = useGuardarBorrador()
+  const paneles = useRef<(HTMLElement | null)[]>([])
 
   if (isPending) return <Cargando />
   if (error)
@@ -27,18 +36,33 @@ function PaginaMatricula() {
       ? ({ tono: 'exito', texto: 'Completada' } as const)
       : ({ tono: 'borrador', texto: 'Borrador' } as const)
   return (
-    <>
-      <BandaVentana
-        carpeta="Gestión Educativa"
-        titulo={`${titulo} - ${yo?.apellido_paterno} ${yo?.apellido_materno}`}
-        estado={estado}
-      />
-      <BarraTitulo titulo={titulo} estado={estado} />
-      <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
-        <CabeceraMatricula matricula={data} />
-        <CursosHabilitados matricula={data} />
-      </div>
-    </>
+    <Matricular
+      matricula={data}
+      guardar={guardar}
+      enfocar={() => {
+        for (const panel of paneles.current) panel?.focus()
+      }}
+    >
+      {({ banda, barra }) => (
+        <>
+          <BandaVentana
+            carpeta="Gestión Educativa"
+            titulo={`${titulo} - ${yo?.apellido_paterno} ${yo?.apellido_materno}`}
+            estado={estado}
+          >
+            {banda}
+          </BandaVentana>
+          <BarraTitulo titulo={titulo} estado={estado} />
+          <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
+            <CabeceraMatricula matricula={data} />
+            <ValidacionMatricula matricula={data} paneles={paneles} />
+            <CursosHabilitados matricula={data} guardar={guardar} />
+            <HorarioResultante matricula={data} />
+          </div>
+          {barra}
+        </>
+      )}
+    </Matricular>
   )
 }
 

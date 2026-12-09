@@ -54,7 +54,7 @@ Dockerfile                 # imagen: compila con pnpm y sirve dist/ con nginx (S
 nginx.conf                 # fallback de la SPA: lo que no es un archivo devuelve index.html
 ```
 
-Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `types/`, `utils/`).
+Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `testing/`, `types/`, `utils/`).
 `src/features/salud` es el ejemplo completo: `api/use-salud.ts`, `components/estado-salud.tsx` y su prueba.
 Nombres de features en español y archivos en kebab-case.
 
@@ -67,7 +67,7 @@ Nombres de features en español y archivos en kebab-case.
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
-| `matricula` (existe) | cursos matriculables, sección y grupo elegidos y borrador (`GET` y `PUT /api/v1/matricula`); las validaciones llegan con la 3.2 | `matricula` |
+| `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
@@ -87,7 +87,7 @@ pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin 
 | shadcn/ui + Tailwind | componentes en `components/ui`; el tema, en `src/index.css` |
 | Componentes compartidos | `components/`, un archivo kebab-case por componente; reciben datos y callbacks por props y no llaman a la API (cada pantalla conecta su hook). Cada uno tiene su muestra en `muestras/` (SETUP §7) |
 | TanStack Table | la tabla base en `components/tabla.tsx`; las de una sola feature, en su `components` |
-| Horario semanal | `components/horario-semanal.tsx`: grilla propia con utilidades de Tailwind, sin FullCalendar |
+| Horario semanal | `components/horario-semanal.tsx`: grilla propia con utilidades de Tailwind, sin FullCalendar; sin `lunes` ni `alElegir` es una plantilla sin fechas ni botones (el «Horario resultante» de la matrícula) |
 | React Hook Form + Zod | esquemas y formularios en la feature que los usa; los comunes, en `lib` o `utils` |
 | Zustand | solo estado del cliente; compartido en `stores`, de una feature en su `stores`. Lo del servidor se queda en Query |
 | Vitest + MSW | pruebas junto al código; `testing/` guarda el arranque de MSW y el servidor |
@@ -158,3 +158,17 @@ para la revisión.
 - Error boundaries y esqueletos.
 - Criterio de accesibilidad y cómo se comprueba (las reglas base están en DESIGN-SYSTEM).
 - Aviso en el CI si `schema.d.ts` se desfasa del backend.
+- Esc y vuelta del foco del `<dialog>` de confirmación de «Matricular»: los da el navegador, pero ninguna prueba los
+  comprueba (jsdom no los emula). Falta verlos en un navegador real, con una sesión de Clerk y un alumno que pueda
+  matricularse (Alejandra tiene deuda en el seed hasta la 3.5).
+- Menores que la revisión de la 3.2 dejó a propósito:
+  - `matricular.tsx` usa `max-h-[92dvh]` y `lg:max-w-[calc(100%-4rem)]`, valores sueltos que `DESIGN-SYSTEM.md`
+    desaconseja; se dejaron tal cual.
+  - El botón «Matricular» de la banda mide 40 px, igual que el lienzo, aunque la regla de accesibilidad dice 44 px.
+  - En el diálogo del celular, el orden visual y el del foco son inversos a propósito: el foco abre en la acción segura,
+    «Cancelar».
+- Guardado automático al cambiar un radio: la guía de buenas prácticas lo desaconseja; se mantiene por decisión del
+  director y por el aviso «Guardando… / Cambios guardados».
+- Tope de créditos: solo la pantalla impide marcar un curso que pase de 22 y `completar` lo rechaza; el `PUT` del
+  back todavía lo permite. Si se quiere que lo rechace, es un cambio de contrato y va por spec (ver `SYSTEM-DESIGN.md`
+  del back, «Pendiente»).

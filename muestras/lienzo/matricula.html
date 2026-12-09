@@ -1,11 +1,15 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
   Archivos: project/Matricula.dc.html (escritorio) y project/MatriculaMovil.dc.html (celular).
-  Secciones: «Cabecera de la matrícula» (section[aria-label]) y «Cursos habilitados» (#m-hab) del escritorio;
-  «Cabecera de la matrícula» y «Cursos habilitados» (#mm-cur) del celular; del script, la lista de cursos de
+  Secciones: «Cabecera de la matrícula» (section[aria-label]), «Validación» (#m-res), «Cursos habilitados» (#m-hab),
+  «Horario resultante» (#m-sem), el botón de la banda (#m-completar), los avisos y el diálogo (#m-dlg) del escritorio;
+  «Cabecera de la matrícula», «Validación de la matrícula», «Cursos habilitados» (#mm-cur), «Horario resultante»
+  (#mm-hor), la barra de abajo (#mm-completar) y el diálogo (#mm-dlg) del celular; del script, la lista de cursos de
   ejemplo, los chips de situación y los botones de sección.
-  Referencia para src/features/matricula/components/cabecera-matricula.tsx y cursos-habilitados.tsx;
-  no se sirve ni se compila.
+  Referencia para src/features/matricula/components/ (cabecera-matricula, cursos-habilitados, validacion-matricula,
+  horario-resultante y matricular) y src/components/horario-semanal.tsx; no se sirve ni se compila.
+  El botón «Matricular» de la banda usa `resalte` (claro sobre el marino): `accion` no contrasta ahí; `dorado-suave`
+  queda solo para «Ahora».
   Se aparta a propósito del lienzo (spec 2026-12-08-matricula-ajustes.md): la columna «Situación» y sus chips
   pasan a «Cupos libres» («libres/cupo»), y «Sección · cupos» pasa a «Sección y grupo»: un submenú (details) para elegir
   sección y grupo de laboratorio o práctica. Solo se listan los cursos matriculables, sin filas bloqueadas.
@@ -18,6 +22,24 @@
   fila repartida (flex con justify-between) y en el celular N.º y tipo van arriba y el plan ocupa la fila de abajo.
   El curso elegido no va en dorado-suave (lo dorado es solo para «Ahora»): en escritorio y celular, accion-suave con
   una franja marina de 4px a la izquierda. Con la matrícula completada, el submenú dice «Ver» en vez de «Cambiar».
+  Spec 2026-12-08-matricula-completar-front.md (3.2) se aparta del lienzo en esto:
+  - El botón y el diálogo dicen «Matricular» (director, 8 dic), no «Completar matrícula»; el diálogo avisa «Después no
+    podrás cambiar tu matrícula.» y, ya matriculado, la pantalla queda de solo lectura: sin botón, y el panel dice «Ya te
+    matriculaste: tu matrícula no se puede cambiar.». Sin «Imprimir constancia» ni «Ver constancia» (3.3).
+  - Un curso sin marcar que haría pasar el total del máximo de créditos (22) no se puede marcar (director, 9 dic): su
+    casilla va desactivada y, bajo el curso, el texto «Pasarías de 22 créditos» (13 px, semibold, `aviso`, enlazado con
+    aria-describedby). En escritorio va en la columna «Curso» bajo los requisitos; en el celular, bajo la tarjeta, alineado
+    con el texto. Los marcados siempre se desmarcan. El lienzo no lo tiene.
+  - La primera línea del panel es «Requisitos» («ISEE604 se lleva con ISEE605» o «Cumple»), no «Prerrequisitos»: la lista
+    solo trae cursos matriculables. Sin «Ver deudas y pagos» ni «Verificar pago» (3.5).
+  - El chip «Cruce de horario» (tono aviso) va en la columna «Curso», bajo los requisitos, y en el celular bajo el código;
+    la columna «Situación» ya no existe. La fila cruzada va en aviso-suave con la franja marina.
+  - Junto al botón hay un aviso de guardado («Guardando…», «✓ Cambios guardados», «No se pudo guardar») en una región
+    aria-live; en el celular va sobre el botón, en la barra fija.
+  - El «Horario resultante» es una semana tipo sin fechas (HorarioSemanal sin lunes ni alElegir) con solo el grupo
+    elegido de cada curso; el aula dice «Sec. 01S · 90G». El aviso de éxito no lleva botón de constancia.
+  - El diálogo es un <dialog> nativo: Esc, foco y vuelta del foco al botón los da el navegador; en el celular es una
+    hoja inferior.
 -->
 
 <!-- Escritorio: cabecera -->
@@ -30,6 +52,15 @@
 <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Plan académico</span><span style="font-size:15px;font-weight:500">Plan de estudios 2023</span></div>
 <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:500">Callao</span></div>
 <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Deudas pagadas</span><span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:{{dpFg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dpIco}}"></path></svg>{{dpTxt}}</span></div>
+</section>
+
+<!-- Escritorio: validación (#m-res) -->
+<section aria-labelledby="m-res" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden;display:flex;flex-wrap:wrap">
+<div style="flex:1 0 150px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:14px 22px;background:var(--c-accion-suave, #E9EEFF)"><h2 id="m-res" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Validación</h2><span style="font-size:15px;font-weight:600;color:{{vFg}}">{{vTxt}}</span></div>
+<ul aria-label="Validaciones" style="flex:999 1 760px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr))">
+<sc-for list="{{checks}}" as="v" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:14px;min-height:68px;box-sizing:border-box;padding:14px 18px;border-left:1px solid var(--c-atenuado, #EEF0F7)"><span style="flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{v.bg}};color:{{v.fg}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{v.d}}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{v.t}}<span class="sr">{{v.sr}}</span></span><span style="font-size:15px;font-weight:600;line-height:1.35;color:{{v.vf}};font-variant-numeric:tabular-nums">{{v.x}}</span></span></li></sc-for>
+</ul>
+<p id="m-why" class="sr">{{why}}</p>
 </section>
 
 <!-- Escritorio: cursos habilitados -->
@@ -61,12 +92,55 @@
 </div>
 </section>
 
+<!-- Escritorio: horario resultante (#m-sem) -->
+<section aria-labelledby="m-sem" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 22px;min-height:52px;box-sizing:border-box;padding:8px 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="m-sem" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Horario resultante</h2>
+<div aria-label="Leyenda" style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--c-texto-2, #535C77)"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:var(--c-marino, #131E43)"></span>(T) Teoría</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-accion-suave, #E9EEFF);border:1px solid var(--c-borde-campo, #858EA8)"></span>(P) Práctica</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-superficie, #FFFFFF);border:1.5px solid var(--c-accion, #2F5BE0)"></span>(L) Laboratorio</span></div></div>
+<div style="overflow-x:auto;padding:16px 22px 22px">
+<div style="min-width:820px;display:grid;grid-template-columns:{{gcols}};grid-template-rows:{{grows}};gap:6px">
+<sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><div style="grid-column:{{h.col}};grid-row:1;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--c-borde, #E0E4EE);font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{h.d}}</div></sc-for>
+<sc-for list="{{times}}" as="t" hint-placeholder-count="6"><div style="grid-column:1;grid-row:{{t.row}};display:flex;flex-direction:column;padding-top:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-weight:600;color:var(--c-texto, #12182E)">{{t.a}}</span><span>{{t.b}}</span></div></sc-for>
+<sc-for list="{{cells}}" as="e" hint-placeholder-count="30"><div aria-hidden="true" style="grid-column:{{e.col}};grid-row:{{e.row}};border:1px dashed var(--c-borde, #E0E4EE);border-radius:8px"></div></sc-for>
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="9"><div style="grid-column:{{b.col}};grid-row:{{b.row}};justify-self:start;width:{{b.w}};margin-left:{{b.ml}};box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:10px 14px;border-radius:8px;overflow:hidden;background:{{b.bg}};color:{{b.fg}};border:{{b.bd}}">
+<span style="display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;width:100%"><span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:{{b.sub}}">{{b.tipo}} {{b.id}}</span><sc-if value="{{b.cruce}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:10px;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E);font-size:12px;font-weight:700">Cruce</span></sc-if></span>
+<span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:{{b.lc}};overflow:hidden;font-size:15px;font-weight:600;line-height:1.3">{{b.n}}</span>
+<span style="font-size:13px;font-variant-numeric:tabular-nums;color:{{b.sub}}">{{b.h}}</span>
+</div></sc-for>
+</div>
+</div>
+</section>
+
+<!-- Escritorio: botón de la banda (#m-completar; en el lienzo dice «Completar matrícula») -->
+<button type="button" id="m-completar" aria-describedby="m-why" onClick="{{completar}}" style="height:40px;padding:0 18px;border-radius:8px;font:inherit;font-size:15px;font-weight:600;border:1px solid {{cBd}};background:{{cBg}};color:{{cFg}}">Completar matrícula</button>
+
+<!-- Escritorio: avisos de error y de éxito, y diálogo de confirmación (#m-dlg) -->
+<div role="alert" style="position:fixed;top:162px;right:24px;z-index:40;width:380px;max-width:calc(100% - 48px);box-sizing:border-box;display:flex;align-items:flex-start;gap:16px;padding:18px 8px 18px 22px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-top:3px solid var(--c-peligro, #B3261E);border-radius:10px;box-shadow:0 12px 32px rgba(19,30,67,.18)">
+<span style="flex:none;width:28px;height:32px;border-radius:50%;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-top:3px"><span style="font-size:15px;font-weight:600">No se pudo completar la matrícula</span><ul style="margin:0;padding-left:24px;font-size:15px;line-height:1.5;color:var(--c-texto-2, #535C77)"><sc-for list="{{errs}}" as="e" hint-placeholder-count="2"><li>{{e.t}}</li></sc-for></ul></div>
+</div>
+<div role="status" style="position:fixed;top:162px;right:24px;z-index:40;width:380px;max-width:calc(100% - 48px);box-sizing:border-box;display:flex;align-items:flex-start;gap:16px;padding:18px 8px 18px 22px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-top:3px solid var(--c-exito, #1D6B45);border-radius:10px;box-shadow:0 12px 32px rgba(19,30,67,.18)">
+<span style="flex:none;width:28px;height:32px;border-radius:50%;background:var(--c-exito-suave, #E3F3EA);color:var(--c-exito, #1D6B45);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:3px"><span style="font-size:15px;font-weight:600">Matrícula completada</span><span style="font-size:15px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">N.º 52-1068204 · 2027A · {{total}} créditos en {{nMat}} cursos</span></div>
+</div>
+<div id="m-dlg" role="dialog" aria-modal="true" aria-labelledby="m-dlg-t" aria-describedby="m-dlg-d" tabindex="-1" style="position:relative;width:min(480px, 100%);border-radius:14px;background:var(--c-superficie, #FFFFFF);box-shadow:0 24px 64px rgba(19,30,67,.35);outline:none;overflow:hidden">
+<div style="padding:28px 28px 0"><h2 id="m-dlg-t" style="margin:0;font-size:20px;font-weight:700;color:var(--c-marino, #131E43)">¿Completar la matrícula 2027A?</h2><p id="m-dlg-d" style="margin:8px 0 0;font-size:15px;color:var(--c-texto-2, #535C77)">Después ya no podrás cambiar cursos ni secciones.</p></div>
+<ul style="list-style:none;margin:18px 28px 0;padding:0;border:1px solid var(--c-atenuado, #EEF0F7);border-radius:8px;overflow:hidden"><sc-for list="{{matL}}" as="m" hint-placeholder-count="4"><li style="display:flex;justify-content:space-between;gap:16px;padding:14px 16px;border-top:{{m.bt}};font-size:15px"><span style="min-width:0"><b style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{m.id}}</b> {{m.n}} · Sec. {{m.sec}}</span><span style="flex:none;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{m.cr}} créd.</span></li></sc-for><li style="display:flex;justify-content:space-between;gap:16px;padding:14px 16px;border-top:1px solid var(--c-atenuado, #EEF0F7);background:var(--c-fondo, #F6F7FB);font-size:15px;font-weight:600"><span>Total</span><span style="font-variant-numeric:tabular-nums">{{total}} créditos</span></li></ul>
+<div style="display:flex;justify-content:flex-end;gap:10px;padding:22px 28px 28px"><button type="button" onClick="{{cerrarDlg}}" style="height:44px;padding:0 22px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button><button type="button" onClick="{{confirmar}}" style="height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Completar matrícula</button></div>
+</div>
+
 <!-- Celular: cabecera -->
 <section aria-label="Cabecera de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);gap:12px 16px">
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">N.º de matrícula</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">52-1068204</span></div>
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Tipo</span><span style="font-size:15px;font-weight:600">Regular</span></div>
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Plan académico</span><span style="font-size:15px;font-weight:600">Plan de estudios 2023</span></div>
 <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:600">Callao</span></div>
+</section>
+
+<!-- Celular: validación -->
+<section aria-label="Validación de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;color:var(--c-texto-2, #535C77)">Plazo: 15 al 26 de marzo de 2027</span>
+<sc-for list="{{fallas}}" as="f" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:22px minmax(0, 1fr);gap:8px"><span style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">{{f.t}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{f.x}}</span></span></div></sc-for>
+<span style="display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4;color:var(--c-exito, #1D6B45);font-weight:500"><span style="flex:none;padding-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{{okTxt}}</span>
 </section>
 
 <!-- Celular: cursos habilitados (la casilla usa la clase .mm-ck del <style> del lienzo: 44 px, caja de 24 px, marcada en marino) -->
@@ -79,6 +153,28 @@
 </div>
 </sc-for>
 </section>
+
+<!-- Celular: horario resultante (#mm-hor) -->
+<section aria-labelledby="mm-hor" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:44px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="mm-hor" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Horario resultante</h2></div>
+<sc-if value="{{sinHor}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--c-texto-2, #535C77)">Elige un curso para ver tu horario.</p></sc-if>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:84px minmax(0, 1fr);gap:0 8px;padding:12px 16px;border-top:{{d.bt}}"><span style="font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{d.d}}</span><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{d.items}}" as="s" hint-placeholder-count="2"><li style="display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:8px;padding-left:8px;border-left:3px solid {{s.bd}}"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.h}}</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{s.id}} · {{s.t}}</span></span><sc-if value="{{s.cr}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-peligro-suave, #FCE9E7);color:var(--c-peligro, #B3261E)">Cruce</span></sc-if></li></sc-for>
+</ul></div></sc-for>
+</section>
+
+<!-- Celular: barra fija de abajo (#mm-completar) y diálogo en hoja inferior (#mm-dlg) -->
+<div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--c-superficie, #FFFFFF);border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px"><span style="font-weight:600">Total de créditos</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:{{totFg}}">{{total}} de 22</span></div>
+<button type="button" id="mm-completar" aria-describedby="mm-why" onClick="{{completar}}" style="width:100%;height:48px;border:1px solid {{cBd}};border-radius:8px;background:{{cBg}};color:{{cFg}};font:inherit;font-size:15px;font-weight:600">Completar matrícula</button>
+<span id="mm-why" style="font-size:14px;color:var(--c-peligro, #B3261E);text-align:center">{{why}}</span>
+</div>
+<div id="mm-dlg" role="dialog" aria-modal="true" aria-labelledby="mm-dlg-t" aria-describedby="mm-dlg-d" tabindex="-1" style="position:relative;max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;background:var(--c-superficie, #FFFFFF);box-shadow:0 -12px 40px rgba(19,30,67,.3);outline:none">
+<span aria-hidden="true" style="display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--c-borde, #E0E4EE)"></span>
+<div style="padding:16px 16px 0"><h2 id="mm-dlg-t" style="margin:0;font-size:18px;font-weight:700;color:var(--c-marino, #131E43)">¿Completar la matrícula 2027A?</h2><p id="mm-dlg-d" style="margin:8px 0 0;font-size:14px;color:var(--c-texto-2, #535C77)">Después ya no podrás cambiar cursos ni secciones.</p></div>
+<ul style="list-style:none;margin:16px 16px 0;padding:0;border:1px solid var(--c-atenuado, #EEF0F7);border-radius:8px;overflow:hidden"><sc-for list="{{matL}}" as="m" hint-placeholder-count="4"><li style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:{{m.bt}}"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:15px;font-weight:600">{{m.n}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{m.id}} · Sec. {{m.sec}}</span></span><span style="flex:none;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{m.cr}} créd.</span></li></sc-for><li style="display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--c-atenuado, #EEF0F7);background:var(--c-fondo, #F6F7FB);font-size:15px;font-weight:600"><span>Total</span><span style="font-variant-numeric:tabular-nums">{{total}} créditos</span></li></ul>
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px"><button type="button" onClick="{{confirmar}}" style="height:48px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Completar matrícula</button><button type="button" onClick="{{cerrarDlg}}" style="height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button></div>
+</div>
 
 <!-- Script del lienzo (escritorio): cursos de ejemplo, chips y botones de sección -->
 <script type="text/plain">

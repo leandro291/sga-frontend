@@ -61,3 +61,9 @@ type Bloque = components['schemas']['Bloque']
 export function textoBloque(b: Bloque) {
   return `${DIAS[b.dia - 1]} ${b.inicio.slice(0, 5)}–${b.fin.slice(0, 5)}`
 }
+
+/** El `detail` del error del back; un fallo de red no trae cuerpo. */
+export function detalleDe(error: unknown) {
+  if (error && typeof error === 'object' && 'detail' in error)
+    return String(error.detail)
+}
