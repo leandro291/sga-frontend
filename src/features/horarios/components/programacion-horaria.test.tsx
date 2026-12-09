@@ -43,3 +43,28 @@ it('elegir una clase cambia el detalle y en el celular abre la hoja', () => {
   fireEvent.click(within(hoja).getByRole('button', { name: 'Cerrar' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
+
+it('cambia a «Lista», con las mismas clases por día y hora, y el detalle sigue', () => {
+  montar()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Lista' }))
+  expect(screen.getByRole('button', { name: 'Lista' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  const [, ...filas] = within(screen.getByRole('table')).getAllByRole('row')
+  expect(filas).toHaveLength(3)
+  expect(filas[0]).toHaveTextContent(
+    'ISEE503 · Programación Web II01S90G(L) Mié 08:00 a 11:20Lab. de Cómputo 2Ing. Rosa Huamaní',
+  )
+  expect(filas[1]).toHaveTextContent('(T) Jue 08:00 a 09:40')
+  expect(filas[2]).toHaveTextContent('(P) Jue 09:40 a 13:00')
+
+  fireEvent.click(
+    within(filas[0]).getByRole('button', {
+      name: 'ISEE503 · Programación Web II',
+    }),
+  )
+  expect(panel()).toHaveTextContent('ISEE503 · (L) Laboratorio')
+})

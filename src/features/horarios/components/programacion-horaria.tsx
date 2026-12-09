@@ -3,17 +3,20 @@ import { HorarioSemanal } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 import { textoPlazo } from '@/utils/fecha'
 import { type Clase, DetalleClase, HojaClase } from './detalle-clase'
+import { ListaClases } from './lista-clases'
 
 type Curso = components['schemas']['CursoCursado']
 
 const hhmm = (hora: string) => hora.slice(0, 5)
 // «2026-11-30» en la hora del navegador (el formato sueco es el ISO).
 const iso = (d: Date) => d.toLocaleDateString('sv')
+const VISTAS = { semana: 'Semana', lista: 'Lista' }
 
 /**
- * La semana actual del alumno y el detalle de la clase elegida: panel a la
- * derecha en escritorio y hoja modal en el celular. `fecha` y `hora` son las del
- * servidor. `cursos` trae al menos una clase (si no, la ruta pinta el vacío).
+ * La semana actual del alumno (en escritorio, también como lista) y el detalle de
+ * la clase elegida: panel a la derecha en escritorio y hoja modal en el celular.
+ * `fecha` y `hora` son las del servidor. `cursos` trae al menos una clase (si no,
+ * la ruta pinta el vacío).
  */
 export function ProgramacionHoraria({
   cursos,
@@ -25,6 +28,7 @@ export function ProgramacionHoraria({
   hora: string
 }) {
   const [id, setId] = useState<string>()
+  const [vista, setVista] = useState<keyof typeof VISTAS>('semana')
   const [enHoja, setEnHoja] = useState(false)
   const tituloDetalle = useId()
 
@@ -73,27 +77,51 @@ export function ProgramacionHoraria({
         aria-label="Horario de la semana"
         className="min-w-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie xl:flex-1"
       >
-        <div className="flex min-h-19 flex-wrap items-center gap-x-7 gap-y-4 border-borde border-b px-5.5 py-4 max-lg:hidden">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-4 border-borde border-b px-5.5 py-4 max-lg:hidden">
+          <fieldset
+            aria-label="Vista"
+            className="flex rounded-lg bg-atenuado p-1"
+          >
+            {(['semana', 'lista'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={vista === v}
+                onClick={() => setVista(v)}
+                className={`h-11 cursor-pointer rounded-md px-4.5 font-semibold text-15 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 ${vista === v ? 'bg-superficie text-marino' : 'text-texto-2'}`}
+              >
+                {VISTAS[v]}
+              </button>
+            ))}
+          </fieldset>
           <p className="text-15 text-texto-2">
             Semana del {textoPlazo(iso(lunes), iso(ultimo))}
           </p>
         </div>
-        <HorarioSemanal
-          sesiones={clases.map(({ id, curso, bloque }) => ({
-            id,
-            dia: bloque.dia,
-            inicio: hhmm(bloque.inicio),
-            fin: hhmm(bloque.fin),
-            tipo: bloque.tipo,
-            curso: curso.codigo,
-            nombre: curso.nombre,
-            aula: bloque.aula,
-          }))}
-          lunes={lunes}
-          ahora={ahora}
-          seleccionada={elegida.id}
-          alElegir={elegir}
-        />
+        {vista === 'lista' && (
+          <div className="max-lg:hidden">
+            <ListaClases clases={clases} alElegir={elegir} />
+          </div>
+        )}
+        {/* El celular no tiene vistas: siempre ve la semana. */}
+        <div className={vista === 'lista' ? 'lg:hidden' : undefined}>
+          <HorarioSemanal
+            sesiones={clases.map(({ id, curso, bloque }) => ({
+              id,
+              dia: bloque.dia,
+              inicio: hhmm(bloque.inicio),
+              fin: hhmm(bloque.fin),
+              tipo: bloque.tipo,
+              curso: curso.codigo,
+              nombre: curso.nombre,
+              aula: bloque.aula,
+            }))}
+            lunes={lunes}
+            ahora={ahora}
+            seleccionada={elegida.id}
+            alElegir={elegir}
+          />
+        </div>
       </section>
 
       <aside
