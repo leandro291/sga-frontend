@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth y barra-sga)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga y matricula)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -67,12 +67,12 @@ Nombres de features en español y archivos en kebab-case.
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
-| `matricula` | matrícula con sus validaciones | `matricula` |
+| `matricula` (existe) | cursos habilitados y borrador (`GET` y `PUT /api/v1/matricula`); las validaciones llegan con la 3.2 | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` | descarga de la constancia y del reconocimiento; página pública `/verificar/{código}` | `constancias` |
 
-Existen `salud`, `auth` y `barra-sga`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga` y `matricula`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -83,7 +83,7 @@ pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin 
 |---|---|
 | TanStack Router | rutas en `app/routes`; el plugin de Vite lee `routesDirectory` y escribe `routeTree.gen.ts`. Cada archivo de ruta arma la página con componentes de las features |
 | TanStack Query | `QueryClient` en `app/provider.tsx` |
-| Cliente de la API | `lib/api/client.ts`; cada feature expone sus hooks en su `api/` con `$api.useQuery` |
+| Cliente de la API | `lib/api/client.ts`; cada feature expone sus hooks en su `api/` con `$api.useQuery`. Si la pantalla necesita el código HTTP (un 404 que no es error), `fetchClient` con el código en `error.cause`, como `useYo` y `useMatricula` |
 | shadcn/ui + Tailwind | componentes en `components/ui`; el tema, en `src/index.css` |
 | Componentes compartidos | `components/`, un archivo kebab-case por componente; reciben datos y callbacks por props y no llaman a la API (cada pantalla conecta su hook). Cada uno tiene su muestra en `muestras/` (SETUP §7) |
 | TanStack Table | la tabla base en `components/tabla.tsx`; las de una sola feature, en su `components` |

@@ -38,19 +38,19 @@ it('con sesión ingresar redirige al inicio', async () => {
   expect(await destino('/ingresar', true)).toBe('/')
 })
 
+const yo = http.get('http://localhost:8000/api/v1/yo', () =>
+  HttpResponse.json({
+    persona_id: 1,
+    nombres: 'Alejandra',
+    apellido_paterno: 'Quispe',
+    apellido_materno: 'Rojas',
+    correo: 'alejandra.quispe@unac.edu.pe',
+    roles: ['estudiante'],
+  }),
+)
+
 it('pantalla dentro de la barra', async () => {
-  server.use(
-    http.get('http://localhost:8000/api/v1/yo', () =>
-      HttpResponse.json({
-        persona_id: 1,
-        nombres: 'Alejandra',
-        apellido_paterno: 'Quispe',
-        apellido_materno: 'Rojas',
-        correo: 'alejandra.quispe@unac.edu.pe',
-        roles: ['estudiante'],
-      }),
-    ),
-  )
+  server.use(yo)
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RouterProvider router={crear('/', true)} />
@@ -62,4 +62,24 @@ it('pantalla dentro de la barra', async () => {
   })
   expect(screen.getByRole('banner')).toBeInTheDocument()
   expect(screen.getByRole('main')).toContainElement(titulo)
+})
+
+it('matrícula sin periodo (404) muestra que no hay matrícula abierta', async () => {
+  server.use(
+    yo,
+    http.get('http://localhost:8000/api/v1/matricula', () =>
+      HttpResponse.json(
+        { detail: 'No hay un periodo de matrícula.' },
+        { status: 404 },
+      ),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={crear('/matricula', true)} />
+    </QueryClientProvider>,
+  )
+  expect(
+    await screen.findByText('No hay matrícula abierta.'),
+  ).toBeInTheDocument()
 })

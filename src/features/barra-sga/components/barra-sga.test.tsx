@@ -78,8 +78,14 @@ it('ventana sin pantalla', async () => {
   expect(within(pestanas).queryByRole('button')).toBeNull()
 
   const menu = abrirMenu()
-  expect(within(menu).getByText('Matrícula')).toBeVisible()
-  expect(within(menu).queryByRole('link', { name: 'Matrícula' })).toBeNull()
+  expect(within(menu).getByText('Deudas y pagos')).toBeVisible()
+  expect(
+    within(menu).queryByRole('link', { name: 'Deudas y pagos' }),
+  ).toBeNull()
+  expect(within(menu).getByRole('link', { name: 'Matrícula' })).toHaveAttribute(
+    'href',
+    '/matricula',
+  )
   expect(
     within(menu).getByRole('link', { name: 'Espacio de trabajo' }),
   ).toHaveAttribute('aria-current', 'page')

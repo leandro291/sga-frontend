@@ -1,0 +1,99 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivos: project/Matricula.dc.html (escritorio) y project/MatriculaMovil.dc.html (celular).
+  Secciones: «Cabecera de la matrícula» (section[aria-label]) y «Cursos habilitados» (#m-hab) del escritorio;
+  «Cabecera de la matrícula» y «Cursos habilitados» (#mm-cur) del celular; del script, la lista de cursos de
+  ejemplo, los chips de situación y los botones de sección.
+  Referencia para src/features/matricula/components/cabecera-matricula.tsx y cursos-habilitados.tsx;
+  no se sirve ni se compila.
+-->
+
+<!-- Escritorio: cabecera -->
+<section aria-label="Cabecera de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:22px 28px;display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:18px 32px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Estado documento</span><span style="font-size:15px;font-weight:500">{{estadoDoc}}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">N.º de matrícula</span><span style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">52-1068204</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Calendario</span><span style="font-size:15px;font-weight:500">2027A</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Tipo de matrícula</span><span style="font-size:15px;font-weight:500">Regular</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Plazo</span><span style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">15 al 26 de marzo de 2027</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Plan académico</span><span style="font-size:15px;font-weight:500">Plan de estudios 2023</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:500">Callao</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Deudas pagadas</span><span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:{{dpFg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dpIco}}"></path></svg>{{dpTxt}}</span></div>
+</section>
+
+<!-- Escritorio: cursos habilitados -->
+<section aria-labelledby="m-hab" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;min-height:52px;box-sizing:border-box;padding:8px 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="m-hab" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Cursos habilitados <span style="font-weight:500;color:var(--c-texto-2, #535C77)">({{nCur}})</span></h2></div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:980px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="width:44px;padding:12px 0 12px 22px"><span class="sr">Elegir</span></th><th scope="col" style="padding:12px 14px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Créd.</th><th scope="col" style="padding:12px 14px;font-weight:600">Condición</th><th scope="col" style="padding:12px 14px;font-weight:600">Ciclo</th><th scope="col" style="padding:12px 14px;font-weight:600">Sección · cupos</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Situación</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="c" hint-placeholder-count="7">
+<tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);background:{{c.rowBg}}">
+<td style="padding:16px 0 16px 22px;vertical-align:top"><input id="{{c.id}}" type="checkbox" checked="{{c.on}}" disabled="{{c.dis}}" onChange="{{c.toggle}}" style="width:18px;height:18px;margin:1px 0 0;accent-color:var(--c-accion, #2F5BE0)"></td>
+<td style="padding:16px 14px;vertical-align:top"><label for="{{c.id}}" style="display:flex;flex-direction:column;gap:2px;color:{{c.fg}}"><span style="font-weight:600"><span style="color:{{c.codFg}};font-variant-numeric:tabular-nums">{{c.id}}</span> · {{c.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{c.req}}</span></label></td>
+<td style="padding:16px 14px;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;color:{{c.fg}}">{{c.cr}}</td>
+<td style="padding:16px 14px;vertical-align:top;color:{{c.fg}}">{{c.cond}}</td>
+<td style="padding:16px 14px;vertical-align:top;color:{{c.fg}}">{{c.ciclo}}</td>
+<td style="padding:14px 14px;vertical-align:top">
+<sc-if value="{{c.hasSec}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Sección de {{c.n}}" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{c.secs}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.pr}}" disabled="{{s.dis}}" onClick="{{s.pick}}" style="height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;background:{{s.bg}};color:{{s.fg}};border:1px solid {{s.bd}}">{{s.k}}<span style="font-weight:500;color:{{s.cfg}}">{{s.cupo}}</span></button></sc-for></div>
+<div style="margin-top:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.hor}}</div>
+</sc-if>
+<sc-if value="{{c.noSec}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Sin secciones para ti</span></sc-if>
+</td>
+<td style="padding:16px 22px 16px 14px;vertical-align:top"><span style="display:inline-flex;align-items:center;gap:8px;min-height:24px;box-sizing:border-box;padding:2px 10px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:{{c.bBg}};color:{{c.bFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.bIcon}}"></path></svg>{{c.badge}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- Celular: cabecera -->
+<section aria-label="Cabecera de la matrícula" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);gap:12px 16px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">N.º de matrícula</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">52-1068204</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Tipo</span><span style="font-size:15px;font-weight:600">Regular</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Plan académico</span><span style="font-size:15px;font-weight:600">Plan de estudios 2023</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:600">Callao</span></div>
+</section>
+
+<!-- Celular: cursos habilitados (la casilla usa la clase .mm-ck del <style> del lienzo: 44 px, caja de 24 px, marcada en marino) -->
+<section aria-labelledby="mm-cur" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="mm-cur" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Cursos habilitados</h2><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{nSel}} de {{nCur}} elegidos</span></div>
+<sc-for list="{{rows}}" as="c" hint-placeholder-count="7">
+<div style="padding:12px 16px;border-top:{{c.bt}};background:{{c.bg}};display:flex;flex-direction:column;gap:8px">
+<label style="display:grid;grid-template-columns:44px minmax(0, 1fr);gap:0 8px;color:{{c.fg}}"><input class="mm-ck" style="width:44px;height:44px" type="checkbox" checked="{{c.on}}" disabled="{{c.dis}}" onChange="{{c.toggle}}"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:15px;font-weight:600">{{c.n}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.id}} · Ciclo {{c.ciclo}} · {{c.cond}}</span><span style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px"><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.cr}} créditos{{c.req}}</span><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:{{c.bBg}};color:{{c.bFg}}">{{c.badge}}</span></span></span></label>
+<sc-if value="{{c.hasSec}}" hint-placeholder-val="{{ true }}"><div style="margin-left:52px;display:flex;flex-direction:column;gap:8px"><div role="group" aria-label="Sección de {{c.n}}" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{c.secs}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.pr}}" disabled="{{s.dis}}" onClick="{{s.pick}}" style="min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:6px;font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;background:{{s.bg}};color:{{s.fg}};border:1px solid {{s.bd}}">{{s.k}}<span style="font-weight:500;color:{{s.cfg}}">{{s.cupo}}</span></button></sc-for></div><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.hor}}</span></div></sc-if>
+</div>
+</sc-for>
+</section>
+
+<!-- Script del lienzo (escritorio): cursos de ejemplo, chips y botones de sección -->
+<script type="text/plain">
+const C = [
+  { id: 'ISEE601', n: 'Ingeniería de Software I', cr: 4, cond: 'Obligatorio', ciclo: '06 · Sexto', req: 'Requiere ISEE503, aprobado', secs: [S('01S', 41, 48, [['Lun', 0, 1, 'T'], ['Mié', 3, 2, 'L']]), S('02S', 20, 48, [['Mar', 3, 1, 'T'], ['Vie', 0, 2, 'L']])] },
+  { id: 'ISEE6E1', n: 'Desarrollo de Videojuegos', cr: 3, cond: 'Electivo', ciclo: '06 · Sexto', req: 'Sin requisitos', secs: [S('01S', 12, 35, [['Sáb', 0, 2, 'T']])] },
+  { id: 'ISEE701', n: 'Inteligencia Artificial', cr: 4, cond: 'Obligatorio', ciclo: '07 · Séptimo', req: 'Requiere ISEE601, pendiente', block: true, secs: [] }
+];
+// Sección mostrada: la elegida si tiene cupo; si no, la primera con cupo.
+const pickOf = c => { const k = sec[c.id] ?? 0; return c.secs[k] && c.secs[k].m < c.secs[k].x ? k : c.secs.findIndex(s => s.m < s.x); };
+const OK = 'M5 12.5l4.5 4.5L19 7.5', L = 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', D = 'M12 12h.01';
+let badge = 'Disponible', bBg = 'var(--c-atenuado, #EEF0F7)', bFg = 'var(--c-texto-2, #535C77)', bIcon = D;
+if (c.block) { badge = 'Prerrequisito pendiente'; bIcon = L; }
+else if (on) { badge = 'Elegido'; bBg = 'var(--c-accion-suave, #E9EEFF)'; bFg = 'var(--c-marino-2, #2442A8)'; bIcon = OK; }
+// Botón de sección
+{ cupo: full ? 'Cupo lleno' : s.m + '/' + s.x, dis: full || lock, pr: pr ? 'true' : 'false',
+  bg: full ? 'var(--c-atenuado, #EEF0F7)' : pr ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)',
+  fg: full ? 'var(--c-texto-2, #535C77)' : pr ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-marino, #131E43)',
+  cfg: full ? 'var(--c-texto-2, #535C77)' : pr ? 'var(--c-sobre-marino-tenue, #AEB8DE)' : 'var(--c-texto-2, #535C77)',
+  bd: full ? 'var(--c-atenuado, #EEF0F7)' : pr ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)' }
+// Horario de la sección
+const hor = s ? s.b.map(([d, i, n, t]) => '(' + t + ') ' + d + ' ' + ini[i] + '–' + fin[i + n - 1]).join(' · ') : '';
+// Fila
+fg: c.block ? 'var(--c-texto-2, #535C77)' : 'var(--c-texto, #12182E)', codFg: c.block ? 'var(--c-texto-2, #535C77)' : 'var(--c-marino-2, #2442A8)',
+rowBg: on ? 'var(--c-dorado-suave, #FBF2DC)' : 'var(--c-superficie, #FFFFFF)'
+// Deudas pagadas
+dpFg: pag ? 'var(--c-exito, #1D6B45)' : 'var(--c-peligro, #B3261E)', dpIco: pag ? OK : X, dpTxt: pag ? 'Sí' : 'No · S/ 120.00'
+// Celular: fila elegida en accion-suave; «requiere» solo si falta el prerrequisito
+req: c.req ? ' · requiere ' + c.req : '', bg: on ? 'var(--c-accion-suave, #E9EEFF)' : 'var(--c-superficie, #FFFFFF)'
+</script>
