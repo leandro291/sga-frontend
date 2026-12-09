@@ -1,8 +1,7 @@
 import { ChipEstado, type TonoEstado } from '@/components/chip-estado'
 import { montar } from './montar'
 
-// «Estados de documento» del Sistema visual del lienzo y la situación de un
-// curso en Matricula.dc.html.
+// «Estados de documento» del Sistema visual del lienzo.
 const ESTADOS: [TonoEstado, string][] = [
   ['exito', 'Completado'],
   ['exito', 'Finalizado'],
@@ -14,9 +13,6 @@ const ESTADOS: [TonoEstado, string][] = [
   ['aviso', 'Cruce de horario'],
   ['peligro', 'Desaprobado'],
   ['peligro', 'Deuda pendiente'],
-  ['elegido', 'Elegido'],
-  ['bloqueado', 'Prerrequisito pendiente'],
-  ['pendiente', 'Sin secciones'],
 ]
 
 const chips = ESTADOS.map(([tono, texto]) => (

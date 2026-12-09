@@ -3,14 +3,12 @@ import { cn } from '@/lib/utils'
 
 const RELOJ = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'
 const NOTA = 'M6 3h9l3 3v15H6zM9 12h6M9 16h4'
-const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
 
-// Los 7 tonos del «Sistema visual» y los 2 de la matrícula (curso elegido y
-// prerrequisito pendiente): fondo, texto, borde e icono.
+// Los 7 tonos del «Sistema visual»: fondo, texto, borde e icono.
 const TONOS = {
   exito: {
     clases: 'border-exito-suave bg-exito-suave text-exito',
-    icono: CHECK,
+    icono: 'M5 12.5l4.5 4.5L19 7.5',
   },
   'en-curso': {
     clases: 'border-dorado-suave bg-dorado-suave text-dorado-texto',
@@ -35,14 +33,6 @@ const TONOS = {
   peligro: {
     clases: 'border-peligro-suave bg-peligro-suave text-peligro',
     icono: 'M6 6l12 12M18 6L6 18',
-  },
-  elegido: {
-    clases: 'border-accion-suave bg-accion-suave text-marino-2',
-    icono: CHECK,
-  },
-  bloqueado: {
-    clases: 'border-atenuado bg-atenuado text-texto-2',
-    icono: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
   },
 }
 

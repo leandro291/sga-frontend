@@ -8,9 +8,12 @@ import { CursosHabilitados } from './cursos-habilitados'
 
 type Curso = components['schemas']['CursoMatricula']
 type Matricula = components['schemas']['Matricula']
+type Bloque = components['schemas']['Bloque']
 
 const URL_MATRICULA = 'http://localhost:8000/api/v1/matricula'
-const T = { tipo: 'T', dia: 1, inicio: '08:00:00', fin: '09:40:00' } as const
+const T: Bloque = { tipo: 'T', dia: 1, inicio: '08:00:00', fin: '09:40:00' }
+const L: Bloque = { tipo: 'L', dia: 3, inicio: '13:50:00', fin: '17:10:00' }
+const P: Bloque = { tipo: 'P', dia: 4, inicio: '09:40:00', fin: '11:20:00' }
 
 function curso(codigo: string, otros: Partial<Curso> = {}): Curso {
   return {
@@ -20,15 +23,22 @@ function curso(codigo: string, otros: Partial<Curso> = {}): Curso {
     condicion: 'obligatorio',
     ciclo: 6,
     requisitos: [],
-    habilitado: true,
     elegida: null,
     secciones: [],
     ...otros,
   }
 }
 
+const grupo = (id: number, codigo: string, libres: number, bloque = L) => ({
+  id,
+  codigo,
+  libres,
+  cupo: 11,
+  bloques: [bloque],
+})
+
 // Parte de la lista de Alejandra (2027A): 4 elegidos del seed, ISEE605 sin
-// marcar, ISEE701 sin prerrequisito e ISEE706 sin secciones en el periodo.
+// marcar con grupos de práctica e ISEE6E1 lleno.
 const MATRICULA: Matricula = {
   periodo: '2027A',
   plazo_inicio: '2027-03-15',
@@ -39,27 +49,97 @@ const MATRICULA: Matricula = {
   numero: '52-1068204',
   estado: 'borrador',
   cursos: [
-    ...[601, 602, 603, 604].map((n) =>
+    curso('ISEE601', {
+      elegida: { seccion: 6011, grupo: 6111 },
+      secciones: [
+        {
+          id: 6011,
+          codigo: '01S',
+          libres: 21,
+          cupo: 22,
+          bloques: [T],
+          grupos: [grupo(6111, '90G', 10), grupo(6112, '91G', 11)],
+        },
+        {
+          id: 6012,
+          codigo: '02S',
+          libres: 22,
+          cupo: 22,
+          bloques: [T],
+          grupos: [grupo(6121, '90G', 0), grupo(6122, '91G', 11)],
+        },
+      ],
+    }),
+    curso('ISEE602', {
+      elegida: { seccion: 6022, grupo: null },
+      secciones: [
+        {
+          id: 6021,
+          codigo: '01S',
+          libres: 22,
+          cupo: 22,
+          bloques: [T],
+          grupos: [grupo(6211, '90G', 11, P), grupo(6212, '91G', 11, P)],
+        },
+        {
+          id: 6022,
+          codigo: '02S',
+          libres: 21,
+          cupo: 22,
+          bloques: [T, P],
+          grupos: [],
+        },
+      ],
+    }),
+    ...[603, 604].map((n) =>
       curso(`ISEE${n}`, {
-        elegida: n,
+        elegida: { seccion: n, grupo: n * 10 },
         secciones: [
-          { id: n, codigo: '01S', ocupados: 1, cupo: 40, bloques: [T] },
+          {
+            id: n,
+            codigo: '01S',
+            libres: 21,
+            cupo: 22,
+            bloques: [T],
+            grupos: [grupo(n * 10, '90G', 10)],
+          },
         ],
       }),
     ),
     curso('ISEE605', {
       requisitos: [{ codigo: 'ISEE501', aprobado: true }],
       secciones: [
-        { id: 6051, codigo: '01S', ocupados: 30, cupo: 30, bloques: [T] },
-        { id: 6052, codigo: '02S', ocupados: 18, cupo: 48, bloques: [T] },
+        {
+          id: 6051,
+          codigo: '01S',
+          libres: 20,
+          cupo: 22,
+          bloques: [T],
+          grupos: [grupo(6511, '90G', 9, P), grupo(6512, '91G', 11, P)],
+        },
+        {
+          id: 6052,
+          codigo: '02S',
+          libres: 18,
+          cupo: 22,
+          bloques: [T, P],
+          grupos: [],
+        },
       ],
     }),
-    curso('ISEE701', {
-      ciclo: 7,
-      habilitado: false,
-      requisitos: [{ codigo: 'ISEE601', aprobado: false }],
+    curso('ISEE6E1', {
+      condicion: 'electivo',
+      secciones: [
+        {
+          id: 6061,
+          codigo: '01S',
+          libres: 0,
+          cupo: 22,
+          bloques: [T],
+          grupos: [],
+        },
+      ],
     }),
-    curso('ISEE706', { ciclo: 7 }),
   ],
 }
 
@@ -76,10 +156,15 @@ function montar() {
   return within(screen.getByRole('table'))
 }
 
+const tr = (tabla: ReturnType<typeof montar>, codigo: string) =>
+  tabla.getByText(codigo).closest('tr') as HTMLElement
 const fila = (tabla: ReturnType<typeof montar>, codigo: string) =>
-  within(tabla.getByText(codigo).closest('tr') as HTMLElement)
+  within(tr(tabla, codigo))
+// La última celda de la fila: «Cupos libres».
+const cupos = (tabla: ReturnType<typeof montar>, codigo: string) =>
+  within(tr(tabla, codigo).lastElementChild as HTMLElement)
 
-it('marcar ISEE605 guarda las 5 secciones, con la primera con cupo', async () => {
+it('marcar ISEE605 guarda los 4 pares del seed más 01S y 90G', async () => {
   let enviado: unknown
   server.use(
     http.put(URL_MATRICULA, async ({ request }) => {
@@ -87,40 +172,28 @@ it('marcar ISEE605 guarda las 5 secciones, con la primera con cupo', async () =>
       return HttpResponse.json(MATRICULA)
     }),
   )
-  const tabla = montar()
-  const isee605 = fila(tabla, 'ISEE605')
-  expect(isee605.getByRole('button', { name: /01S/ })).toBeDisabled()
-  fireEvent.click(isee605.getByRole('checkbox'))
+  fireEvent.click(fila(montar(), 'ISEE605').getByRole('checkbox'))
   await expect
     .poll(() => enviado)
     .toEqual({
-      secciones: [601, 602, 603, 604, 6052],
+      secciones: [
+        { seccion: 6011, grupo: 6111 },
+        { seccion: 6022, grupo: null },
+        { seccion: 603, grupo: 6030 },
+        { seccion: 604, grupo: 6040 },
+        { seccion: 6051, grupo: 6511 },
+      ],
     })
 })
 
-it('cambiar la sección de un curso sin marcar no guarda', () => {
+it('«Cupos libres»: la sección elegida, la suma sin marcar y lleno', () => {
   const tabla = montar()
-  const isee605 = fila(tabla, 'ISEE605')
-  const boton = isee605.getByRole('button', { name: /02S/ })
-  fireEvent.click(boton)
-  expect(boton).toHaveAttribute('aria-pressed', 'true')
-  // Guardando, todas las casillas se desactivan.
-  expect(isee605.getByRole('checkbox')).toBeEnabled()
-})
-
-it('ISEE701 sin prerrequisito: casilla desactivada y candado', () => {
-  const isee701 = fila(montar(), 'ISEE701')
-  expect(isee701.getByRole('checkbox')).toBeDisabled()
-  expect(isee701.getByText('Prerrequisito pendiente')).toBeInTheDocument()
-  expect(isee701.getByText('Sin secciones para ti')).toBeInTheDocument()
-  expect(isee701.getByText('Requiere ISEE601, pendiente')).toBeInTheDocument()
-})
-
-it('ISEE706 habilitado sin secciones: chip «Sin secciones», sin candado', () => {
-  const isee706 = fila(montar(), 'ISEE706')
-  expect(isee706.getByRole('checkbox')).toBeDisabled()
-  expect(isee706.getByText('Sin secciones')).toBeInTheDocument()
-  expect(isee706.queryByText('Prerrequisito pendiente')).not.toBeInTheDocument()
+  expect(cupos(tabla, 'ISEE601').getByText('21/22')).toBeInTheDocument()
+  expect(cupos(tabla, 'ISEE605').getByText('38/44')).toBeInTheDocument()
+  const isee6e1 = cupos(tabla, 'ISEE6E1')
+  expect(isee6e1.getByText('0 cupos libres de 22')).toBeInTheDocument()
+  expect(isee6e1.getByText('0/22').parentElement).toHaveClass('bg-atenuado')
+  expect(fila(tabla, 'ISEE6E1').getByRole('checkbox')).toBeDisabled()
 })
 
 it('un 422 al guardar muestra el aviso con el detail', async () => {

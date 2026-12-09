@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
-import { ChipEstado, type TonoEstado } from '@/components/chip-estado'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { useGuardarBorrador } from '../api/use-matricula'
@@ -8,16 +7,33 @@ import { textoCiclo, textoHorario } from '../utils/formato'
 
 type Matricula = components['schemas']['Matricula']
 type Curso = components['schemas']['CursoMatricula']
-type Seccion = components['schemas']['SeccionDisponible']
+type Eleccion = components['schemas']['Eleccion']
 
 const CONDICION = { obligatorio: 'Obligatorio', electivo: 'Electivo' }
 
-const llena = (s: Seccion) => s.ocupados >= s.cupo
+const igual = (a: Eleccion, b: Eleccion) =>
+  a.seccion === b.seccion && a.grupo === b.grupo
 
-function situacion(c: Curso, elegido: boolean): [TonoEstado, string] {
-  if (!c.habilitado) return ['bloqueado', 'Prerrequisito pendiente']
-  if (!c.secciones.length) return ['pendiente', 'Sin secciones']
-  return elegido ? ['elegido', 'Elegido'] : ['pendiente', 'Disponible']
+/** El primer par sección y grupo con cupo libre en los dos. */
+function primerLibre(c: Curso): Eleccion | null {
+  for (const s of c.secciones) {
+    if (!s.libres) continue
+    if (!s.grupos.length) return { seccion: s.id, grupo: null }
+    const g = s.grupos.find((g) => g.libres > 0)
+    if (g) return { seccion: s.id, grupo: g.id }
+  }
+  return null
+}
+
+/** Marcado: la sección elegida; sin marcar, la suma de sus secciones. */
+function cuposDe(c: Curso) {
+  const secciones = c.elegida
+    ? c.secciones.filter((s) => s.id === c.elegida?.seccion)
+    : c.secciones
+  return secciones.reduce(
+    (t, s) => ({ libres: t.libres + s.libres, cupo: t.cupo + s.cupo }),
+    { libres: 0, cupo: 0 },
+  )
 }
 
 function textoRequisitos(c: Curso) {
@@ -28,66 +44,58 @@ function textoRequisitos(c: Curso) {
   return `Requiere ${lista.join(' · ')}`
 }
 
-/** Celular: solo nombra los prerrequisitos que faltan. */
-function textoPendientes(c: Curso) {
-  const faltan = c.requisitos.filter((r) => !r.aprobado).map((r) => r.codigo)
-  return faltan.length ? ` · requiere ${faltan.join(', ')}` : ''
-}
-
 /**
- * Cursos del plan sin aprobar: marcar un curso o cambiar la sección de uno
- * marcado guarda el borrador con la lista completa de secciones.
+ * Cursos que el estudiante puede matricular: marcar un curso o cambiar la
+ * sección o el grupo de uno marcado guarda el borrador con la lista completa.
  */
 export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
   const guardar = useGuardarBorrador()
-  // Sección elegida en un curso sin marcar: se guarda al marcarlo.
-  const [vistas, setVistas] = useState<Record<string, number>>({})
+  // Sección y grupo de un curso sin marcar: se guardan al marcarlo.
+  const [vistas, setVistas] = useState<Record<string, Eleccion>>({})
   const id = useId()
   const bloqueada = matricula.estado === 'completado' || guardar.isPending
 
-  const seccionDe = (c: Curso) =>
-    c.elegida ??
-    vistas[c.codigo] ??
-    c.secciones.find((s) => !llena(s))?.id ??
-    null
+  const parDe = (c: Curso) => c.elegida ?? vistas[c.codigo] ?? primerLibre(c)
 
-  function guardarCon(codigo: string, seccion: number | null) {
+  function guardarCon(codigo: string, par: Eleccion | null) {
     const secciones = matricula.cursos.flatMap((c) => {
-      const s = c.codigo === codigo ? seccion : c.elegida
-      return s === null ? [] : [s]
+      const e = c.codigo === codigo ? par : c.elegida
+      return e ? [e] : []
     })
     guardar.mutate({ body: { secciones } })
   }
 
   function alMarcar(c: Curso) {
-    if (c.elegida === null) return guardarCon(c.codigo, seccionDe(c))
+    if (c.elegida === null) return guardarCon(c.codigo, parDe(c))
     setVistas({ ...vistas, [c.codigo]: c.elegida })
     guardarCon(c.codigo, null)
   }
 
-  function alElegir(c: Curso, seccion: number) {
-    if (c.elegida === null) setVistas({ ...vistas, [c.codigo]: seccion })
-    else if (seccion !== c.elegida) guardarCon(c.codigo, seccion)
+  function alElegir(c: Curso, par: Eleccion) {
+    if (c.elegida === null) setVistas({ ...vistas, [c.codigo]: par })
+    else if (!igual(par, c.elegida)) guardarCon(c.codigo, par)
   }
 
   const filas = matricula.cursos.map((c) => {
     const elegido = c.elegida !== null
-    const seccion = seccionDe(c)
+    const par = parDe(c)
+    const seccion = c.secciones.find((s) => s.id === par?.seccion)
+    const grupo = seccion?.grupos.find((g) => g.id === par?.grupo)
     return {
       c,
       elegido,
-      seccion,
-      situacion: situacion(c, elegido),
-      horario: textoHorario(
-        c.secciones.find((s) => s.id === seccion)?.bloques ?? [],
-      ),
-      desactivada: bloqueada || !c.habilitado || seccion === null,
+      cupos: <CuposLibres {...cuposDe(c)} />,
+      horario: textoHorario([
+        ...(seccion?.bloques ?? []),
+        ...(grupo?.bloques ?? []),
+      ]),
+      desactivada: bloqueada || par === null,
       secciones: (
         <BotonesSeccion
           curso={c}
-          seccion={seccion}
+          par={par}
           bloqueada={bloqueada}
-          alElegir={(s) => alElegir(c, s)}
+          alElegir={(p) => alElegir(c, p)}
         />
       ),
     }
@@ -134,7 +142,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   Sección · cupos
                 </th>
                 <th scope="col" className="py-3 pr-5.5 pl-3.5 font-semibold">
-                  Situación
+                  Cupos libres
                 </th>
               </tr>
             </thead>
@@ -145,7 +153,6 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   className={cn(
                     'border-atenuado border-t align-top',
                     f.elegido ? 'bg-dorado-suave' : 'bg-superficie',
-                    !f.c.habilitado && 'text-texto-2',
                   )}
                 >
                   <td className="py-4 pl-5.5">
@@ -164,12 +171,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                       className="flex flex-col gap-0.5"
                     >
                       <span className="font-semibold">
-                        <span
-                          className={cn(
-                            'tabular-nums',
-                            f.c.habilitado && 'text-marino-2',
-                          )}
-                        >
+                        <span className="text-marino-2 tabular-nums">
                           {f.c.codigo}
                         </span>{' '}
                         · {f.c.nombre}
@@ -185,24 +187,12 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   <td className="px-3.5 py-4">{CONDICION[f.c.condicion]}</td>
                   <td className="px-3.5 py-4">{textoCiclo(f.c.ciclo)}</td>
                   <td className="p-3.5">
-                    {f.c.secciones.length ? (
-                      <>
-                        {f.secciones}
-                        <p className="mt-2 text-13 text-texto-2 tabular-nums">
-                          {f.horario}
-                        </p>
-                      </>
-                    ) : (
-                      <span className="text-13 text-texto-2">
-                        Sin secciones para ti
-                      </span>
-                    )}
+                    {f.secciones}
+                    <p className="mt-2 text-13 text-texto-2 tabular-nums">
+                      {f.horario}
+                    </p>
                   </td>
-                  <td className="py-4 pr-5.5 pl-3.5">
-                    <ChipEstado tono={f.situacion[0]}>
-                      {f.situacion[1]}
-                    </ChipEstado>
-                  </td>
+                  <td className="py-4 pr-5.5 pl-3.5">{f.cupos}</td>
                 </tr>
               ))}
             </tbody>
@@ -231,9 +221,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                 f.elegido ? 'bg-accion-suave' : 'bg-superficie',
               )}
             >
-              <label
-                className={cn('flex gap-2', !f.c.habilitado && 'text-texto-2')}
-              >
+              <label className="flex gap-2">
                 <span className="-mt-2.5 flex size-11 flex-none items-center justify-center">
                   <input
                     type="checkbox"
@@ -251,22 +239,16 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-14 text-texto-2 tabular-nums">
-                      {f.c.creditos} créditos{textoPendientes(f.c)}
+                      {f.c.creditos} créditos
                     </span>
-                    <ChipEstado tono={f.situacion[0]}>
-                      {f.situacion[1]}
-                    </ChipEstado>
+                    {f.cupos}
                   </span>
                 </span>
               </label>
-              {f.c.secciones.length > 0 && (
-                <div className="ml-13 flex flex-col gap-2">
-                  {f.secciones}
-                  <p className="text-14 text-texto-2 tabular-nums">
-                    {f.horario}
-                  </p>
-                </div>
-              )}
+              <div className="ml-13 flex flex-col gap-2">
+                {f.secciones}
+                <p className="text-14 text-texto-2 tabular-nums">{f.horario}</p>
+              </div>
             </li>
           ))}
         </ul>
@@ -294,14 +276,14 @@ function detalleDe(error: unknown) {
 
 function BotonesSeccion({
   curso,
-  seccion,
+  par,
   bloqueada,
   alElegir,
 }: {
   curso: Curso
-  seccion: number | null
+  par: Eleccion | null
   bloqueada: boolean
-  alElegir: (seccion: number) => void
+  alElegir: (par: Eleccion) => void
 }) {
   return (
     <fieldset
@@ -309,15 +291,18 @@ function BotonesSeccion({
       className="flex flex-wrap gap-2"
     >
       {curso.secciones.map((s) => {
-        const pulsada = s.id === seccion
-        const sinCupo = llena(s)
+        const pulsada = s.id === par?.seccion
+        const grupo = s.grupos.find((g) => g.libres > 0)
+        const sinCupo = !s.libres || (s.grupos.length > 0 && !grupo)
         return (
           <button
             key={s.id}
             type="button"
             aria-pressed={pulsada}
             disabled={bloqueada || (sinCupo && !pulsada)}
-            onClick={() => alElegir(s.id)}
+            onClick={() =>
+              alElegir({ seccion: s.id, grupo: grupo?.id ?? null })
+            }
             className={cn(
               'flex min-h-11 items-center gap-2 rounded-md border px-3 font-bold text-14 tabular-nums focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 lg:min-h-8.5 lg:px-3.5 lg:font-semibold lg:text-13',
               pulsada
@@ -334,11 +319,30 @@ function BotonesSeccion({
                 pulsada ? 'text-sobre-marino-tenue' : 'text-texto-2',
               )}
             >
-              {sinCupo ? 'Cupo lleno' : `${s.ocupados}/${s.cupo}`}
+              {sinCupo ? 'Cupo lleno' : `${s.libres}/${s.cupo}`}
             </span>
           </button>
         )
       })}
     </fieldset>
+  )
+}
+
+/** «21/22»; con 0 libres, el estilo de lleno. */
+function CuposLibres({ libres, cupo }: { libres: number; cupo: number }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex rounded-sm px-2 font-semibold text-14 tabular-nums',
+        libres ? 'text-marino' : 'bg-atenuado text-texto-2',
+      )}
+    >
+      <span aria-hidden="true">
+        {libres}/{cupo}
+      </span>
+      <span className="sr-only">
+        {libres} {libres === 1 ? 'cupo libre' : 'cupos libres'} de {cupo}
+      </span>
+    </span>
   )
 }
