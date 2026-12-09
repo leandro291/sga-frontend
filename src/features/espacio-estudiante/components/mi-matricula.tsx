@@ -5,7 +5,6 @@ import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoPlazo } from '@/utils/fecha'
 import { foco } from '../utils/estilos'
-import { ImprimirConstancia } from './imprimir-constancia'
 import { Tarjeta } from './tarjeta'
 
 type Inicio = components['schemas']['InicioEstudiante']
@@ -13,15 +12,21 @@ type Inicio = components['schemas']['InicioEstudiante']
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
 const EQUIS = 'M6 6l12 12M18 6L6 18'
 
-/** La matrícula del periodo en curso y el enlace a la del siguiente; la deuda es una sola línea (3.5 trae el detalle). */
+/**
+ * La matrícula del periodo en curso y el enlace a la del siguiente; la deuda es una sola línea (3.5 trae el detalle).
+ * `imprimir` pinta el botón de la constancia (lo pone `app/routes`: una feature no importa de otra) y se llama solo
+ * con la matrícula completada.
+ */
 export function MiMatricula({
   periodo,
   matricula,
   deudaPendiente,
   siguiente,
+  imprimir,
   className,
 }: Pick<Inicio, 'periodo' | 'matricula' | 'siguiente'> & {
   deudaPendiente: boolean
+  imprimir: (constancia: { periodo: string; numero: string }) => ReactNode
   className?: string
 }) {
   const completada = matricula?.estado === 'completado'
@@ -114,9 +119,10 @@ export function MiMatricula({
                 </svg>
               </Link>
             )}
-            {completada && periodo && matricula && (
-              <ImprimirConstancia periodo={periodo} numero={matricula.numero} />
-            )}
+            {completada &&
+              periodo &&
+              matricula &&
+              imprimir({ periodo, numero: matricula.numero })}
           </div>
         )}
       </div>

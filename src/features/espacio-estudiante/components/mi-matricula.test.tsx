@@ -20,6 +20,11 @@ async function pintar(props: Partial<Parameters<typeof MiMatricula>[0]> = {}) {
           matricula={INICIO.matricula}
           deudaPendiente={INICIO.deuda_pendiente}
           siguiente={INICIO.siguiente}
+          imprimir={({ periodo, numero }) => (
+            <button type="button">
+              Imprimir {periodo} {numero}
+            </button>
+          )}
           {...props}
         />
       ),
@@ -64,7 +69,7 @@ it('mi matrícula: sin deuda dice «Al día»; con la siguiente completada, «Ve
 it('mi matrícula: «Imprimir constancia» solo con la matrícula completada', async () => {
   await pintar()
   expect(
-    screen.getByRole('button', { name: 'Imprimir constancia' }),
+    screen.getByRole('button', { name: 'Imprimir 2026B 52-1041877' }),
   ).toBeInTheDocument()
   cleanup()
   await pintar({
@@ -75,10 +80,14 @@ it('mi matrícula: «Imprimir constancia» solo con la matrícula completada', a
       estado: 'borrador',
     },
   })
-  expect(screen.queryByText('Imprimir constancia')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: /^Imprimir/ }),
+  ).not.toBeInTheDocument()
   cleanup()
   await pintar({ matricula: null })
-  expect(screen.queryByText('Imprimir constancia')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: /^Imprimir/ }),
+  ).not.toBeInTheDocument()
 })
 
 it('mi matrícula: sin matrícula, el texto vacío', async () => {
