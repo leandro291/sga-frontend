@@ -2,12 +2,8 @@ import { useId, useMemo, useRef } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import type { components } from '@/lib/api/schema'
-import {
-  fechaNumerica,
-  rangoCorto,
-  textoAula,
-  textoHora,
-} from '../utils/formato'
+import { textoAula, textoHora } from '@/utils/horario'
+import { fechaNumerica, rangoCorto } from '../utils/formato'
 
 type Periodo = components['schemas']['PeriodoCursado']
 type Curso = components['schemas']['CursoCursado']
