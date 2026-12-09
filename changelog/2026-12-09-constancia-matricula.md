@@ -28,6 +28,11 @@
 - El nombre del archivo lo arma el front y no se lee de `Content-Disposition`: el navegador no deja leer ese encabezado
   entre orígenes (el back no lo expone en CORS).
 
+## Límite conocido
+- `text-15` se pierde en el botón: `cn` (paquete `cn`) lo toma por color y lo quita junto a `text-accion`, así que sale a
+  16 px y no a 15 px. Afecta a todo `cn` (también `cabecera-movil.tsx`); `DESIGN-SYSTEM.md` prohíbe `text-[15px]`, así que se
+  deja y queda para un arreglo general de `cn`.
+
 ## Por qué
 Cierra la 3.3 en el front: el estudiante con la matrícula completada abre su constancia con cursos, horario, créditos y QR.
 
