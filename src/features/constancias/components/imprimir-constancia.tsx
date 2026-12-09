@@ -3,12 +3,12 @@ import { Aviso, Avisos } from '@/components/aviso'
 import { VisorPDF } from '@/components/visor-pdf'
 import { cn } from '@/lib/utils'
 import { useConstancia } from '../api/use-constancia'
-import { foco } from '../utils/estilos'
 
 /**
  * «Imprimir constancia»: pide el PDF con el token (hook), lo abre en el visor y
  * revoca la URL `blob:` al cerrarlo. Con error muestra un aviso y el botón queda
- * disponible. Solo se pinta con la matrícula completada (lo decide quien lo usa).
+ * disponible. Solo se pinta con la matrícula completada (lo decide quien lo usa), que
+ * también pone el estilo de la fila por `className`.
  */
 export function ImprimirConstancia({
   periodo,
@@ -38,13 +38,10 @@ export function ImprimirConstancia({
         aria-disabled={ocupado}
         onClick={() => {
           if (ocupado) return
-          constancia.mutate(`Constancia_Matricula_${periodo}_${numero}.pdf`, {
-            onSuccess: setAbierta,
-          })
+          constancia.mutate({ periodo, numero }, { onSuccess: setAbierta })
         }}
         className={cn(
-          'flex min-h-11 items-center text-left font-semibold text-15 text-accion hover:text-marino-2 aria-disabled:cursor-progress max-lg:border-atenuado max-lg:border-t max-lg:px-4',
-          foco,
+          'flex min-h-11 items-center text-left font-semibold text-15 text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 aria-disabled:cursor-progress',
           className,
         )}
       >

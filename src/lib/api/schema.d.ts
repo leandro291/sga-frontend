@@ -145,7 +145,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/estudiante/constancia": {
+    "/api/v1/matricula/{periodo}/constancia": {
         parameters: {
             query?: never;
             header?: never;
@@ -154,9 +154,9 @@ export interface paths {
         };
         /**
          * Constancia Matricula
-         * @description La constancia de la matrícula completada del periodo en curso, en PDF.
+         * @description La constancia de la matrícula completada de ese periodo (código), en PDF.
          */
-        get: operations["constancia_matricula_api_v1_estudiante_constancia_get"];
+        get: operations["constancia_matricula_api_v1_matricula__periodo__constancia_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -888,11 +888,13 @@ export interface operations {
             };
         };
     };
-    constancia_matricula_api_v1_estudiante_constancia_get: {
+    constancia_matricula_api_v1_matricula__periodo__constancia_get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                periodo: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -920,12 +922,21 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description No tienes una matrícula completada en el periodo en curso. */
+            /** @description No tienes una matrícula completada en ese periodo. */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
