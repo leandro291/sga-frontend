@@ -3,10 +3,17 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
+import { useGuardarBorrador } from '../api/use-matricula'
 import { MATRICULA, URL_MATRICULA } from '../testing/matricula'
 import { CursosHabilitados } from './cursos-habilitados'
 
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
+
+// La página pasa `guardar` a la tabla: aquí lo hace este arnés.
+function Pagina({ matricula }: { matricula: typeof MATRICULA }) {
+  const guardar = useGuardarBorrador()
+  return <CursosHabilitados matricula={matricula} guardar={guardar} />
+}
 
 function montar(matricula = MATRICULA) {
   const client = new QueryClient({
@@ -14,7 +21,7 @@ function montar(matricula = MATRICULA) {
   })
   render(
     <QueryClientProvider client={client}>
-      <CursosHabilitados matricula={matricula} />
+      <Pagina matricula={matricula} />
     </QueryClientProvider>,
   )
   // Escritorio y celular están en el DOM: se prueba la tabla.
@@ -176,4 +183,61 @@ it('con la matrícula completada el submenú dice «Ver» y los radios no cambia
   const g91 = menu.getAllByRole('radio', { name: /91G/ })[0].closest('label')
   expect(g91).toHaveClass('cursor-default')
   expect(g91).not.toHaveClass('cursor-progress')
+})
+
+it('con la matrícula completada las opciones llenas no muestran cursor-not-allowed', () => {
+  const tabla = montar({ ...MATRICULA, estado: 'completado' })
+  const s02 = within(
+    abrir(tabla, 'ISEE601').getByRole('group', { name: /^02S/ }),
+  )
+  const g90 = s02.getByRole('radio', { name: /90G/ }).closest('label')
+  expect(g90).toHaveTextContent('Lleno')
+  expect(g90).toHaveClass('cursor-default')
+  expect(g90).not.toHaveClass('cursor-not-allowed')
+})
+
+it('el botón del submenú de un curso elegido lleva el borde marino', () => {
+  const tabla = montar()
+  const borde = (codigo: string) =>
+    tr(tabla, codigo).querySelector('summary') as HTMLElement
+  expect(borde('ISEE601')).toHaveClass('border-marino-2')
+  expect(borde('ISEE605')).toHaveClass('border-borde-campo')
+})
+
+const CRUCE = {
+  ...MATRICULA,
+  validacion: {
+    ...MATRICULA.validacion,
+    cruces: [{ cursos: ['ISEE602', 'ISEE603'], dia: 1, inicio: '08:00:00' }],
+  },
+}
+
+it('los dos cursos que se cruzan llevan «Cruce de horario» en la columna Curso', () => {
+  const tabla = montar(CRUCE)
+  for (const codigo of ['ISEE602', 'ISEE603']) {
+    const celda = within(tr(tabla, codigo).children[1] as HTMLElement)
+    expect(celda.getByText('Cruce de horario')).toBeInTheDocument()
+    expect(tr(tabla, codigo)).toHaveClass('bg-aviso-suave')
+  }
+  expect(tabla.getAllByText('Cruce de horario')).toHaveLength(2)
+})
+
+it('marcar ISEE605 con el guardado pendiente deja el foco en la casilla', async () => {
+  let soltar = () => {}
+  const espera = new Promise<void>((r) => {
+    soltar = r
+  })
+  server.use(
+    http.put(URL_MATRICULA, async () => {
+      await espera
+      return HttpResponse.json(MATRICULA)
+    }),
+  )
+  const casilla = fila(montar(), 'ISEE605').getByRole('checkbox')
+  casilla.focus()
+  fireEvent.click(casilla)
+  await expect.poll(() => casilla.getAttribute('aria-disabled')).toBe('true')
+  expect(casilla).toBeEnabled()
+  expect(casilla).toHaveFocus()
+  soltar()
 })

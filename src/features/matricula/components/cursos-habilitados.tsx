@@ -1,9 +1,10 @@
 import { useId, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
+import { ChipEstado } from '@/components/chip-estado'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
-import { useGuardarBorrador } from '../api/use-matricula'
+import type { useGuardarBorrador } from '../api/use-matricula'
 import { textoBloque, textoCiclo } from '../utils/formato'
 
 type Matricula = components['schemas']['Matricula']
@@ -52,14 +53,20 @@ function textoRequisitos(c: Curso) {
 /**
  * Cursos que el estudiante puede matricular: marcar un curso o cambiar la
  * sección o el grupo de uno marcado guarda el borrador con la lista completa.
+ * `guardar` viene de la página: el aviso de estado y «Matricular» leen el mismo.
  */
-export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
-  const guardar = useGuardarBorrador()
+export function CursosHabilitados({
+  matricula,
+  guardar,
+}: {
+  matricula: Matricula
+  guardar: ReturnType<typeof useGuardarBorrador>
+}) {
   // Sección y grupo de un curso sin marcar: se guardan al marcarlo.
   const [vistas, setVistas] = useState<Record<string, Eleccion>>({})
   const id = useId()
   const completada = matricula.estado === 'completado'
-  const bloqueada = completada || guardar.isPending
+  const guardando = guardar.isPending
 
   const parDe = (c: Curso) => c.elegida ?? vistas[c.codigo] ?? primerLibre(c)
 
@@ -72,6 +79,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
   }
 
   function alMarcar(c: Curso) {
+    if (guardando) return
     if (c.elegida === null) return guardarCon(c.codigo, parDe(c))
     setVistas({ ...vistas, [c.codigo]: c.elegida })
     guardarCon(c.codigo, null)
@@ -87,11 +95,15 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
     const par = parDe(c)
     const seccion = c.secciones.find((s) => s.id === par?.seccion)
     const grupo = seccion?.grupos.find((g) => g.id === par?.grupo)
+    const cruce =
+      elegido &&
+      matricula.validacion.cruces.some((x) => x.cursos.includes(c.codigo))
     return {
       c,
       elegido,
+      cruce,
       cupos: <CuposLibres {...cuposDe(c)} />,
-      desactivada: bloqueada || par === null,
+      desactivada: completada || par === null,
       secciones: (
         <ElegirHorario
           curso={c}
@@ -103,7 +115,8 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
           }
           bloques={[...(seccion?.bloques ?? []), ...(grupo?.bloques ?? [])]}
           completada={completada}
-          bloqueada={guardar.isPending}
+          elegido={elegido}
+          bloqueada={guardando}
           alElegir={(p) => alElegir(c, p)}
         />
       ),
@@ -161,7 +174,11 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                   key={f.c.codigo}
                   className={cn(
                     'border-atenuado border-t align-top',
-                    f.elegido ? 'bg-accion-suave' : 'bg-superficie',
+                    f.cruce
+                      ? 'bg-aviso-suave'
+                      : f.elegido
+                        ? 'bg-accion-suave'
+                        : 'bg-superficie',
                   )}
                 >
                   <td className={cn('py-4 pl-5.5', f.elegido && FRANJA)}>
@@ -170,6 +187,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                       type="checkbox"
                       checked={f.elegido}
                       disabled={f.desactivada}
+                      aria-disabled={guardando || undefined}
                       onChange={() => alMarcar(f.c)}
                       className="mt-px size-4.5 accent-accion"
                     />
@@ -188,6 +206,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                       <span className="text-13 text-texto-2">
                         {textoRequisitos(f.c)}
                       </span>
+                      {f.cruce && <ChipCruce />}
                     </label>
                   </td>
                   <td className="px-3.5 py-4 text-right tabular-nums">
@@ -222,7 +241,9 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
               key={f.c.codigo}
               className={cn(
                 'flex flex-col gap-2 border-atenuado px-4 py-3 not-first:border-t',
-                f.elegido ? cn('bg-accion-suave', FRANJA) : 'bg-superficie',
+                f.elegido
+                  ? cn(f.cruce ? 'bg-aviso-suave' : 'bg-accion-suave', FRANJA)
+                  : 'bg-superficie',
               )}
             >
               <label className="flex gap-2">
@@ -231,6 +252,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                     type="checkbox"
                     checked={f.elegido}
                     disabled={f.desactivada}
+                    aria-disabled={guardando || undefined}
                     onChange={() => alMarcar(f.c)}
                     className="size-6 accent-marino"
                   />
@@ -241,6 +263,7 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
                     {f.c.codigo} · Ciclo {String(f.c.ciclo).padStart(2, '0')} ·{' '}
                     {CONDICION[f.c.condicion]}
                   </span>
+                  {f.cruce && <ChipCruce />}
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-14 text-texto-2 tabular-nums">
                       {f.c.creditos} créditos
@@ -269,6 +292,14 @@ export function CursosHabilitados({ matricula }: { matricula: Matricula }) {
   )
 }
 
+function ChipCruce() {
+  return (
+    <span className="self-start">
+      <ChipEstado tono="aviso">Cruce de horario</ChipEstado>
+    </span>
+  )
+}
+
 // El back responde `{detail}`; un fallo de red no trae cuerpo.
 function detalleDe(error: unknown) {
   if (error && typeof error === 'object' && 'detail' in error)
@@ -289,6 +320,7 @@ function ElegirHorario({
   resumen,
   bloques,
   completada,
+  elegido: cursoElegido,
   bloqueada,
   alElegir,
 }: {
@@ -297,6 +329,7 @@ function ElegirHorario({
   resumen: string
   bloques: Bloque[]
   completada: boolean
+  elegido: boolean
   bloqueada: boolean
   alElegir: (par: Eleccion) => void
 }) {
@@ -304,7 +337,13 @@ function ElegirHorario({
   const titulo = `Sección y grupo de ${curso.nombre}`
   return (
     <details className="group motion-safe:open:details-content:fade-in motion-safe:open:details-content:slide-in-from-top-2 motion-safe:open:details-content:animate-in">
-      <summary className="flex min-h-11 w-full cursor-pointer list-none items-center gap-3 rounded-lg border border-borde-campo bg-superficie py-2 pr-3 pl-2 lg:w-fit hover:border-accion focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 group-open:border-accion group-open:bg-accion-suave/60 motion-safe:transition-colors [&::-webkit-details-marker]:hidden">
+      <summary
+        className={cn(
+          'flex min-h-11 w-full cursor-pointer list-none items-center gap-3 rounded-lg border bg-superficie py-2 pr-3 pl-2 lg:w-fit hover:border-accion focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 group-open:border-accion group-open:bg-accion-suave/60 motion-safe:transition-colors [&::-webkit-details-marker]:hidden',
+          // Sobre la fila elegida (accion-suave) el borde de campo da 2,82:1; el marino pasa 3:1.
+          cursoElegido ? 'border-marino-2' : 'border-borde-campo',
+        )}
+      >
         <span
           aria-hidden="true"
           className="flex size-8 flex-none items-center justify-center rounded-md bg-accion-suave text-marino-2 group-open:bg-superficie"
@@ -391,10 +430,15 @@ function ElegirHorario({
                       'relative flex items-start gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-accion has-focus-visible:outline-offset-2 motion-safe:transition-colors',
                       elegido
                         ? 'border-marino bg-marino text-fondo'
-                        : lleno
-                          ? 'cursor-not-allowed border-transparent bg-atenuado text-texto-2'
-                          : completada
-                            ? 'cursor-default border-borde bg-superficie'
+                        : completada
+                          ? cn(
+                              'cursor-default',
+                              lleno
+                                ? 'border-transparent bg-atenuado text-texto-2'
+                                : 'border-borde bg-superficie',
+                            )
+                          : lleno
+                            ? 'cursor-not-allowed border-transparent bg-atenuado text-texto-2'
                             : bloqueada
                               ? 'cursor-progress border-borde bg-superficie'
                               : 'cursor-pointer border-borde bg-superficie hover:border-accion hover:bg-accion-suave/40',
