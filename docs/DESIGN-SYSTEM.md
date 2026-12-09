@@ -53,7 +53,9 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | `--text-17` | `1.0625rem` | 17 px |
 | `--text-18` | `1.125rem` | 18 px |
 | `--text-20` | `1.25rem` | 20 px |
-| `--text-22` | `1.375rem` | 22 px (título del menú Aplicación) |
+| `--text-22` | `1.375rem` | 22 px (título del menú Aplicación; anuncio en el celular) |
+| `--text-28` | `1.75rem` | 28 px (título de la portada) |
+| `--text-44` | `2.75rem` | 44 px (título del anuncio en escritorio) |
 | `--spacing` | `0.25rem` | paso de 4 px: de él salen alturas, rellenos y márgenes |
 
 Son nombres por valor, no por función, como en el lienzo. Se mantienen los tamaños por defecto de Tailwind, pero el
@@ -66,7 +68,7 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 
 ## Tamaños en escritorio
 
-- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px).
+- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-28` y `text-44` en la portada.
 - **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
   números pares de píxeles.
 - **Escala de `--spacing`:** el número de la clase multiplica 4 px: `h-11` = 44 px, `p-2.5` = 10 px. Tailwind v4
@@ -75,6 +77,9 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 - `text-13` y los demás fijan solo `font-size`: el interlineado se pone aparte (`leading-*`).
 - **Prohibido en el código propio** (fuera de `components/ui`): `text-sm` y similares, y valores sueltos
   (`text-[13px]`, `h-[44px]`).
+- **Portada del estudiante** (`features/espacio-estudiante`): espacios solo de la escala 4·8·12·16·24·32 px y nada de
+  letra bajo 13 px, aunque el lienzo traiga 14, 18, 22, 30 o 46 px. Dorado y amarillo (`resalte`, `dorado-suave`) solo en
+  «Ahora»: el carrusel usa `marino`, `accion` y `marino-2`.
 - **Corte:** escritorio desde `lg` (64rem = 1024 px); debajo, celular. Las dos versiones de la barra están en el
   DOM y se ocultan con `max-lg:hidden` y `lg:hidden`.
 - **Barra SGA:** fila superior de 58 px (`min-h-14.5`) y pestañas de 46 px (`h-11.5`) en escritorio; cabecera de

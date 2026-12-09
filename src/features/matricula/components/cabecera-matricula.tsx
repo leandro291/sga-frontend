@@ -1,6 +1,6 @@
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
-import { textoPlazo } from '../utils/formato'
+import { textoPlazo } from '@/utils/fecha'
 
 type Matricula = components['schemas']['Matricula']
 
