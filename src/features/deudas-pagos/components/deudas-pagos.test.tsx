@@ -1,0 +1,108 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { expect, it, vi } from 'vitest'
+import { server } from '@/testing/server'
+import { URL_DEUDA } from '../testing/deuda'
+import { DeudasPagos } from './deudas-pagos'
+
+vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
+
+const deuda = (valor: boolean) =>
+  http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: valor }))
+
+function montar() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DeudasPagos />
+    </QueryClientProvider>,
+  )
+}
+
+// Escritorio y celular están en el DOM: se prueba el de escritorio (las tablas).
+const resumen = () => screen.findByRole('region', { name: 'Resumen' })
+
+it('con deuda: resumen, la fila pendiente y los 6 pagos', async () => {
+  server.use(deuda(true))
+  montar()
+  const r = within(await resumen())
+  expect(r.getByText('Total pendiente')).toBeInTheDocument()
+  expect(r.getByText('S/ 120.00')).toHaveClass('text-peligro')
+  expect(r.getByText('26 mar 2027')).toBeInTheDocument()
+  expect(r.getByText('S/ 265.00')).toBeInTheDocument()
+
+  const pend = within(
+    screen.getByRole('region', { name: 'Tabla de deudas pendientes' }),
+  )
+  expect(pend.getAllByRole('columnheader')).toHaveLength(5)
+  for (const th of pend.getAllByRole('columnheader'))
+    expect(th).toHaveAttribute('scope', 'col')
+  expect(pend.getByRole('cell', { name: 'Derecho de matrícula' })).toBeVisible()
+  expect(pend.getByRole('cell', { name: '02 dic 2026' })).toBeVisible()
+  expect(pend.getByRole('cell', { name: '26 mar 2027' })).toBeVisible()
+  expect(pend.getByRole('cell', { name: 'S/ 120.00' })).toBeVisible()
+  expect(
+    screen.queryByText('No tienes deudas pendientes.'),
+  ).not.toBeInTheDocument()
+  expect(screen.queryByText('Ver código de pago')).not.toBeInTheDocument()
+
+  const pagos = within(
+    screen.getByRole('region', { name: 'Tabla de pagos realizados' }),
+  )
+  expect(pagos.getAllByRole('row')).toHaveLength(7) // cabecera + 6
+  expect(pagos.getByRole('cell', { name: '14 set 2026' })).toBeVisible()
+})
+
+it('sin deuda: «No tienes deudas pendientes.», S/ 0.00 en verde y el pago de 2027A arriba', async () => {
+  server.use(deuda(false))
+  montar()
+  const r = within(await resumen())
+  expect(r.getByText('S/ 0.00')).toHaveClass('text-exito')
+  expect(r.getByText('—')).toBeInTheDocument()
+  expect(r.getByText('S/ 385.00')).toBeInTheDocument()
+  expect(screen.getByText('No tienes deudas pendientes.')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('region', { name: 'Tabla de deudas pendientes' }),
+  ).not.toBeInTheDocument()
+
+  const filas = within(
+    screen.getByRole('region', { name: 'Tabla de pagos realizados' }),
+  ).getAllByRole('row')
+  expect(filas).toHaveLength(8)
+  expect(filas[1]).toHaveTextContent('03 dic 2026')
+  expect(filas[1]).toHaveTextContent('R-0045-131207')
+})
+
+it('celular: tarjeta por deuda y lista de pagos', async () => {
+  server.use(deuda(true))
+  montar()
+  await resumen()
+  expect(screen.getByText('2027A · emitida 02 dic 2026')).toBeInTheDocument()
+  expect(screen.getByText('Vence 26 mar 2027')).toBeInTheDocument()
+  expect(screen.getByText('14 set 2026 · R-0045-118930')).toBeInTheDocument()
+})
+
+it('cada bloque es una región con nombre', async () => {
+  server.use(deuda(true))
+  montar()
+  await resumen()
+  for (const nombre of ['Deudas pendientes', 'Pagos realizados'])
+    expect(screen.getByRole('region', { name: nombre })).toBeInTheDocument()
+})
+
+it('mientras carga dice «Cargando…»', () => {
+  server.use(http.get(URL_DEUDA, () => new Promise(() => {})))
+  montar()
+  expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
+})
+
+it('si falla, avisa y «Reintentar» vuelve a pedir la deuda', async () => {
+  server.use(http.get(URL_DEUDA, () => HttpResponse.json({}, { status: 500 })))
+  montar()
+  expect(
+    await screen.findByText('No se pudieron cargar tus deudas y pagos.'),
+  ).toBeInTheDocument()
+  server.use(deuda(false))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(await resumen()).toBeInTheDocument()
+})
