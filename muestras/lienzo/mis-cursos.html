@@ -1,0 +1,78 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivos: project/MisCursos.dc.html (escritorio: banda y sección «Mis cursos del periodo») y
+  project/MisCursosMovil.dc.html (celular: grupo «Periodo» y <main>); del script, las filas, el resumen y el selector.
+  Referencia para src/features/mis-cursos/components/mis-cursos.tsx; no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-09-mis-cursos.md, aprobado el 9 dic):
+  - Sin enlaces a Notas, Asistencia ni «Sílabo y material» (ni en la fila, ni en la tarjeta, ni el botón de la banda):
+    los agrega cada tarjeta (4.3, 8.1, 8.2).
+  - Sin nota final: un periodo pasado dice solo «Finalizado» (en escritorio y celular).
+  - Salen el periodo actual y todos los pasados con matrícula completada (el lienzo dibuja 2); uno que aún no
+    empieza no sale.
+  - El horario sale completo, sin «+N más», y también en los periodos pasados del celular; sin horario, «—».
+  - El periodo no se elige con botones (pedido del director, 9 dic, tras probar): un `<select>` nativo de 44 px con
+    etiqueta «Periodo» (el lienzo dice «Calendario»), igual en escritorio y celular, con opciones «2026B · Actual» y
+    «2026A · Finalizado». En un periodo pasado, a su lado, chip «Periodo pasado» y «Volver al periodo actual».
+    Los dos bloques de botones de abajo quedan solo como registro del lienzo.
+  - La columna se llama «Horario» y la cabecera de la tabla usa el estilo de `components/tabla.tsx`, no el azul suave.
+  - «Sin enlace» sale en las tarjetas de cualquier periodo, igual que en escritorio.
+-->
+
+<!-- Escritorio: banda (sin el botón «Sílabo y material») -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Mis Cursos · {{cal}}</h1></div>
+</div>
+
+<!-- Escritorio: sección «Mis cursos del periodo» -->
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:28px">
+<section aria-label="Mis cursos del periodo" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;padding:16px 22px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;flex-direction:column;gap:6px"><span id="mc-cal" style="font-size:13px;color:var(--c-texto-2, #535C77)">Calendario</span><div role="group" aria-labelledby="mc-cal" style="display:flex;padding:3px;border-radius:8px;background:var(--c-atenuado, #EEF0F7)"><sc-for list="{{cals}}" as="v"><button type="button" aria-pressed="{{v.pr}}" style="height:34px;padding:0 18px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;background:{{v.bg}};color:{{v.fg}}">{{v.t}}</button></sc-for></div></div>
+<span style="align-self:center;font-size:15px;color:var(--c-texto-2, #535C77)">{{resumen}}</span>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:1180px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600">Sección</th><th scope="col" style="padding:12px 14px;font-weight:600">Inicio – Fin</th><th scope="col" style="padding:12px 14px;font-weight:600">Docente</th><th scope="col" style="padding:12px 14px;font-weight:600">Horario de clases</th><th scope="col" style="padding:12px 14px;font-weight:600">Estado</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Clase virtual</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);vertical-align:top">
+<td style="padding:8px 14px 8px 22px;font-size:15px;font-weight:500"><span style="display:inline-flex;align-items:center;min-height:40px"><span style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{r.id}}</span> · {{r.n}}</span></td>
+<td style="padding:18px 14px;font-variant-numeric:tabular-nums">{{r.sec}}</td>
+<td style="padding:18px 14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--c-texto-2, #535C77)">{{r.fechas}}</td>
+<td style="padding:18px 14px">{{r.doc}}</td>
+<td style="padding:16px 14px"><span style="display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums"><sc-for list="{{r.hor}}" as="h"><span>{{h}}</span></sc-for></span></td>
+<td style="padding:16px 14px"><span style="display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:{{r.eBg}};color:{{r.eFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.eIc}}"></path></svg>{{r.est}}</span></td>
+<td style="padding:18px 22px 18px 14px"><sc-if value="{{r.hasLink}}"><a href="#" style="font-weight:600;text-decoration:none">Entrar al aula virtual</a></sc-if><sc-if value="{{r.noLink}}"><span style="color:var(--c-texto-2, #535C77)">Sin enlace</span></sc-if></td>
+</tr></sc-for></tbody>
+</table>
+</div>
+</section>
+</div>
+
+<!-- Celular: cabecera «Mis Cursos» con el periodo a la derecha -->
+<dc-import name="CabeceraMovil" rol="estudiante" titulo="Mis Cursos" derecha="{{cal}}" hint-size="390px,112px"></dc-import>
+
+<!-- Celular: selector de periodo -->
+<div role="group" aria-label="Periodo" style="flex:none;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;padding:8px 16px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><sc-for list="{{cals}}" as="v"><button type="button" aria-pressed="{{v.pr}}" style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;font:inherit;background:{{v.bg}};color:{{v.fg}};border:1px solid {{v.bd}}"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{v.t}}</span><span style="font-size:14px;color:{{v.fg2}}">{{v.x}}</span></button></sc-for></div>
+
+<!-- Celular: tarjetas -->
+<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:18px;font-weight:700;color:var(--c-marino, #131E43)">Cursos {{cal}}</h2><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{resumen}}</span></div>
+<sc-for list="{{rows}}" as="r"><article aria-label="{{r.id}} {{r.n}}" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><h3 style="margin:0;font-size:16px;font-weight:700;line-height:1.3">{{r.n}}</h3><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-weight:600;color:var(--c-marino-2, #2442A8)">{{r.id}}</span> · Sección {{r.sec}}</span></span><span style="flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:{{r.eBg}};color:{{r.eFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.eIc}}"></path></svg>{{r.est}}</span></div>
+<dl style="margin:0;display:grid;grid-template-columns:96px minmax(0, 1fr);gap:8px 16px;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Docente</dt><dd style="margin:0;font-weight:500">{{r.doc}}</dd>
+<sc-if value="{{r.noLink}}"><dt style="color:var(--c-texto-2, #535C77)">Clase virtual</dt><dd style="margin:0;font-weight:500;color:var(--c-texto-2, #535C77)">Sin enlace</dd></sc-if>
+</dl>
+<ul aria-label="Horario de clases" style="list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--c-atenuado, #EEF0F7);display:flex;flex-direction:column;gap:8px"><sc-for list="{{r.hor}}" as="h"><li style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{h.t}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{h.a}}</span></li></sc-for></ul>
+<sc-if value="{{r.hasLink}}"><a href="#" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font-size:15px;font-weight:600;text-decoration:none">Entrar al aula virtual</a></sc-if>
+</article></sc-for>
+</main>
+
+<!-- Datos de ejemplo del script -->
+<script type="text/x-dc">
+// Escritorio: «(T) Lun 13:50 a 15:30 · Aula 301», «(L) Mié 08:00 a 11:20 · Lab. de Cómputo 2 · 90G»; fechas «31-08-2026 – 19-12-2026».
+// Resumen escritorio: «5 cursos · periodo en curso» / «periodo terminado». Celular: «5 cursos · 31 ago – 19 dic 2026».
+// Chips: en curso = dorado-suave + reloj; finalizado = exito-suave + ✓.
+// Selector escritorio: elegido = superficie + marino; resto transparente + texto-2.
+// Selector celular: elegido = marino + fondo (subtítulo sobre-marino-tenue); resto superficie + texto, borde borde-campo.
+</script>

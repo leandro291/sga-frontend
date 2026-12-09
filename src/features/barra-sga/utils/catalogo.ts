@@ -62,6 +62,7 @@ const V = {
     icono:
       'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z',
     ayuda: 'Tus cursos del periodo con horario, aula y docente.',
+    ruta: '/cursos',
   },
   horario: {
     id: 'horario',
