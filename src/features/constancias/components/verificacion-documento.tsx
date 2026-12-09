@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Cargando, ErrorCarga } from '@/components/estados'
-import { cn } from '@/lib/utils'
+import { IconoTono } from '@/components/icono-tono'
 import { useVerificacion } from '../api/use-verificacion'
 
 // Hora de Lima fija: el celular que escanea puede estar en otra zona. Dos
@@ -16,32 +16,6 @@ const HORA = new Intl.DateTimeFormat('es-PE', {
 const fecha = (iso: string) => {
   const d = new Date(iso)
   return `${DIA.format(d)}, ${HORA.format(d)}`
-}
-
-// Mismo círculo con icono que `Aviso`.
-function Sello({ valido }: { valido: boolean }) {
-  return (
-    <span
-      className={cn(
-        'flex size-7 flex-none items-center justify-center rounded-full',
-        valido ? 'bg-exito-suave text-exito' : 'bg-peligro-suave text-peligro',
-      )}
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d={valido ? 'M5 12.5l4.5 4.5L19 7.5' : 'M6 6l12 12M18 6L6 18'} />
-      </svg>
-    </span>
-  )
 }
 
 function Dato({ nombre, children }: { nombre: string; children: ReactNode }) {
@@ -60,7 +34,7 @@ function Resultado({ codigo }: { codigo: string }) {
     return (
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <Sello valido={false} />
+          <IconoTono tono="peligro" className="size-7" />
           <h2 className="font-bold text-17 text-peligro">
             Documento no válido
           </h2>
@@ -82,7 +56,7 @@ function Resultado({ codigo }: { codigo: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <Sello valido />
+        <IconoTono tono="exito" className="size-7" />
         <h2 className="font-bold text-17 text-exito">Documento válido</h2>
       </div>
       <dl className="flex flex-col gap-3">

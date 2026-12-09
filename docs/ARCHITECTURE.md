@@ -34,7 +34,7 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/            # compartidos: chip-estado, estados, aviso, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
+├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
 ├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante y constancias)

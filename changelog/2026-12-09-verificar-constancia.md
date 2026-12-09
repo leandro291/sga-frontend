@@ -13,6 +13,9 @@
   error de red o `5xx` con «Reintentar». El estado va en palabras e icono, dentro de una región `aria-live="polite"`.
 - La fecha sale en hora de Lima (`Intl.DateTimeFormat` con `America/Lima`, 24 h: «3 de diciembre de 2026, 10:15») aunque el
   celular esté en otra zona. `es-PE` junta día y hora con «a las»; por eso son dos formatos unidos con coma.
+- Compartidos: `IconoTono` (`components/icono-tono.tsx`) es el círculo con ✓/✕ que antes vivía dentro de `Aviso`; lo usan `Aviso` y la
+  verificación, sin repetir el SVG. `Cargando` y `ErrorCarga` (`estados.tsx`) ganan la prop opcional `enTarjeta` (letra de 16 px y sin
+  relleno propio); sin ella se ven igual que antes en el resto de pantallas.
 - `<title>` «Verificación de documento · SGA» y `<meta name="robots" content="noindex">` desde el componente (React 19 los sube al `<head>`).
 - Sin periodo en la página (el endpoint no cambia). `schema.d.ts` no cambió.
 - `ARCHITECTURE.md`: la fila `constancias` anota la página pública y la sección de Clerk lista `/verificar/$codigo` junto a

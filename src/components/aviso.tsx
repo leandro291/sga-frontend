@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { IconoTono, type Tono } from './icono-tono'
 
-const TONOS = {
-  exito: {
-    borde: 'border-t-exito',
-    icono: 'bg-exito-suave text-exito',
-    trazo: 'M5 12.5l4.5 4.5L19 7.5',
-  },
-  peligro: {
-    borde: 'border-t-peligro',
-    icono: 'bg-peligro-suave text-peligro',
-    trazo: 'M6 6l12 12M18 6L6 18',
-  },
+const BORDES: Record<Tono, string> = {
+  exito: 'border-t-exito',
+  peligro: 'border-t-peligro',
 }
 
 /**
@@ -39,41 +32,21 @@ export function Aviso({
   accion,
   alCerrar,
 }: {
-  tono: keyof typeof TONOS
+  tono: Tono
   titulo: string
   detalle?: ReactNode
   accion?: ReactNode
   alCerrar: () => void
 }) {
-  const t = TONOS[tono]
   return (
     <div
       role={tono === 'peligro' ? 'alert' : undefined}
       className={cn(
         'flex items-start gap-3 rounded-lg border border-borde border-t-3 bg-superficie py-3 pr-1 pl-4 shadow-marino/20 shadow-xl lg:gap-4 lg:py-4.5 lg:pr-2 lg:pl-5.5',
-        t.borde,
+        BORDES[tono],
       )}
     >
-      <span
-        className={cn(
-          'flex size-6.5 flex-none items-center justify-center rounded-full lg:size-7',
-          t.icono,
-        )}
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d={t.trazo} />
-        </svg>
-      </span>
+      <IconoTono tono={tono} className="size-6.5 lg:size-7" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1 text-15 lg:gap-2">
         <p className="font-semibold">{titulo}</p>
         {detalle && <div className="text-texto-2">{detalle}</div>}
