@@ -10,7 +10,7 @@
   el celular: sección, fechas, docente, horario con aula y grupo, estado («En curso» o «Finalizado») y «Entrar al aula
   virtual» (pestaña nueva) donde hay enlace; si no, «Sin enlace».
 - El periodo se elige en un desplegable «Periodo» (el actual y los pasados; abre en el actual o, si no hay, en el más
-  reciente). El actual se marca con «Actual»; uno pasado dice «Periodo pasado» y tiene «Volver al periodo actual».
+  reciente). El actual dice «Actual» en su opción; uno pasado dice «Periodo pasado» y tiene «Volver al periodo actual».
 - Estados de la página: cargando, error con «Reintentar» y «Aún no tienes cursos matriculados.».
 - `schema.d.ts` y `routeTree.gen.ts` regenerados.
 

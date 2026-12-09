@@ -149,9 +149,9 @@ export function MisCursos({
                 </option>
               ))}
             </select>
-            <ChipEstado tono={esActual ? 'en-curso' : 'pendiente'}>
-              {esActual ? 'Actual' : 'Periodo pasado'}
-            </ChipEstado>
+            {!esActual && (
+              <ChipEstado tono="pendiente">Periodo pasado</ChipEstado>
+            )}
             {!esActual && actual && (
               <button
                 type="button"

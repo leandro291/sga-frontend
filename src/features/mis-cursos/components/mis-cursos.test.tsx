@@ -65,7 +65,9 @@ it('abre en el periodo actual, marcado en el desplegable', () => {
   expect(screen.getAllByRole('option').map((o) => o.textContent)).toStrictEqual(
     ['2026B · Actual', '2026A · Finalizado'],
   )
-  expect(screen.getByText('Actual')).toBeInTheDocument()
+  // Sin etiqueta junto al desplegable: basta con la opción.
+  expect(screen.queryByText('Actual')).not.toBeInTheDocument()
+  expect(screen.queryByText('Periodo pasado')).not.toBeInTheDocument()
   expect(volver()).not.toBeInTheDocument()
 })
 
@@ -73,7 +75,6 @@ it('un periodo pasado se marca como tal y permite volver al actual', () => {
   render(<Pantalla />)
   fireEvent.change(selector(), { target: { value: '2026A' } })
   expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
-  expect(screen.queryByText('Actual')).not.toBeInTheDocument()
   expect(screen.getByText('1 curso · periodo terminado')).toBeInTheDocument()
   expect(fila('ISEE402')).toHaveTextContent('Finalizado')
   expect(fila('ISEE402')).toHaveTextContent('(P) Sáb 09:40 a 11:20 · Aula 108')
