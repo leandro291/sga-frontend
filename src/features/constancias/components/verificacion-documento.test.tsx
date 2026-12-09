@@ -27,6 +27,7 @@ it('verificación: cargando y luego válido, con la fecha en hora de Lima', asyn
   )
   pintar()
   expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
+  expect(screen.getByRole('status')).toHaveClass('text-16')
   expect(
     await screen.findByRole('heading', { level: 2, name: 'Documento válido' }),
   ).toBeInTheDocument()
@@ -75,9 +76,11 @@ it('verificación: un 500 avisa y «Reintentar» vuelve a pedir', async () => {
     }),
   )
   pintar()
-  expect(await screen.findByRole('alert')).toHaveTextContent(
+  const alerta = await screen.findByRole('alert')
+  expect(alerta).toHaveTextContent(
     'No se pudo verificar el documento. Inténtalo de nuevo.',
   )
+  expect(alerta).toHaveClass('text-16')
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(
     await screen.findByRole('heading', { name: 'Documento válido' }),

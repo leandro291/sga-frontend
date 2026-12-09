@@ -55,7 +55,7 @@ function Dato({ nombre, children }: { nombre: string; children: ReactNode }) {
 
 function Resultado({ codigo }: { codigo: string }) {
   const { data, error, isPending, refetch } = useVerificacion(codigo)
-  if (isPending) return <Cargando />
+  if (isPending) return <Cargando enTarjeta />
   if (error?.cause === 404)
     return (
       <div className="flex flex-col gap-3">
@@ -74,6 +74,7 @@ function Resultado({ codigo }: { codigo: string }) {
   if (!data)
     return (
       <ErrorCarga
+        enTarjeta
         mensaje="No se pudo verificar el documento. Inténtalo de nuevo."
         alReintentar={() => refetch()}
       />
