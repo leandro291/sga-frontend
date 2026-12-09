@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { Aviso, Avisos } from '@/components/aviso'
 import { ChipEstado } from '@/components/chip-estado'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
@@ -277,17 +276,6 @@ export function CursosHabilitados({
           ))}
         </ul>
       </section>
-
-      <Avisos>
-        {guardar.isError && (
-          <Aviso
-            tono="peligro"
-            titulo="No se pudo guardar la matrícula"
-            detalle={detalleDe(guardar.error)}
-            alCerrar={guardar.reset}
-          />
-        )}
-      </Avisos>
     </>
   )
 }
@@ -298,12 +286,6 @@ function ChipCruce() {
       <ChipEstado tono="aviso">Cruce de horario</ChipEstado>
     </span>
   )
-}
-
-// El back responde `{detail}`; un fallo de red no trae cuerpo.
-function detalleDe(error: unknown) {
-  if (error && typeof error === 'object' && 'detail' in error)
-    return String(error.detail)
 }
 
 /**

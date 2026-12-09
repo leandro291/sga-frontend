@@ -145,22 +145,6 @@ it('elegir en un curso sin marcar cambia el horario y no guarda', () => {
   expect(within(isee605).getByRole('checkbox')).toBeEnabled()
 })
 
-it('un 422 al guardar muestra el aviso con el detail', async () => {
-  server.use(
-    http.put(URL_MATRICULA, () =>
-      HttpResponse.json(
-        { detail: 'Esa sección no está disponible para ti.' },
-        { status: 422 },
-      ),
-    ),
-  )
-  const tabla = montar()
-  fireEvent.click(fila(tabla, 'ISEE601').getByRole('checkbox'))
-  const aviso = await screen.findByRole('alert')
-  expect(aviso).toHaveTextContent('No se pudo guardar la matrícula')
-  expect(aviso).toHaveTextContent('Esa sección no está disponible para ti.')
-})
-
 it('un grupo lleno dice «Lleno» y la barra de cupos marca lo libre', () => {
   const tabla = montar()
   const s02 = within(
