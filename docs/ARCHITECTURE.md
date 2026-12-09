@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin Date ni zona horaria
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin zona horaria (el día de la semana sale de `Date.UTC`)
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)

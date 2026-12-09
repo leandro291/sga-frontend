@@ -17,7 +17,7 @@ export function UltimoTramite({ className }: { className?: string }) {
       extra={<ChipEstado tono="en-proceso">En proceso</ChipEstado>}
     >
       <div className="flex flex-col gap-3 p-4 lg:gap-4 lg:p-6">
-        <p className="flex flex-col gap-1 lg:gap-0.5">
+        <p className="flex flex-col gap-1">
           <span className="font-semibold text-15">{TRAMITE.titulo}</span>
           <span className="text-14 text-texto-2 tabular-nums lg:text-13">
             {TRAMITE.detalle}

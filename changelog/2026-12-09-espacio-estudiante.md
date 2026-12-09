@@ -14,6 +14,7 @@
 - La ruta `/` monta la portada solo si `rolDe(yo.roles)` es `estudiante`; el docente conserva el título y no pide el endpoint.
 - `src/utils/fecha.ts`: `textoPlazo` pasa desde `matricula/utils/formato.ts` y suma `textoDia` y `textoDiaCorto`
   (el día de la semana se saca con `Date.UTC`, sin zona horaria).
+- «Mi matrícula» dice «N elegidos» (en vez de «N matriculados») mientras la matrícula está en borrador.
 - Tokens `--text-28` y `--text-44`; `testing/setup.ts` trae un `matchMedia` por defecto para jsdom.
 - Se aparta del lienzo (anotado en `muestras/lienzo/espacio-estudiante.html`): sin barra lateral de recientes, sin
   «Imprimir constancia», deuda en una línea, sin dorado fuera de «Ahora», espacios y letra a la escala del sistema.
