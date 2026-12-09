@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante y constancias)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, constancias y deudas-pagos)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin zona horaria (el día de la semana sale de `Date.UTC`)
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y fecha corta «26 mar 2027»), sin zona horaria (el día de la semana sale de `Date.UTC`); moneda.ts: `soles()` («S/ 120.00») y `DERECHO_MATRICULA`
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -68,12 +68,13 @@ Nombres de features en español y archivos en kebab-case.
 | `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia` | `matricula` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` | horarios y calendario | `programacion` |
-| `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
+| `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`; con la deuda pendiente trae «Ver deudas y pagos» y «Verificar pago», que solo vuelve a leer la matrícula (`hooks/use-verificar-pago.ts` sobre `useReleerMatricula`) y dice el resultado en una región `role="status"`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
+| `deudas-pagos` (existe) | ventana `/deudas` (3.5): resumen y dos tablas de ejemplo fijo (`utils/ejemplo.ts`: montos, conceptos y fechas viven en el front; `utils/resumen.ts` calcula pendientes, pagos y las 3 cifras). Solo `deuda_pendiente` viene del back (`useDeuda`, `GET /api/v1/estudiante/deuda`, `fetchClient`, clave `['deuda', userId]`, código en `error.cause`): con deuda, la fila pendiente; sin ella, «No tienes deudas pendientes.» y un pago más (R-0045-131207). `DeudasPagos` pinta cargando, error con «Reintentar» y el contenido; escritorio con `Tabla` y celular con tarjetas y lista. La banda («Volver a Matrícula») y la barra de título las pone `app/routes/_auth/deudas.tsx`, que solo monta la pantalla para el estudiante. Sin «Ver código de pago» ni orden de pago (3.6). `matricula` no la importa: se enlazan por la URL `/deudas` | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Falta el reconocimiento | `constancias`, `matricula` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante` y `constancias`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `constancias` y `deudas-pagos`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -158,8 +159,8 @@ para la revisión.
 
 - Portada del estudiante (2.1): falta verla en un navegador real con Clerk (1440 y 390 px, carrusel con teclado, Tab);
   se revisó el diseño con datos de ejemplo en 1440, 1024 y 390 px. En el celular el orden visual (clases primero) no es
-  el del Tab (anuncios primero). Sin «Ver programación horaria» hasta la 4.2, ni barra lateral de recientes, ni deuda
-  con monto (3.5). Anuncios, accesos y trámite son texto fijo y el plazo de «Matrícula 2027A» puede no coincidir con el real.
+  el del Tab (anuncios primero). Sin «Ver programación horaria» hasta la 4.2, ni barra lateral de recientes, y la deuda
+  es una línea (el detalle está en `/deudas`). Anuncios, accesos y trámite son texto fijo y el plazo de «Matrícula 2027A» puede no coincidir con el real.
 
 - Qué va en Zustand (por ejemplo, preferencias de interfaz).
 - Error boundaries y esqueletos.
@@ -167,7 +168,7 @@ para la revisión.
 - Aviso en el CI si `schema.d.ts` se desfasa del backend.
 - Esc y vuelta del foco del `<dialog>` de confirmación de «Matricular»: los da el navegador, pero ninguna prueba los
   comprueba (jsdom no los emula). Falta verlos en un navegador real, con una sesión de Clerk y un alumno que pueda
-  matricularse (Alejandra tiene deuda en el seed hasta la 3.5).
+  matricularse (Alejandra no tiene deuda en el seed).
 - Menores que la revisión de la 3.2 dejó a propósito:
   - `matricular.tsx` usa `max-h-[92dvh]` y `lg:max-w-[calc(100%-4rem)]`, valores sueltos que `DESIGN-SYSTEM.md`
     desaconseja; se dejaron tal cual.
@@ -179,3 +180,8 @@ para la revisión.
 - Tope de créditos: solo la pantalla impide marcar un curso que pase de 22 y `completar` lo rechaza; el `PUT` del
   back todavía lo permite. Si se quiere que lo rechace, es un cambio de contrato y va por spec (ver `SYSTEM-DESIGN.md`
   del back, «Pendiente»).
+- Deudas y pagos (3.5): falta verla en un navegador real con Clerk (1440 y 390 px). Para ver el caso con deuda hay que
+  poner `deuda_pendiente = true` a Alejandra en la base (el `UPDATE` está en el SETUP del backend, § seed; `false` para
+  volver). Los montos, conceptos y fechas son de ejemplo; el derecho de matrícula sale de `DERECHO_MATRICULA`
+  (`utils/moneda.ts`, compartido porque las features no se importan) hasta que la fase 10 lo traiga de la base. La alerta
+  «Pago pendiente» de la barra es texto fijo y sale aunque no deba. «Ver código de pago» llega con la 3.6.

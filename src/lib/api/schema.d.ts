@@ -145,6 +145,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/deuda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deuda Estudiante
+         * @description Si el estudiante tiene deuda pendiente (la ventana «Deudas y pagos»).
+         */
+        get: operations["deuda_estudiante_api_v1_estudiante_deuda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/matricula/{periodo}/constancia": {
         parameters: {
             query?: never;
@@ -293,6 +313,14 @@ export interface components {
             elegida: components["schemas"]["Eleccion"] | null;
             /** Secciones */
             secciones: components["schemas"]["SeccionDisponible"][];
+        };
+        /**
+         * DeudaEstudiante
+         * @description Si el estudiante tiene deuda pendiente (dato fijo del seed, sin monto).
+         */
+        DeudaEstudiante: {
+            /** Deuda Pendiente */
+            deuda_pendiente: boolean;
         };
         /**
          * Eleccion
@@ -870,6 +898,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InicioEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deuda_estudiante_api_v1_estudiante_deuda_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeudaEstudiante"];
                 };
             };
             /** @description Inicia sesión para continuar. */

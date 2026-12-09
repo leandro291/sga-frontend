@@ -4,7 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
@@ -265,4 +265,80 @@ it('matrícula completada: una sola región de avisos y el error de la constanci
   const regiones = screen.getAllByRole('region', { name: 'Avisos' })
   expect(regiones).toHaveLength(1)
   expect(regiones[0]).toContainElement(aviso)
+})
+
+const URL_DEUDA = 'http://localhost:8000/api/v1/estudiante/deuda'
+const DOCENTE = http.get('http://localhost:8000/api/v1/yo', () =>
+  HttpResponse.json({
+    persona_id: 2,
+    nombres: 'Mario',
+    apellido_paterno: 'Villanueva',
+    apellido_materno: 'Salas',
+    correo: 'mario.villanueva@unac.edu.pe',
+    roles: ['docente'],
+  }),
+)
+
+it('deudas: abre con la banda, el resumen y la barra la marca activa', async () => {
+  server.use(
+    yo,
+    http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: true })),
+  )
+  pintar('/deudas')
+  expect(
+    await screen.findByRole('region', { name: 'Resumen' }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', {
+      level: 1,
+      name: 'Deudas y pagos · Quispe Rojas',
+    }),
+  ).toBeInTheDocument()
+  // La banda (escritorio) y la barra de título (celular) traen su enlace.
+  const volver = screen.getAllByRole('link', { name: 'Volver a Matrícula' })
+  expect(volver).toHaveLength(2)
+  for (const enlace of volver)
+    expect(enlace).toHaveAttribute('href', '/matricula')
+  expect(
+    within(
+      screen.getByRole('navigation', { name: 'Ventanas abiertas' }),
+    ).getByRole('link', { name: 'Deudas y pagos' }),
+  ).toHaveAttribute('aria-current', 'page')
+})
+
+it('deudas: el docente no pide la API del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    DOCENTE,
+    http.get(URL_DEUDA, () => {
+      pedido()
+      return HttpResponse.json({ deuda_pendiente: true })
+    }),
+  )
+  pintar('/deudas')
+  expect(
+    await screen.findByText('Esta ventana es solo para estudiantes.'),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Deudas y pagos' }),
+  ).toBeInTheDocument()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('matrícula: si «Verificar pago» falla, la página conserva sus datos y lo avisa', async () => {
+  server.use(yo, matriculaCon('borrador'))
+  pintar('/matricula')
+  const [boton] = await screen.findAllByRole('button', {
+    name: 'Verificar pago',
+  })
+  server.use(
+    http.get(URL_MATRICULA, () => HttpResponse.json({}, { status: 500 })),
+  )
+  fireEvent.click(boton)
+  // Escritorio y celular: el mismo mensaje en cada panel.
+  expect(
+    await screen.findAllByText('No se pudo verificar. Inténtalo de nuevo.'),
+  ).toHaveLength(2)
+  expect(screen.queryByText('No se pudo cargar la matrícula.')).toBeNull()
+  expect(screen.getAllByText(/Matrícula · 2027A/).length).toBeGreaterThan(0)
 })
