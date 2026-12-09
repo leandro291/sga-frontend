@@ -54,7 +54,7 @@ Dockerfile                 # imagen: compila con pnpm y sirve dist/ con nginx (S
 nginx.conf                 # fallback de la SPA: lo que no es un archivo devuelve index.html
 ```
 
-Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `types/`, `utils/`).
+Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `testing/`, `types/`, `utils/`).
 `src/features/salud` es el ejemplo completo: `api/use-salud.ts`, `components/estado-salud.tsx` y su prueba.
 Nombres de features en español y archivos en kebab-case.
 

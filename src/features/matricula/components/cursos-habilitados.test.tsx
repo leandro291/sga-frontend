@@ -89,6 +89,21 @@ it('el submenú de ISEE601 muestra sus secciones con grupos', () => {
   expect(s02.getByRole('radio', { name: /91G/ })).toBeEnabled()
 })
 
+it('con el último cupo de su sección, el alumno aún puede cambiar de grupo en ella', () => {
+  const [isee601, ...otros] = MATRICULA.cursos
+  const llena = {
+    ...isee601,
+    secciones: [{ ...isee601.secciones[0], libres: 0 }, isee601.secciones[1]],
+  }
+  const tabla = montar({ ...MATRICULA, cursos: [llena, ...otros] })
+  const menu = abrir(tabla, 'ISEE601')
+  const s01 = within(menu.getByRole('group', { name: /^01S/ }))
+  expect(s01.getByRole('radio', { name: /91G/ })).toBeEnabled()
+  // Otra sección sin cupo sí queda cerrada.
+  const s02 = within(menu.getByRole('group', { name: /^02S/ }))
+  expect(s02.getByRole('radio', { name: /90G/ })).toBeDisabled()
+})
+
 it('ISEE602: 01S con grupos de práctica y 02S sin grupos', () => {
   const menu = abrir(montar(), 'ISEE602')
   const s01 = within(menu.getByRole('group', { name: /^01S/ }))

@@ -404,7 +404,9 @@ function ElegirHorario({
               {(s.grupos.length ? s.grupos : [null]).map((g) => {
                 const valor = { seccion: s.id, grupo: g?.id ?? null }
                 const elegido = par !== null && igual(par, valor)
-                const lleno = !s.libres || (g !== null && !g.libres)
+                const lleno =
+                  (!s.libres && par?.seccion !== s.id) ||
+                  (g !== null && !g.libres)
                 return (
                   <label
                     key={g?.id ?? s.id}

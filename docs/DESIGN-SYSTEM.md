@@ -21,7 +21,7 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | | `marino-2` | `#2442a8` | elemento activo, texto informativo |
 | | `accion` | `#2f5be0` | acción principal y enlaces |
 | | `accion-suave` | `#e9eeff` | chips, selección |
-| | `resalte` | `#f2b705` | pestaña activa, «ahora» |
+| | `resalte` | `#f2b705` | pestaña activa, «ahora», botón principal sobre la banda marino |
 | | `dorado` | `#d2a646` | acento |
 | | `dorado-suave` | `#fbf2dc` | fondo de acento |
 | | `dorado-texto` | `#7a5a10` | texto sobre fondo dorado |

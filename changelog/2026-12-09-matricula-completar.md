@@ -27,6 +27,9 @@
   el total y «Después no podrás cambiar tu matrícula.». Al matricular, aviso «Matrícula completada», pantalla de solo
   lectura y el foco va al panel «Validación». Un `422` o `409` del back sale en un aviso con su `detail`. El aviso de
   error de guardado pasa de `CursosHabilitados` a `Matricular` para compartir una sola región de avisos.
+- Corrección de la revisión: con el último cupo de su sección, el alumno ya puede cambiar de grupo en ella (los demás
+  grupos de esa sección no salen «Lleno»); `DESIGN-SYSTEM.md` aclara que `resalte` también es el botón «Matricular» de
+  la banda y `ARCHITECTURE.md` lista `testing/`.
 - `testing/matricula.ts` guarda la matrícula de ejemplo que comparten las pruebas de la feature.
 - Fragmentos del lienzo y sus desvíos en `muestras/lienzo/matricula.html`; `ARCHITECTURE.md` al día.
 
