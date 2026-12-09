@@ -78,14 +78,15 @@ it('ventana sin pantalla', async () => {
   expect(within(pestanas).queryByRole('button')).toBeNull()
 
   const menu = abrirMenu()
-  expect(within(menu).getByText('Deudas y pagos')).toBeVisible()
-  expect(
-    within(menu).queryByRole('link', { name: 'Deudas y pagos' }),
-  ).toBeNull()
+  expect(within(menu).getByText('Mis Cursos')).toBeVisible()
+  expect(within(menu).queryByRole('link', { name: 'Mis Cursos' })).toBeNull()
   expect(within(menu).getByRole('link', { name: 'Matrícula' })).toHaveAttribute(
     'href',
     '/matricula',
   )
+  expect(
+    within(menu).getByRole('link', { name: 'Deudas y pagos' }),
+  ).toHaveAttribute('href', '/deudas')
   expect(
     within(menu).getByRole('link', { name: 'Espacio de trabajo' }),
   ).toHaveAttribute('aria-current', 'page')
@@ -122,6 +123,9 @@ it('alertas fijas', async () => {
   )
   const panel = screen.getByRole('dialog', { name: 'Alertas' })
   expect(within(panel).getAllByRole('listitem')).toHaveLength(2)
+  expect(
+    within(panel).getByRole('link', { name: /Pago pendiente/ }),
+  ).toHaveAttribute('href', '/deudas')
   fireEvent.click(
     within(panel).getByRole('button', { name: 'Marcar como leídas' }),
   )

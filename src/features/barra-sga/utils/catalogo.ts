@@ -55,6 +55,7 @@ const V = {
       'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7V6a2 2 0 0 1 2-2h10v3M16 13.5h.01',
     ayuda:
       'Tus deudas pendientes con su código de pago y los pagos que ya hiciste.',
+    ruta: '/deudas',
   },
   cursos: {
     id: 'cursos',
