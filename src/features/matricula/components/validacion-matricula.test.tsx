@@ -17,7 +17,10 @@ async function montar(matricula = MATRICULA) {
 it('Alejandra, con deuda: «1 pendiente» y Deudas «S/ 120.00 pendiente»', async () => {
   const panel = await montar()
   expect(panel.getByText('1 pendiente')).toBeInTheDocument()
-  expect(panel.getByText('S/ 120.00 pendiente')).toBeInTheDocument()
+  expect(panel.getByText('S/ 120.00 pendiente')).toHaveClass(
+    'text-15',
+    'text-peligro',
+  )
   expect(panel.getByText('Créditos')).toHaveTextContent('Créditos: cumple')
   expect(panel.getByText('16 de 22')).toBeInTheDocument()
   expect(panel.getByText('Deudas')).toHaveTextContent('Deudas: no cumple')

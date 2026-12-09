@@ -154,10 +154,8 @@ function LineaEscritorio({
           <span className="sr-only">{falla ? ': no cumple' : ': cumple'}</span>
         </span>
         <span
-          className={cn(
-            'font-semibold text-15 leading-snug tabular-nums',
-            falla && 'text-peligro',
-          )}
+          // Sin `cn`: tailwind-merge toma `text-15` por un color y lo borra al ver `text-peligro`.
+          className={`font-semibold text-15 leading-snug tabular-nums ${falla ? 'text-peligro' : ''}`}
         >
           {linea.valor}
         </span>
