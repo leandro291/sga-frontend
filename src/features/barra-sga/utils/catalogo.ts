@@ -111,6 +111,7 @@ const V = {
       'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M17 14.5a6 6 0 0 1 5 6.5',
     ayuda:
       'Tus secciones del periodo con la lista de alumnos, su asistencia y su promedio parcial.',
+    ruta: '/secciones',
   },
   dhor: {
     id: 'dhor',
