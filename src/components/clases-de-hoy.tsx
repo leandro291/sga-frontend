@@ -14,7 +14,7 @@ export const hhmm = (hora: string) => hora.slice(0, 5)
 // Sin `cn`: un `text-15` le quitaría el color al `text-*`. El foco va por dentro:
 // la tarjeta recorta lo que sale de su borde.
 const PIE =
-  'flex min-h-14 items-center px-4 py-2 font-semibold text-15 lg:min-h-13 lg:px-8'
+  'flex min-h-14 items-center border-borde border-t px-4 py-2 font-semibold text-15 lg:min-h-13 lg:px-8'
 /** Estilo del enlace que cada pantalla pone en el `pie`. */
 export const PIE_ENLACE = `${PIE} text-accion hover:text-marino-2 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accion`
 /** Estilo del pie cuando todavía no hay a dónde ir (sin enlace). */
@@ -108,7 +108,7 @@ export function ClasesDeHoy({
           })}
         </ol>
       )}
-      {pie && <div className="border-borde border-t">{pie}</div>}
+      {pie}
     </Tarjeta>
   )
 }
