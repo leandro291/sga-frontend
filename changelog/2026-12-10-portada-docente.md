@@ -17,7 +17,8 @@
 - El DOM lleva el orden del celular y del escritorio a la vez y oculta lo de un solo ancho con `max-lg:hidden` y `lg:hidden`, sin
   `order-*`: el Tab sigue el orden visual en 1440 y 390 px.
 - Los accesos sin pantalla salen atenuados y sin enlace: la ruta lee `ruta` de las ventanas `dnotas`, `dasis` y `dmat` de
-  `catalogo.ts`; se encienden solos cuando cada pantalla exista.
+  `catalogo.ts`; se encienden solos cuando cada pantalla exista. «Material» ya es enlace (la 7.2 trajo `/material-clase`), sin
+  llevar la sección de la fila: esa ruta no la recibe.
 - `Tarjeta`, `ClasesDeHoy` y `Anuncios` pasan de `espacio-estudiante` a `src/components/` (con muestras): `ClasesDeHoy`
   recibe `pie` y `Anuncios` sus `diapositivas`; el estudiante les pasa su enlace y sus textos. `foco` pasa a `utils/estilos.ts`.
 - `schema.d.ts` regenerado con el OpenAPI de la rama `feature/portada-docente` de `sga-backend`: `SeccionDelDocente` trae
@@ -30,5 +31,5 @@ Cierra la 5.1 (RF-10, RF-37, RF-43): el docente ve sus secciones, sus clases de 
 ## Riesgo
 Bajo: pantalla nueva de solo lectura; la portada del estudiante cambia solo de lugar sus componentes (sus pruebas pasan igual).
 Necesita el backend con el endpoint y los `bloques` (B5). `Tarjeta`, `Anuncios` y `ClasesDeHoy` siguen la medida compartida con el
-estudiante, no la del lienzo del docente (ver «Pendiente» de `ARCHITECTURE.md`). Al mergear 7.2 y 5.2 habrá conflictos en
-`ARCHITECTURE.md` y, si tocan `catalogo.ts`, en la ruta `/` (se regenera `schema.d.ts`).
+estudiante, no la del lienzo del docente (ver «Pendiente» de `ARCHITECTURE.md`). La 7.2 ya está integrada; al mergear la 5.2
+habrá conflictos en `ARCHITECTURE.md` y, si toca `catalogo.ts`, en la ruta `/` (se regenera `schema.d.ts`).

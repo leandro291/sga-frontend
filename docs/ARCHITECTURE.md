@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos y horarios)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos, horarios y material-clase)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -71,11 +71,12 @@ Nombres de features en español y archivos en kebab-case.
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` (existe) | `/horario` del estudiante, «Programación Horaria»: la semana actual (`HorarioSemanal`, con «Ahora» y «Terminada») o, solo en escritorio, la lista (`ListaClases`), y el detalle de la clase (`DetalleClase`: panel a la derecha desde `xl`, 1280 px; por debajo, `<dialog>` desde abajo). `ProgramacionHoraria` recibe `cursos`, `fecha` y `hora` por props: `app/routes/_auth/horario.tsx` toma los cursos del periodo en curso de `useCursos` y la fecha y la hora del servidor de `useInicio`. «Imprimir» (`window.print()`) saca una hoja con el periodo, el alumno y la lista (`print:hidden` / `print:block`; la barra SGA también se oculta). «Exportar a Excel» (`useExcelHorario`, `GET /api/v1/estudiante/horario/excel`) pide el `blob` y lo baja como `Horario_{periodo}.xlsx`. Imprimir y Excel no salen en el celular | `matricula` |
 | `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
+| `material-clase` (existe) | `/material-clase` del docente: sílabo y material de sus secciones en 16 semanas y 4 unidades. `useMaterialDocente` (`GET /api/v1/docente/material`, una sola lectura) y cinco mutaciones en `api/use-cambiar-material.ts`, que al terminar la vuelven a pedir. `MaterialSemanas` (cabecera, tira de semanas, filtros, búsqueda y unidades plegables; todo estado local) es de solo lectura sin la prop `edicion`; con ella (`useEdicion()`) aparecen «Agregar material» (archivo, enlace o grabación), el formulario del sílabo y editar o quitar (con `<dialog>` de confirmación). La ruta `app/routes/_auth/material-clase.tsx` elige la sección con `SelectorSeccion` (`useState`, sin URL). El `detail` del servidor va al campo que falló (`409` al título, `422` al archivo o a la dirección) y lo demás a un `Aviso`. La vista del estudiante (4.3) reutilizará `MaterialSemanas` sin `edicion`; como el sílabo llega aparte del material de las semanas, si allí debe salir entre ellas se agrega aparte | `evaluacion`, `programacion` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Falta el reconocimiento | `constancias`, `matricula` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `mis-cursos` y `horarios`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `mis-cursos`, `horarios` y `material-clase`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -87,6 +88,7 @@ pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin 
 | TanStack Router | rutas en `app/routes`; el plugin de Vite lee `routesDirectory` y escribe `routeTree.gen.ts`. Cada archivo de ruta arma la página con componentes de las features |
 | TanStack Query | `QueryClient` en `app/provider.tsx` |
 | Cliente de la API | `lib/api/client.ts`; cada feature expone sus hooks en su `api/` con `$api.useQuery`. Si la pantalla necesita el código HTTP (un 404 que no es error), `fetchClient` con el código en `error.cause`, como `useYo` y `useMatricula` |
+| Subida de archivos | multipart con el `bodySerializer` por petición de `openapi-fetch`, que arma el `FormData`; sin `Content-Type` a mano (lo pone el navegador con su `boundary`). En las pruebas no pasa por MSW (jsdom y el `fetch` de Node no se entienden con `FormData`): `simularSubida` (`features/material-clase/testing/subida.ts`) espía `fetchClient.POST` |
 | shadcn/ui + Tailwind | componentes en `components/ui`; el tema, en `src/index.css` |
 | Componentes compartidos | `components/`, un archivo kebab-case por componente; reciben datos y callbacks por props y no llaman a la API (cada pantalla conecta su hook). Cada uno tiene su muestra en `muestras/` (SETUP §7) |
 | TanStack Table | la tabla base en `components/tabla.tsx`; las de una sola feature, en su `components` |
@@ -162,9 +164,11 @@ para la revisión.
   contra el lienzo (`muestras/lienzo/espacio-docente.html`). Diferencias conocidas: `Tarjeta`, `Anuncios` y `ClasesDeHoy` se
   comparten con el estudiante y siguen su medida (cabecera con relleno de 32 px, título de 16 px en el celular, anuncio con
   `lg:p-8`), no la del lienzo del docente (22 px, 14 px y 48/68 px); el color del bloque del calendario por estado es propio;
-  las secciones salen por nombre de curso, no en el orden del lienzo. Notas, Asistencia y Material no tienen pantalla (6.x,
-  7.x): sus accesos y «Tomar asistencia» salen atenuados hasta que `catalogo.ts` les dé `ruta`. Sin la barra lateral
+  las secciones salen por nombre de curso, no en el orden del lienzo. Notas y Asistencia no tienen pantalla (6.x,
+  7.x): sus accesos y «Tomar asistencia» salen atenuados hasta que `catalogo.ts` les dé `ruta`. «Material» abre
+  `/material-clase` en su primera sección, no en la de la fila: esa ruta no recibe la sección. Sin la barra lateral
   de recientes, «Secciones y alumnos» (5.2) ni alumnos, asistencia y conteos de notas por sección.
+- Material de clase (7.2): falta probarla con el backend, Cloudinary y una sesión real de Clerk del docente (F8 del spec).
 
 - Programación Horaria (4.2): el detalle de la clase no tiene «Ver sílabo y material» (llega con la 4.3, en
   `features/horarios`). La grilla solo dibuja clases que calzan en las 8 franjas del seed; la lista y el Excel muestran

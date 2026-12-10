@@ -22,6 +22,10 @@ import {
   URL_INICIO,
 } from '@/features/espacio-estudiante/testing/inicio'
 import {
+  MATERIAL,
+  URL_MATERIAL,
+} from '@/features/material-clase/testing/material'
+import {
   MATRICULA,
   URL_MATRICULA,
 } from '@/features/matricula/testing/matricula'
@@ -183,6 +187,14 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     'Calendario académico',
   ])
     expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
+  // «Material» ya tiene pantalla (7.2): es enlace. Notas sigue atenuado.
+  const secciones = within(
+    screen.getByRole('region', { name: 'Mis secciones · 2026B' }),
+  )
+  const material = secciones.getAllByRole('link', { name: /^Material de / })
+  expect(material).toHaveLength(INICIO_DOCENTE.secciones.length)
+  expect(material[0]).toHaveAttribute('href', '/material-clase')
+  expect(secciones.queryByRole('link', { name: /^Notas de / })).toBeNull()
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -452,4 +464,93 @@ it('horario: «Exportar a Excel» descarga el archivo del periodo y, si falla, a
     await screen.findByText('No se pudo descargar el horario.'),
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
+})
+
+const URL_SECCION = 'http://localhost:8000/api/v1/secciones/10'
+
+it('material de clase sin sesión redirige a ingresar', async () => {
+  expect(await destino('/material-clase', false)).toBe('/ingresar')
+})
+
+it('material de clase: abre la primera sección con su pestaña activa y deja cambiarla', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json(MATERIAL)),
+  )
+  pintar('/material-clase')
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'ISEE503 · Programación Web II',
+    }),
+  ).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Material de clase' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Sección' })).getByRole('button', {
+      name: /Base de Datos II/,
+    }),
+  )
+  expect(
+    screen.getByRole('heading', {
+      level: 2,
+      name: 'ISEE504 · Base de Datos II',
+    }),
+  ).toBeInTheDocument()
+})
+
+it('material de clase: si falla avisa y, al reintentar sin secciones, lo dice', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json({}, { status: 403 })),
+  )
+  pintar('/material-clase')
+  expect(
+    await screen.findByText('No se pudo cargar el material.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_MATERIAL, () =>
+      HttpResponse.json({ ...MATERIAL, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes secciones en este periodo.'),
+  ).toBeInTheDocument()
+})
+
+it('material de clase: si falla la relectura, la página sigue y sale el aviso', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json(MATERIAL)),
+  )
+  pintar('/material-clase')
+  const [agregar] = await screen.findAllByRole('button', {
+    name: 'Agregar material',
+  })
+  fireEvent.click(agregar)
+  const form = within(screen.getByRole('form'))
+  fireEvent.click(form.getByRole('radio', { name: 'Enlace' }))
+  fireEvent.change(form.getByLabelText('Título'), {
+    target: { value: 'Clase 2' },
+  })
+  fireEvent.change(form.getByLabelText('Dirección del enlace'), {
+    target: { value: 'https://react.dev/learn' },
+  })
+
+  // Sin red: fallan el envío y la lectura que viene después.
+  server.use(
+    http.post(`${URL_SECCION}/material/enlaces`, () => HttpResponse.error()),
+    http.get(URL_MATERIAL, () => HttpResponse.error()),
+  )
+  fireEvent.click(form.getByRole('button', { name: 'Publicar' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'No se pudo conectar con la API.',
+  )
+  expect(screen.getByRole('form')).toBeInTheDocument()
 })

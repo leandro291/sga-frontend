@@ -1,0 +1,231 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796907534-72d5.
+  Archivos: project/MaterialSemanas.dc.html (plantilla y lógica sin los datos de demo),
+  project/DocMaterial.dc.html (selector de sección, escritorio) y project/SelectorSeccionMovil.dc.html (celular).
+  Referencia para src/features/material-clase/components/; no se sirve ni se compila.
+
+  Se aparta del lienzo (spec docs/specs/2026-12-10-material-clase-front.md y backend):
+  - Sin «N alumnos», duración de grabaciones, páginas del sílabo ni etiqueta «Nuevo» (preguntas 3 y 6 del back).
+  - El sílabo no sale como tarjeta en la semana 1: el contrato lo manda aparte y no cuenta como material.
+  - Sin sílabo dice «Aún sin sílabo» (el lienzo: «Sin sílabo publicado», solo en lectura).
+  - El botón de la cabecera dice «Ver sílabo» y es un enlace; descargar y abrir también son enlaces, sin avisos.
+  - Duplicado: «Ya hay un material con ese título en esa semana.» (texto del back).
+  - Quitar pide confirmación en un <dialog> (decisión del director; el lienzo no la trae).
+  - Tope de 10 MB (Cloudinary Free); el lienzo dice 50 MB.
+  - «Semana actual», «Próxima» y «Completada» salen de `semana_actual` del back, no del reloj.
+-->
+
+<!-- Selector de sección, escritorio (DocMaterial) -->
+<div role="group" aria-label="Sección" style="display:flex;gap:16px;overflow-x:auto;padding-bottom:6px">
+<sc-for list="{{secs}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:1 0 220px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 22px;border:{{k.bd}};border-radius:10px;background:{{k.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left">
+<span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{k.id}} · {{k.sec}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{k.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{k.al}} alumnos</span>
+</button></sc-for>
+</div>
+
+<!-- Selector de sección, celular (SelectorSeccionMovil) -->
+<div role="group" aria-label="Sección" style="width:390px;flex:none;box-sizing:border-box;display:flex;gap:8px;overflow-x:auto;padding:8px 16px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><sc-for list="{{items}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:none;min-width:88px;min-height:48px;display:flex;flex-direction:column;justify-content:center;padding:4px 12px;border:1px solid {{k.bd}};border-radius:8px;background:{{k.bg}};font:inherit;color:{{k.fg}};text-align:left"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{k.sec}}</span><span style="font-size:14px;color:{{k.fg2}};font-variant-numeric:tabular-nums">{{k.id}}</span></button></sc-for></div>
+<script type="text/plain">
+const items = (this.props.secs || demo).map(k => { const on = k.cur === 'true' || k.cur === true; return { sec: k.sec, id: k.id, cur: on ? 'true' : 'false', pick: k.pick, bg: on ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', bd: on ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)', fg: on ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-texto, #12182E)', fg2: on ? 'var(--c-sobre-marino-tenue, #AEB8DE)' : 'var(--c-texto-2, #535C77)' }; });
+</script>
+
+<!-- MaterialSemanas -->
+<div style="display:flex;flex-direction:column;gap:{{k.gap}};font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;color:var(--c-texto, #12182E);-webkit-font-smoothing:antialiased">
+
+<section aria-labelledby="ms-curso" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:{{k.hgap}};min-height:58px;box-sizing:border-box;padding:{{k.hp}};background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<h2 id="ms-curso" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:{{k.h2}};font-weight:700;color:var(--c-marino, #131E43)"><span style="font-variant-numeric:tabular-nums">{{cab.id}}</span> · {{cab.nom}}</h2>
+<div style="flex:{{k.silg}};display:flex;flex-wrap:wrap;align-items:center;gap:8px {{k.silgap}}"><span role="status" style="flex-basis:{{k.sils}};font-size:15px;font-weight:600;color:var(--c-exito, #1D6B45)">{{silTxt}}</span>
+<sc-if value="{{cab.silHay}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bajarSil}}" style="flex:{{k.silb}};white-space:nowrap;justify-content:center;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>{{cab.silBtn}}</button></sc-if>
+<sc-if value="{{cab.silNo}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Sin sílabo publicado</span></sc-if>
+<sc-if value="{{cab.silSub}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{abrirSil}}" aria-expanded="{{silExp}}" style="flex:{{k.silb}};white-space:nowrap;justify-content:center;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--c-accion, #2F5BE0);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"></path></svg>{{cab.silSubLbl}}</button></sc-if></div>
+</div>
+<sc-if value="{{silForm}}" hint-placeholder-val="{{ false }}"><div style="margin:{{k.silm}};display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:16px;border:1.5px dashed var(--c-dorado, #D2A646);border-radius:10px;background:var(--c-dorado-suave, #FBF2DC)">
+<span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-sil" style="font-size:15px;font-weight:600">Archivo PDF del sílabo</label><input id="ms-sil" type="file" accept=".pdf,application/pdf" onChange="{{onSil}}" aria-invalid="{{silInv}}" aria-describedby="ms-sil-err" style="box-sizing:border-box;padding:12px;border:{{silBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-sil-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{silErr}}</span></span>
+<span style="display:flex;gap:12px"><button type="button" onClick="{{silPub}}" disabled="{{silDis}}" style="height:48px;padding:0 24px;border:0;border-radius:8px;background:{{silBg}};color:{{silFg}};font:inherit;font-size:15px;font-weight:600">Publicar sílabo</button><button type="button" onClick="{{silCancel}}" style="height:48px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button></span>
+</div></sc-if>
+<dl style="margin:0;padding:{{k.dlp}};display:grid;grid-template-columns:{{k.dlc}};gap:{{k.dlg}}">
+<sc-for list="{{cab.campos}}" as="k" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><dt style="font-size:14px;color:var(--c-texto-2, #535C77)">{{k.l}}</dt><dd style="margin:0;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;color:{{k.fg}}">{{k.v}}</dd></div></sc-for>
+</dl>
+<div style="background:var(--c-fondo, #F6F7FB);border-top:1px solid var(--c-borde, #E0E4EE);padding:{{k.sp}};overflow-x:auto">
+<div style="min-width:{{k.minw}}">
+<sc-if value="{{k.labs}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="display:grid;grid-template-columns:{{gcols}};column-gap:2px"><sc-for list="{{labs}}" as="l" hint-placeholder-count="4"><span style="grid-column:{{l.col}};min-width:0;padding:10px 8px 8px;border-bottom:2px solid {{l.c}};font-size:14px;font-weight:600;color:var(--c-marino, #131E43);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-variant-numeric:tabular-nums;color:var(--c-texto-2, #535C77)">U{{l.n}}</span> {{l.t}}</span></sc-for></div></sc-if>
+<div role="group" aria-label="Ir a una semana" style="display:grid;grid-template-columns:{{k.gc}};gap:{{k.sgap}}"><sc-for list="{{segs}}" as="g" hint-placeholder-count="16"><button type="button" aria-label="{{g.al}}" aria-current="{{g.cur}}" onClick="{{g.pick}}" style="min-width:0;height:{{k.sh}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:0;border-top:3px solid {{g.top}};border-radius:{{k.sr}};background:{{g.bg}};color:{{g.fg}};font:inherit;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:{{g.fw}}">{{g.n}}</span><span style="font-size:14px;color:{{g.sfg}}">{{g.d}}</span></button></sc-for></div>
+</div>
+</div>
+</section>
+
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:{{k.fgap}}">
+<div role="group" aria-label="Tipo de material" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.pr}}" onClick="{{f.pick}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font:inherit;font-size:15px;font-weight:600">{{f.t}}<span style="font-weight:500;font-variant-numeric:tabular-nums">{{f.n}}</span></button></sc-for></div>
+<label style="flex:1 1 200px;max-width:{{k.smax}};display:flex;align-items:center;gap:12px;height:48px;box-sizing:border-box;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto-2, #535C77)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar material" placeholder="Buscar material" value="{{q}}" onChange="{{onQ}}" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--c-texto, #12182E)"></label>
+<sc-if value="{{filtrando}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:15px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{resTxt}}</span><button type="button" onClick="{{quitarF}}" style="height:44px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Quitar filtros</button></sc-if>
+</div>
+<sc-if value="{{sinRes}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border:1px dashed var(--c-borde-campo, #858EA8);border-radius:10px;background:var(--c-superficie, #FFFFFF);font-size:15px;color:var(--c-texto-2, #535C77)">Ningún material coincide con la búsqueda.</p></sc-if>
+
+<sc-for list="{{unidades}}" as="u" hint-placeholder-count="4">
+<sc-if value="{{u.show}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="{{u.hid}}" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:12px;overflow:hidden">
+<h3 id="{{u.hid}}" style="margin:0"><button type="button" aria-expanded="{{u.exp}}" aria-controls="{{u.pid}}" onClick="{{u.toggle}}" disabled="{{u.fija}}" style="width:100%;min-height:68px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:{{k.ugap}};padding:{{k.up}};border:0;border-bottom:{{u.hbd}};background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;text-align:left;cursor:{{u.cur}}">
+<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Unidad {{u.n}}: </span><span aria-hidden="true" style="flex:none;width:44px;height:52px;border-radius:10px;background:{{u.bBg}};color:{{u.bFg}};display:flex;align-items:center;justify-content:center;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:18px;font-weight:800">U{{u.n}}</span>
+<span style="flex:1 1 {{k.nb}};min-width:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:{{k.un}};font-weight:700;color:var(--c-marino, #131E43)">{{u.nom}}</span>
+<span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:{{u.eBg}};color:{{u.eFg}}">{{u.eTxt}}</span>
+<span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Semanas {{u.a}} a {{u.b}} · {{u.cant}}</span>
+<sc-if value="{{u.pleg}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;margin-left:auto;width:36px;height:36px;border-radius:8px;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center;transform:rotate({{u.rot}})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></sc-if>
+</button></h3>
+<sc-if value="{{u.abierta}}" hint-placeholder-val="{{ true }}"><ol id="{{u.pid}}" style="list-style:none;margin:0;padding:0">
+<sc-for list="{{u.semanas}}" as="w" hint-placeholder-count="4"><li id="{{w.id}}" tabindex="-1" style="display:flex;flex-wrap:wrap;gap:{{k.wgap}};padding:{{k.wp}};border-top:{{w.bt}};background:{{w.bg}};outline:none">
+<div style="flex:{{k.wcol}};display:flex;align-items:flex-start;gap:12px">
+<span aria-hidden="true" style="flex:none;width:12px;height:12px;margin-top:6px;box-sizing:border-box;border-radius:50%;background:{{w.dot}};border:{{w.dotBd}};box-shadow:{{w.ring}}"></span>
+<span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px"><span style="font-size:15px;font-weight:700;color:var(--c-marino, #131E43);font-variant-numeric:tabular-nums">Semana {{w.n}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{w.f}}</span><sc-if value="{{w.ahora}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43)">Semana actual</span></sc-if><sc-if value="{{w.prox}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-atenuado, #EEF0F7);color:var(--c-texto-2, #535C77)">Próxima</span></sc-if></span>
+</div>
+<div style="flex:1 1 {{k.wmain}};min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:32px"><span style="font-size:16px;font-weight:600;color:{{w.tFg}}">{{w.tema}}</span><sc-if value="{{w.ev}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-aviso-suave, #FCEFD9);color:var(--c-aviso, #8A5300)">Evaluación</span></sc-if><span style="flex:1"></span>
+<sc-if value="{{w.puedeAgregar}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{w.abrir}}" aria-expanded="{{w.formExp}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--c-accion, #2F5BE0);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agregar material</button></sc-if></div>
+<sc-if value="{{w.hay}}" hint-placeholder-val="{{ true }}"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill, minmax({{k.tmin}}, 1fr));gap:16px"><sc-for list="{{w.items}}" as="m" hint-placeholder-count="2"><li style="min-width:0;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid {{m.bd}};border-radius:10px;background:var(--c-superficie, #FFFFFF)">
+<div style="display:flex;align-items:flex-start;gap:12px;min-width:0">
+<span aria-hidden="true" style="flex:none;width:48px;height:52px;border-radius:8px;background:{{m.kBg}};color:{{m.kFg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.ic}}"></path></svg><span style="font-size:13px;font-weight:800">{{m.kLbl}}</span></span>
+<sc-if value="{{m.ver}}" hint-placeholder-val="{{ true }}"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35;font-weight:600;overflow-wrap:anywhere">{{m.t}}</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{m.x}}<sc-if value="{{m.nuevo}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--c-exito-suave, #E3F3EA);color:var(--c-exito, #1D6B45)">Nuevo</span></sc-if></span></span></sc-if>
+</div>
+<sc-if value="{{m.editando}}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px"><input type="text" maxlength="120" value="{{m.edTit}}" onChange="{{m.onEdTit}}" aria-label="Nuevo título" aria-invalid="{{m.edInv}}" aria-describedby="ms-ed-err" style="flex:1 1 200px;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border:{{m.edBd}};border-radius:8px;font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><button type="button" onClick="{{m.guardar}}" disabled="{{m.edDis}}" style="height:48px;padding:0 16px;border:0;border-radius:8px;background:{{m.edBg}};color:{{m.edFg}};font:inherit;font-size:15px;font-weight:600">Guardar</button><button type="button" onClick="{{m.cancelar}}" style="height:48px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button><span id="ms-ed-err" style="flex-basis:100%;font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{m.edErr}}</span></span></sc-if>
+<sc-if value="{{m.ver}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px">
+<button type="button" onClick="{{m.bajar}}" aria-label="{{m.a}}: {{m.t}}" style="flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.aIc}}"></path></svg>{{m.a}}</button>
+<sc-if value="{{m.ed}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{m.editar}}" aria-label="Editar {{m.t}}" style="flex:none;width:44px;height:44px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button><button type="button" onClick="{{m.quitar}}" aria-label="Quitar {{m.t}}" style="flex:none;width:44px;height:44px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-peligro, #B3261E);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button></sc-if>
+</div></sc-if>
+</li></sc-for></ul></sc-if>
+<sc-if value="{{w.vacia}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;color:var(--c-texto-2, #535C77)">{{w.vacioTxt}}</p></sc-if>
+<sc-if value="{{w.form}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:16px;border:1.5px dashed var(--c-dorado, #D2A646);border-radius:10px;background:var(--c-dorado-suave, #FBF2DC)">
+<fieldset style="flex:{{k.tflex}};min-width:0;margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px"><legend style="padding:0;margin-bottom:8px;font-size:15px;font-weight:600">Tipo</legend><span style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{w.tipos}}" as="k" hint-placeholder-count="3"><label style="flex:{{k.fl}};height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:8px;border:1px solid {{k.bd}};background:{{k.bg}};font-size:15px;font-weight:600;color:var(--c-texto, #12182E);cursor:pointer"><input type="radio" name="ms-tipo" value="{{k.v}}" checked="{{k.on}}" onChange="{{k.pick}}" style="margin:0;accent-color:var(--c-accion, #2F5BE0)">{{k.t}}</label></sc-for></span></fieldset>
+<span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-tit" style="font-size:15px;font-weight:600">Título</label><input id="ms-tit" type="text" maxlength="120" value="{{w.tit}}" onChange="{{w.onTit}}" aria-invalid="{{w.titInv}}" aria-describedby="ms-tit-err" style="height:48px;box-sizing:border-box;padding:0 16px;border:{{w.titBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-tit-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{w.titErr}}</span></span>
+<sc-if value="{{w.esArchivo}}" hint-placeholder-val="{{ true }}"><span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-file" style="font-size:15px;font-weight:600">Archivo</label><input id="ms-file" type="file" accept=".pdf,.pptx,.docx,.xlsx,.zip" onChange="{{w.onFile}}" aria-invalid="{{w.fileInv}}" aria-describedby="ms-file-err" style="box-sizing:border-box;padding:12px;border:{{w.fileBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-file-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{w.fileErr}}</span></span></sc-if>
+<sc-if value="{{w.esUrl}}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ms-url" style="font-size:15px;font-weight:600">{{w.urlLbl}}</label><input id="ms-url" type="url" value="{{w.url}}" onChange="{{w.onUrl}}" placeholder="https://" aria-invalid="{{w.urlInv}}" aria-describedby="ms-url-err" style="height:48px;box-sizing:border-box;padding:0 16px;border:{{w.urlBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><span id="ms-url-err" style="font-size:14px;font-weight:600;color:var(--c-peligro, #B3261E)">{{w.urlErr}}</span></span></sc-if>
+<span style="display:flex;gap:12px"><button type="button" onClick="{{w.publicar}}" disabled="{{w.pDis}}" style="height:48px;padding:0 24px;border:0;border-radius:8px;background:{{w.pBg}};color:{{w.pFg}};font:inherit;font-size:15px;font-weight:600">Publicar</button><button type="button" onClick="{{w.cancelar}}" style="height:48px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button></span>
+</div></sc-if>
+<sc-if value="{{w.flash}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;padding:12px 16px;border-radius:8px;background:{{w.flBg}};color:{{w.flFg}};font-size:15px;font-weight:600">{{w.flashTxt}}</p></sc-if>
+</div>
+</li></sc-for>
+</ol></sc-if>
+</section></sc-if>
+</sc-for>
+</div>
+
+<!-- Lógica, textos, colores y medidas (`k`: compacto = celular) -->
+<script type="text/plain">
+const MAXT = 120, MAXMB = 50, EXT = ['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP'];
+const norm = t => String(t).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const IC = { arc: 'M6 3h9l3 3v15H6zM9 12h6M9 16h4', lnk: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', vid: 'M3 6h12v12H3zM15 10l6-3v10l-6-3' };
+const TL = { arc: 'Archivo', lnk: 'Enlace', vid: 'Grabación' };
+const DUP = 'Ya hay un material con ese título en esta semana.';
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ovs: {}, abU: null, tipoF: 'all', q: '', foco: 0, silMsg: '', silForm: false, silFile: '', silErr: '', formW: 0, tipo: 'arc', tit: '', url: '', file: '', fileErr: '', edId: '', edTit: '', flashW: 0, flashTxt: '', flashMal: false }; }
+  componentDidMount() { this.onSt = e => { if (e.key && e.key.indexOf('sga-demo:material:') === 0) { const k = e.key.slice(18); this.setState({ ovs: { ...this.state.ovs, [k]: leerOv(k) } }); } }; try { window.addEventListener('storage', this.onSt); } catch (e) {} }
+  componentDidUpdate(pp, ps) { const f = this.state.foco; if (f && f !== ps.foco) { try { const el = document.getElementById('ms-w-' + f); if (el) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } } catch (e) {} } }
+  componentWillUnmount() { try { window.removeEventListener('storage', this.onSt); } catch (e) {} }
+  renderVals() {
+    const c = CURSOS[this.props.curso] ? this.props.curso : 'ISEE504', sec = String(this.props.seccion || ''), key = c + (sec ? '-' + sec : ''), ed = this.props.editable === true;
+    const NS = Math.min(30, Math.max(1, Math.round(+this.props.semanas) || 16)), NU = Math.min(NS, Math.max(1, Math.round(+this.props.unidades) || 4));
+    const HOY = leerFecha(this.props.hoy, new Date(2026, 11, 3)), hoyOff = (HOY.getDay() + 6) % 7;
+    const [dia, uN, temas, extra] = CURSOS[c], S = this.state, ov = S.ovs[key] || leerOv(key);
+    const dt = n => new Date(INICIO.getFullYear(), INICIO.getMonth(), INICIO.getDate() + n), f = d => d.getDate() + ' ' + M[d.getMonth()];
+    const rango = w => { const a = dt(7 * (w - 1)), b = dt(7 * (w - 1) + 5); return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + M[a.getMonth()]) + ' – ' + f(b); };
+    const sem = Math.floor(Math.round((HOY - INICIO) / 864e5) / 7) + 1, actual = sem >= 1 && sem <= NS ? sem : 0, hasta = Math.max(0, Math.min(sem, NS));
+    const ini = u => Math.floor((u - 1) * NS / NU) + 1, fin = u => Math.floor(u * NS / NU), uDe = w => { let u = 1; while (fin(u) < w) u++; return u; };
+    const setOv = (v, w, txt, more) => { const ok = guardarOv(key, v); this.setState({ ovs: { ...this.state.ovs, [key]: v }, flashW: w, flashMal: !ok, flashTxt: ok ? txt : txt + ' No se pudo guardar en este navegador: se perderá al recargar.', ...more }); };
+    const det = (k, ext, t) => k === 'arc' ? (0.4 + hs(t) % 38 / 10).toFixed(1) + ' MB' : k === 'vid' ? '1 h ' + String(5 + hs(t) % 50).padStart(2, '0') + ' min' : 'Enlace externo';
+    const meta = (k, fe, ext, t) => det(k, ext, t) + ' · ' + fe;
+    const base = [];
+    for (let w = 1; w <= hasta; w++) {
+      const clase = f(dt(7 * (w - 1) + dia)), u = uDe(w), L = [], grab = ['Grabación de la clase del ' + clase, 'vid', clase];
+      if (w === actual) { if (u === NU) L.push(['Unidad ' + u + ' · ' + uN, 'arc', f(dt(7 * (w - 1)))]); if (dia < hoyOff) L.push(grab); }
+      else if (w === fin(u)) L.push(['Práctica calificada ' + u + ' · enunciado', 'arc', clase]);
+      else { L.push(['Clase ' + w + ' · ' + (temas[w - 1] || 'Repaso'), 'arc', clase]); if (w % 2 === 1) L.push(grab); }
+      (extra[w] || []).forEach(([t, k]) => L.push([t, k, clase]));
+      L.forEach(([t, k, fe], i) => base.push({ id: 'b' + w + '-' + i, w, t, k, x: meta(k, fe, '', t), fe, det: det(k, '', t), nuevo: false }));
+    }
+    const SIL = ov.sil || (key === 'ISEE302-03S' ? null : { f: '31 ago', pag: 14 }), silIt = SIL && hasta >= 1 ? [{ id: 'sil', w: 1, t: 'Sílabo ' + c + ' · 2026B', k: 'arc', x: meta('arc', SIL.f, 'PDF', 'Sílabo ' + c), fe: SIL.f, det: '', nuevo: false, sil: true }] : [];
+    const todos = [...silIt, ...base.filter(m => ov.del.indexOf(m.id) < 0), ...ov.add.map(m => ({ ...m, x: meta(m.k, m.f || '3 dic', m.ext, m.t), fe: m.f || '3 dic', det: det(m.k, m.ext, m.t), nuevo: true }))].map(m => ({ ...m, t: ov.ren[m.id] || m.t }));
+    const enSem = w => todos.filter(m => m.w === w);
+    const quitar = m => { const ren = { ...ov.ren }; delete ren[m.id]; setOv({ add: ov.add.filter(a => a.id !== m.id), del: m.nuevo ? ov.del : [...ov.del, m.id], ren }, m.w, 'Material quitado.', { edId: '' }); };
+    const tt = S.tit.trim(), dup = tt !== '' && enSem(S.formW).some(m => norm(m.t) === norm(tt));
+    const esUrl = S.tipo !== 'arc', uu = S.url.trim(), urlBad = esUrl && uu !== '' && !/^https?:\/\/\S+\.\S+/.test(uu);
+    const fErr = esUrl ? '' : S.fileErr, listo = tt !== '' && !dup && (esUrl ? uu !== '' && !urlBad : S.file !== '' && !fErr);
+    const F = { tit: S.tit, url: S.url, esArchivo: !esUrl, esUrl, urlLbl: S.tipo === 'vid' ? 'Enlace de la grabación' : 'Dirección del enlace',
+      tipos: ['arc', 'lnk', 'vid'].map(v => ({ v, fl: this.props.compacto === true || this.props.compacto === 'true' ? '1 1 auto' : '0 0 auto', t: TL[v], on: S.tipo === v, bd: S.tipo === v ? 'var(--c-accion, #2F5BE0)' : 'var(--c-borde-campo, #858EA8)', bg: S.tipo === v ? 'var(--c-accion-suave, #E9EEFF)' : 'var(--c-superficie, #FFFFFF)', pick: () => this.setState({ tipo: v }) })),
+      titErr: dup ? DUP : '', titInv: dup ? 'true' : 'false', titBd: dup ? '2px solid var(--c-peligro, #B3261E)' : '1px solid var(--c-borde-campo, #858EA8)',
+      fileErr: fErr, fileInv: fErr ? 'true' : 'false', fileBd: fErr ? '2px solid var(--c-peligro, #B3261E)' : '1px dashed var(--c-borde-campo, #858EA8)',
+      urlInv: urlBad ? 'true' : 'false', urlErr: urlBad ? 'Escribe una dirección que empiece con https://' : '', urlBd: urlBad ? '2px solid var(--c-peligro, #B3261E)' : '1px solid var(--c-borde-campo, #858EA8)',
+      pDis: !listo, pBg: listo ? 'var(--c-accion, #2F5BE0)' : 'var(--c-atenuado, #EEF0F7)', pFg: listo ? 'var(--c-superficie, #FFFFFF)' : 'var(--c-texto-2, #535C77)',
+      flashTxt: S.flashTxt, flBg: S.flashMal ? 'var(--c-aviso-suave, #FCEFD9)' : 'var(--c-exito-suave, #E3F3EA)', flFg: S.flashMal ? 'var(--c-aviso, #8A5300)' : 'var(--c-exito, #1D6B45)',
+      onTit: e => this.setState({ tit: e.target.value.slice(0, MAXT) }), onUrl: e => this.setState({ url: e.target.value }),
+      onFile: e => { const fl = e.target.files && e.target.files[0]; if (!fl) return this.setState({ file: '', fileErr: '' });
+        const ext = fl.name.indexOf('.') > 0 ? fl.name.split('.').pop().toUpperCase() : '';
+        const err = EXT.indexOf(ext) < 0 ? 'Formato no permitido. Usa PDF, PPTX, DOCX, XLSX o ZIP.' : fl.size > MAXMB * 1048576 ? 'El archivo pesa más de ' + MAXMB + ' MB.' : fl.size === 0 ? 'El archivo está vacío.' : '';
+        this.setState({ file: err ? '' : fl.name, fileErr: err }); },
+      cancelar: () => this.setState({ formW: 0, edId: '' }),
+      publicar: () => {
+        if (!listo) return;
+        const s = this.state; let id = 'a' + Date.now().toString(36); while (ov.add.some(a => a.id === id)) id += 'x';
+        const item = { id, w: s.formW, t: tt, k: s.tipo, ext: esUrl ? '' : s.file.split('.').pop().toUpperCase(), url: esUrl ? uu : '', f: f(HOY) };
+        setOv({ ...ov, add: [...ov.add, item] }, s.formW, 'Material publicado en la semana ' + s.formW + '.', { formW: 0, tit: '', url: '', file: '', fileErr: '' });
+      } };
+    const et = S.edTit.trim(), pleg = this.props.plegable === true || this.props.plegable === 'true', uAct = actual ? uDe(actual) : 1, abU = S.abU || [uAct];
+    const IN = INFO_C[c], unom = u => (IN && NU === 4 ? IN[2][u - 1] : 'Unidad ' + u);
+    const qq = norm(S.q.trim()), filtrando = S.tipoF !== 'all' || !!qq, match = m => (S.tipoF === 'all' || m.k === S.tipoF) && (!qq || norm(m.t).includes(qq));
+    const KT = { arc: ['var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'], lnk: ['var(--c-dorado-suave, #FBF2DC)', 'var(--c-dorado-texto, #7A5A10)'], vid: ['var(--c-marino, #131E43)', 'var(--c-resalte, #F2B705)'] };
+    const KA = { arc: ['Descargar', 'M12 4v11M7 10l5 5 5-5M5 20h14'], lnk: ['Abrir enlace', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'], vid: ['Ver grabación', 'M7 5l12 7-12 7z'] };
+    const estW = n => n === actual ? 'now' : n <= hasta ? 'done' : 'next';
+    const tile = (m, its, conEd) => {
+      const editando = conEd && ed && !m.sil && S.edId === m.id, edErr = !editando ? '' : et === '' ? 'Escribe un título.' : its.some(o => o.id !== m.id && norm(o.t) === norm(et)) ? DUP : '', edOk = editando && !edErr;
+      return { t: m.t, x: m.x, ic: IC[m.k], kBg: KT[m.k][0], kFg: KT[m.k][1], kLbl: m.k === 'arc' ? (m.ext || 'PDF') : m.k === 'vid' ? 'VIDEO' : 'URL', a: KA[m.k][0], aIc: KA[m.k][1], nuevo: m.nuevo, bd: m.nuevo ? 'var(--c-dorado, #D2A646)' : 'var(--c-borde, #E0E4EE)',
+        ed: conEd && ed && !m.sil, editando, ver: !editando, edTit: S.edTit, edErr, edDis: !edOk, edInv: edErr ? 'true' : 'false', edBd: edErr ? '2px solid var(--c-peligro, #B3261E)' : '1px solid var(--c-borde-campo, #858EA8)', edBg: edOk ? 'var(--c-accion, #2F5BE0)' : 'var(--c-atenuado, #EEF0F7)', edFg: edOk ? 'var(--c-superficie, #FFFFFF)' : 'var(--c-texto-2, #535C77)',
+        onEdTit: e => this.setState({ edTit: e.target.value.slice(0, MAXT) }), cancelar: () => this.setState({ edId: '' }),
+        editar: () => this.setState({ edId: m.id, edTit: m.t, formW: 0, flashW: 0 }), quitar: () => quitar(m),
+        bajar: () => this.setState({ flashW: m.w, flashMal: false, flashTxt: m.k === 'arc' ? 'Descarga iniciada: «' + m.t + '».' : m.k === 'vid' ? 'Abriendo la grabación «' + m.t + '».' : 'Abriendo «' + m.t + '» en otra pestaña.' }),
+        guardar: () => { if (edOk) setOv({ ...ov, ren: { ...ov.ren, [m.id]: et } }, m.w, 'Título actualizado.', { edId: '' }); } };
+    };
+    const UB = { done: ['var(--c-marino, #131E43)', 'var(--c-resalte, #F2B705)', 'Completada', 'var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'], now: ['var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)', 'En curso', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)'], next: ['var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)', 'Próxima', 'var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)'] };
+    const estU = u => { const a = ini(u), b = fin(u); return actual && a <= actual && actual <= b ? 'now' : b <= hasta ? 'done' : 'next'; };
+    const unidades = Array.from({ length: NU }, (_, ui) => {
+      const u = ui + 1, a = ini(u), b = fin(u), eu = estU(u);
+      const semanas = Array.from({ length: b - a + 1 }, (_, i) => {
+        const n = a + i, all = enSem(n), its = filtrando ? all.filter(match) : all, e = estW(n), ev = !temas[n - 1] && n === fin(u);
+        return { ...F, n, f: rango(n), id: 'ms-w-' + n, tema: temas[n - 1] || (n === fin(u) ? 'Práctica calificada ' + u : 'Repaso'), tFg: e === 'next' ? 'var(--c-texto-2, #535C77)' : 'var(--c-texto, #12182E)', ev, ahora: e === 'now', prox: e === 'next',
+          show: !filtrando || its.length > 0, bg: e === 'now' ? 'var(--c-dorado-suave, #FBF2DC)' : S.foco === n ? 'var(--c-accion-suave, #E9EEFF)' : 'var(--c-superficie, #FFFFFF)',
+          dot: e === 'now' ? 'var(--c-resalte, #F2B705)' : e === 'done' ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', dotBd: e === 'next' ? '1.5px solid var(--c-borde-campo, #858EA8)' : '0', ring: e === 'now' ? '0 0 0 4px rgba(242,183,5,.35)' : 'none',
+          hay: its.length > 0, vacia: its.length === 0 && S.formW !== n && (e !== 'next' || ed), vacioTxt: e === 'next' ? 'Aún sin material.' : 'Sin material publicado.',
+          puedeAgregar: ed, form: ed && S.formW === n, formExp: S.formW === n ? 'true' : 'false', flash: S.flashW === n && S.formW !== n,
+          abrir: () => this.setState({ formW: this.state.formW === n ? 0 : n, tipo: 'arc', tit: '', url: '', file: '', fileErr: '', edId: '', flashW: 0 }),
+          items: its.map(m => tile(m, all, true)) };
+      }).filter(w => w.show).map((w, i) => ({ ...w, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+      const cant = semanas.reduce((a2, w) => a2 + w.items.length, 0), ab = !pleg || filtrando || abU.indexOf(u) >= 0;
+      return { n: u, nom: unom(u), a, b, hid: 'ms-u' + u, pid: 'ms-p' + u, pleg, fija: !pleg, cur: pleg ? 'pointer' : 'default', abierta: ab, exp: ab ? 'true' : 'false', rot: ab ? '90deg' : '0deg', hbd: ab ? '1px solid var(--c-borde, #E0E4EE)' : '0',
+        bBg: UB[eu][0], bFg: UB[eu][1], eTxt: UB[eu][2], eBg: UB[eu][3], eFg: UB[eu][4], show: !filtrando || semanas.length > 0, semanas, cant: cant === 1 ? '1 material' : cant + ' materiales',
+        toggle: () => { if (!pleg) return; const cur = this.state.abU || [uAct]; this.setState({ abU: cur.indexOf(u) >= 0 ? cur.filter(x => x !== u) : [...cur, u] }); } };
+    });
+    const conMat = Array.from({ length: hasta }, (_, i) => enSem(i + 1).length > 0).filter(Boolean).length, nVid = todos.filter(m => m.k === 'vid').length;
+    const segs = Array.from({ length: NS }, (_, i) => { const n = i + 1, e = estW(n), k = enSem(n).length, on = S.foco === n && e !== 'now';
+      return { n: 'S' + n, d: f(dt(7 * (n - 1))), cur: e === 'now' ? 'date' : 'false', al: 'Semana ' + n + ', ' + rango(n) + (e === 'now' ? ', semana actual' : '') + ', ' + (k === 1 ? '1 material' : k + ' materiales'),
+        top: e === 'now' ? 'var(--c-resalte, #F2B705)' : on ? 'var(--c-accion, #2F5BE0)' : 'transparent', bg: e === 'now' || on ? 'var(--c-superficie, #FFFFFF)' : 'transparent', fg: e === 'next' ? 'var(--c-texto-2, #535C77)' : 'var(--c-marino, #131E43)', fw: e === 'now' || on ? 700 : 600, sfg: 'var(--c-texto-2, #535C77)', pick: () => { const cur = this.state.abU || [uAct], uu = uDe(n); this.setState({ abU: cur.indexOf(uu) >= 0 ? cur : [...cur, uu], foco: n, tipoF: 'all', q: '' }); } }; });
+    const labs = Array.from({ length: NU }, (_, ui) => { const u = ui + 1, e = estU(u); return { n: u, col: ini(u) + ' / span ' + (fin(u) - ini(u) + 1), t: unom(u), c: e === 'now' ? 'var(--c-resalte, #F2B705)' : e === 'done' ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)' }; });
+    const nRes = todos.filter(match).length, cuenta = k => todos.filter(m => k === 'all' || m.k === k).length;
+    const co = this.props.compacto === true || this.props.compacto === 'true';
+    const gcolsD = 'repeat(' + NS + ', minmax(0, 1fr))';
+    const k = co ? { nb: '120px', gap: '16px', hgap: '12px', hp: '12px 16px', h2: '16px', dlp: '16px', dlc: 'repeat(2, minmax(0, 1fr))', dlg: '12px 16px', sp: '16px', minw: '0', labs: false, gc: 'repeat(4, minmax(0, 1fr))', sgap: '8px', sh: '56px', sr: '8px', fgap: '12px', silg: '1 1 100%', silgap: '8px', sils: '100%', silb: '1 1 auto', tflex: '1 1 100%', silm: '16px', smax: 'none', ugap: '8px 12px', up: '12px 16px', un: '16px', wgap: '12px', wp: '16px', wcol: '1 1 100%', wmain: '100%', tmin: '100%' }
+      : { nb: '200px', gap: '24px', hgap: '10px 22px', hp: '8px 10px 8px 24px', h2: '20px', dlp: '16px 24px', dlc: 'repeat(auto-fit, minmax(150px, 1fr))', dlg: '16px 32px', sp: '8px 12px 12px', minw: '640px', labs: true, gc: gcolsD, sgap: '0 2px', sh: '56px', sr: '0 0 6px 6px', fgap: '16px 24px', silg: '0 1 auto', silgap: '16px', sils: 'auto', silb: '0 0 auto', tflex: '0 0 auto', silm: '16px 24px 0', smax: '320px', ugap: '12px 16px', up: '16px 24px', un: '19px', wgap: '16px 24px', wp: '24px', wcol: '0 0 136px', wmain: '260px', tmin: '230px' };
+    return { k, unidades, segs, labs, gcols: 'repeat(' + NS + ', minmax(0, 1fr))', 
+      cab: { id: c, nom: IN ? IN[0] : c, silBtn: ed ? 'Ver sílabo' : 'Descargar sílabo', silHay: !!SIL, silNo: !SIL && !ed, silSub: ed, silSubLbl: SIL ? 'Reemplazar sílabo' : 'Subir sílabo',
+        campos: [['Sección', sec || '—'], ['Docente', IN ? IN[1] : '—'], ['Semana', actual ? actual + ' de ' + NS : hasta >= NS ? 'Semestre terminado' : 'Aún no empieza', actual ? 'var(--c-marino, #131E43)' : 'var(--c-texto, #12182E)'], ['Material publicado', String(todos.length)],
+          ['Grabaciones', String(nVid)], ['Semanas con material', conMat + ' de ' + hasta], ['Sílabo', SIL ? 'PDF · ' + (SIL.pag ? SIL.pag + ' págs. · ' : '') + SIL.f : 'Sin subir']].map(([l, v, fg]) => ({ l, v, fg: fg || 'var(--c-texto, #12182E)' })) },
+      silTxt: S.silMsg, bajarSil: () => this.setState({ silMsg: (ed ? 'Abriendo ' : 'Descarga iniciada: ') + 'Sílabo_' + c + '_2026B.pdf' }),
+      silForm: ed && S.silForm, silExp: S.silForm ? 'true' : 'false', abrirSil: () => this.setState({ silForm: !S.silForm, silFile: '', silErr: '', silMsg: '', formW: 0, edId: '' }), silCancel: () => this.setState({ silForm: false, silFile: '', silErr: '' }),
+      silInv: S.silErr ? 'true' : 'false', silErr: S.silErr, silBd: S.silErr ? '2px solid var(--c-peligro, #B3261E)' : '1px dashed var(--c-borde-campo, #858EA8)',
+      silDis: !S.silFile, silBg: S.silFile ? 'var(--c-accion, #2F5BE0)' : 'var(--c-atenuado, #EEF0F7)', silFg: S.silFile ? 'var(--c-superficie, #FFFFFF)' : 'var(--c-texto-2, #535C77)',
+      onSil: e => { const fl = e.target.files && e.target.files[0]; if (!fl) return this.setState({ silFile: '', silErr: '' });
+        const ext = fl.name.indexOf('.') > 0 ? fl.name.split('.').pop().toUpperCase() : '';
+        const err = ext !== 'PDF' ? 'Formato no permitido. Usa un archivo PDF.' : fl.size > MAXMB * 1048576 ? 'El archivo pesa más de ' + MAXMB + ' MB.' : fl.size === 0 ? 'El archivo está vacío.' : '';
+        this.setState({ silFile: err ? '' : fl.name, silErr: err }); },
+      silPub: () => { if (!S.silFile) return; setOv({ ...ov, sil: { f: f(HOY), file: S.silFile } }, 0, 'Sílabo publicado.', { silForm: false, silFile: '', silErr: '', silMsg: (SIL ? 'Sílabo reemplazado: ' : 'Sílabo publicado: ') + S.silFile }); },
+      filtros: [['all', 'Todo'], ['arc', 'Archivos'], ['lnk', 'Enlaces'], ['vid', 'Grabaciones']].map(([k, t]) => ({ t, n: cuenta(k), pr: S.tipoF === k ? 'true' : 'false', bg: S.tipoF === k ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', fg: S.tipoF === k ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-texto, #12182E)', bd: S.tipoF === k ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)', pick: () => this.setState({ tipoF: k, foco: 0 }) })),
+      q: S.q, onQ: e => this.setState({ q: e.target.value.slice(0, 60), foco: 0 }), filtrando, resTxt: nRes === 1 ? '1 resultado' : nRes + ' resultados', sinRes: filtrando && !nRes, quitarF: () => this.setState({ tipoF: 'all', q: '' }) };
+  }
+}
+</script>
