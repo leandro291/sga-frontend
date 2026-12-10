@@ -112,11 +112,18 @@ const tarjeta = (nombre: RegExp) =>
     .find((li) => nombre.test(li.textContent ?? '')) as HTMLElement
 const lineaUnidades = (li: HTMLElement) => li.children[1]
 
+it('la tarjeta del celular se lee «Promedio» completo: «Prom» se oculta y «Promedio» queda para lectores', () => {
+  render(<ListaAlumnos alumnos={ALUMNOS.alumnos} />)
+  const li = tarjeta(/Quispe/)
+  expect(within(li).getByText('Prom')).toHaveAttribute('aria-hidden', 'true')
+  expect(within(li).getByText('Promedio')).toHaveClass('sr-only')
+})
+
 it('la tarjeta del celular lleva el promedio junto al nombre, U1 a U4 debajo y los datos al final', () => {
   render(<ListaAlumnos alumnos={ALUMNOS.alumnos} />)
   const li = tarjeta(/Quispe/)
   expect(li.children[0]).toHaveTextContent(
-    /^Quispe Huamán, AlejandraPromedio11$/,
+    /^Quispe Huamán, AlejandraPromPromedio11$/,
   )
   expect(lineaUnidades(li)).toHaveClass('grid', 'grid-cols-4')
   expect(
