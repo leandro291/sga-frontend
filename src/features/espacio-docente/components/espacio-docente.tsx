@@ -20,7 +20,7 @@ import { TomarAsistencia } from './tomar-asistencia'
 export function EspacioDocente({ rutas }: { rutas: RutasDocente }) {
   const { data, error, isPending, refetch } = useInicioDocente()
   return (
-    <div className="flex flex-col gap-3.5 p-3 pb-6 lg:gap-7 lg:px-9.5 lg:pt-8 lg:pb-12">
+    <div className="flex flex-col gap-3.5 px-3 pt-4 pb-6 lg:gap-7 lg:px-9.5 lg:pt-8 lg:pb-12">
       <div className="flex flex-col gap-0.5 px-1 lg:gap-1.5 lg:px-0">
         <h1 className="font-bold text-22 text-marino lg:text-28">
           Espacio de trabajo
