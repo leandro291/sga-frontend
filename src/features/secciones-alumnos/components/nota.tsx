@@ -18,7 +18,7 @@ export function Nota({
         : decimales === undefined
           ? String(valor)
           : valor.toFixed(decimales)}
-      {valor === null && <span className="sr-only">Sin nota</span>}
+      {valor === null && <span className="sr-only">Sin registrar</span>}
       {bajo && <span className="sr-only"> (desaprobada)</span>}
     </span>
   )

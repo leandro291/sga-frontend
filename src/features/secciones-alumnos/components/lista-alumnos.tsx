@@ -100,8 +100,8 @@ export function ListaAlumnos({ alumnos }: { alumnos: Alumno[] }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-1.5 max-lg:mb-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5.5 lg:gap-y-2.5 lg:border-atenuado lg:border-b lg:px-5.5 lg:py-4">
-        <label htmlFor={`${id}-q`} className="font-semibold text-14 lg:text-15">
+      <div className="flex flex-col gap-2 max-lg:mb-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5.5 lg:gap-y-2.5 lg:border-atenuado lg:border-b lg:px-5.5 lg:py-4">
+        <label htmlFor={`${id}-q`} className="font-semibold text-15">
           Buscar alumno
         </label>
         <input
@@ -111,11 +111,11 @@ export function ListaAlumnos({ alumnos }: { alumnos: Alumno[] }) {
           maxLength={60}
           placeholder="Nombre o código"
           onChange={(e) => setQ(e.target.value)}
-          className={`h-11 min-w-0 rounded-md border border-borde-campo bg-superficie px-3 text-16 text-texto lg:flex-[0_1_20rem] lg:px-3.5 lg:text-15 ${FOCO}`}
+          className={`h-12 min-w-0 rounded-md border border-borde-campo bg-superficie px-3 text-16 text-texto lg:h-11 lg:flex-[0_1_20rem] lg:px-3.5 lg:text-15 ${FOCO}`}
         />
         <span
           role="status"
-          className="text-13 text-texto-2 tabular-nums lg:text-15"
+          className="text-14 text-texto-2 tabular-nums lg:text-15"
         >
           {conteo}
         </span>
@@ -141,20 +141,32 @@ export function ListaAlumnos({ alumnos }: { alumnos: Alumno[] }) {
             {filas.map((a) => (
               <li
                 key={a.codigo}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-atenuado border-t px-3.5 py-2.5 first:border-t-0"
+                className="flex flex-col gap-1 border-atenuado border-t px-4 py-3 first:border-t-0"
               >
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-semibold text-14">{a.nombre}</span>
-                  <span className="text-13 text-texto-2 tabular-nums">
-                    {a.codigo} · {textoFaltas(a.faltas)} · {a.asistencia} %
-                    asistencia
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 font-semibold text-15">
+                    {a.nombre}
+                  </span>
+                  <span className="flex flex-none items-baseline gap-2 text-14 text-texto-2">
+                    Prom<span className="sr-only">edio</span>
+                    <span className="font-bold text-16 tabular-nums">
+                      <Nota valor={a.promedio} />
+                    </span>
                   </span>
                 </span>
-                <span className="flex flex-col items-end gap-px">
-                  <span className="text-13 text-texto-2">Promedio</span>
-                  <span className="font-bold text-16 tabular-nums">
-                    <Nota valor={a.promedio} />
-                  </span>
+                <span className="grid grid-cols-4 gap-2 text-14 text-texto-2 tabular-nums">
+                  {[0, 1, 2, 3].map((i) => (
+                    <span key={i}>
+                      U{i + 1}{' '}
+                      <span className="font-bold text-15">
+                        <Nota valor={a.unidades[i]?.nota ?? null} />
+                      </span>
+                    </span>
+                  ))}
+                </span>
+                <span className="text-14 text-texto-2 tabular-nums">
+                  {a.codigo} · {textoFaltas(a.faltas)} · {a.asistencia} %
+                  asistencia
                 </span>
               </li>
             ))}

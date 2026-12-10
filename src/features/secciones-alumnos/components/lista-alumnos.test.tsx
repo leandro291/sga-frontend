@@ -23,14 +23,14 @@ it('cada fila lleva U1 a U4, el promedio, las faltas y el % tal como llegan', ()
     '13',
     '8 (desaprobada)',
     '12',
-    '—Sin nota',
+    '—Sin registrar',
     '11',
     '2',
     '94 %',
   ])
   // La fila sin notas ni promedio.
   expect(celdas(fila(/Castillo/)).slice(3, 8)).toEqual(
-    Array(5).fill('—Sin nota'),
+    Array(5).fill('—Sin registrar'),
   )
   expect(screen.getByText('4 faltas', { exact: false })).toBeInTheDocument()
 })
@@ -103,4 +103,38 @@ it('una nota con decimales se ve tal cual, sin redondear', () => {
   render(<ListaAlumnos alumnos={[{ ...ALEJANDRA, unidades }]} />)
   const u1 = within(fila(/Quispe/)).getAllByRole('cell')[3]
   expect(within(u1).getByText('10.6')).toHaveClass('text-peligro')
+})
+
+// Las tarjetas (celular) son los únicos `listitem`: la tabla usa `row`.
+const tarjeta = (nombre: RegExp) =>
+  screen
+    .getAllByRole('listitem')
+    .find((li) => nombre.test(li.textContent ?? '')) as HTMLElement
+const lineaUnidades = (li: HTMLElement) => li.children[1]
+
+it('la tarjeta del celular lleva el promedio junto al nombre, U1 a U4 debajo y los datos al final', () => {
+  render(<ListaAlumnos alumnos={ALUMNOS.alumnos} />)
+  const li = tarjeta(/Quispe/)
+  expect(li.children[0]).toHaveTextContent(
+    /^Quispe Huamán, AlejandraPromedio11$/,
+  )
+  expect(lineaUnidades(li)).toHaveClass('grid', 'grid-cols-4')
+  expect(
+    Array.from(lineaUnidades(li).children).map((u) => u.textContent),
+  ).toEqual(['U1 13', 'U2 8 (desaprobada)', 'U3 12', 'U4 —Sin registrar'])
+  expect(li.children[2]).toHaveTextContent(
+    '2415210318 · 2 faltas · 94 % asistencia',
+  )
+  expect(li.children[2].innerHTML).not.toContain('text-peligro')
+})
+
+it('en la tarjeta una unidad en blanco va en gris y una desaprobada en peligro', () => {
+  render(<ListaAlumnos alumnos={ALUMNOS.alumnos} />)
+  const [u1, u2, , u4] = Array.from(
+    lineaUnidades(tarjeta(/Quispe/)).children,
+  ) as HTMLElement[]
+  expect(within(u1).getByText('13')).toHaveClass('text-nota-aprobada')
+  expect(within(u2).getByText('8')).toHaveClass('text-peligro')
+  expect(within(u4).getByText('—')).toHaveClass('text-texto-2')
+  expect(within(u4).getByText('Sin registrar')).toHaveClass('sr-only')
 })

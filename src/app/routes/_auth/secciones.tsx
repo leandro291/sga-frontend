@@ -49,7 +49,7 @@ function PaginaSecciones() {
         />
         <section
           aria-labelledby={titulo}
-          className="flex flex-col max-lg:gap-3 max-lg:p-3 lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie"
+          className="flex flex-col max-lg:gap-4 max-lg:px-4 max-lg:pt-4 max-lg:pb-6 lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie"
         >
           <h2
             id={titulo}
