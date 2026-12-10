@@ -823,6 +823,24 @@ export interface components {
             /** Grupos */
             grupos: components["schemas"]["GrupoDisponible"][];
         };
+        /**
+         * SeccionDocente
+         * @description Una sección del selector; `dias` va de 1 (lunes) a 7.
+         */
+        SeccionDocente: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Alumnos */
+            alumnos: number;
+            /** Dias */
+            dias: number[];
+        };
         /** SeccionMaterial */
         SeccionMaterial: {
             /** Id */
@@ -838,6 +856,15 @@ export interface components {
             unidades: components["schemas"]["UnidadDocente"][];
             /** Semanas */
             semanas: components["schemas"]["SemanaDocente"][];
+        };
+        /**
+         * SeccionesDocente
+         * @description «Secciones y alumnos», el selector: las secciones del periodo en curso.
+         */
+        SeccionesDocente: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDocente"][];
         };
         /**
          * SemanaDocente
@@ -860,33 +887,6 @@ export interface components {
             tema: string | null;
             /** Material */
             material: components["schemas"]["MaterialSemana"][];
-        };
-        /**
-         * SeccionDocente
-         * @description Una sección del selector; `dias` va de 1 (lunes) a 7.
-         */
-        SeccionDocente: {
-            /** Id */
-            id: number;
-            /** Curso Codigo */
-            curso_codigo: string;
-            /** Curso Nombre */
-            curso_nombre: string;
-            /** Seccion */
-            seccion: string;
-            /** Alumnos */
-            alumnos: number;
-            /** Dias */
-            dias: number[];
-        };
-        /**
-         * SeccionesDocente
-         * @description «Secciones y alumnos», el selector: las secciones del periodo en curso.
-         */
-        SeccionesDocente: {
-            periodo: components["schemas"]["PeriodoDocente"] | null;
-            /** Secciones */
-            secciones: components["schemas"]["SeccionDocente"][];
         };
         /**
          * SiguienteMatricula
@@ -1078,14 +1078,12 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
         };
     };
