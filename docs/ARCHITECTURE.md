@@ -37,7 +37,7 @@ src
 ├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, constancias y mis-cursos)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, constancias, mis-cursos y horarios)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin zona horaria (el día de la semana sale de `Date.UTC`)
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula)
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -65,16 +65,16 @@ Nombres de features en español y archivos en kebab-case.
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
-| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia` | `matricula` |
+| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); «Mis clases de hoy» enlaza a `/horario`, haya clases o no; el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia` | `matricula` |
 | `mis-cursos` (existe) | `/cursos` del estudiante: los cursos del periodo actual y de los pasados con matrícula completada (sección, fechas, docente, horario con aula, estado y enlace al aula virtual). `useCursos` (`GET /api/v1/estudiante/cursos`, con `fetchClient`) trae todos esos periodos de una vez; `MisCursos` filtra con un `<select>` nativo («Periodo»; marca el actual y, en uno pasado, ofrece volver a él) y pinta tabla (escritorio) o tarjetas (celular). El periodo elegido vive en `useState` de `app/routes/_auth/cursos.tsx`, que abre en el periodo en curso (si no hay, el primero); no va en la URL | `matricula` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
-| `horarios` | horarios y calendario | `programacion` |
+| `horarios` (existe) | `/horario` del estudiante, «Programación Horaria»: la semana actual (`HorarioSemanal`, con «Ahora» y «Terminada») o, solo en escritorio, la lista (`ListaClases`), y el detalle de la clase (`DetalleClase`: panel a la derecha desde `xl`, 1280 px; por debajo, `<dialog>` desde abajo). `ProgramacionHoraria` recibe `cursos`, `fecha` y `hora` por props: `app/routes/_auth/horario.tsx` toma los cursos del periodo en curso de `useCursos` y la fecha y la hora del servidor de `useInicio`. «Imprimir» (`window.print()`) saca una hoja con el periodo, el alumno y la lista (`print:hidden` / `print:block`; la barra SGA también se oculta). «Exportar a Excel» (`useExcelHorario`, `GET /api/v1/estudiante/horario/excel`) pide el `blob` y lo baja como `Horario_{periodo}.xlsx`. Imprimir y Excel no salen en el celular | `matricula` |
 | `matricula` (existe) | cursos matriculables, sección y grupo elegidos con autoguardado del borrador, panel «Validación» (lo calcula el back en cada `GET` y `PUT`), horario resultante y «Matricular» (`GET`, `PUT` y `POST /api/v1/matricula/completar`); ya matriculado, la pantalla es de solo lectura | `matricula` |
 | `notas` | registro y consulta de notas | `evaluacion` |
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Falta el reconocimiento | `constancias`, `matricula` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `constancias` y `mis-cursos`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `constancias`, `mis-cursos` y `horarios`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -157,12 +157,16 @@ para la revisión.
 
 ## Pendiente
 
+- Programación Horaria (4.2): el detalle de la clase no tiene «Ver sílabo y material» (llega con la 4.3, en
+  `features/horarios`). La grilla solo dibuja clases que calzan en las 8 franjas del seed; la lista y el Excel muestran
+  todas. Falta probarla con una sesión real de Clerk.
+
 - Mis Cursos (4.1): sin enlaces a «Sílabo y material» (4.3; tampoco el botón de la banda), «Notas» (8.1) ni «Asistencia»
   (8.2): cada tarjeta agrega el suyo en `features/mis-cursos`. Sin nota final en los periodos pasados (8.1).
 
 - Portada del estudiante (2.1): falta verla en un navegador real con Clerk (1440 y 390 px, carrusel con teclado, Tab);
   se revisó el diseño con datos de ejemplo en 1440, 1024 y 390 px. En el celular el orden visual (clases primero) no es
-  el del Tab (anuncios primero). Sin «Ver programación horaria» hasta la 4.2, ni barra lateral de recientes, ni deuda
+  el del Tab (anuncios primero). Sin barra lateral de recientes ni deuda
   con monto (3.5). Anuncios, accesos y trámite son texto fijo y el plazo de «Matrícula 2027A» puede no coincidir con el real.
 
 - Qué va en Zustand (por ejemplo, preferencias de interfaz).

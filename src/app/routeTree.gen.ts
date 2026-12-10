@@ -14,6 +14,7 @@ import { Route as IngresarRouteImport } from './routes/ingresar'
 import { Route as SaludRouteImport } from './routes/salud'
 import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthCursosRouteImport } from './routes/_auth/cursos'
+import { Route as AuthHorarioRouteImport } from './routes/_auth/horario'
 import { Route as AuthMatriculaRouteImport } from './routes/_auth/matricula'
 import { Route as VerificarCodigoRouteImport } from './routes/verificar.$codigo'
 
@@ -41,6 +42,11 @@ const AuthCursosRoute = AuthCursosRouteImport.update({
   path: '/cursos',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthHorarioRoute = AuthHorarioRouteImport.update({
+  id: '/horario',
+  path: '/horario',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthMatriculaRoute = AuthMatriculaRouteImport.update({
   id: '/matricula',
   path: '/matricula',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/cursos': typeof AuthCursosRoute
+  '/horario': typeof AuthHorarioRoute
   '/matricula': typeof AuthMatriculaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
 }
@@ -64,6 +71,7 @@ export interface FileRoutesByTo {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/cursos': typeof AuthCursosRoute
+  '/horario': typeof AuthHorarioRoute
   '/matricula': typeof AuthMatriculaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
   '/': typeof AuthIndexRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/ingresar': typeof IngresarRoute
   '/salud': typeof SaludRoute
   '/_auth/cursos': typeof AuthCursosRoute
+  '/_auth/horario': typeof AuthHorarioRoute
   '/_auth/matricula': typeof AuthMatriculaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
   '/_auth/': typeof AuthIndexRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/salud'
     | '/cursos'
+    | '/horario'
     | '/matricula'
     | '/verificar/$codigo'
   fileRoutesByTo: FileRoutesByTo
@@ -92,6 +102,7 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/salud'
     | '/cursos'
+    | '/horario'
     | '/matricula'
     | '/verificar/$codigo'
     | '/'
@@ -101,6 +112,7 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/salud'
     | '/_auth/cursos'
+    | '/_auth/horario'
     | '/_auth/matricula'
     | '/verificar/$codigo'
     | '/_auth/'
@@ -150,6 +162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCursosRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/horario': {
+      id: '/_auth/horario'
+      path: '/horario'
+      fullPath: '/horario'
+      preLoaderRoute: typeof AuthHorarioRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/matricula': {
       id: '/_auth/matricula'
       path: '/matricula'
@@ -169,12 +188,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthRouteChildren {
   AuthCursosRoute: typeof AuthCursosRoute
+  AuthHorarioRoute: typeof AuthHorarioRoute
   AuthMatriculaRoute: typeof AuthMatriculaRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthCursosRoute: AuthCursosRoute,
+  AuthHorarioRoute: AuthHorarioRoute,
   AuthMatriculaRoute: AuthMatriculaRoute,
   AuthIndexRoute: AuthIndexRoute,
 }

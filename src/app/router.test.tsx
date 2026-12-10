@@ -4,7 +4,13 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
@@ -330,4 +336,89 @@ it('cursos: si falla avisa y, al reintentar sin matrículas, dice que no hay cur
   expect(
     await screen.findByText('Aún no tienes cursos matriculados.'),
   ).toBeInTheDocument()
+})
+
+const cursos = (...periodos: (typeof EN_CURSO)[]) =>
+  http.get(URL_CURSOS, () => HttpResponse.json({ periodos }))
+
+it('horario sin sesión redirige a ingresar', async () => {
+  expect(await destino('/horario', false)).toBe('/ingresar')
+})
+
+it('horario: la semana del periodo en curso, con su pestaña activa e «Imprimir»', async () => {
+  const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+  server.use(yo, inicio, cursos(EN_CURSO, FINALIZADO))
+  pintar('/horario')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Programación Horaria · 2026B',
+    }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('region', { name: 'Horario de la semana' }),
+  ).toHaveTextContent('Semana del 30 de noviembre al 5 de diciembre de 2026')
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Programación Horaria' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }))
+  expect(imprimir).toHaveBeenCalledOnce()
+})
+
+it('horario: si falla avisa y, al reintentar sin periodo en curso, dice que no hay clases', async () => {
+  server.use(
+    yo,
+    inicio,
+    http.get(URL_CURSOS, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/horario')
+  expect(
+    await screen.findByText('No se pudo cargar tu horario.'),
+  ).toBeInTheDocument()
+
+  server.use(cursos(FINALIZADO))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes clases en este periodo.'),
+  ).toBeInTheDocument()
+})
+
+const URL_EXCEL = 'http://localhost:8000/api/v1/estudiante/horario/excel'
+
+it('horario: «Exportar a Excel» descarga el archivo del periodo y, si falla, avisa', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+  const liberar = vi.spyOn(URL, 'revokeObjectURL')
+  const bajados: string[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    bajados.push(this.download)
+  })
+  server.use(
+    yo,
+    inicio,
+    cursos(EN_CURSO),
+    http.get(URL_EXCEL, () => new HttpResponse(new Blob(['PK']))),
+  )
+  pintar('/horario')
+  const boton = await screen.findByRole('button', { name: 'Exportar a Excel' })
+  fireEvent.click(boton)
+  await waitFor(() => expect(bajados).toEqual(['Horario_2026B.xlsx']))
+  expect(liberar).toHaveBeenCalledWith('blob:x')
+
+  server.use(
+    http.get(URL_EXCEL, () =>
+      HttpResponse.json(
+        { detail: 'No tienes clases en este periodo.' },
+        { status: 404 },
+      ),
+    ),
+  )
+  fireEvent.click(boton)
+  expect(
+    await screen.findByText('No se pudo descargar el horario.'),
+  ).toBeInTheDocument()
+  expect(boton).toHaveAttribute('aria-disabled', 'false')
 })

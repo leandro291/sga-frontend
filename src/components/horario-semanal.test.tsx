@@ -47,6 +47,25 @@ it('la clase en curso muestra «Ahora»', () => {
   ).toHaveLength(2)
 })
 
+it('el color no borra los 13 px de código, hora y marcas', () => {
+  montar([
+    clase('ISEE501', 1, '08:00', '11:20'),
+    clase('ISEE502', 1, '09:40', '11:20'),
+    clase('ISEE503', 4, '08:00', '09:40'),
+    clase('ISEE504', 4, '09:40', '13:00'),
+  ])
+  // `selector` deja fuera la leyenda, que es un `li`.
+  for (const texto of [
+    /^\(T\) (ISEE|Teoría)/,
+    /· Aula 302/,
+    'Cruce',
+    'Ahora',
+    'Terminada',
+  ])
+    for (const elemento of screen.getAllByText(texto, { selector: 'span' }))
+      expect(elemento).toHaveClass('text-13')
+})
+
 it('un día sin clases muestra «Sin clases este día»', () => {
   montar([clase('ISEE504', 4, '08:00', '09:40')])
   expect(screen.queryByText('Sin clases este día')).not.toBeInTheDocument()

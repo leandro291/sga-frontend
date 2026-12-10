@@ -108,6 +108,8 @@ export const TIPOS = {
 
 const foco =
   'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
+// Un tamaño (`text-13`) junto a un color va en plantilla y no en `cn`, que toma
+// los dos por la misma propiedad y borra el tamaño.
 const insignia =
   'inline-flex h-5 flex-none items-center rounded-full px-2.5 font-bold text-13'
 
@@ -124,15 +126,13 @@ function Marcas({
 }) {
   if (cruce)
     return (
-      <span className={cn(insignia, 'bg-peligro-suave text-peligro')}>
-        Cruce
-      </span>
+      <span className={`${insignia} bg-peligro-suave text-peligro`}>Cruce</span>
     )
   if (ahora)
-    return <span className={cn(insignia, 'bg-resalte text-marino')}>Ahora</span>
+    return <span className={`${insignia} bg-resalte text-marino`}>Ahora</span>
   if (terminada)
     return (
-      <span className={cn('flex-none font-semibold text-13', tenue)}>
+      <span className={`flex-none font-semibold text-13 ${tenue}`}>
         Terminada
       </span>
     )
@@ -248,7 +248,10 @@ export function HorarioSemanal({
     const grupo = sesiones.filter((o) => o === d.s || seCruzan(d.s, o))
     const lado =
       LADO[Math.min(grupo.length, 3)][Math.min(grupo.indexOf(d.s), 2)]
-    return [{ ...d, fila, largo, lado }]
+    // En una franja (96 px) con insignia, el nombre va a una línea.
+    const apretada =
+      largo === 1 && (d.otras.length > 0 || d.enCurso || d.terminada)
+    return [{ ...d, fila, largo, lado, apretada }]
   })
 
   const delDia = datos
@@ -352,17 +355,20 @@ export function HorarioSemanal({
                         'flex size-full min-w-0 flex-col items-start gap-0.5 overflow-hidden rounded-md px-3 py-2 text-left',
                         b.t.bloque,
                         b.borde,
+                        // Con cruce el bloque mide la mitad: así cabe el código y
+                        // un nombre largo se corta con «…».
+                        b.otras.length > 0 &&
+                          'wrap-anywhere px-1 tracking-tight',
+                        b.largo === 1 && 'py-1',
                         b.s.id === seleccionada &&
                           'ring-2 ring-accion ring-offset-2 ring-offset-superficie',
                         foco,
                       )}
                     >
-                      <span className="flex h-5 w-full items-center gap-1.5">
+                      {/* La insignia baja de línea si no cabe junto al código. */}
+                      <span className="flex w-full flex-wrap items-center gap-x-1.5 leading-5">
                         <span
-                          className={cn(
-                            'mr-auto min-w-0 truncate font-semibold text-13 tabular-nums',
-                            b.t.tenue,
-                          )}
+                          className={`mr-auto min-w-0 truncate font-semibold text-13 tabular-nums ${b.t.tenue}`}
                         >
                           ({b.s.tipo}) {b.s.curso}
                         </span>
@@ -373,14 +379,14 @@ export function HorarioSemanal({
                           tenue={b.t.tenue}
                         />
                       </span>
-                      <span className="line-clamp-2 font-semibold text-15 leading-tight">
+                      <span
+                        className={`font-semibold text-15 leading-tight ${b.apretada ? 'line-clamp-1' : 'line-clamp-2'}`}
+                      >
                         {b.s.nombre}
                       </span>
+                      {/* En una franja no hay alto para dos líneas: se corta el aula, no el nombre. */}
                       <span
-                        className={cn(
-                          'text-13 leading-4.5 tabular-nums',
-                          b.t.tenue,
-                        )}
+                        className={`text-13 leading-4.5 tabular-nums ${b.t.tenue} ${b.largo === 1 ? 'w-full flex-none truncate' : ''}`}
                       >
                         {b.s.inicio}–{b.s.fin} · {b.s.aula}
                       </span>
@@ -412,13 +418,11 @@ export function HorarioSemanal({
                 aria-pressed={elegido}
                 aria-label={`${DIAS_LARGOS[i]}${fechas[i] ? ` ${fechas[i].getDate()}` : ''}${n === hoy ? ', hoy' : ''}${libre ? ', sin clases' : ''}`}
                 onClick={() => setDia(n)}
-                className={cn(
-                  'flex h-14 flex-col items-center justify-center gap-1 rounded-md border text-15 leading-5',
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-md border text-15 leading-5 ${
                   elegido
                     ? 'border-marino bg-marino text-fondo'
-                    : 'border-borde-campo bg-superficie text-texto',
-                  foco,
-                )}
+                    : 'border-borde-campo bg-superficie text-texto'
+                } ${foco}`}
               >
                 <span className="font-semibold">{nombre}</span>
                 {fechas[i] && (
@@ -469,10 +473,7 @@ export function HorarioSemanal({
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2">
                   <span
-                    className={cn(
-                      'inline-flex h-5 items-center rounded-sm px-2 font-bold text-13',
-                      d.t.etiqueta,
-                    )}
+                    className={`inline-flex h-5 items-center rounded-sm px-2 font-bold text-13 ${d.t.etiqueta}`}
                   >
                     ({d.s.tipo}) {d.t.largo}
                   </span>
