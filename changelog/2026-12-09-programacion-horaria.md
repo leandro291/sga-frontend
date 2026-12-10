@@ -1,7 +1,7 @@
 # feat: Programación Horaria del estudiante (4.2, front)
 
 - **Fecha:** 2026-12-09
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/22
 - **Spec:** 2026-12-09-programacion-horaria.md
 
 ## Qué cambió
