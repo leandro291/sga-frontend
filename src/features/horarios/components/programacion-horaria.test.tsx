@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { CURSOS, FECHA, HORA } from '../testing/horario'
 import { ProgramacionHoraria } from './programacion-horaria'
 
@@ -45,7 +45,19 @@ it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase e
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
-it('elegir una clase cambia el detalle y en el celular abre la hoja', () => {
+it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', () => {
+  vi.stubGlobal('matchMedia', (consulta: string) => ({
+    matches: consulta === '(min-width: 80rem)',
+  }))
+  montar()
+  fireEvent.click(screen.getByRole('button', { name: /^Programación Web II/ }))
+
+  expect(panel()).toHaveTextContent('ISEE503 · (L) Laboratorio')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  vi.unstubAllGlobals()
+})
+
+it('por debajo, elegir una clase cambia el detalle y abre la hoja', () => {
   montar()
   fireEvent.click(screen.getByRole('button', { name: /^Programación Web II/ }))
 

@@ -14,7 +14,7 @@ const VISTAS = { semana: 'Semana', lista: 'Lista' }
 
 /**
  * La semana actual del alumno (en escritorio, también como lista) y el detalle de
- * la clase elegida: panel a la derecha en escritorio y hoja modal en el celular.
+ * la clase elegida: panel a la derecha desde 1280 px y hoja modal por debajo.
  * Al imprimir sale solo una hoja con el periodo, el alumno y la lista.
  * `fecha` y `hora` son las del servidor. `cursos` trae al menos una clase (si no,
  * la ruta pinta el vacío).
@@ -72,14 +72,14 @@ export function ProgramacionHoraria({
 
   function elegir(nueva: string) {
     setId(nueva)
-    // En escritorio el panel ya está a la vista; en el celular se abre la hoja.
-    if (!window.matchMedia('(min-width: 64rem)').matches) setEnHoja(true)
+    // Desde `xl` el panel está a la vista; por debajo no cabe y se abre la hoja.
+    if (!window.matchMedia('(min-width: 80rem)').matches) setEnHoja(true)
   }
 
   return (
     <>
       <div className="print:hidden">
-        <div className="lg:flex lg:flex-col lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12 xl:flex-row xl:items-start">
+        <div className="lg:px-8 lg:pt-7 lg:pb-12 xl:flex xl:items-start xl:gap-7">
           <section
             aria-label="Horario de la semana"
             className="min-w-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie xl:flex-1"
@@ -133,7 +133,7 @@ export function ProgramacionHoraria({
 
           <aside
             aria-labelledby={tituloDetalle}
-            className="overflow-hidden rounded-lg border border-borde bg-superficie max-lg:hidden xl:w-80 xl:flex-none"
+            className="w-80 flex-none overflow-hidden rounded-lg border border-borde bg-superficie max-xl:hidden"
           >
             <div className="flex min-h-13 items-center border-borde border-b px-5.5">
               <h2
