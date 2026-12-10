@@ -276,6 +276,31 @@ export interface components {
             /** Grupo */
             grupo: string | null;
         };
+        /**
+         * BloqueDelDocente
+         * @description Un bloque de horario con su aula.
+         */
+        BloqueDelDocente: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+        };
         /** Body_subir_material_api_v1_secciones__seccion_id__material_post */
         Body_subir_material_api_v1_secciones__seccion_id__material_post: {
             /**
@@ -637,18 +662,20 @@ export interface components {
         };
         /**
          * SeccionDelDocente
-         * @description Una sección que dicta el docente; `dias` (1 = lunes) salen de sus horarios y los
-         *     de sus grupos.
+         * @description Una sección que dicta el docente; `bloques` son los horarios de la sección y de
+         *     sus grupos, por día e inicio.
          */
         SeccionDelDocente: {
             /** Id */
             id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
             /** Curso Nombre */
             curso_nombre: string;
             /** Seccion */
             seccion: string;
-            /** Dias */
-            dias: number[];
+            /** Bloques */
+            bloques: components["schemas"]["BloqueDelDocente"][];
         };
         /**
          * SeccionDisponible
