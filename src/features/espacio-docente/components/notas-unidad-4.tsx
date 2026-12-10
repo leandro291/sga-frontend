@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { DIAS_LARGOS } from '@/components/horario-semanal'
 import { Tarjeta } from '@/components/tarjeta'
 import type { components } from '@/lib/api/schema'
-import { foco } from '@/utils/estilos'
 import { PLAZO_NOTAS } from '../utils/contenido'
 import type { RutasDocente } from './mis-secciones'
 
@@ -64,7 +63,7 @@ export function NotasUnidad4({
                 {rutas.notas ? (
                   <Link
                     to={rutas.notas}
-                    className={`flex min-h-14 items-center gap-3 px-4 py-2 text-texto ${foco} focus-visible:-outline-offset-2`}
+                    className="flex min-h-14 items-center gap-3 px-4 py-2 text-texto focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accion"
                   >
                     {contenido}
                     <svg

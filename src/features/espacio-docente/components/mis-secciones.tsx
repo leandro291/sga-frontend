@@ -117,7 +117,8 @@ export function MisSecciones({
         </p>
       ) : (
         // `align-top`: como el lienzo, el texto de cada celda arranca arriba.
-        <div className="[&_td]:align-top">
+        // El foco de la región va por dentro: la tarjeta recorta lo que sale.
+        <div className="[&>section:focus-visible]:-outline-offset-2 [&_td]:align-top">
           <Tabla
             columnas={columnasDe(rutas)}
             datos={secciones}
