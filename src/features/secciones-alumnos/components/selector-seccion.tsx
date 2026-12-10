@@ -18,7 +18,9 @@ export function SelectorSeccion({
   alElegir: (id: number) => void
 }) {
   return (
-    <fieldset className="m-0 flex min-w-0 gap-1.5 overflow-x-auto border-borde border-b bg-superficie px-3 py-2 lg:gap-4 lg:border-0 lg:bg-transparent lg:p-0 lg:pb-1.5">
+    // `overflow-x-auto` vuelve auto también el eje Y y recorta el contorno del foco (4 px hacia
+    // afuera): en escritorio `lg:p-1.5` le da sitio y `lg:-m-1.5` deja la tarjeta donde estaba.
+    <fieldset className="m-0 flex min-w-0 gap-1.5 overflow-x-auto border-borde border-b bg-superficie px-3 py-2 lg:-m-1.5 lg:gap-4 lg:border-0 lg:bg-transparent lg:p-1.5 lg:pb-3">
       <legend className="sr-only">Sección</legend>
       {secciones.map((s) => {
         const activa = s.id === elegida
