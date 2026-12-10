@@ -20,7 +20,7 @@
 
 ## Por qué
 Cierra la 5.2 (RF-24, RF-26 y RF-37). Quedan fuera los enlaces a «Tomar asistencia» y «Registro de Notas» (sin pantalla todavía),
-el de «Material de clase» (la 7.2 ya existe, esta pantalla no la enlaza) y la portada del docente (5.1, otro worktree).
+el de «Material de clase» (la 7.2 ya existe, esta pantalla no la enlaza) y la portada del docente (5.1).
 
 ## Riesgo
 Bajo: pantalla nueva de solo lectura. Necesita el backend de la misma tarjeta (`sga-backend`, rama `feature/secciones-alumnos`).
