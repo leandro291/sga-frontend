@@ -4,6 +4,47 @@
  */
 
 export interface paths {
+    "/api/v1/docente/secciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Secciones Docente
+         * @description «Secciones y alumnos», el selector: sus secciones del periodo en curso.
+         */
+        get: operations["secciones_docente_api_v1_docente_secciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/alumnos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alumnos De Seccion
+         * @description Los alumnos de una sección suya con la nota de cada unidad, el promedio, las
+         *     faltas y el % de asistencia, más el resumen de la sección.
+         */
+        get: operations["alumnos_de_seccion_api_v1_secciones__seccion_id__alumnos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -293,6 +334,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlumnoDeSeccion */
+        AlumnoDeSeccion: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadNota"][];
+            /** Promedio */
+            promedio: number | null;
+            /** Faltas */
+            faltas: number;
+            /** Asistencia */
+            asistencia: number;
+        };
+        /** AlumnosDeSeccion */
+        AlumnosDeSeccion: {
+            resumen: components["schemas"]["ResumenSeccion"];
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeSeccion"][];
+        };
         /** Bloque */
         Bloque: {
             /**
@@ -810,6 +872,19 @@ export interface components {
             /** Aprobado */
             aprobado: boolean;
         };
+        /** ResumenSeccion */
+        ResumenSeccion: {
+            /** Alumnos */
+            alumnos: number;
+            /** Asistencia Promedio */
+            asistencia_promedio: number;
+            /** Promedio Parcial */
+            promedio_parcial: number | null;
+            /** Clases Registradas */
+            clases_registradas: number;
+            /** Clases Programadas */
+            clases_programadas: number;
+        };
         /** Salud */
         Salud: {
             /**
@@ -858,6 +933,24 @@ export interface components {
             /** Grupos */
             grupos: components["schemas"]["GrupoDisponible"][];
         };
+        /**
+         * SeccionDocente
+         * @description Una sección del selector; `dias` va de 1 (lunes) a 7.
+         */
+        SeccionDocente: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Alumnos */
+            alumnos: number;
+            /** Dias */
+            dias: number[];
+        };
         /** SeccionMaterial */
         SeccionMaterial: {
             /** Id */
@@ -873,6 +966,15 @@ export interface components {
             unidades: components["schemas"]["UnidadDocente"][];
             /** Semanas */
             semanas: components["schemas"]["SemanaDocente"][];
+        };
+        /**
+         * SeccionesDocente
+         * @description «Secciones y alumnos», el selector: las secciones del periodo en curso.
+         */
+        SeccionesDocente: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDocente"][];
         };
         /**
          * SemanaDocente
@@ -945,6 +1047,16 @@ export interface components {
             nombre: string;
         };
         /**
+         * UnidadNota
+         * @description La nota de una unidad (0 a 20), o `None` si no hay.
+         */
+        UnidadNota: {
+            /** Numero */
+            numero: number;
+            /** Nota */
+            nota: number | null;
+        };
+        /**
          * Validacion
          * @description Lo que el borrador cumple hoy; una lista vacía = la regla se cumple.
          */
@@ -1008,6 +1120,83 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    secciones_docente_api_v1_docente_secciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeccionesDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    alumnos_de_seccion_api_v1_secciones__seccion_id__alumnos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlumnosDeSeccion"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     salud_api_v1_salud_get: {
         parameters: {
             query?: never;

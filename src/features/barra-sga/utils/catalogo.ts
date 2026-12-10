@@ -1,5 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
+import { normalizar } from '@/utils/texto'
 
 export type Persona = components['schemas']['Yo']
 export type Rol = 'estudiante' | 'docente'
@@ -110,6 +111,7 @@ const V = {
       'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M17 14.5a6 6 0 0 1 5 6.5',
     ayuda:
       'Tus secciones del periodo con la lista de alumnos, su asistencia y su promedio parcial.',
+    ruta: '/secciones',
   },
   dhor: {
     id: 'dhor',
@@ -202,12 +204,6 @@ export const nombreCompleto = (p: Persona) =>
   `${p.nombres} ${p.apellido_paterno} ${p.apellido_materno}`
 export const iniciales = (p: Persona) =>
   `${p.nombres[0] ?? ''}${p.apellido_paterno[0] ?? ''}`.toUpperCase()
-
-const normalizar = (texto: string) =>
-  texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
 
 export function filtrar(carpetas: Carpeta[], consulta: string): Carpeta[] {
   const q = normalizar(consulta.trim())

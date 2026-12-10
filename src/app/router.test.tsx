@@ -34,6 +34,12 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
+import {
+  ALUMNOS,
+  DOCENTE,
+  URL_SECCIONES,
+  urlAlumnos,
+} from '@/features/secciones-alumnos/testing/secciones'
 import { server } from '@/testing/server'
 import { routeTree } from './routeTree.gen'
 
@@ -553,4 +559,95 @@ it('material de clase: si falla la relectura, la página sigue y sale el aviso',
     'No se pudo conectar con la API.',
   )
   expect(screen.getByRole('form')).toBeInTheDocument()
+})
+
+const secciones = http.get(URL_SECCIONES, () => HttpResponse.json(DOCENTE))
+// La sección 3 (ISEE302) abre primero; la 1 y la 2 tienen otra lista.
+const alumnos = (id: number, nombre: string) =>
+  http.get(urlAlumnos(id), () =>
+    HttpResponse.json({
+      ...ALUMNOS,
+      alumnos: [{ ...ALUMNOS.alumnos[2], nombre }],
+    }),
+  )
+
+it('secciones sin sesión redirige a ingresar', async () => {
+  expect(await destino('/secciones', false)).toBe('/ingresar')
+})
+
+it('secciones: abre la primera sección dentro de la barra, con su pestaña activa, y al elegir otra pide su lista', async () => {
+  server.use(
+    docente,
+    secciones,
+    alumnos(3, 'Rojas Inga, Fabricio'),
+    alumnos(1, 'Zapata Yauri, Camila'),
+  )
+  pintar('/secciones')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Secciones y alumnos · 2026B',
+    }),
+  ).toBeInTheDocument()
+  expect(screen.getByText('3 secciones · 58 alumnos')).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Secciones y alumnos' }),
+  ).toHaveAttribute('aria-current', 'page')
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Lista de alumnos · ISEE302 Física II 03S',
+    }),
+  ).toBeInTheDocument()
+  // Tabla y tarjetas están las dos en el DOM: el nombre sale dos veces.
+  expect(await screen.findAllByText('Rojas Inga, Fabricio')).toHaveLength(2)
+
+  fireEvent.click(screen.getByRole('button', { name: /01S/ }))
+  expect(await screen.findAllByText('Zapata Yauri, Camila')).toHaveLength(2)
+  expect(screen.queryAllByText('Rojas Inga, Fabricio')).toHaveLength(0)
+  expect(
+    screen.getByRole('heading', {
+      name: 'Lista de alumnos · ISEE504 Sistemas Digitales 01S',
+    }),
+  ).toBeInTheDocument()
+})
+
+it('secciones: si falla la lista avisa y, al reintentar, la muestra', async () => {
+  server.use(
+    docente,
+    secciones,
+    http.get(urlAlumnos(3), () =>
+      HttpResponse.json({ detail: 'x' }, { status: 403 }),
+    ),
+  )
+  pintar('/secciones')
+  expect(
+    await screen.findByText('No se pudo cargar la lista de alumnos.'),
+  ).toBeInTheDocument()
+
+  server.use(alumnos(3, 'Rojas Inga, Fabricio'))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  // Tabla y tarjetas están las dos en el DOM: el nombre sale dos veces.
+  expect(await screen.findAllByText('Rojas Inga, Fabricio')).toHaveLength(2)
+})
+
+it('secciones: si fallan avisa y, al reintentar sin secciones, dice que no hay', async () => {
+  server.use(
+    docente,
+    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 403 })),
+  )
+  pintar('/secciones')
+  expect(
+    await screen.findByText('No se pudieron cargar tus secciones.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_SECCIONES, () =>
+      HttpResponse.json({ periodo: null, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes secciones en este periodo.'),
+  ).toBeInTheDocument()
 })
