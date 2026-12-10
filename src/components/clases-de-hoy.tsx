@@ -1,26 +1,43 @@
-import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { textoDiaCorto } from '@/utils/fecha'
 import { Tarjeta } from './tarjeta'
 
-type Inicio = components['schemas']['InicioEstudiante']
+type Clase = components['schemas']['ClaseDeHoy']
 
 const TIPOS = { T: 'Teoría', P: 'Práctica', L: 'Laboratorio' }
 
 // `inicio` y `fin` llegan como «09:40:00»; `hora`, con microsegundos.
 const hhmm = (hora: string) => hora.slice(0, 5)
 
+// Sin `cn`: un `text-15` le quitaría el color al `text-*`. El foco va por dentro:
+// la tarjeta recorta lo que sale de su borde.
+const PIE =
+  'flex min-h-14 items-center px-4 font-semibold text-15 lg:min-h-13 lg:px-8'
+/** Estilo del enlace que cada pantalla pone en el `pie`. */
+export const PIE_ENLACE = `${PIE} text-accion hover:text-marino-2 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accion`
+/** Estilo del pie cuando todavía no hay a dónde ir (sin enlace). */
+export const PIE_ATENUADO = `${PIE} text-texto-2`
+
 /**
  * Las clases del día con el estado que calculó el back: el front no lee su
  * reloj. El estado va también en texto («terminada», «Ahora · termina a las…»).
+ * `pie` es el acceso de abajo (un enlace con `PIE_ENLACE` o texto con `PIE_ATENUADO`).
  */
 export function ClasesDeHoy({
   fecha,
   hora,
   clases,
+  pie,
   className,
-}: Pick<Inicio, 'fecha' | 'hora' | 'clases'> & { className?: string }) {
+}: {
+  fecha: string
+  hora: string
+  clases: Clase[]
+  pie?: ReactNode
+  className?: string
+}) {
   return (
     <Tarjeta
       id="w-hoy"
@@ -91,13 +108,7 @@ export function ClasesDeHoy({
           })}
         </ol>
       )}
-      {/* El foco va por dentro: la tarjeta recorta lo que sale de su borde. */}
-      <Link
-        to="/horario"
-        className="flex min-h-14 items-center border-borde border-t px-4 font-semibold text-15 text-accion hover:text-marino-2 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accion lg:min-h-13 lg:px-8"
-      >
-        Ver programación horaria
-      </Link>
+      {pie && <div className="border-borde border-t">{pie}</div>}
     </Tarjeta>
   )
 }

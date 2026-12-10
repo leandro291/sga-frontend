@@ -2,12 +2,13 @@ import {
   createMemoryHistory,
   createRootRoute,
   createRouter,
+  Link,
   RouterProvider,
 } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
+import { ClasesDeHoy, PIE_ENLACE } from '@/components/clases-de-hoy'
 import { INICIO } from '../testing/inicio'
-import { ClasesDeHoy } from './clases-de-hoy'
 
 const { fecha, hora, clases } = INICIO
 
@@ -15,7 +16,18 @@ const { fecha, hora, clases } = INICIO
 async function pintar(lista = clases) {
   const router = createRouter({
     routeTree: createRootRoute({
-      component: () => <ClasesDeHoy fecha={fecha} hora={hora} clases={lista} />,
+      component: () => (
+        <ClasesDeHoy
+          fecha={fecha}
+          hora={hora}
+          clases={lista}
+          pie={
+            <Link to="/horario" className={PIE_ENLACE}>
+              Ver programación horaria
+            </Link>
+          }
+        />
+      ),
     }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })

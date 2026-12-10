@@ -1,7 +1,7 @@
 import { ChipEstado } from '@/components/chip-estado'
+import { Tarjeta } from '@/components/tarjeta'
 import { cn } from '@/lib/utils'
 import { TRAMITE } from '../utils/contenido'
-import { Tarjeta } from './tarjeta'
 
 /**
  * Último trámite, texto fijo. Los pasos van en línea en el celular y en columna
