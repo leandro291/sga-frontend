@@ -175,8 +175,10 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
   ).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   for (const bloque of [
+    'Tu clase de ahora',
     'Anuncios académicos',
-    'Mis secciones',
+    'Mis secciones · 2026B',
+    'Notas de la Unidad 4',
     'Mis clases de hoy',
     'Calendario académico',
   ])
