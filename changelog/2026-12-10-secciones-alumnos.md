@@ -19,8 +19,8 @@
   padding 16) y, en escritorio, «Promedio parcial de la sección».
 
 ## Por qué
-Cierra la 5.2 (RF-24, RF-26 y RF-37). Quedan fuera los enlaces a «Tomar asistencia», «Registro de Notas» y «Material de clase»
-(sin pantalla todavía) y la portada del docente (5.1, otro worktree).
+Cierra la 5.2 (RF-24, RF-26 y RF-37). Quedan fuera los enlaces a «Tomar asistencia» y «Registro de Notas» (sin pantalla todavía),
+el de «Material de clase» (la 7.2 ya existe, esta pantalla no la enlaza) y la portada del docente (5.1, otro worktree).
 
 ## Riesgo
 Bajo: pantalla nueva de solo lectura. Necesita el backend de `feature/secciones-alumnos` de `sga-backend`. El PR espera a la 7.2:
