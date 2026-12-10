@@ -1,6 +1,9 @@
 // Texto fijo de la portada del docente (RF-43): los anuncios no tienen tabla.
 // Para cambiarlos, este es el único lugar. Las clases van completas para que
 // Tailwind las genere; lo dorado es solo para «Ahora».
+// «Notas de la Unidad 4» (celular): el plazo es texto fijo, como los anuncios.
+export const PLAZO_NOTAS = 'Plazo: 18 dic'
+
 export const ANUNCIOS = [
   {
     rotulo: 'Bienestar universitario · Comedor',

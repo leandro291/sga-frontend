@@ -1,9 +1,9 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { DIAS } from '@/components/horario-semanal'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import { Tarjeta } from '@/components/tarjeta'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
+import { textoHora } from '@/utils/horario'
 
 type Seccion = components['schemas']['SeccionDelDocente']
 
@@ -20,11 +20,6 @@ const ACCESOS = [
   ['material', 'Material'],
 ] as const
 
-// `dias` va de 1 (lunes) a 7.
-const textoDias = (dias: number[]) => dias.map((d) => DIAS[d - 1]).join(', ')
-
-const nombre = (s: Seccion) => `${s.curso_nombre} ${s.seccion}`
-
 function Acceso({
   texto,
   ruta,
@@ -38,8 +33,8 @@ function Acceso({
   return ruta ? (
     <Link
       to={ruta}
-      aria-label={`${texto} de ${nombre(seccion)}`}
-      className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-accion hover:text-marino-2 ${foco}`}
+      aria-label={`${texto} de ${seccion.curso_nombre} ${seccion.seccion}`}
+      className={`inline-flex min-h-11 items-center rounded-sm text-accion hover:text-marino-2 ${foco}`}
     >
       {texto}
     </Link>
@@ -56,77 +51,80 @@ function columnasDe(rutas: RutasDocente): ColumnaTabla<Seccion>[] {
     {
       id: 'curso',
       header: 'Curso',
-      cell: ({ row }) => (
-        <span className="font-medium">{row.original.curso_nombre}</span>
+      cell: ({ row: { original: s } }) => (
+        <span className="flex flex-col gap-0.5 py-4 tabular-nums">
+          <span className="font-semibold">
+            <span className="text-marino-2">{s.curso_codigo}</span> ·{' '}
+            {s.curso_nombre}
+          </span>
+          <span className="text-texto-2">Sección {s.seccion}</span>
+        </span>
       ),
     },
-    { accessorKey: 'seccion', header: 'Sección' },
     {
-      id: 'dias',
-      header: 'Días',
+      id: 'horario',
+      header: 'Horario',
       cell: ({ row }) => (
-        <span className="text-texto-2">{textoDias(row.original.dias)}</span>
+        <span className="flex flex-col gap-1 py-4 tabular-nums">
+          {row.original.bloques.map((b) => (
+            <span key={`${b.dia}-${b.inicio}`}>
+              {textoHora(b)} · {b.aula}
+            </span>
+          ))}
+        </span>
       ),
     },
-    ...ACCESOS.map(
-      ([clave, texto]): ColumnaTabla<Seccion> => ({
-        id: clave,
-        header: texto,
-        cell: ({ row }) => (
-          <Acceso texto={texto} ruta={rutas[clave]} seccion={row.original} />
-        ),
-      }),
-    ),
+    {
+      id: 'abrir',
+      header: 'Abrir',
+      cell: ({ row }) => (
+        <span className="flex gap-4 py-1 font-semibold">
+          {ACCESOS.map(([clave, texto]) => (
+            <Acceso
+              key={clave}
+              texto={texto}
+              ruta={rutas[clave]}
+              seccion={row.original}
+            />
+          ))}
+        </span>
+      ),
+    },
   ]
 }
 
-/** Las secciones del docente: tabla en escritorio y una tarjeta por sección en el celular. */
+/** Las secciones del docente en una tabla (solo escritorio: el celular usa `NotasUnidad4`). */
 export function MisSecciones({
+  periodo,
   secciones,
   rutas,
   className,
 }: {
+  periodo: string | null
   secciones: Seccion[]
   rutas: RutasDocente
   className?: string
 }) {
   return (
-    <Tarjeta id="w-sec" titulo="Mis secciones" className={className}>
+    <Tarjeta
+      id="w-sec"
+      titulo={periodo ? `Mis secciones · ${periodo}` : 'Mis secciones'}
+      className={className}
+    >
       {secciones.length === 0 ? (
         <p className="p-4 text-15 text-texto-2 lg:px-8 lg:py-6">
           No tienes secciones este periodo.
         </p>
       ) : (
-        <>
-          <div className="max-lg:hidden">
-            <Tabla
-              columnas={columnasDe(rutas)}
-              datos={secciones}
-              titulo="Secciones del periodo"
-              vacio={null}
-            />
-          </div>
-          <ul className="lg:hidden">
-            {secciones.map((s) => (
-              <li
-                key={s.id}
-                className="flex flex-col gap-1 border-atenuado border-t px-4 py-3 first:border-t-0"
-              >
-                <h3 className="font-bold text-16">{s.curso_nombre}</h3>
-                <p className="text-14 text-texto-2">
-                  Sección {s.seccion} · {textoDias(s.dias)}
-                </p>
-                <ul aria-label="Accesos" className="flex flex-wrap gap-x-6">
-                  {ACCESOS.map(([clave, texto]) => (
-                    <li key={clave}>
-                      <Acceso texto={texto} ruta={rutas[clave]} seccion={s} />
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </>
+        // `align-top`: como el lienzo, el texto de cada celda arranca arriba.
+        <div className="[&_td]:align-top">
+          <Tabla
+            columnas={columnasDe(rutas)}
+            datos={secciones}
+            titulo="Secciones del periodo"
+            vacio={null}
+          />
+        </div>
       )}
     </Tarjeta>
   )

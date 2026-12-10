@@ -26,7 +26,7 @@ const FRANJAS = [
 ]
 
 export const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-const DIAS_LARGOS = [
+export const DIAS_LARGOS = [
   'Lunes',
   'Martes',
   'Miércoles',
