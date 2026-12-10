@@ -248,7 +248,11 @@ export function HorarioSemanal({
     const grupo = sesiones.filter((o) => o === d.s || seCruzan(d.s, o))
     const lado =
       LADO[Math.min(grupo.length, 3)][Math.min(grupo.indexOf(d.s), 2)]
-    return [{ ...d, fila, largo, lado }]
+    const marcada = d.otras.length > 0 || d.enCurso || d.terminada
+    // Una franja (96 px) con la insignia en otra línea: nombre y hora a una línea.
+    return [
+      { ...d, fila, largo, lado, marcada, apretada: marcada && largo === 1 },
+    ]
   })
 
   const delDia = datos
@@ -352,12 +356,18 @@ export function HorarioSemanal({
                         'flex size-full min-w-0 flex-col items-start gap-0.5 overflow-hidden rounded-md px-3 py-2 text-left',
                         b.t.bloque,
                         b.borde,
+                        // Sin los 4 px de cada lado, el código se recorta a 1280.
+                        b.marcada && 'px-2',
+                        b.apretada && 'py-1',
                         b.s.id === seleccionada &&
                           'ring-2 ring-accion ring-offset-2 ring-offset-superficie',
                         foco,
                       )}
                     >
-                      <span className="flex h-5 w-full items-center gap-1.5">
+                      {/* La insignia baja de línea si no cabe junto al código. */}
+                      <span
+                        className={`flex w-full items-center gap-x-1.5 ${b.marcada ? 'flex-none flex-wrap leading-5' : 'h-5'}`}
+                      >
                         <span
                           className={cn(
                             'mr-auto min-w-0 truncate font-semibold text-13 tabular-nums',
@@ -373,13 +383,16 @@ export function HorarioSemanal({
                           tenue={b.t.tenue}
                         />
                       </span>
-                      <span className="line-clamp-2 font-semibold text-15 leading-tight">
+                      <span
+                        className={`font-semibold text-15 leading-tight ${b.apretada ? 'line-clamp-1' : 'line-clamp-2'}`}
+                      >
                         {b.s.nombre}
                       </span>
                       <span
                         className={cn(
                           'text-13 leading-4.5 tabular-nums',
                           b.t.tenue,
+                          b.apretada && 'w-full truncate',
                         )}
                       >
                         {b.s.inicio}–{b.s.fin} · {b.s.aula}
