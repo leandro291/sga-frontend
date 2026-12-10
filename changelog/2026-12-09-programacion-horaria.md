@@ -8,8 +8,9 @@
 - Ruta `/horario` (`app/routes/_auth/horario.tsx`) y «Programación Horaria» pasa a ser enlace en el menú.
 - Feature `horarios`: la semana actual con «Ahora» y «Terminada», vista «Lista» (solo escritorio) y detalle de la clase
   (panel a la derecha desde 1280 px y, por debajo, hoja desde abajo).
-- `HorarioSemanal` (compartido): en la grilla, «Ahora», «Terminada» y «Cruce» bajan de línea si no caben, para no
-  recortar el código; en un bloque de una franja el nombre y la hora quedan en una línea.
+- `HorarioSemanal` (compartido, también en matrícula): código, hora, aula, marcas y selector de día vuelven a sus
+  13 y 15 px (`cn` borraba el tamaño al sumar un color). En la grilla, «Ahora», «Terminada» y «Cruce» bajan de línea si
+  no caben; en un bloque de una franja la hora y el aula se cortan con «…» para que el nombre siempre se vea.
 - «Imprimir» saca una hoja con el periodo, el alumno y la lista; la barra SGA no se imprime.
 - «Exportar a Excel» descarga `Horario_{periodo}.xlsx`; si falla, avisa.
 - «Mis clases de hoy» enlaza a la pantalla («Ver programación horaria»).
