@@ -1,7 +1,7 @@
 # feat: material de clase del docente (7.2, front)
 
 - **Fecha:** 2026-12-10
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/24
 - **Spec:** 2026-12-10-material-clase-front.md
 
 ## Qué cambió
