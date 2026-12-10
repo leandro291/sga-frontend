@@ -156,8 +156,10 @@ export function ProgramacionHoraria({
 
       {/* En papel la grilla saldría como un solo día (ancho de celular): va la lista. */}
       <div className="hidden print:block">
-        <h2 className="font-bold text-20">Programación Horaria · {periodo}</h2>
-        <p className="mt-1 mb-4 text-15">{alumno}</p>
+        <h2 className="px-5.5 font-bold text-20">
+          Programación Horaria · {periodo}
+        </h2>
+        <p className="mt-1 mb-4 px-5.5 text-15">{alumno}</p>
         <ListaClases clases={clases} />
       </div>
     </>
