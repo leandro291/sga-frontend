@@ -1,14 +1,16 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk).
-  OJO: no se pudo abrir la versión publicada (read_file y list_files dan «not found», 10 dic); esto sale de la copia local
-  del 6 dic (`.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/`), no confirmada contra la publicada.
-  Archivos: project/DocSecciones.dc.html (escritorio: banda, grupo «Sección» y sección «Lista de alumnos») y
-  project/DocSeccionesMovil.dc.html (celular: barra de título, chips y <main>); del script, solo las reglas de pantalla (al final).
+  CELULAR: sale del borrador oficial «Celular (borrador)», publicado (leído el 10 dic, versión 1796907534-72d5):
+  project/DocSeccionesMovil.dc.html (<main>) y las dos piezas que importa, project/SelectorSeccionMovil.dc.html (chips «Sección»)
+  y project/CabeceraMovil.dc.html (solo la barra de título marino, 56 px). Aprobado por el director el 10 dic.
+  ESCRITORIO: sin cambios, igual que antes (project/DocSecciones.dc.html: banda, grupo «Sección» y sección «Lista de alumnos»); sale de la
+  copia local del 6 dic (`.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/`). Del publicado solo se releyeron el script y la
+  tabla (líneas 55 a 118) y coinciden; el resto no se confirmó línea por línea. Del script, solo las reglas de pantalla (al final).
   Referencia para src/features/secciones-alumnos/components/{selector-seccion,resumen-seccion,lista-alumnos}.tsx y
   src/app/routes/_auth/secciones.tsx; no se sirve ni se compila.
 
   Se aparta a propósito del lienzo (spec 2026-12-10-secciones-alumnos-front.md, aprobado el 10 dic):
-  - Cuatro unidades: U1 a U4 (el lienzo dibuja tres; sus datos de ejemplo no tienen U4). Una nota en blanco se ve «—».
+  - Cuatro unidades: U1 a U4 (el escritorio dibuja tres; sus datos de ejemplo no tienen U4; el celular ya dibuja cuatro). Una nota en blanco se ve «—».
   - Promedio entero (regla 10, mitad hacia arriba) y «Promedio parcial» de la sección con un decimal, como los manda el back;
     el front no calcula promedios ni porcentajes (el lienzo los calcula en su script). Sin promedio: «—».
   - % de asistencia sobre las sesiones programadas (regla 8), no sobre las registradas; «Clases registradas» dice «27 de 32».
@@ -21,6 +23,10 @@
   - La sección elegida no se recuerda (el lienzo usa `localStorage` solo para la demo); abre en la primera de la lista.
   - Los días salen del back (`dias`, lunes = 1) y se escriben «Martes y miércoles».
   - La tabla es `components/tabla.tsx` (cabecera y filas de ese componente) y su región se enfoca con teclado.
+  - Celular: el texto para lectores es «Sin registrar» y «(desaprobada)», donde el lienzo dice «sin registrar» y «desaprobatoria»
+    (`Nota` lo comparte con la tabla de escritorio); «Prom» lleva «edio» solo para lectores.
+  - Celular: el resumen dice «Promedio parcial» y escritorio «Promedio parcial de la sección», como el lienzo (la etiqueta lleva la
+    cola «de la sección» solo desde `lg`).
 -->
 
 <!-- ===== Escritorio (DocSecciones.dc.html) ===== -->
@@ -62,18 +68,22 @@
 <sc-if value="{{nada}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:28px 22px;font-size:15px;color:var(--c-texto-2, #535C77)">Ningún alumno coincide con «{{q}}».</p></sc-if>
 </section>
 
-<!-- ===== Celular (DocSeccionesMovil.dc.html): barra de título, chips «Sección» y <main> ===== -->
-<div data-tone="dark" style="flex:none;display:flex;align-items:center;gap:6px;min-height:52px;box-sizing:border-box;padding:6px 12px 6px 4px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
-<a href="DocInicioMovil.dc.html" aria-label="Volver al espacio de trabajo" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--c-fondo, #F6F7FB)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
-<h1 style="margin:0;flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Secciones y alumnos</h1>
-<span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">2026B</span>
+<!-- ===== Celular (borrador oficial): barra de título (CabeceraMovil.dc.html), chips «Sección» (SelectorSeccionMovil.dc.html) y <main> (DocSeccionesMovil.dc.html) ===== -->
+<div data-tone="dark" style="flex:none;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 16px 0 4px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<a href="DocInicioMovil.dc.html" aria-label="Volver al espacio de trabajo" style="flex:none;width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--c-fondo, #F6F7FB)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center"><h1 style="margin:0;font-size:18px;line-height:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Secciones y alumnos</h1></div>
+<span style="flex:none;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:var(--c-sobre-marino-tenue, #AEB8DE);font-variant-numeric:tabular-nums">2026B</span>
 </div>
-<div role="group" aria-label="Sección" style="flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><sc-for list="{{secs}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:none;min-height:44px;display:flex;flex-direction:column;justify-content:center;padding:4px 12px;border:{{k.bd}};border-radius:8px;background:{{k.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left"><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">{{k.sec}}</span><span style="font-size:12px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{k.id}}</span></button></sc-for></div>
-<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px">
-<section aria-label="Resumen de la sección" style="flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr))"><sc-for list="{{res}}" as="r" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-left:{{r.bl}};border-top:{{r.bt}}"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{r.l}}</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:{{r.fg}}">{{r.v}}</span></div></sc-for></section>
-<div style="flex:none;display:flex;gap:8px"><a href="DocenteMovil.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font-size:14px;font-weight:600;text-decoration:none">Asistencia y notas</a><a href="DocMaterialMovil.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:14px;font-weight:600;text-decoration:none">Material de clase</a></div>
-<div style="flex:none;display:flex;flex-direction:column;gap:6px"><label for="dsm-q" style="font-size:14px;font-weight:600">Buscar alumno</label><input id="dsm-q" type="search" value="{{q}}" onChange="{{buscar}}" placeholder="Nombre o código" style="height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;font:inherit;font-size:16px;color:var(--c-texto, #12182E);background:var(--c-superficie, #FFFFFF)"><span role="status" style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{conteo}}</span></div>
-<sc-if value="{{hay}}" hint-placeholder-val="{{ true }}"><ul style="flex:none;list-style:none;margin:0;padding:0;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden"><sc-for list="{{al}}" as="a" hint-placeholder-count="8"><li style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:4px 12px;align-items:center;padding:10px 14px;border-top:{{a.bt}}"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">{{a.name}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{a.code}} · {{a.fal}} · {{a.pct}}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span style="font-size:12px;color:var(--c-texto-2, #535C77)">Promedio</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:{{a.pFg}}">{{a.prom}}</span></span></li></sc-for></ul></sc-if>
+<div role="group" aria-label="Sección" style="width:390px;flex:none;box-sizing:border-box;display:flex;gap:8px;overflow-x:auto;padding:8px 16px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><sc-for list="{{items}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:none;min-width:88px;min-height:48px;display:flex;flex-direction:column;justify-content:center;padding:4px 12px;border:1px solid {{k.bd}};border-radius:8px;background:{{k.bg}};font:inherit;color:{{k.fg}};text-align:left"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{k.sec}}</span><span style="font-size:14px;color:{{k.fg2}};font-variant-numeric:tabular-nums">{{k.id}}</span></button></sc-for></div>
+<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px">
+<section aria-label="Resumen de la sección" style="flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr))"><sc-for list="{{res}}" as="r" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-left:{{r.bl}};border-top:{{r.bt}}"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{r.l}}</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:{{r.fg}}">{{r.v}}</span></div></sc-for></section>
+<div style="flex:none;display:flex;gap:8px"><a href="DocenteMovil.dc.html" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font-size:15px;font-weight:600;text-decoration:none">Asistencia y notas</a><a href="DocMaterialMovil.dc.html" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:15px;font-weight:600;text-decoration:none">Material de clase</a></div>
+<div style="flex:none;display:flex;flex-direction:column;gap:8px"><label for="dsm-q" style="font-size:15px;font-weight:600">Buscar alumno</label><input id="dsm-q" type="search" value="{{q}}" onChange="{{buscar}}" placeholder="Nombre o código" style="height:48px;box-sizing:border-box;padding:0 12px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;font:inherit;font-size:16px;color:var(--c-texto, #12182E);background:var(--c-superficie, #FFFFFF)"><span role="status" style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{conteo}}</span></div>
+<sc-if value="{{hay}}" hint-placeholder-val="{{ true }}"><ul style="flex:none;list-style:none;margin:0;padding:0;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden"><sc-for list="{{al}}" as="a" hint-placeholder-count="8"><li style="display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-top:{{a.bt}}">
+<span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:15px;font-weight:600;min-width:0">{{a.name}}</span><span style="flex:none;display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--c-texto-2, #535C77)">Prom<span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:{{a.pFg}}">{{a.prom}}</span></span></span>
+<span style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><sc-for list="{{a.us}}" as="u" hint-placeholder-count="4"><span>{{u.n}} <b style="font-size:15px;color:{{u.fg}}">{{u.v}}</b><span class="sr">{{u.s}}</span></span></sc-for></span>
+<span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{a.code}} · {{a.fal}} · {{a.pct}}</span>
+</li></sc-for></ul></sc-if>
 <sc-if value="{{nada}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;font-size:14px;color:var(--c-texto-2, #535C77)">Ningún alumno coincide con «{{q}}».</p></sc-if>
 </main>
 
@@ -82,7 +92,9 @@
   const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   filtro: norm(a.name).includes(norm(q.trim())) || a.code.includes(q)        // por nombre o código, sin tildes
   conteo: q ? al.length + ' de ' + todos.length : todos.length + ' alumnos'   // en role="status"
-  nota:   +v < 11 ? peligro : nota-aprobada                                     // celdas de U1 a U4
+  nota:   +v < 11 ? peligro : nota-aprobada                                     // celdas de U1 a U4 (escritorio y celular)
+  celular, unidad en blanco: «—» en texto-2 y texto solo para lectores «sin registrar»; nota < 11: texto «desaprobatoria»
   promedio parcial de la sección: < 10,5 ? peligro : nota-aprobada
-  selector: aria-pressed; elegida con borde 2px dorado y fondo dorado-suave; al elegir otra se borra el buscador
+  selector escritorio: aria-pressed; elegida con borde 2px dorado y fondo dorado-suave; al elegir otra se borra el buscador
+  selector celular (SelectorSeccionMovil): elegida con fondo y borde marino, texto fondo y código sobre-marino-tenue; las otras con borde borde-campo
 -->
