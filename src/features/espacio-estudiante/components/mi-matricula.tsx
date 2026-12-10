@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
+import { Tarjeta } from '@/components/tarjeta'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
+import { foco } from '@/utils/estilos'
 import { textoPlazo } from '@/utils/fecha'
-import { foco } from '../utils/estilos'
-import { Tarjeta } from './tarjeta'
 
 type Inicio = components['schemas']['InicioEstudiante']
 

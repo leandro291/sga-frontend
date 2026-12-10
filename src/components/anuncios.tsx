@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { ANUNCIOS } from '../utils/contenido'
-import { foco } from '../utils/estilos'
+import { foco } from '@/utils/estilos'
 import { Tarjeta } from './tarjeta'
 
 const CADA_MS = 6000
 const PAUSA = 'M8 5v14M16 5v14'
 const REANUDAR = 'M7 5l12 7-12 7z'
+
+/** Una diapositiva: las clases van completas para que Tailwind las genere. */
+export type Diapositiva = {
+  rotulo: string
+  titulo: string
+  etiqueta: string
+  fondo: string
+  claseRotulo: string
+  claseEtiqueta: string
+  claseIcono: string
+  /** Atributo `d` del icono (viewBox 24, trazo). */
+  icono: string
+}
 
 const boton = cn(
   'flex size-11 flex-none items-center justify-center rounded-md text-marino-2 hover:bg-accion-suave',
@@ -18,21 +30,28 @@ const boton = cn(
  * y con `prefers-reduced-motion: reduce` arranca en pausa. Al pausar, el lector
  * oye los cambios (`aria-live`); girando solo, no.
  */
-export function Anuncios({ className }: { className?: string }) {
+export function Anuncios({
+  diapositivas,
+  className,
+}: {
+  diapositivas: Diapositiva[]
+  className?: string
+}) {
   const [i, setI] = useState(0)
   const [pausa, setPausa] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const ir = (n: number) => setI((n + ANUNCIOS.length) % ANUNCIOS.length)
+  const total = diapositivas.length
+  const ir = (n: number) => setI((n + total) % total)
 
   // Depende de `i`: tras un cambio a mano, el giro vuelve a esperar los 6 s.
   useEffect(() => {
     if (pausa) return
-    const t = setTimeout(() => setI((i + 1) % ANUNCIOS.length), CADA_MS)
+    const t = setTimeout(() => setI((i + 1) % total), CADA_MS)
     return () => clearTimeout(t)
-  }, [i, pausa])
+  }, [i, pausa, total])
 
-  const a = ANUNCIOS[i]
+  const a = diapositivas[i]
   return (
     <Tarjeta
       id="w-anun"
@@ -90,7 +109,7 @@ export function Anuncios({ className }: { className?: string }) {
       </div>
       <div className="flex min-h-15 items-center justify-between gap-2 border-borde border-t p-2 lg:h-13.5 lg:px-4 lg:py-0">
         <div className="flex items-center gap-2 lg:gap-0">
-          {ANUNCIOS.map((x, n) => (
+          {diapositivas.map((x, n) => (
             <button
               key={x.titulo}
               type="button"
@@ -111,7 +130,7 @@ export function Anuncios({ className }: { className?: string }) {
             </button>
           ))}
           <span className="text-13 text-texto-2 tabular-nums max-lg:sr-only lg:ml-2">
-            {i + 1} de {ANUNCIOS.length}
+            {i + 1} de {total}
           </span>
         </div>
         <div className="flex items-center gap-2">

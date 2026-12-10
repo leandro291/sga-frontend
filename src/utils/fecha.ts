@@ -58,3 +58,9 @@ export function textoDiaCorto(iso: string) {
   const { semana, dia, mes } = partes(iso)
   return `${semana[0].toUpperCase()}${semana.slice(1, 3)} ${dia} ${mes.slice(0, 3)}`
 }
+
+/** El día y el mes abreviado: `{ dia: 18, mes: 'dic' }`. */
+export function diaYMes(iso: string) {
+  const { dia, mes } = partes(iso)
+  return { dia, mes: mes.slice(0, 3) }
+}

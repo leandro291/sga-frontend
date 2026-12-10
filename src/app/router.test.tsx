@@ -14,6 +14,10 @@ import {
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  INICIO as INICIO_DOCENTE,
+  URL_INICIO as URL_INICIO_DOCENTE,
+} from '@/features/espacio-docente/testing/inicio'
+import {
   INICIO,
   URL_INICIO,
 } from '@/features/espacio-estudiante/testing/inicio'
@@ -137,6 +141,9 @@ it('inicio por rol: el estudiante ve su portada con los datos del back', async (
     expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   expect(screen.getByText('Ahora · termina a las 13:00')).toBeInTheDocument()
+  expect(
+    screen.getByRole('link', { name: 'Ver programación horaria' }),
+  ).toHaveAttribute('href', '/horario')
 })
 
 it('inicio por rol: si falla el endpoint, avisa y deja reintentar', async () => {
@@ -151,19 +158,22 @@ it('inicio por rol: si falla el endpoint, avisa y deja reintentar', async () => 
   expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
 })
 
-it('inicio por rol: el docente no pide el endpoint del estudiante', async () => {
+const docente = http.get('http://localhost:8000/api/v1/yo', () =>
+  HttpResponse.json({
+    persona_id: 2,
+    nombres: 'Mario',
+    apellido_paterno: 'Villanueva',
+    apellido_materno: 'Salas',
+    correo: 'mario.villanueva@unac.edu.pe',
+    roles: ['docente'],
+  }),
+)
+
+it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiante', async () => {
   const pedido = vi.fn()
   server.use(
-    http.get('http://localhost:8000/api/v1/yo', () =>
-      HttpResponse.json({
-        persona_id: 2,
-        nombres: 'Mario',
-        apellido_paterno: 'Villanueva',
-        apellido_materno: 'Salas',
-        correo: 'mario.villanueva@unac.edu.pe',
-        roles: ['docente'],
-      }),
-    ),
+    docente,
+    http.get(URL_INICIO_DOCENTE, () => HttpResponse.json(INICIO_DOCENTE)),
     http.get(URL_INICIO, () => {
       pedido()
       return HttpResponse.json(INICIO)
@@ -171,12 +181,41 @@ it('inicio por rol: el docente no pide el endpoint del estudiante', async () => 
   )
   pintar('/')
   expect(
-    await screen.findByRole('heading', {
-      level: 1,
-      name: 'Espacio de trabajo',
-    }),
+    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
   ).toBeInTheDocument()
-  expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  for (const bloque of [
+    'Tu clase de ahora',
+    'Anuncios académicos',
+    'Mis secciones · 2026B',
+    'Notas de la Unidad 4',
+    'Mis clases de hoy',
+    'Calendario académico',
+  ])
+    expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
+  // «Material» ya tiene pantalla (7.2): es enlace. Notas sigue atenuado.
+  const secciones = within(
+    screen.getByRole('region', { name: 'Mis secciones · 2026B' }),
+  )
+  const material = secciones.getAllByRole('link', { name: /^Material de / })
+  expect(material).toHaveLength(INICIO_DOCENTE.secciones.length)
+  expect(material[0]).toHaveAttribute('href', '/material-clase')
+  expect(secciones.queryByRole('link', { name: /^Notas de / })).toBeNull()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('inicio por rol: el estudiante no pide el endpoint del docente', async () => {
+  const pedido = vi.fn()
+  server.use(
+    yo,
+    inicio,
+    http.get(URL_INICIO_DOCENTE, () => {
+      pedido()
+      return HttpResponse.json(INICIO_DOCENTE)
+    }),
+  )
+  pintar('/')
+  await screen.findByRole('region', { name: 'Mi último trámite' })
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -432,17 +471,6 @@ it('horario: «Exportar a Excel» descarga el archivo del periodo y, si falla, a
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
 })
-
-const docente = http.get('http://localhost:8000/api/v1/yo', () =>
-  HttpResponse.json({
-    persona_id: 2,
-    nombres: 'Jorge',
-    apellido_paterno: 'Villanueva',
-    apellido_materno: 'Salas',
-    correo: 'jorge.villanueva@unac.edu.pe',
-    roles: ['docente'],
-  }),
-)
 
 const URL_SECCION = 'http://localhost:8000/api/v1/secciones/10'
 
