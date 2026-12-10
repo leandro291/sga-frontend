@@ -14,7 +14,7 @@ const BOTON_ATENUADO = `${BOTON} bg-atenuado text-texto-2`
  * «Tomar asistencia de la clase de ahora». Es un enlace solo si hay una clase
  * «ahora» y existe la pantalla de asistencia (`ruta`); si no, texto atenuado con
  * su motivo. `pie` (escritorio) es el pie de «Mis clases de hoy»; `boton`, el de
- * «Tu clase de ahora» en el celular.
+ * «Tu clase de ahora» en el celular, que solo se pinta con una clase «ahora».
  */
 export function TomarAsistencia({
   clases,
@@ -33,10 +33,7 @@ export function TomarAsistencia({
         Tomar asistencia
       </Link>
     ) : (
-      <p className={BOTON_ATENUADO}>
-        Tomar asistencia ·{' '}
-        {ahora ? 'Disponible pronto' : 'No hay una clase en curso'}
-      </p>
+      <p className={BOTON_ATENUADO}>Tomar asistencia · Disponible pronto</p>
     )
 
   const titulo = 'Tomar asistencia de la clase de ahora'
