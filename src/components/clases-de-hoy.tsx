@@ -6,10 +6,10 @@ import { Tarjeta } from './tarjeta'
 
 type Clase = components['schemas']['ClaseDeHoy']
 
-const TIPOS = { T: 'Teoría', P: 'Práctica', L: 'Laboratorio' }
+export const TIPOS = { T: 'Teoría', P: 'Práctica', L: 'Laboratorio' }
 
 // `inicio` y `fin` llegan como «09:40:00»; `hora`, con microsegundos.
-const hhmm = (hora: string) => hora.slice(0, 5)
+export const hhmm = (hora: string) => hora.slice(0, 5)
 
 // Sin `cn`: un `text-15` le quitaría el color al `text-*`. El foco va por dentro:
 // la tarjeta recorta lo que sale de su borde.
