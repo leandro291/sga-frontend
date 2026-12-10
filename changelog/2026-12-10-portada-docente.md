@@ -1,7 +1,7 @@
 # feat: portada del docente (5.1, front)
 
 - **Fecha:** 2026-12-10
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/23
 - **Spec:** 2026-12-10-portada-docente-front.md
 
 ## Qué cambió
