@@ -151,7 +151,7 @@ export function ListaAlumnos({ alumnos }: { alumnos: Alumno[] }) {
                   </span>
                 </span>
                 <span className="flex flex-col items-end gap-px">
-                  <span className="text-12 text-texto-2">Promedio</span>
+                  <span className="text-13 text-texto-2">Promedio</span>
                   <span className="font-bold text-16 tabular-nums">
                     <Nota valor={a.promedio} />
                   </span>

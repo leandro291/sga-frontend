@@ -35,7 +35,7 @@ export function SelectorSeccion({
             <span className="font-bold text-14 tabular-nums lg:hidden">
               {s.seccion}
             </span>
-            <span className="text-12 text-texto-2 tabular-nums lg:hidden">
+            <span className="text-13 text-texto-2 tabular-nums lg:hidden">
               {s.curso_codigo}
             </span>
             <span className="font-semibold text-15 text-marino-2 tabular-nums max-lg:hidden">
