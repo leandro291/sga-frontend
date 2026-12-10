@@ -18,6 +18,10 @@ import {
   URL_INICIO,
 } from '@/features/espacio-estudiante/testing/inicio'
 import {
+  MATERIAL,
+  URL_MATERIAL,
+} from '@/features/material-clase/testing/material'
+import {
   MATRICULA,
   URL_MATRICULA,
 } from '@/features/matricula/testing/matricula'
@@ -421,4 +425,70 @@ it('horario: «Exportar a Excel» descarga el archivo del periodo y, si falla, a
     await screen.findByText('No se pudo descargar el horario.'),
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
+})
+
+const docente = http.get('http://localhost:8000/api/v1/yo', () =>
+  HttpResponse.json({
+    persona_id: 2,
+    nombres: 'Jorge',
+    apellido_paterno: 'Villanueva',
+    apellido_materno: 'Salas',
+    correo: 'jorge.villanueva@unac.edu.pe',
+    roles: ['docente'],
+  }),
+)
+
+it('material de clase sin sesión redirige a ingresar', async () => {
+  expect(await destino('/material-clase', false)).toBe('/ingresar')
+})
+
+it('material de clase: abre la primera sección con su pestaña activa y deja cambiarla', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json(MATERIAL)),
+  )
+  pintar('/material-clase')
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'ISEE503 · Programación Web II',
+    }),
+  ).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Material de clase' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Sección' })).getByRole('button', {
+      name: /Base de Datos II/,
+    }),
+  )
+  expect(
+    screen.getByRole('heading', {
+      level: 2,
+      name: 'ISEE504 · Base de Datos II',
+    }),
+  ).toBeInTheDocument()
+})
+
+it('material de clase: si falla avisa y, al reintentar sin secciones, lo dice', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json({}, { status: 403 })),
+  )
+  pintar('/material-clase')
+  expect(
+    await screen.findByText('No se pudo cargar el material.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_MATERIAL, () =>
+      HttpResponse.json({ ...MATERIAL, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes secciones en este periodo.'),
+  ).toBeInTheDocument()
 })

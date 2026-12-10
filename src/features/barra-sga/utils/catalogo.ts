@@ -135,6 +135,7 @@ const V = {
     id: 'dmat',
     titulo: 'Material de clase',
     icono: HOJA,
+    ruta: '/material-clase',
     ayuda: 'Sube y ordena el material de cada semana de tus secciones.',
   },
 } satisfies Record<string, Ventana>
