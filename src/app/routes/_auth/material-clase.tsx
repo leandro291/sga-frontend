@@ -8,12 +8,13 @@ import { MaterialSemanas } from '@/features/material-clase/components/material-s
 import { SelectorSeccion } from '@/features/material-clase/components/selector-seccion'
 
 function PaginaMaterialClase() {
-  const { data, error, isPending, refetch } = useMaterialDocente()
+  const { data, isPending, refetch } = useMaterialDocente()
   const edicion = useEdicion()
   const [id, setId] = useState<number>()
 
   if (isPending) return <Cargando />
-  if (error)
+  // Solo sin datos: si falla una relectura, la página y sus avisos siguen.
+  if (!data)
     return (
       <ErrorCarga
         mensaje="No se pudo cargar el material."

@@ -165,6 +165,7 @@ export function TarjetaMaterial({
           <button
             type="button"
             onClick={() => setNuevo(null)}
+            disabled={enviando}
             className={`h-12 ${BOTON}`}
           >
             Cancelar

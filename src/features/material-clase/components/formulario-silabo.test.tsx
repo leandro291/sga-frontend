@@ -31,6 +31,7 @@ it.each([
 
   elegir('silabo.pdf')
   fireEvent.click(publicar)
+  expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
   expect(await screen.findByText(aviso)).toBeInTheDocument()
   expect(enviado()).toMatchObject({ seccionId, campos: { tipo: 'silabo' } })
   expect(screen.getByRole('button', { name: boton })).toHaveFocus()

@@ -438,6 +438,8 @@ const docente = http.get('http://localhost:8000/api/v1/yo', () =>
   }),
 )
 
+const URL_SECCION = 'http://localhost:8000/api/v1/secciones/10'
+
 it('material de clase sin sesión redirige a ingresar', async () => {
   expect(await destino('/material-clase', false)).toBe('/ingresar')
 })
@@ -491,4 +493,36 @@ it('material de clase: si falla avisa y, al reintentar sin secciones, lo dice', 
   expect(
     await screen.findByText('No tienes secciones en este periodo.'),
   ).toBeInTheDocument()
+})
+
+it('material de clase: si falla la relectura, la página sigue y sale el aviso', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json(MATERIAL)),
+  )
+  pintar('/material-clase')
+  const [agregar] = await screen.findAllByRole('button', {
+    name: 'Agregar material',
+  })
+  fireEvent.click(agregar)
+  const form = within(screen.getByRole('form'))
+  fireEvent.click(form.getByRole('radio', { name: 'Enlace' }))
+  fireEvent.change(form.getByLabelText('Título'), {
+    target: { value: 'Clase 2' },
+  })
+  fireEvent.change(form.getByLabelText('Dirección del enlace'), {
+    target: { value: 'https://react.dev/learn' },
+  })
+
+  // Sin red: fallan el envío y la lectura que viene después.
+  server.use(
+    http.post(`${URL_SECCION}/material/enlaces`, () => HttpResponse.error()),
+    http.get(URL_MATERIAL, () => HttpResponse.error()),
+  )
+  fireEvent.click(form.getByRole('button', { name: 'Publicar' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'No se pudo conectar con la API.',
+  )
+  expect(screen.getByRole('form')).toBeInTheDocument()
 })

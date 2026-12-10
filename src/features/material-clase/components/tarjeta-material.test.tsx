@@ -40,6 +40,7 @@ it('cambia el título en el sitio', async () => {
   expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled()
   fireEvent.change(campo, { target: { value: 'Diapositivas' } })
   fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
 
   expect(await screen.findByText('Título actualizado.')).toBeInTheDocument()
   expect(cuerpo).toHaveBeenCalledWith({ titulo: 'Diapositivas' })

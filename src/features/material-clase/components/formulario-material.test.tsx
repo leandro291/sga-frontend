@@ -48,6 +48,8 @@ it('publica un archivo en la semana, avisa y vuelve a leer', async () => {
     'guia.pdf',
   )
   fireEvent.click(publicar)
+  // Ya enviado no se puede cancelar.
+  expect(form.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
 
   expect(
     await screen.findByText('Material publicado en la semana 2.'),

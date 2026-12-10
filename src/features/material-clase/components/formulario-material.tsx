@@ -192,7 +192,12 @@ export function FormularioMaterial({
         >
           Publicar
         </button>
-        <button type="button" onClick={alCancelar} className={`h-12 ${BOTON}`}>
+        <button
+          type="button"
+          onClick={alCancelar}
+          disabled={enviando}
+          className={`h-12 ${BOTON}`}
+        >
           Cancelar
         </button>
       </div>
