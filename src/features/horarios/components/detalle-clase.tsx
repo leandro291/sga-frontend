@@ -16,7 +16,7 @@ export type Clase = {
 const FOCO =
   'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
 
-/** Datos de una clase: van en el panel de escritorio y en la hoja del celular. */
+/** Datos de una clase: van en el panel (desde `xl`) y en la hoja (por debajo). */
 export function DetalleClase({
   clase: { curso, bloque },
   idTitulo,
@@ -30,27 +30,23 @@ export function DetalleClase({
         <p className="font-semibold text-15 text-marino-2 tabular-nums">
           {curso.codigo} · ({bloque.tipo}) {TIPOS[bloque.tipo].largo}
         </p>
-        <h3 id={idTitulo} className="font-bold text-18 text-marino lg:text-20">
+        <h3 id={idTitulo} className="font-bold text-18 text-marino xl:text-20">
           {curso.nombre}
         </h3>
       </div>
-      <dl className="grid grid-cols-3 items-baseline gap-x-4 gap-y-2 text-15">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-15">
         <dt className="text-texto-2">Horario</dt>
-        <dd className="col-span-2 font-medium tabular-nums">
-          {textoHora(bloque)}
-        </dd>
+        <dd className="font-medium tabular-nums">{textoHora(bloque)}</dd>
         <dt className="text-texto-2">Aula</dt>
-        <dd className="col-span-2 font-medium">{bloque.aula}</dd>
+        <dd className="font-medium">{bloque.aula}</dd>
         <dt className="text-texto-2">Sección</dt>
-        <dd className="col-span-2 font-medium tabular-nums">{curso.seccion}</dd>
+        <dd className="font-medium tabular-nums">{curso.seccion}</dd>
         <dt className="text-texto-2">Grupo</dt>
-        <dd className="col-span-2 font-medium tabular-nums">
-          {bloque.grupo ?? '—'}
-        </dd>
+        <dd className="font-medium tabular-nums">{bloque.grupo ?? '—'}</dd>
         <dt className="text-texto-2">Docente</dt>
-        <dd className="col-span-2 font-medium">{curso.docente}</dd>
+        <dd className="font-medium">{curso.docente}</dd>
         <dt className="text-texto-2">Clase virtual</dt>
-        <dd className="col-span-2 font-medium">
+        <dd className="font-medium">
           {curso.enlace_clase ? (
             <a
               href={curso.enlace_clase}
@@ -66,7 +62,7 @@ export function DetalleClase({
         </dd>
       </dl>
       <div className="flex flex-col gap-2 border-borde border-t pt-4">
-        <h4 className="font-bold text-15 text-marino">
+        <h4 className="font-bold text-15 text-marino xl:font-semibold xl:text-13 xl:text-texto-2 xl:uppercase xl:tracking-wider">
           Todas las sesiones del curso
         </h4>
         <ul className="flex flex-col gap-1 text-15 tabular-nums">
@@ -81,7 +77,7 @@ export function DetalleClase({
   )
 }
 
-/** Celular: hoja modal desde abajo. Se monta al abrir y avisa al cerrarse. */
+/** Bajo `xl`: hoja modal desde abajo. Se monta al abrir y avisa al cerrarse. */
 export function HojaClase({
   clase,
   alCerrar,
@@ -108,6 +104,11 @@ export function HojaClase({
       }}
       className="m-0 mt-auto max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50"
     >
+      {/* Tirador: solo adorno, la hoja no se arrastra. */}
+      <span
+        aria-hidden="true"
+        className="mx-auto mt-2 block h-1 w-10 rounded-xs bg-borde"
+      />
       <div className="flex flex-col gap-4 p-4">
         <DetalleClase clase={clase} idTitulo={titulo} />
         <button
