@@ -23,6 +23,8 @@ Cierra la 5.2 (RF-24, RF-26 y RF-37). Quedan fuera los enlaces a «Tomar asisten
 el de «Material de clase» (la 7.2 ya existe, esta pantalla no la enlaza) y la portada del docente (5.1, otro worktree).
 
 ## Riesgo
-Bajo: pantalla nueva de solo lectura. Necesita el backend de `feature/secciones-alumnos` de `sga-backend`. El PR espera a la 7.2:
-al rebasar sobre `develop` habrá choques probables en `catalogo.ts`, `router.test.tsx`, `ARCHITECTURE.md` y los dos generados
-(se regeneran). El celular del fragmento sale del lienzo publicado; el escritorio, de la copia local del 6 dic.
+Bajo: pantalla nueva de solo lectura. Necesita el backend de la misma tarjeta (`sga-backend`, rama `feature/secciones-alumnos`).
+La 7.2 ya está en `develop` y la rama está rebasada sobre ella. La 5.1 (portada del docente, PR #23 abierto) y deudas y pagos
+(PR #20) tocan `catalogo.ts`, `router.test.tsx`, `ARCHITECTURE.md` y los generados: quien entre después rebasa y regenera
+`schema.d.ts` y `routeTree.gen.ts`. El celular del fragmento sale del lienzo publicado; el escritorio, de la copia local del 6 dic.
+Falta la revisión a mano (F7) con Clerk real.
