@@ -105,3 +105,19 @@ export function useQuitarMaterial() {
     }),
   )
 }
+
+/**
+ * Las acciones que `MaterialSemanas` recibe en modo editable. Cada una se
+ * resuelve cuando la lectura ya se volvió a pedir, o falla con el `detail`.
+ */
+export function useEdicion() {
+  return {
+    subirArchivo: useSubirArchivo().mutateAsync,
+    subirSilabo: useSubirSilabo().mutateAsync,
+    agregarEnlace: useAgregarEnlace().mutateAsync,
+    renombrar: useRenombrarMaterial().mutateAsync,
+    quitar: useQuitarMaterial().mutateAsync,
+  }
+}
+
+export type Edicion = ReturnType<typeof useEdicion>

@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw'
 import type { ReactNode } from 'react'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
-import { simularSubida } from '../testing/material'
+import { simularSubida } from '../testing/subida'
 import { useRenombrarMaterial, useSubirArchivo } from './use-cambiar-material'
 
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'u1' }) }))
