@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { ALUMNOS } from '../testing/secciones'
+import { ALEJANDRA, ALUMNOS } from '../testing/secciones'
 import { ListaAlumnos } from './lista-alumnos'
 
 // Tabla (escritorio) y tarjetas (celular) están las dos en el DOM; las filas son solo de la tabla.
@@ -94,4 +94,13 @@ it('sin coincidencias dice qué no encontró y no deja tabla', () => {
   ).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent('0 de 3')
+})
+
+it('una nota con decimales se ve tal cual, sin redondear', () => {
+  const unidades = ALEJANDRA.unidades.map((u, i) =>
+    i === 0 ? { ...u, nota: 10.6 } : u,
+  )
+  render(<ListaAlumnos alumnos={[{ ...ALEJANDRA, unidades }]} />)
+  const u1 = within(fila(/Quispe/)).getAllByRole('cell')[3]
+  expect(within(u1).getByText('10.6')).toHaveClass('text-peligro')
 })
