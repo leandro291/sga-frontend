@@ -30,3 +30,12 @@ it('un promedio parcial de 10,5 aprueba', () => {
     'text-nota-aprobada',
   )
 })
+
+it('en escritorio la etiqueta dice «de la sección»; en el celular, solo «Promedio parcial»', () => {
+  render(<ResumenSeccion resumen={ALUMNOS.resumen} />)
+  const etiqueta = screen.getByText('Promedio parcial')
+  expect(etiqueta).toHaveTextContent('Promedio parcial de la sección')
+  expect(screen.getByText('de la sección', { exact: false })).toHaveClass(
+    'max-lg:hidden',
+  )
+})
