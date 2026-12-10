@@ -48,7 +48,7 @@ export function CalendarioAcademico({
                   <span className="font-semibold text-14 lg:text-15">
                     {e.nombre}
                   </span>
-                  <span className="text-13 text-texto-2">
+                  <span className="text-13 text-texto-2 first-letter:uppercase">
                     {e.inicio === e.fin
                       ? textoDia(e.inicio)
                       : textoPlazo(e.inicio, e.fin)}{' '}
