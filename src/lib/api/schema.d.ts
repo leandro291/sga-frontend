@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Subir Material
-         * @description El docente sube el sílabo (solo PDF) o un archivo de una semana de su sección.
+         * @description El docente sube el sílabo (solo PDF; reemplaza al anterior) o un archivo.
          */
         post: operations["subir_material_api_v1_secciones__seccion_id__material_post"];
         delete?: never;
@@ -203,6 +203,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docente/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Docente
+         * @description «Material de clase»: sus secciones del periodo en curso, con sílabo y semanas.
+         */
+        get: operations["material_docente_api_v1_docente_material_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/material/enlaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Enlace
+         * @description El docente agrega un enlace o una grabación a una semana de su sección.
+         */
+        post: operations["agregar_enlace_api_v1_secciones__seccion_id__material_enlaces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quitar Material
+         * @description El docente quita un material suyo (el sílabo no: se reemplaza).
+         */
+        delete: operations["quitar_material_api_v1_material__material_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Renombrar Material
+         * @description El docente cambia el título de un material suyo.
+         */
+        patch: operations["renombrar_material_api_v1_material__material_id__patch"];
         trace?: never;
     };
 }
@@ -397,6 +461,29 @@ export interface components {
             /** Grupo */
             grupo: number | null;
         };
+        /** EnlaceAgregado */
+        EnlaceAgregado: {
+            /** Id */
+            id: number;
+            /** Seccion Id */
+            seccion_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "enlace" | "grabacion";
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+        };
         /** GrupoDisponible */
         GrupoDisponible: {
             /** Id */
@@ -440,6 +527,49 @@ export interface components {
             /** Deuda Pendiente */
             deuda_pendiente: boolean;
             siguiente: components["schemas"]["SiguienteMatricula"] | null;
+        };
+        /**
+         * MaterialDocente
+         * @description «Material de clase»: las secciones del docente en el periodo en curso.
+         */
+        MaterialDocente: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Docente */
+            docente: string;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionMaterial"][];
+        };
+        /** MaterialRenombrado */
+        MaterialRenombrado: {
+            /** Id */
+            id: number;
+            /** Titulo */
+            titulo: string;
+        };
+        /** MaterialSemana */
+        MaterialSemana: {
+            /** Id */
+            id: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "archivo" | "enlace" | "grabacion";
+            /** Titulo */
+            titulo: string;
+            /** Formato */
+            formato: string | null;
+            /** Bytes */
+            bytes: number | null;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+            /** Url */
+            url: string;
         };
         /**
          * MaterialSubido
@@ -523,6 +653,24 @@ export interface components {
             plan: string;
         };
         /**
+         * NuevoEnlace
+         * @description Entrada de un enlace o una grabación; el título y la dirección los valida el
+         *     servicio, con los textos de la interfaz.
+         */
+        NuevoEnlace: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "enlace" | "grabacion";
+            /** Semana */
+            semana: number;
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+        };
+        /**
          * PeriodoCursado
          * @description Un periodo ya empezado con matrícula completada; `estado` sale de `hoy()`.
          */
@@ -546,6 +694,21 @@ export interface components {
             estado: "en_curso" | "finalizado";
             /** Cursos */
             cursos: components["schemas"]["CursoCursado"][];
+        };
+        /** PeriodoDocente */
+        PeriodoDocente: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
         };
         /** RequisitoCurso */
         RequisitoCurso: {
@@ -585,6 +748,44 @@ export interface components {
             /** Grupos */
             grupos: components["schemas"]["GrupoDisponible"][];
         };
+        /** SeccionMaterial */
+        SeccionMaterial: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            silabo: components["schemas"]["SilaboDocente"] | null;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDocente"][];
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDocente"][];
+        };
+        /**
+         * SemanaDocente
+         * @description Una semana de clases: `desde` es el lunes y `hasta`, el sábado.
+         */
+        SemanaDocente: {
+            /** Numero */
+            numero: number;
+            /**
+             * Desde
+             * Format: date
+             */
+            desde: string;
+            /**
+             * Hasta
+             * Format: date
+             */
+            hasta: string;
+            /** Tema */
+            tema: string | null;
+            /** Material */
+            material: components["schemas"]["MaterialSemana"][];
+        };
         /**
          * SiguienteMatricula
          * @description El periodo que se matricula, con su plazo; `estado` es `null` si no empezó.
@@ -604,6 +805,34 @@ export interface components {
             plazo_fin: string;
             /** Estado */
             estado: ("borrador" | "completado") | null;
+        };
+        /** SilaboDocente */
+        SilaboDocente: {
+            /** Id */
+            id: number;
+            /** Formato */
+            formato: string;
+            /** Bytes */
+            bytes: number;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+            /** Url */
+            url: string;
+        };
+        /** TituloNuevo */
+        TituloNuevo: {
+            /** Titulo */
+            titulo: string;
+        };
+        /** UnidadDocente */
+        UnidadDocente: {
+            /** Numero */
+            numero: number;
+            /** Nombre */
+            nombre: string;
         };
         /**
          * Validacion
@@ -794,7 +1023,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Ya hay un material con ese título o un sílabo. */
+            /** @description Ya hay un material con ese título en esa semana. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1126,6 +1355,189 @@ export interface operations {
             };
             /** @description No tienes clases en este periodo. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    material_docente_api_v1_docente_material_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agregar_enlace_api_v1_secciones__seccion_id__material_enlaces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuevoEnlace"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnlaceAgregado"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya hay un material con ese título en esa semana. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Título vacío o dirección que no empieza con https://. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    quitar_material_api_v1_material__material_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Es el sílabo: no se quita, se reemplaza. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    renombrar_material_api_v1_material__material_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TituloNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRenombrado"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya hay un material con ese título en esa semana. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Título vacío, o es el sílabo (no se renombra). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
