@@ -205,6 +205,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/docente/inicio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inicio Docente
+         * @description La portada: sus secciones, sus clases de hoy y el calendario académico.
+         */
+        get: operations["inicio_docente_api_v1_docente_inicio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/docente/material": {
         parameters: {
             query?: never;
@@ -319,6 +339,31 @@ export interface components {
             aula: string;
             /** Grupo */
             grupo: string | null;
+        };
+        /**
+         * BloqueDelDocente
+         * @description Un bloque de horario con su aula.
+         */
+        BloqueDelDocente: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
         };
         /** Body_subir_material_api_v1_secciones__seccion_id__material_post */
         Body_subir_material_api_v1_secciones__seccion_id__material_post: {
@@ -484,6 +529,29 @@ export interface components {
              */
             publicado_en: string;
         };
+        /**
+         * EventoDeCalendario
+         * @description Un evento del calendario académico; `estado` sale de `hoy()`.
+         */
+        EventoDeCalendario: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "pasado" | "en_curso" | "proximo";
+        };
         /** GrupoDisponible */
         GrupoDisponible: {
             /** Id */
@@ -501,6 +569,31 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * InicioDocente
+         * @description Lo que pinta la portada del docente. Sin periodo en curso, `periodo` es `null` y
+         *     las tres listas van vacías.
+         */
+        InicioDocente: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Hora
+             * Format: time
+             */
+            hora: string;
+            /** Periodo */
+            periodo: string | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDelDocente"][];
+            /** Clases */
+            clases: components["schemas"]["ClaseDeHoy"][];
+            /** Calendario */
+            calendario: components["schemas"]["EventoDeCalendario"][];
         };
         /**
          * InicioEstudiante
@@ -729,6 +822,23 @@ export interface components {
              * @enum {string}
              */
             base_datos: "ok" | "error";
+        };
+        /**
+         * SeccionDelDocente
+         * @description Una sección que dicta el docente; `bloques` son los horarios de la sección y de
+         *     sus grupos, por día e inicio.
+         */
+        SeccionDelDocente: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Bloques */
+            bloques: components["schemas"]["BloqueDelDocente"][];
         };
         /**
          * SeccionDisponible
@@ -1355,6 +1465,40 @@ export interface operations {
             };
             /** @description No tienes clases en este periodo. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inicio_docente_api_v1_docente_inicio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InicioDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

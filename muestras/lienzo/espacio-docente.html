@@ -1,0 +1,184 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), página «Docente · notas y asistencia».
+  Archivos: DocInicio.dc.html (mesa «Espacio de trabajo (docente)», 1440 px) y DocInicioMovil.dc.html (mesa «Espacio de
+  trabajo docente (celular)», 390×844). De cada uno: el <main> (título, subtítulo y tarjetas) y su script (carrusel,
+  secciones, clases, fechas). Sin BarraSGA, sin la cabecera del celular y sin la barra lateral del escritorio
+  («Ventanas recientes», «Documentos recientes»: de la barra general, fuera de alcance de la 5.1).
+  Referencia para src/features/espacio-docente (F2 a F5 del spec 2026-12-10-portada-docente-front.md); no se sirve ni se compila.
+  Cuando el spec y el lienzo chocan, manda el spec: alumnos, asistencia y conteos «14 de 22» no van; el calendario trae los 8 eventos
+  del back; «Tu clase de ahora» trae el código del curso y sin «· 22 alumnos»; el botón del celular dice «Tomar asistencia» (sin «· faltan 7»).
+-->
+
+<!-- ===== ESCRITORIO · DocInicio.dc.html · <main> ===== -->
+<main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:32px 38px 48px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B · 3 secciones · 101 alumnos</span></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:28px">
+
+<section aria-labelledby="d-anun" aria-roledescription="carrusel" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 10px 0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="d-anun" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:400px;box-sizing:border-box;padding:48px 68px;gap:22px;background:{{car.s.bg}};color:{{car.s.fg}};text-decoration:none;overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:15px;font-size:15px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="240" height="240" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:54px;padding:0 10px 0 16px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:28px;height:52px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span style="margin-left:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:6px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<section aria-labelledby="d-sec" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="d-sec" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mis secciones · 2026B</h2><a href="DocSecciones.dc.html" style="font-size:15px;font-weight:600;text-decoration:none">Secciones y alumnos</a></div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:720px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:var(--c-texto-2, #535C77);border-bottom:1px solid var(--c-borde, #E0E4EE)"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600">Horario</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Alumnos</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Asistencia</th><th scope="col" style="padding:12px 14px;font-weight:600">Notas U4</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Abrir</th></tr></thead>
+<tbody><sc-for list="{{secs}}" as="s" hint-placeholder-count="3"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);vertical-align:top">
+<td style="padding:16px 14px 16px 22px"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600"><span style="color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{s.id}}</span> · {{s.n}}</span><span style="color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Sección {{s.sec}}</span></span></td>
+<td style="padding:16px 14px"><span style="display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums"><sc-for list="{{s.hor}}" as="h" hint-placeholder-count="2"><span>{{h}}</span></sc-for></span></td>
+<td style="padding:16px 14px;text-align:right;font-variant-numeric:tabular-nums">{{s.al}}</td>
+<td style="padding:16px 14px;text-align:right;font-variant-numeric:tabular-nums">{{s.as}}</td>
+<td style="padding:16px 14px;font-variant-numeric:tabular-nums;white-space:nowrap">{{s.u4}}</td>
+<td style="padding:16px 22px 16px 14px"><span style="display:flex;gap:16px;font-weight:600"><a href="{{s.hn}}" onClick="{{s.irMat}}" style="text-decoration:none">Notas</a><a href="{{s.ha}}" onClick="{{s.irMat}}" style="text-decoration:none">Asistencia</a><a href="{{s.hm}}" onClick="{{s.irMat}}" style="text-decoration:none">Material</a></span></td>
+</tr></sc-for></tbody>
+</table>
+</div>
+</section>
+</div>
+
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<section aria-labelledby="d-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="d-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mis clases de hoy</h2><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Jue 3 dic · 10:05</span></div>
+<ol style="list-style:none;margin:0;padding:6px 22px">
+<sc-for list="{{clases}}" as="c" hint-placeholder-count="2"><li style="display:grid;grid-template-columns:52px minmax(0, 1fr);gap:14px;padding:14px 0;border-top:{{c.bt}}">
+<span style="display:flex;flex-direction:column;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{c.ini}}<span style="font-weight:400;color:var(--c-texto-2, #535C77)">{{c.fin}}</span></span>
+<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:15px;font-weight:600">{{c.curso}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.det}}</span>
+<span style="align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{c.eb}};color:{{c.ef}}">{{c.est}}</span></span>
+</li></sc-for>
+</ol>
+<a href="DocAsistencia.dc.html" style="display:flex;align-items:center;min-height:52px;padding:0 22px;border-top:1px solid var(--c-borde, #E0E4EE);font-size:15px;font-weight:600;text-decoration:none">Tomar asistencia de la clase de ahora</a>
+</section>
+
+<section aria-labelledby="d-cal" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="d-cal" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Calendario académico</h2></div>
+<ol style="list-style:none;margin:0;padding:6px 22px 10px">
+<sc-for list="{{fechas}}" as="f" hint-placeholder-count="3"><li style="display:grid;grid-template-columns:52px minmax(0, 1fr);gap:14px;align-items:center;padding:14px 0;border-top:{{f.bt}}"><span style="display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:8px;background:{{f.bg}};color:{{f.fg}}"><span style="font-size:20px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums">{{f.d}}</span><span style="font-size:13px;font-weight:600">{{f.m}}</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{f.t}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{f.x}}</span></span></li></sc-for>
+</ol>
+</section>
+</div>
+</div>
+</main>
+
+<!-- ===== ESCRITORIO · script ===== -->
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1490}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, pausa: false }; }
+  componentDidMount() { this.tm = setInterval(() => { const n = this.carrusel().n; if (!this.state.pausa && n > 1) this.setState({ i: (this.state.i + 1) % n }); }, 6000); }
+  componentWillUnmount() { clearInterval(this.tm); }
+  carrusel() {
+    const S = [
+      ['Registros académicos · Docentes', 'Registro de notas de la Unidad 4', 'Hasta el 18 de diciembre', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)', 'var(--c-accion, #2F5BE0)', 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'],
+      ['Vicerrectorado académico', 'Capacitación: aula virtual para docentes', '10 de diciembre · 16:00 · Auditorio', 'var(--c-accion, #2F5BE0)', 'var(--c-superficie, #FFFFFF)', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-superficie, #FFFFFF)', 'var(--c-marino, #131E43)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+      ['Calendario académico', 'Cierre del semestre 2026B', 'Fin de clases: 19 de diciembre', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-marino, #131E43)', 'var(--c-dorado-texto, #7A5A10)', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-dorado, #D2A646)', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6']
+    ].map(([k, t, c, bg, fg, kfg, cbg, cfg, dfg, d]) => ({ k, t, c, bg, fg, kfg, cbg, cfg, dfg, d, alt: t + '. ' + c + '. ' + k }));
+    const { pausa } = this.state, i = this.state.i % S.length, go = n => this.setState({ i: (n + S.length) % S.length });
+    return { n: S.length, varios: S.length > 1, s: S[i], pos: (i + 1) + ' de ' + S.length, live: pausa ? 'polite' : 'off',
+      dots: S.map((x, n) => ({ n: n + 1, cur: n === i ? 'true' : 'false', w: n === i ? '22px' : '8px', bg: n === i ? 'var(--c-marino, #131E43)' : 'var(--c-texto-2, #535C77)', go: () => go(n) })),
+      prev: () => go(i - 1), next: () => go(i + 1), toggle: () => this.setState({ pausa: !pausa }),
+      pLbl: pausa ? 'Reanudar anuncios' : 'Pausar anuncios', pIc: pausa ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14' };
+  }
+  renderVals() {
+    const CAL = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', NOTA = 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', LIST = 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01';
+    const secs = [
+      ['ISEE504', 'Sistemas Digitales', '02S', ['(T) Jue 08:00 a 09:40 · Aula 302', '(P) Jue 09:40 a 13:00 · Aula 302'], 22, '95 %', '14 de 22'],
+      ['ISEE504', 'Sistemas Digitales', '01S', ['(T) Mar 13:50 a 15:30 · Aula 302', '(P) Mié 08:00 a 11:20 · Aula 302'], 38, '92 %', '0 de 38'],
+      ['ISEE302', 'Física II', '03S', ['(T) Vie 08:00 a 11:20 · Aula 108', '(L) Vie 11:20 a 13:00 · Lab. de Física 1'], 41, '93 %', '0 de 41']
+    ].map(([id, n, sec, hor, al, as, u4]) => ({ id, n, sec, hor, al, as, u4, hn: 'DocNotas.dc.html', ha: 'DocAsistencia.dc.html', hm: 'DocMaterial.dc.html', irMat: () => { try { window.localStorage.setItem('sga-demo:dsec', id + '-' + sec); } catch (e) {} } }));
+    const clases = [
+      ['08:00', '09:40', 'ISEE504 Sistemas Digitales · 02S', '(T) Teoría · Aula 302', 'Asistencia registrada', 'var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'],
+      ['09:40', '13:00', 'ISEE504 Sistemas Digitales · 02S', '(P) Práctica · Aula 302', 'Ahora · faltan 7 por marcar', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)']
+    ].map(([ini, fin, curso, det, est, eb, ef], i) => ({ ini, fin, curso, det, est, eb, ef, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    const fechas = [
+      ['18', 'dic', 'Fin del registro de la Unidad 4', '3 secciones', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)'],
+      ['19', 'dic', 'Fin de clases 2026B', 'Semana 16: 14 al 19 de diciembre', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'],
+      ['15', 'mar', 'Inicio de la matrícula 2027A', 'Del 15 al 26 de marzo de 2027', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)']
+    ].map(([d, m, t, x, bg, fg], i) => ({ d, m, t, x, bg, fg, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    const ventanas = [['Registro de Notas', 'DocNotas.dc.html'], ['Registro de Asistencia', 'DocAsistencia.dc.html'], ['Material de clase', 'DocMaterial.dc.html'], ['Secciones y alumnos', 'DocSecciones.dc.html'], ['Programación Horaria', 'DocHorario.dc.html']].map(([t, href]) => ({ t, href }));
+    const docs = [['Sílabo ISEE504 · 2026B', 'PDF · publicado el 31 ago', 'DocMaterial.dc.html'], ['Lista de alumnos · 02S', '22 alumnos', 'DocSecciones.dc.html'], ['Notas · ISEE504 02S', 'Unidad 4 · 14 de 22', 'DocNotas.dc.html']]
+      .map(([c, t, href]) => ({ c, t, href, ir: () => { try { window.localStorage.setItem('sga-demo:dsec', 'ISEE504-02S'); } catch (e) {} } }));
+    return { car: this.carrusel(), secs, clases, fechas, ventanas, docs };
+  }
+}
+</script>
+
+<!-- ===== CELULAR · DocInicioMovil.dc.html · <main> ===== -->
+<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 12px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:2px;padding:0 4px"><h1 style="margin:0;font-size:22px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B</span></div>
+
+<section data-tone="dark" aria-labelledby="dm-ahora" style="border-radius:10px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB);padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="dm-ahora" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-sobre-marino-tenue, #AEB8DE)">Tu clase de ahora</h2><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43)">Hasta las 13:00</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:18px;font-weight:700">ISEE504 Sistemas Digitales · 02S</span><span style="font-size:14px;color:var(--c-fondo, #F6F7FB);font-variant-numeric:tabular-nums">(P) Práctica · 09:40 a 13:00 · Aula 302 · 22 alumnos</span></div>
+<a href="DocenteMovil.dc.html" onClick="{{ir02}}" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:15px;font-weight:600;text-decoration:none">Tomar asistencia · faltan 7</a>
+</section>
+<section aria-labelledby="dm-anun" aria-roledescription="carrusel" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 8px 0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dm-anun" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:14px;font-weight:600;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:260px;box-sizing:border-box;padding:24px 18px;gap:16px;background:{{car.s.bg}};color:{{car.s.fg}};text-decoration:none;overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:14px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 8px 0 12px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:28px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span style="margin-left:6px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:4px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<section aria-labelledby="dm-pen" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 14px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dm-pen" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:14px;font-weight:600;color:var(--c-marino, #131E43)">Notas de la Unidad 4</h2><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Plazo: 18 dic</span></div>
+<sc-for list="{{secs}}" as="s" hint-placeholder-count="3"><a href="{{s.href}}" onClick="{{s.ir}}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-top:{{s.bt}};color:var(--c-texto, #12182E);text-decoration:none"><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">{{s.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.x}}</span></span><span style="font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-marino-2, #2442A8)">{{s.u4}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke:var(--c-accion, #2F5BE0)"><path d="M9 6l6 6-6 6"></path></svg></a></sc-for>
+</section>
+
+<section aria-labelledby="dm-cal" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:44px;padding:0 14px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dm-cal" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:14px;font-weight:600;color:var(--c-marino, #131E43)">Calendario académico</h2></div>
+<sc-for list="{{fechas}}" as="f" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:48px minmax(0, 1fr);gap:10px;align-items:center;padding:10px 14px;border-top:{{f.bt}}"><span style="display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:8px;background:{{f.bg}};color:{{f.fg}}"><span style="font-size:17px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums">{{f.d}}</span><span style="font-size:13px;font-weight:600">{{f.m}}</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{f.t}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{f.x}}</span></span></div></sc-for>
+</section>
+</main>
+
+<!-- ===== CELULAR · script ===== -->
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, pausa: false }; }
+  componentDidMount() { this.tm = setInterval(() => { const n = this.carrusel().n; if (!this.state.pausa && n > 1) this.setState({ i: (this.state.i + 1) % n }); }, 6000); }
+  componentWillUnmount() { clearInterval(this.tm); }
+  carrusel() {
+    const S = [
+      ['Registros académicos · Docentes', 'Registro de notas de la Unidad 4', 'Hasta el 18 de diciembre', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)', 'var(--c-accion, #2F5BE0)', 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'],
+      ['Vicerrectorado académico', 'Capacitación: aula virtual para docentes', '10 de diciembre · 16:00 · Auditorio', 'var(--c-accion, #2F5BE0)', 'var(--c-superficie, #FFFFFF)', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-superficie, #FFFFFF)', 'var(--c-marino, #131E43)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+      ['Calendario académico', 'Cierre del semestre 2026B', 'Fin de clases: 19 de diciembre', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-marino, #131E43)', 'var(--c-dorado-texto, #7A5A10)', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-dorado, #D2A646)', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6']
+    ].map(([k, t, c, bg, fg, kfg, cbg, cfg, dfg, d]) => ({ k, t, c, bg, fg, kfg, cbg, cfg, dfg, d, alt: t + '. ' + c + '. ' + k }));
+    const { pausa } = this.state, i = this.state.i % S.length, go = n => this.setState({ i: (n + S.length) % S.length });
+    return { n: S.length, varios: S.length > 1, s: S[i], pos: (i + 1) + ' de ' + S.length, live: pausa ? 'polite' : 'off',
+      dots: S.map((x, n) => ({ n: n + 1, cur: n === i ? 'true' : 'false', w: n === i ? '22px' : '8px', bg: n === i ? 'var(--c-marino, #131E43)' : 'var(--c-texto-2, #535C77)', go: () => go(n) })),
+      prev: () => go(i - 1), next: () => go(i + 1), toggle: () => this.setState({ pausa: !pausa }),
+      pLbl: pausa ? 'Reanudar anuncios' : 'Pausar anuncios', pIc: pausa ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14' };
+  }
+  renderVals() {
+    const secs = [['ISEE504 Sistemas Digitales · 02S', 'Jueves · Aula 302', '14 de 22', 'DocenteMovil.dc.html'], ['ISEE504 Sistemas Digitales · 01S', 'Martes y miércoles · Aula 302', '0 de 38', 'DocenteMovil.dc.html'], ['ISEE302 Física II · 03S', 'Viernes · Aula 108', '0 de 41', 'DocenteMovil.dc.html']]
+      .map(([n, x, u4, href], i) => ({ n, x, u4, href, ir: () => { try { window.localStorage.setItem('sga-demo:dsec', ['ISEE504-02S', 'ISEE504-01S', 'ISEE302-03S'][i]); } catch (e) {} }, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    const fechas = [['18', 'dic', 'Fin del registro de la Unidad 4', '3 secciones', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)'], ['19', 'dic', 'Fin de clases 2026B', 'Semana 16: 14 al 19 de diciembre', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'], ['15', 'mar', 'Inicio de la matrícula 2027A', 'Del 15 al 26 de marzo de 2027', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)']]
+      .map(([d, m, t, x, bg, fg], i) => ({ d, m, t, x, bg, fg, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));
+    return { car: this.carrusel(), secs, fechas, ir02: () => { try { window.localStorage.setItem('sga-demo:dsec', 'ISEE504-02S'); } catch (e) {} } };
+  }
+}
+</script>

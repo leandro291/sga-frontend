@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
+import { foco } from '@/utils/estilos'
 import { ACCESOS } from '../utils/contenido'
-import { foco } from '../utils/estilos'
 
 /**
  * Enlaces a servicios fuera del sistema. En escritorio van en una tarjeta con

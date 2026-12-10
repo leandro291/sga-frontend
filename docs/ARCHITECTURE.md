@@ -34,10 +34,10 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo
+├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, constancias, mis-cursos, horarios y material-clase)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos, horarios y material-clase)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día y día corto), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula)
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y día con mes abreviado), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula); estilos.ts: el foco visible de botones y enlaces
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -65,7 +65,8 @@ Nombres de features en español y archivos en kebab-case.
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
 | `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
-| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); «Mis clases de hoy» enlaza a `/horario`, haya clases o no; el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia` | `matricula` |
+| `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); «Mis clases de hoy» (`components/clases-de-hoy.tsx`) enlaza a `/horario`, haya clases o no, con el `pie` que le pasa `EspacioEstudiante`; `Anuncios` (`components/anuncios.tsx`) recibe sus `diapositivas` de `utils/contenido.ts`; el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia`; las pruebas de `ClasesDeHoy` y `Anuncios` viven aquí, con los datos de esta feature | `matricula` |
+| `espacio-docente` (existe) | portada `/` del docente, tarjeta 5.1 (`GET /api/v1/docente/inicio`, una sola llamada con `useInicioDocente`; el back manda el estado de las clases y de los eventos, el front no lee su reloj; cada `SeccionDelDocente` trae `curso_codigo` y sus `bloques` con aula). Escritorio, dos columnas; a la izquierda, «Anuncios académicos» y «Mis secciones · {periodo}» (`MisSecciones`: `Tabla` con Curso, Horario con una línea por bloque y aula, y los accesos Notas, Asistencia y Material); a la derecha, «Mis clases de hoy» (`ClasesDeHoy` con `TomarAsistencia` de `pie`: enlace solo con una clase «ahora» y la ruta de asistencia) y «Calendario académico» (`CalendarioAcademico`: los eventos del periodo con bloque de día y mes y el estado escrito en la nota). Celular, una columna: `ClaseDeAhora` («Tu clase de ahora», tarjeta marino con `TomarAsistencia variante="boton"`; no se pinta sin clase «ahora»), anuncios, `NotasUnidad4` (una fila-enlace por sección hacia notas, con «Plazo: 18 dic») y el calendario. `EspacioDocente` deja en el DOM el orden del celular y el del escritorio a la vez y oculta lo de un solo ancho con `max-lg:hidden` / `lg:hidden`, sin `order-*`: así el Tab sigue el orden visual en los dos anchos. Anuncios y plazo son texto fijo (`utils/contenido.ts`). Los accesos sin pantalla salen atenuados y sin enlace: `app/routes/_auth/index.tsx` lee `ruta` de las ventanas `dnotas`, `dasis` y `dmat` de `CARPETAS.docente` y se las pasa a `EspacioDocente` (`rutas`), así que se encienden solos cuando exista la ruta en `catalogo.ts`. Referencia del lienzo: `muestras/lienzo/espacio-docente.html` | `programacion` |
 | `mis-cursos` (existe) | `/cursos` del estudiante: los cursos del periodo actual y de los pasados con matrícula completada (sección, fechas, docente, horario con aula, estado y enlace al aula virtual). `useCursos` (`GET /api/v1/estudiante/cursos`, con `fetchClient`) trae todos esos periodos de una vez; `MisCursos` filtra con un `<select>` nativo («Periodo»; marca el actual y, en uno pasado, ofrece volver a él) y pinta tabla (escritorio) o tarjetas (celular). El periodo elegido vive en `useState` de `app/routes/_auth/cursos.tsx`, que abre en el periodo en curso (si no hay, el primero); no va en la URL | `matricula` |
 | `plan-estudios` | planes de estudio y avance curricular | `planes_estudio` |
 | `horarios` (existe) | `/horario` del estudiante, «Programación Horaria»: la semana actual (`HorarioSemanal`, con «Ahora» y «Terminada») o, solo en escritorio, la lista (`ListaClases`), y el detalle de la clase (`DetalleClase`: panel a la derecha desde `xl`, 1280 px; por debajo, `<dialog>` desde abajo). `ProgramacionHoraria` recibe `cursos`, `fecha` y `hora` por props: `app/routes/_auth/horario.tsx` toma los cursos del periodo en curso de `useCursos` y la fecha y la hora del servidor de `useInicio`. «Imprimir» (`window.print()`) saca una hoja con el periodo, el alumno y la lista (`print:hidden` / `print:block`; la barra SGA también se oculta). «Exportar a Excel» (`useExcelHorario`, `GET /api/v1/estudiante/horario/excel`) pide el `blob` y lo baja como `Horario_{periodo}.xlsx`. Imprimir y Excel no salen en el celular | `matricula` |
@@ -75,7 +76,7 @@ Nombres de features en español y archivos en kebab-case.
 | `asistencia` | registro y consulta de asistencia | `asistencia` |
 | `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Falta el reconocimiento | `constancias`, `matricula` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `constancias`, `mis-cursos`, `horarios` y `material-clase`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `mis-cursos`, `horarios` y `material-clase`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -153,12 +154,20 @@ para la revisión.
 - `_auth` arma la página: `PuertaAcceso` → `BarraSGA` (`<header>`; `persona` de `useYo` y `alCerrarSesion` con
   `useClerk().signOut`) + `<main id="contenido">`. Se juntan en la ruta porque una feature no importa de otra.
   `__root` no pinta `<main>`: `/ingresar`, `/salud`, `/verificar/$codigo` y los avisos de `PuertaAcceso` llevan el suyo.
-- `/` según el rol (`routes/_auth/index.tsx`, con `useYo` y `rolDe`): el estudiante ve `EspacioEstudiante`; los demás, solo el
-  título «Espacio de trabajo» (la del docente llega con la 5.1) y no piden el endpoint del estudiante (daría `403`).
+- `/` según el rol (`routes/_auth/index.tsx`, con `useYo` y `rolDe`): el estudiante ve `EspacioEstudiante`, el docente
+  `EspacioDocente` y los demás solo el título «Espacio de trabajo»; cada uno pide solo su endpoint (el otro daría `403`).
   Nombre, rol y «Cerrar sesión» están en la barra.
 
 ## Pendiente
 
+- Portada del docente (5.1): falta verla en un navegador real con Clerk (1440 y 390 px, Tab); se revisó leyendo el código
+  contra el lienzo (`muestras/lienzo/espacio-docente.html`). Diferencias conocidas: `Tarjeta`, `Anuncios` y `ClasesDeHoy` se
+  comparten con el estudiante y siguen su medida (cabecera con relleno de 32 px, título de 16 px en el celular, anuncio con
+  `lg:p-8`), no la del lienzo del docente (22 px, 14 px y 48/68 px); el color del bloque del calendario por estado es propio;
+  las secciones salen por nombre de curso, no en el orden del lienzo. Notas y Asistencia no tienen pantalla (6.x,
+  7.x): sus accesos y «Tomar asistencia» salen atenuados hasta que `catalogo.ts` les dé `ruta`. «Material» abre
+  `/material-clase` en su primera sección, no en la de la fila: esa ruta no recibe la sección. Sin la barra lateral
+  de recientes, «Secciones y alumnos» (5.2) ni alumnos, asistencia y conteos de notas por sección.
 - Material de clase (7.2): falta probarla con el backend, Cloudinary y una sesión real de Clerk del docente (F8 del spec).
 
 - Programación Horaria (4.2): el detalle de la clase no tiene «Ver sílabo y material» (llega con la 4.3, en
