@@ -45,6 +45,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/secciones/{seccion_id}/formula": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Formula
+         * @description La fórmula del promedio final de una sección suya, qué filas están bloqueadas
+         *     y qué evaluaciones se pueden agregar.
+         */
+        get: operations["ver_formula_api_v1_secciones__seccion_id__formula_get"];
+        /**
+         * Guardar Formula
+         * @description Reemplaza la fórmula de una sección suya con la lista completa; nombre y unidad
+         *     de cada evaluación los pone el backend.
+         */
+        put: operations["guardar_formula_api_v1_secciones__seccion_id__formula_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -591,6 +617,30 @@ export interface components {
              */
             publicado_en: string;
         };
+        /** EvaluacionDeFormula */
+        EvaluacionDeFormula: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
+            /** Obligatoria */
+            obligatoria: boolean;
+            /** Bloqueada */
+            bloqueada: boolean;
+        };
+        /** EvaluacionDisponible */
+        EvaluacionDisponible: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+        };
         /**
          * EventoDeCalendario
          * @description Un evento del calendario académico; `estado` sale de `hoy()`.
@@ -613,6 +663,20 @@ export interface components {
              * @enum {string}
              */
             estado: "pasado" | "en_curso" | "proximo";
+        };
+        /** Formula */
+        Formula: {
+            /** Bloqueada */
+            bloqueada: boolean;
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionDeFormula"][];
+            /** Disponibles */
+            disponibles: components["schemas"]["EvaluacionDisponible"][];
+        };
+        /** FormulaNueva */
+        FormulaNueva: {
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["PesoNuevo"][];
         };
         /** GrupoDisponible */
         GrupoDisponible: {
@@ -864,6 +928,13 @@ export interface components {
              * Format: date
              */
             fin: string;
+        };
+        /** PesoNuevo */
+        PesoNuevo: {
+            /** Codigo */
+            codigo: string;
+            /** Peso */
+            peso: number;
         };
         /** RequisitoCurso */
         RequisitoCurso: {
@@ -1189,6 +1260,103 @@ export interface operations {
                 content?: never;
             };
             /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_formula_api_v1_secciones__seccion_id__formula_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Formula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_formula_api_v1_secciones__seccion_id__formula_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Formula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Toca una unidad cerrada o quita una con notas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Los pesos no suman 100, o un peso o código no vale. */
             422: {
                 headers: {
                     [name: string]: unknown;

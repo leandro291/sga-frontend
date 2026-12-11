@@ -193,14 +193,17 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     'Calendario académico',
   ])
     expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
-  // «Material» ya tiene pantalla (7.2): es enlace. Notas sigue atenuado.
+  // «Material» (7.2) y «Notas» (6.1) ya tienen pantalla; Asistencia sigue atenuada.
   const secciones = within(
     screen.getByRole('region', { name: 'Mis secciones · 2026B' }),
   )
   const material = secciones.getAllByRole('link', { name: /^Material de / })
   expect(material).toHaveLength(INICIO_DOCENTE.secciones.length)
   expect(material[0]).toHaveAttribute('href', '/material-clase')
-  expect(secciones.queryByRole('link', { name: /^Notas de / })).toBeNull()
+  expect(
+    secciones.getAllByRole('link', { name: /^Notas de / })[0],
+  ).toHaveAttribute('href', '/notas')
+  expect(secciones.queryByRole('link', { name: /^Asistencia de / })).toBeNull()
   expect(pedido).not.toHaveBeenCalled()
 })
 
