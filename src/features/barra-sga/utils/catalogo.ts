@@ -127,6 +127,7 @@ const V = {
     icono: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
     ayuda:
       'Registra y publica las notas de tus secciones. La fórmula define el promedio final.',
+    ruta: '/notas',
   },
   dasis: {
     id: 'dasis',
