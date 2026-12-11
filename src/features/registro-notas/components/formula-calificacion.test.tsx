@@ -238,6 +238,29 @@ it('lo agregado en una unidad que se cerró desaparece', async () => {
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
 })
 
+it('mientras guarda, el campo queda de solo lectura sin desactivarse', async () => {
+  await pintar()
+  let responder = () => {}
+  const espera = new Promise<void>((r) => {
+    responder = r
+  })
+  server.use(
+    http.put(urlFormula(2), async () => {
+      await espera
+      return HttpResponse.json(CON_EXAMEN)
+    }),
+  )
+  agregarExamen()
+  fireEvent.click(boton('Guardar fórmula'))
+
+  await waitFor(() => expect(peso('Examen final')).toHaveAttribute('readonly'))
+  // Desactivado, el navegador mandaría el foco al `body` al enviar con Enter.
+  expect(peso('Examen final')).toBeEnabled()
+  responder()
+  await waitFor(() => expect(estado()).toHaveTextContent('Fórmula guardada.'))
+  expect(peso('Examen final')).not.toHaveAttribute('readonly')
+})
+
 it('sin conexión, avisa en español', async () => {
   await pintar()
   server.use(http.put(urlFormula(2), () => HttpResponse.error()))

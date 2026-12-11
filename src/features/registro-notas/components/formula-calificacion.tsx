@@ -189,7 +189,8 @@ function Editor({
                       autoComplete="off"
                       maxLength={3}
                       value={fila.peso}
-                      disabled={quieta || cerrada}
+                      disabled={formula.bloqueada || cerrada}
+                      readOnly={guardar.isPending}
                       onChange={(e) =>
                         editar(
                           filas.map((f) =>
