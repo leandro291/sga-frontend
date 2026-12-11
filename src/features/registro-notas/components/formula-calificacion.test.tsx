@@ -192,6 +192,15 @@ it('si la unidad se cerró mientras se editaba, relee y deja lo guardado sin edi
   expect(screen.queryByText('Nueva')).toBeNull()
 })
 
+// Con la U3 abierta, cerrar la U4 no bloquea toda la fórmula (como en el backend).
+const conU3Abierta = (formula: Formula): Formula => ({
+  ...formula,
+  evaluaciones: formula.evaluaciones.map((e) => ({
+    ...e,
+    bloqueada: e.unidad < 3,
+  })),
+})
+
 // La U4 se cierra mientras se edita: el PUT da 409 y la relectura la trae cerrada.
 function cerrarAlGuardar(formula: Formula) {
   server.use(
@@ -203,9 +212,9 @@ function cerrarAlGuardar(formula: Formula) {
         ...formula,
         evaluaciones: formula.evaluaciones.map((e) => ({
           ...e,
-          bloqueada: true,
+          bloqueada: e.bloqueada || e.unidad === 4,
         })),
-        disponibles: [],
+        disponibles: formula.disponibles.filter((e) => e.unidad !== 4),
       }),
     ),
   )
@@ -214,26 +223,32 @@ function cerrarAlGuardar(formula: Formula) {
 }
 
 it('lo quitado en una unidad que se cerró vuelve, en su sitio', async () => {
-  await pintar(CON_EXAMEN)
+  const formula = conU3Abierta(CON_EXAMEN)
+  await pintar(formula)
   const originales = campos()
   fireEvent.click(boton('Quitar Examen final'))
   expect(campos()).toEqual(originales.slice(0, -1))
   escribir('Práctica calificada 1 · Unidad 4', '25')
-  await cerrarAlGuardar(CON_EXAMEN)
+  await cerrarAlGuardar(formula)
 
   expect(campos()).toEqual(originales)
   expect(peso('Examen final')).toHaveValue('10')
   expect(peso('Práctica calificada 1 · Unidad 4')).toHaveValue('15')
+  expect(peso('Práctica calificada 1 · Unidad 4')).toBeDisabled()
+  expect(peso('Práctica calificada 1 · Unidad 3')).toBeEnabled()
   expect(estado()).toHaveTextContent('Fórmula vigente.')
 })
 
 it('lo agregado en una unidad que se cerró desaparece', async () => {
-  await pintar()
+  const formula = conU3Abierta(FORMULA)
+  await pintar(formula)
   const originales = campos()
   agregarExamen()
-  await cerrarAlGuardar(FORMULA)
+  await cerrarAlGuardar(formula)
 
   expect(campos()).toEqual(originales)
+  expect(peso('Práctica calificada 1 · Unidad 4')).toBeDisabled()
+  expect(peso('Práctica calificada 1 · Unidad 3')).toBeEnabled()
   expect(estado()).toHaveTextContent('Fórmula vigente.')
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
 })

@@ -18,6 +18,8 @@ export default defineConfig({
   ],
   test: {
     environment: 'jsdom',
+    // Por encima de `asyncUtilTimeout` (setup.ts): si no, la prueba corta antes.
+    testTimeout: 15_000,
     setupFiles: ['./src/testing/setup.ts'],
     env: {
       VITE_API_URL: 'http://localhost:8000',
