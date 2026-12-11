@@ -1,7 +1,7 @@
 # feat: Fórmula de calificación del docente (6.1, front)
 
 - **Fecha:** 2026-12-10
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/27
 - **Spec:** 2026-12-10-formula-calificacion.md
 
 ## Qué cambió
