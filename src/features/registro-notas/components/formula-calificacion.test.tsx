@@ -148,6 +148,17 @@ it('si el servidor rechaza, muestra su texto y conserva el borrador', async () =
   expect(boton('Guardar fórmula')).toBeEnabled()
 })
 
+it('sin conexión, avisa en español', async () => {
+  await pintar()
+  server.use(http.put(urlFormula(2), () => HttpResponse.error()))
+  agregarExamen()
+  fireEvent.click(boton('Guardar fórmula'))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'No se pudo conectar con la API.',
+  )
+})
+
 it('bloqueada: nada se edita', async () => {
   await pintar(BLOQUEADA)
   expect(estado()).toHaveTextContent('Notas publicadas: fórmula bloqueada.')

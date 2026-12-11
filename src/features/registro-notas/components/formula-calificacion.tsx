@@ -305,7 +305,10 @@ function Editor({
       </p>
       {guardar.error && (
         <p role="alert" className="font-semibold text-15 text-peligro">
-          {guardar.error.message}
+          {/* Con código HTTP es el texto del servidor; sin él, no hubo respuesta. */}
+          {typeof guardar.error.cause === 'number'
+            ? guardar.error.message
+            : 'No se pudo conectar con la API.'}
         </p>
       )}
 
