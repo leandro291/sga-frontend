@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useEffect, useId, useRef } from 'react'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
@@ -73,6 +74,14 @@ export function DetalleClase({
           ))}
         </ul>
       </div>
+      {/* Botón azul en la hoja; enlace al pie en el panel (`xl`). */}
+      <Link
+        to="/material"
+        search={{ curso: curso.codigo }}
+        className={`flex h-12 flex-none items-center justify-center rounded-lg bg-accion font-semibold text-15 text-superficie hover:bg-marino-2 xl:h-11 xl:justify-start xl:rounded-sm xl:bg-transparent xl:text-accion xl:hover:bg-transparent xl:hover:text-marino-2 ${FOCO}`}
+      >
+        Ver sílabo y material
+      </Link>
     </>
   )
 }

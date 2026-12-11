@@ -1,19 +1,34 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { CURSOS, FECHA, HORA } from '../testing/horario'
 import { ProgramacionHoraria } from './programacion-horaria'
 
 // Escritorio (grilla y panel) y celular (lista del día) están los dos en el DOM.
-const montar = () =>
-  render(
-    <ProgramacionHoraria
-      periodo="2026B"
-      alumno="Alejandra Quispe Rojas"
-      cursos={CURSOS}
-      fecha={FECHA}
-      hora={HORA}
-    />,
-  )
+// El enlace al material es de TanStack Router: va dentro de un router.
+async function montar() {
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => (
+        <ProgramacionHoraria
+          periodo="2026B"
+          alumno="Alejandra Quispe Rojas"
+          cursos={CURSOS}
+          fecha={FECHA}
+          hora={HORA}
+        />
+      ),
+    }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('complementary')
+}
 // La hoja impresa: título, alumno y su propia lista, sin botones.
 const hoja = () =>
   screen.getByRole('heading', { name: 'Programación Horaria · 2026B' })
@@ -21,16 +36,16 @@ const hoja = () =>
 const panel = () =>
   screen.getByRole('complementary', { name: 'Detalle de la clase' })
 
-it('para imprimir deja una hoja con el periodo, el alumno y todas las clases', () => {
-  montar()
+it('para imprimir deja una hoja con el periodo, el alumno y todas las clases', async () => {
+  await montar()
   expect(hoja()).toHaveClass('hidden', 'print:block')
   expect(hoja()).toHaveTextContent('Alejandra Quispe Rojas')
   expect(within(hoja()).getAllByRole('row')).toHaveLength(4)
   expect(within(hoja()).queryByRole('button')).not.toBeInTheDocument()
 })
 
-it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase en curso', () => {
-  montar()
+it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase en curso', async () => {
+  await montar()
   expect(
     screen.getByText('Semana del 30 de noviembre al 5 de diciembre de 2026'),
   ).toBeInTheDocument()
@@ -42,14 +57,17 @@ it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase e
   expect(panel()).toHaveTextContent('(P) Jue 09:40 a 13:00')
   expect(panel()).toHaveTextContent('(T) Jue 08:00 a 09:40 · Aula 302')
   expect(within(panel()).getByText('Sin enlace')).toBeInTheDocument()
+  expect(
+    within(panel()).getByRole('link', { name: 'Ver sílabo y material' }),
+  ).toHaveAttribute('href', '/material?curso=ISEE504')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
-it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', () => {
+it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', async () => {
   vi.stubGlobal('matchMedia', (consulta: string) => ({
     matches: consulta === '(min-width: 80rem)',
   }))
-  montar()
+  await montar()
   fireEvent.click(screen.getByRole('button', { name: /^Programación Web II/ }))
 
   expect(panel()).toHaveTextContent('ISEE503 · (L) Laboratorio')
@@ -57,8 +75,8 @@ it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', () => {
   vi.unstubAllGlobals()
 })
 
-it('por debajo, elegir una clase cambia el detalle y abre la hoja', () => {
-  montar()
+it('por debajo, elegir una clase cambia el detalle y abre la hoja', async () => {
+  await montar()
   fireEvent.click(screen.getByRole('button', { name: /^Programación Web II/ }))
 
   const dialogo = screen.getByRole('dialog', { name: 'Programación Web II' })
@@ -70,14 +88,17 @@ it('por debajo, elegir una clase cambia el detalle y abre la hoja', () => {
     })
     expect(aula).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij')
     expect(aula).toHaveAttribute('target', '_blank')
+    expect(
+      within(detalle).getByRole('link', { name: 'Ver sílabo y material' }),
+    ).toHaveAttribute('href', '/material?curso=ISEE503')
   }
 
   fireEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
-it('cambia a «Lista», con las mismas clases por día y hora, y el detalle sigue', () => {
-  montar()
+it('cambia a «Lista», con las mismas clases por día y hora, y el detalle sigue', async () => {
+  await montar()
   // Antes de cambiar, la única tabla es la de la hoja impresa.
   expect(screen.getAllByRole('table')).toHaveLength(1)
   fireEvent.click(screen.getByRole('button', { name: 'Lista' }))
