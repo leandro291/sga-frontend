@@ -32,6 +32,8 @@ const boton = (name: string) => screen.getByRole('button', { name })
 const estado = () => screen.getByRole('status')
 const campos = () =>
   screen.getAllByRole('textbox').map((c) => c.getAttribute('aria-label'))
+// Para afirmar que algo no se envió: da tiempo a que el PUT llegue a MSW.
+const unRato = () => new Promise((r) => setTimeout(r, 50))
 
 function agregarExamen() {
   fireEvent.click(boton('Agregar'))
@@ -41,6 +43,13 @@ function agregarExamen() {
 
 it('las unidades cerradas salen desactivadas y solo se guarda con cambios que sumen 100', async () => {
   await pintar()
+  const enviado = vi.fn()
+  server.use(
+    http.put(urlFormula(2), () => {
+      enviado()
+      return HttpResponse.json(FORMULA)
+    }),
+  )
   expect(peso('Práctica calificada 1 · Unidad 1')).toBeDisabled()
   expect(peso('Práctica calificada 1 · Unidad 4')).toBeEnabled()
   expect(
@@ -58,6 +67,9 @@ it('las unidades cerradas salen desactivadas y solo se guarda con cambios que su
     screen.getByText('PROM FINAL = completa los pesos'),
   ).toBeInTheDocument()
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(boton('Guardar fórmula'))
+  await unRato()
+  expect(enviado).not.toHaveBeenCalled()
 })
 
 it('agrega una evaluación con el foco en su peso y, al quitarla, vuelve a lo vigente', async () => {
@@ -133,6 +145,7 @@ it('guarda la lista completa y avisa', async () => {
   })
   expect(screen.queryByText('Nueva')).toBeNull()
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
+  await unRato()
   expect(enviado).toHaveBeenCalledTimes(1)
 })
 
