@@ -17,4 +17,4 @@ Tarjeta 1.1 (RF-01 y RF-02): estudiante y docente entran con Google o con su có
 
 ## Riesgo
 Google y el código con contraseña dependen de la configuración de Clerk (`SETUP.md` §6) y de correr `app.seed.clerk` en
-el backend; sin eso, el formulario sigue pidiendo el correo. Falta probar el ingreso real con las dos cuentas.
+el backend; sin eso, el formulario sigue pidiendo el correo. El director probó el ingreso con código y contraseña; el comando `app.seed.clerk` aún no se ha corrido contra Clerk.
