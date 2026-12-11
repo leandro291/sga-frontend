@@ -1,3 +1,9 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
@@ -13,6 +19,18 @@ function Pantalla({ periodos = PERIODOS }) {
   )
 }
 
+// Los enlaces son de TanStack Router: se monta dentro de un router de una sola ruta.
+async function pintar(periodos = PERIODOS) {
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => <Pantalla periodos={periodos} />,
+    }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('combobox')
+}
+
 const selector = () => screen.getByRole('combobox', { name: 'Periodo' })
 const volver = () =>
   screen.queryByRole('button', { name: 'Volver al periodo actual' })
@@ -20,8 +38,8 @@ const fila = (curso: string) =>
   screen.getByRole('row', { name: new RegExp(curso) })
 const tarjeta = (curso: string) => screen.getByRole('article', { name: curso })
 
-it('pinta los datos de cada curso, con horario, aula y grupo', () => {
-  render(<Pantalla />)
+it('pinta los datos de cada curso, con horario, aula y grupo', async () => {
+  await pintar()
   expect(screen.getByText('2 cursos · periodo en curso')).toBeInTheDocument()
   expect(
     screen.getByText('2 cursos · 31 ago – 19 dic 2026'),
@@ -41,8 +59,8 @@ it('pinta los datos de cada curso, con horario, aula y grupo', () => {
   )
 })
 
-it('el enlace al aula virtual solo sale donde lo hay y abre otra pestaña', () => {
-  render(<Pantalla />)
+it('el enlace al aula virtual solo sale donde lo hay y abre otra pestaña', async () => {
+  await pintar()
   for (const contenedor of [fila('ISEE503'), tarjeta('Programación Web II')]) {
     const enlace = within(contenedor).getByRole('link', {
       name: 'Entrar al aula virtual',
@@ -52,15 +70,19 @@ it('el enlace al aula virtual solo sale donde lo hay y abre otra pestaña', () =
     expect(enlace).toHaveAttribute('rel', 'noopener noreferrer')
   }
   for (const contenedor of [fila('ISEE504'), tarjeta('Sistemas Digitales')]) {
-    expect(within(contenedor).queryByRole('link')).not.toBeInTheDocument()
+    expect(
+      within(contenedor).queryByRole('link', {
+        name: 'Entrar al aula virtual',
+      }),
+    ).not.toBeInTheDocument()
     expect(contenedor).toHaveTextContent('Sin enlace')
     // Curso sin horario.
     expect(contenedor).toHaveTextContent('—')
   }
 })
 
-it('abre en el periodo actual, marcado en el desplegable', () => {
-  render(<Pantalla />)
+it('abre en el periodo actual, marcado en el desplegable', async () => {
+  await pintar()
   expect(selector()).toHaveValue('2026B')
   expect(screen.getAllByRole('option').map((o) => o.textContent)).toStrictEqual(
     ['2026B · Actual', '2026A · Finalizado'],
@@ -71,8 +93,8 @@ it('abre en el periodo actual, marcado en el desplegable', () => {
   expect(volver()).not.toBeInTheDocument()
 })
 
-it('un periodo pasado se marca como tal y permite volver al actual', () => {
-  render(<Pantalla />)
+it('un periodo pasado se marca como tal y permite volver al actual', async () => {
+  await pintar()
   fireEvent.change(selector(), { target: { value: '2026A' } })
   expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
   expect(screen.getByText('1 curso · periodo terminado')).toBeInTheDocument()
@@ -87,15 +109,40 @@ it('un periodo pasado se marca como tal y permite volver al actual', () => {
   expect(fila('ISEE503')).toHaveTextContent('En curso')
 })
 
-it('sin periodo en curso no ofrece volver a él; el rango cruza de año', () => {
-  render(
-    <Pantalla
-      periodos={[{ ...FINALIZADO, inicio: '2025-12-29', fin: '2026-04-10' }]}
-    />,
-  )
+it('sin periodo en curso no ofrece volver a él; el rango cruza de año', async () => {
+  await pintar([{ ...FINALIZADO, inicio: '2025-12-29', fin: '2026-04-10' }])
   expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
   expect(volver()).not.toBeInTheDocument()
   expect(
     screen.getByText('1 curso · 29 dic 2025 – 10 abr 2026'),
   ).toBeInTheDocument()
+})
+
+it('cada curso del periodo en curso enlaza a su sílabo y material', async () => {
+  await pintar()
+  for (const [codigo, nombre] of [
+    ['ISEE503', 'Programación Web II'],
+    ['ISEE504', 'Sistemas Digitales'],
+  ])
+    for (const contenedor of [fila(codigo), tarjeta(nombre)])
+      expect(
+        within(contenedor).getByRole('link', {
+          name: `Sílabo y material de ${nombre}`,
+        }),
+      ).toHaveAttribute('href', `/material?curso=${codigo}`)
+  // En la tabla, el nombre del curso también abre su material.
+  expect(
+    within(fila('ISEE503')).getByRole('link', {
+      name: 'ISEE503 · Programación Web II',
+    }),
+  ).toHaveAttribute('href', '/material?curso=ISEE503')
+})
+
+it('en un periodo pasado ningún curso enlaza al material', async () => {
+  await pintar()
+  fireEvent.change(selector(), { target: { value: '2026A' } })
+  expect(fila('ISEE402')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: /ISEE402|Sílabo y material/ }),
+  ).not.toBeInTheDocument()
 })

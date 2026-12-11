@@ -226,6 +226,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Estudiante
+         * @description «Sílabo y material»: los cursos que lleva en el periodo en curso.
+         */
+        get: operations["material_estudiante_api_v1_estudiante_material_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/horario/excel": {
         parameters: {
             query?: never;
@@ -696,6 +716,17 @@ export interface components {
             /** Secciones */
             secciones: components["schemas"]["SeccionMaterial"][];
         };
+        /**
+         * MaterialEstudiante
+         * @description «Sílabo y material»: las secciones del estudiante en el periodo en curso.
+         */
+        MaterialEstudiante: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionEstudiante"][];
+        };
         /** MaterialRenombrado */
         MaterialRenombrado: {
             /** Id */
@@ -950,6 +981,27 @@ export interface components {
             alumnos: number;
             /** Dias */
             dias: number[];
+        };
+        /**
+         * SeccionEstudiante
+         * @description Una sección matriculada: cada curso tiene su docente.
+         */
+        SeccionEstudiante: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            silabo: components["schemas"]["SilaboDocente"] | null;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDocente"][];
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDocente"][];
+            /** Docente */
+            docente: string;
         };
         /** SeccionMaterial */
         SeccionMaterial: {
@@ -1602,6 +1654,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursosEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    material_estudiante_api_v1_estudiante_material_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialEstudiante"];
                 };
             };
             /** @description Inicia sesión para continuar. */

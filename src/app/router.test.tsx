@@ -23,7 +23,9 @@ import {
 } from '@/features/espacio-estudiante/testing/inicio'
 import {
   MATERIAL,
+  MATERIAL_ESTUDIANTE,
   URL_MATERIAL,
+  URL_MATERIAL_ESTUDIANTE,
 } from '@/features/material-clase/testing/material'
 import {
   MATRICULA,
@@ -346,6 +348,12 @@ it('cursos: abre el periodo en curso dentro de la barra, con su pestaña activa'
   expect(
     within(pestanas).getByRole('link', { name: 'Mis Cursos' }),
   ).toHaveAttribute('aria-current', 'page')
+  // El botón de la banda.
+  expect(
+    screen
+      .getAllByRole('link', { name: 'Sílabo y material' })
+      .map((a) => a.getAttribute('href')),
+  ).toContain('/material')
 
   fireEvent.change(screen.getByRole('combobox', { name: 'Periodo' }), {
     target: { value: '2026A' },
@@ -470,6 +478,75 @@ it('horario: «Exportar a Excel» descarga el archivo del periodo y, si falla, a
     await screen.findByText('No se pudo descargar el horario.'),
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
+})
+
+const materialEstudiante = http.get(URL_MATERIAL_ESTUDIANTE, () =>
+  HttpResponse.json(MATERIAL_ESTUDIANTE),
+)
+const curso = (nombre: string) =>
+  screen.findByRole('heading', { level: 2, name: nombre })
+
+it('material sin sesión redirige a ingresar', async () => {
+  expect(await destino('/material', false)).toBe('/ingresar')
+})
+
+it('material: abre el primer curso con su pestaña activa; elegir otro cambia la URL sin sumar historial', async () => {
+  server.use(yo, materialEstudiante)
+  const router = crear('/material', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  expect(await curso('ISEE503 · Programación Web II')).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Sílabo y material' }),
+  ).toHaveAttribute('aria-current', 'page')
+  const cursos = screen.getByRole('group', { name: 'Curso' })
+  expect(
+    within(cursos).getByRole('button', { name: /Programación Web II/ }),
+  ).toHaveTextContent('ISEE503 · 02SProgramación Web IIIng. Rosa Huamaní')
+  const entradas = router.history.length
+
+  fireEvent.click(
+    within(cursos).getByRole('button', { name: /Base de Datos II/ }),
+  )
+  expect(await curso('ISEE504 · Base de Datos II')).toBeInTheDocument()
+  expect(router.state.location.search).toEqual({ curso: 'ISEE504' })
+  expect(router.history.length).toBe(entradas)
+})
+
+it.each([
+  ['ISEE504', 'ISEE504 · Base de Datos II'],
+  ['NADA999', 'ISEE503 · Programación Web II'],
+])('material: ?curso=%s abre «%s»', async (codigo, titulo) => {
+  server.use(yo, materialEstudiante)
+  pintar(`/material?curso=${codigo}`)
+  expect(await curso(titulo)).toBeInTheDocument()
+})
+
+it('material: si falla avisa y, al reintentar sin cursos, lo dice', async () => {
+  server.use(
+    yo,
+    http.get(URL_MATERIAL_ESTUDIANTE, () =>
+      HttpResponse.json({}, { status: 500 }),
+    ),
+  )
+  pintar('/material')
+  expect(
+    await screen.findByText('No se pudo cargar el material.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_MATERIAL_ESTUDIANTE, () =>
+      HttpResponse.json({ ...MATERIAL_ESTUDIANTE, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes cursos matriculados en este periodo.'),
+  ).toBeInTheDocument()
 })
 
 const URL_SECCION = 'http://localhost:8000/api/v1/secciones/10'

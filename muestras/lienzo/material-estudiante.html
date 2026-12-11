@@ -1,0 +1,48 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796907534-72d5.
+  Archivos: project/MaterialCurso.dc.html (escritorio: banda y grupo «Curso»), project/MaterialMovil.dc.html
+  (celular: cabecera y grupo «Curso») y project/MaterialSemanas.dc.html (cabecera `ms-curso` sin editar).
+  Referencia para src/app/routes/_auth/material.tsx y src/features/material-clase/components/; no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec docs/specs/2026-12-10-material-estudiante.md, aprobado el 10 dic):
+  - Sin los enlaces «Calificaciones» y «Asistencia» (banda y celular): esas pantallas no existen (8.1, 8.2).
+  - El sílabo no sale como tarjeta en la semana 1: ya está el botón de la cabecera.
+  - Sin páginas del sílabo, duración de grabaciones ni «Nuevo».
+  - «Descargar sílabo» es un enlace, no un botón.
+  - El curso elegido va en la URL (`?curso=`), no en localStorage; los cursos salen por código, también en el celular.
+  - El grupo del celular usa la franja blanca con borde del selector del docente (7.2), no el fondo de la página.
+  - Lo que hay bajo la cabecera del curso es la pantalla de la 7.2 sin edición (muestras/lienzo/material-semanas.html).
+-->
+
+<!-- ===== ESCRITORIO · MaterialCurso · banda (sin «Calificaciones» ni «Asistencia») ===== -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Sílabo y material</h1></div>
+</div>
+
+<!-- ===== ESCRITORIO · MaterialCurso · grupo «Curso» ===== -->
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:28px">
+<div role="group" aria-label="Curso" style="display:flex;gap:16px;overflow-x:auto;padding-bottom:6px">
+<sc-for list="{{cursos}}" as="k" hint-placeholder-count="5"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:1 0 220px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 22px;border:{{k.bd}};border-radius:10px;background:{{k.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left">
+<span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{k.id}} · {{k.sec}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{k.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{k.doc}}</span>
+</button></sc-for>
+</div>
+<!-- Elegido: borde 2px dorado y fondo dorado-suave; resto: borde 1px borde y fondo superficie. -->
+</div>
+
+<!-- ===== CELULAR · MaterialMovil · cabecera y grupo «Curso» ===== -->
+<dc-import name="CabeceraMovil" rol="estudiante" titulo="Sílabo y material" derecha="2026B" hint-size="390px,112px"></dc-import>
+<div role="group" aria-label="Curso" style="flex:none;display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px">
+<sc-for list="{{cursos}}" as="k" hint-placeholder-count="5"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:none;max-width:200px;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 12px;border:{{k.bd}};border-radius:10px;background:{{k.bg}};font:inherit;color:{{k.fg}};text-align:left">
+<span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{k.id}}</span><span style="font-size:14px;color:{{k.fg2}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{k.n}}</span>
+</button></sc-for>
+</div>
+<!-- Elegido: fondo y borde marino, texto fondo (nombre en sobre-marino-tenue); resto: superficie, borde borde-campo. -->
+
+<!-- ===== MaterialSemanas · cabecera `ms-curso`, solo lectura (`editable=false`) ===== -->
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:{{k.hgap}};min-height:58px;box-sizing:border-box;padding:{{k.hp}};background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<h2 id="ms-curso" style="margin:0;font-size:{{k.h2}};font-weight:700;color:var(--c-marino, #131E43)"><span style="font-variant-numeric:tabular-nums">{{cab.id}}</span> · {{cab.nom}}</h2>
+<div style="flex:{{k.silg}};display:flex;flex-wrap:wrap;align-items:center;gap:8px {{k.silgap}}">
+<sc-if value="{{cab.silHay}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{bajarSil}}" style="flex:{{k.silb}};white-space:nowrap;justify-content:center;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Descargar sílabo</button></sc-if>
+<sc-if value="{{cab.silNo}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Sin sílabo publicado</span></sc-if>
+</div>
+</div>
