@@ -157,10 +157,12 @@ export function MaterialSemanas({
                 className={`${BOTON_SILABO} border-borde-campo text-marino`}
               >
                 <Icono d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                Ver sílabo
+                {edicion ? 'Ver sílabo' : 'Descargar sílabo'}
               </a>
             ) : (
-              <span className="text-15 text-texto-2">Aún sin sílabo</span>
+              <span className="text-15 text-texto-2">
+                {edicion ? 'Aún sin sílabo' : 'Sin sílabo publicado'}
+              </span>
             )}
             {edicion && (
               <button

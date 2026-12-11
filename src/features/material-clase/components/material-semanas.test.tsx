@@ -45,7 +45,6 @@ it('4 unidades con la actual abierta, y cada semana con su estado y su material'
   expect(
     screen.queryByRole('button', { name: /Agregar|Editar|Quitar|sílabo/ }),
   ).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Ver sílabo' })).toBeInTheDocument()
 })
 
 it('con el semestre pasado de la semana 16, las unidades salen completadas', () => {
@@ -92,11 +91,19 @@ it('elegir una semana en la tira abre su unidad y la enfoca', () => {
   expect(semana(7)).toHaveFocus()
 })
 
-it('sin sílabo lo dice y no hay enlace', () => {
-  pintar(SECCION_SIN_SILABO)
-  expect(screen.getByText('Aún sin sílabo')).toBeInTheDocument()
-  expect(screen.getByText('Sin subir')).toBeInTheDocument()
+it('solo lectura: el sílabo se descarga y no hay con qué cambiarlo', () => {
+  pintar()
   expect(
-    screen.queryByRole('link', { name: 'Ver sílabo' }),
+    screen.getByRole('link', { name: 'Descargar sílabo' }),
+  ).toHaveAttribute('href', SECCION_CON_SILABO.silabo?.url)
+  expect(
+    screen.queryByRole('button', { name: /Agregar|Editar|Quitar|[Ss]ílabo/ }),
   ).not.toBeInTheDocument()
+})
+
+it('solo lectura sin sílabo: lo dice y no hay enlace', () => {
+  pintar(SECCION_SIN_SILABO)
+  expect(screen.getByText('Sin sílabo publicado')).toBeInTheDocument()
+  expect(screen.getByText('Sin subir')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /sílabo/ })).not.toBeInTheDocument()
 })
