@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LogoSga } from '@/components/logo-sga'
 import { cn } from '@/lib/utils'
 import { useDialogo } from '../hooks/use-dialogo'
 import {
@@ -113,21 +114,7 @@ export function BarraSGA({
                 'mr-1.5 flex items-center gap-2.5 pr-3.5 text-marino',
               )}
             >
-              <span aria-hidden="true" className="grid grid-cols-3 gap-0.5">
-                {[...'mmmmmrccc'].map((t, i) => (
-                  <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: cuadrícula fija.
-                    key={i}
-                    className={cn(
-                      'size-1.5 rounded-xs',
-                      t === 'm' && 'bg-marino',
-                      t === 'r' && 'bg-resalte',
-                      t === 'c' && 'border border-borde-campo',
-                    )}
-                  />
-                ))}
-              </span>
-              <span className="font-bold text-20 tracking-tight">SGA</span>
+              <LogoSga />
             </Link>
 
             <button

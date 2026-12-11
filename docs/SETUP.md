@@ -128,7 +128,9 @@ VITE_CLERK_PUBLISHABLE_KEY=
 
 1. Dashboard de Clerk (instancia de desarrollo) → **API keys**: copiar la **Publishable key** (`pk_test_…`) en `.env` como
    `VITE_CLERK_PUBLISHABLE_KEY` (si no hay `.env`, `cp .env.example .env`). La Secret key nunca va al front.
-2. **User & authentication**: solo código por correo, sin contraseña (las cuentas de demo no tienen) y modo Invite-only.
+2. **User & authentication**: modo Invite-only; username activo para iniciar sesión, opcional y que admita solo números;
+   contraseña y código por correo activos. **SSO connections → Google**, activo. Paso a paso en el SETUP del backend, que
+   además pone a las cuentas de demo su código y contraseña.
 3. El backend necesita `CLERK_AUTHORIZED_PARTIES=http://localhost:5173` (ver el SETUP del backend).
 
 Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router).
