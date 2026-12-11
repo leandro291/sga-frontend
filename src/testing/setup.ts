@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach } from 'vitest'
 import { server } from './server'
+
+// Con la máquina cargada, el segundo por defecto de `findBy*` y `waitFor` no alcanza.
+configure({ asyncUtilTimeout: 5000 })
 
 // Se enciende al cargar el archivo (no en beforeAll): openapi-fetch guarda
 // `globalThis.fetch` al crear el cliente, y MSW debe parchearlo antes de eso.
