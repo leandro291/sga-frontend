@@ -1,7 +1,7 @@
 # feat: Registro de Notas del docente (6.2, front)
 
 - **Fecha:** 2026-12-11
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/29
 - **Spec:** 2026-12-11-registro-notas.md
 
 ## Qué cambió
