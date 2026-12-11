@@ -20,5 +20,4 @@ Tarjeta 6.1 (RF-21). Quedan fuera registrar notas (6.2), publicarlas (6.3) y la 
 
 ## Riesgo
 Bajo: pantalla nueva. Necesita el backend de la misma tarjeta (`sga-backend`, rama `feature/formula-calificacion`). La 4.3
-entra antes: al integrar `develop` hay que regenerar `schema.d.ts` y `routeTree.gen.ts` y conservar las dos `ruta` de
-`catalogo.ts`. Falta la revisión a mano con sesión real de Clerk (F4).
+(PR #26) ya está en `develop` y la rama la integra. Falta la revisión a mano con sesión real de Clerk (F4).
