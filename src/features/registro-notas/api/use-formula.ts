@@ -50,5 +50,7 @@ export function useGuardarFormula(id: number) {
       )
     },
     onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+    // Pudo cerrarse una unidad mientras se editaba: se relee antes de mostrar el error.
+    onError: () => queryClient.invalidateQueries({ queryKey }),
   })
 }

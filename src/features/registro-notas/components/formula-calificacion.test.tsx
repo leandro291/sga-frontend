@@ -154,6 +154,29 @@ it('si el servidor rechaza, muestra su texto y conserva el borrador', async () =
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'false')
 })
 
+it('si la unidad se cerró mientras se editaba, relee y deja lo guardado sin editar', async () => {
+  await pintar()
+  server.use(
+    http.put(urlFormula(2), () =>
+      HttpResponse.json(
+        { detail: 'Las unidades publicadas o vencidas no se pueden cambiar.' },
+        { status: 409 },
+      ),
+    ),
+    http.get(urlFormula(2), () => HttpResponse.json(BLOQUEADA)),
+  )
+  agregarExamen()
+  fireEvent.click(boton('Guardar fórmula'))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Las unidades publicadas o vencidas no se pueden cambiar.',
+  )
+  expect(estado()).toHaveTextContent('Notas publicadas: fórmula bloqueada.')
+  expect(peso('Práctica calificada 1 · Unidad 4')).toBeDisabled()
+  expect(peso('Práctica calificada 1 · Unidad 4')).toHaveValue('25')
+  expect(screen.queryByText('Nueva')).toBeNull()
+})
+
 it('sin conexión, avisa en español', async () => {
   await pintar()
   server.use(http.put(urlFormula(2), () => HttpResponse.error()))

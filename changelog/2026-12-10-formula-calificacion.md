@@ -9,7 +9,8 @@
 - Feature `registro-notas`: el docente elige una sección del periodo en curso, cambia los pesos, agrega o quita
   evaluaciones, ve la vista previa del promedio final y guarda (`GET` y `PUT /api/v1/secciones/{id}/formula`).
 - «Guardar fórmula» se activa solo con cambios que sumen 100 %. Las unidades publicadas o vencidas van desactivadas. Si el
-  servidor rechaza el guardado, se muestra su texto y el borrador se conserva.
+  servidor rechaza el guardado, se muestra su texto, se vuelve a leer la fórmula y el borrador se conserva (menos en
+  las unidades que se hayan cerrado, que muestran lo guardado). Sin conexión, el aviso sale en español.
 - «Volver a la fórmula original» deja 4 × 25 % sin guardar.
 - En el celular, la misma pantalla con la tabla compacta.
 - `schema.d.ts` y `routeTree.gen.ts` regenerados; `muestras/lienzo/formula-calificacion.html` con el fragmento del lienzo.

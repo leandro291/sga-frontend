@@ -62,7 +62,14 @@ function Editor({
     codigo: e.codigo,
     peso: String(e.peso),
   }))
-  const filas = borrador ?? vigente
+  // Lo que se cerró mientras se editaba vuelve a lo guardado; lo demás del borrador se queda.
+  const filas =
+    formula.bloqueada || !borrador
+      ? vigente
+      : borrador.map((f) => {
+          const g = guardadas.get(f.codigo)
+          return g?.bloqueada ? { ...f, peso: String(g.peso) } : f
+        })
   // Lo que se puede agregar: lo quitado sin guardar y lo que ofrece el servidor.
   const libres = [
     ...formula.evaluaciones.filter((e) => !e.obligatoria && !e.bloqueada),
