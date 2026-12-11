@@ -37,7 +37,7 @@ export const APARIENCIA_CLERK = {
     // Clerk le pone un alto máximo de 36 px.
     formFieldInput: `${control} max-h-none border border-borde-campo aria-invalid:border-peligro`,
     formButtonPrimary: `${control} bg-accion font-semibold after:hidden`,
-    formFieldAction: enlace,
+    formFieldAction: `${enlace} inline-flex min-h-11 items-center -my-2.5`,
     footerActionLink: enlace,
     formFieldErrorText: 'text-14 text-peligro',
   },

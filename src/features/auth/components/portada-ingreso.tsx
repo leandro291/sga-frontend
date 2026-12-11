@@ -21,7 +21,7 @@ export function PortadaIngreso({ children }: { children: ReactNode }) {
         </h1>
       </header>
 
-      <main className="-mt-8 flex justify-center px-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:items-center lg:px-8 lg:py-14.5">
+      <main className="-mt-4 flex justify-center px-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:items-center lg:px-8 lg:py-14.5">
         {children}
       </main>
 
