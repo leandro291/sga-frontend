@@ -1,3 +1,6 @@
+/* La capa `clerk` va antes de `utilities`: así las clases ganan a Clerk. */
+@layer theme, base, clerk, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
