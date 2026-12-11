@@ -30,6 +30,8 @@ const escribir = (nombre: string, valor: string) =>
   fireEvent.change(peso(nombre), { target: { value: valor } })
 const boton = (name: string) => screen.getByRole('button', { name })
 const estado = () => screen.getByRole('status')
+const campos = () =>
+  screen.getAllByRole('textbox').map((c) => c.getAttribute('aria-label'))
 
 function agregarExamen() {
   fireEvent.click(boton('Agregar'))
@@ -175,6 +177,52 @@ it('si la unidad se cerró mientras se editaba, relee y deja lo guardado sin edi
   expect(peso('Práctica calificada 1 · Unidad 4')).toBeDisabled()
   expect(peso('Práctica calificada 1 · Unidad 4')).toHaveValue('25')
   expect(screen.queryByText('Nueva')).toBeNull()
+})
+
+// La U4 se cierra mientras se edita: el PUT da 409 y la relectura la trae cerrada.
+function cerrarAlGuardar(formula: Formula) {
+  server.use(
+    http.put(urlFormula(2), () =>
+      HttpResponse.json({ detail: 'Unidad cerrada.' }, { status: 409 }),
+    ),
+    http.get(urlFormula(2), () =>
+      HttpResponse.json({
+        ...formula,
+        evaluaciones: formula.evaluaciones.map((e) => ({
+          ...e,
+          bloqueada: true,
+        })),
+        disponibles: [],
+      }),
+    ),
+  )
+  fireEvent.click(boton('Guardar fórmula'))
+  return screen.findByRole('alert')
+}
+
+it('lo quitado en una unidad que se cerró vuelve, en su sitio', async () => {
+  await pintar(CON_EXAMEN)
+  const originales = campos()
+  fireEvent.click(boton('Quitar Examen final'))
+  expect(campos()).toEqual(originales.slice(0, -1))
+  escribir('Práctica calificada 1 · Unidad 4', '25')
+  await cerrarAlGuardar(CON_EXAMEN)
+
+  expect(campos()).toEqual(originales)
+  expect(peso('Examen final')).toHaveValue('10')
+  expect(peso('Práctica calificada 1 · Unidad 4')).toHaveValue('15')
+  expect(estado()).toHaveTextContent('Fórmula vigente.')
+})
+
+it('lo agregado en una unidad que se cerró desaparece', async () => {
+  await pintar()
+  const originales = campos()
+  agregarExamen()
+  await cerrarAlGuardar(FORMULA)
+
+  expect(campos()).toEqual(originales)
+  expect(estado()).toHaveTextContent('Fórmula vigente.')
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
 })
 
 it('sin conexión, avisa en español', async () => {

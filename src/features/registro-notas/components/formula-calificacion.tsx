@@ -62,14 +62,20 @@ function Editor({
     codigo: e.codigo,
     peso: String(e.peso),
   }))
-  // Lo que se cerró mientras se editaba vuelve a lo guardado; lo demás del borrador se queda.
+  const agregables = new Set(formula.disponibles.map((e) => e.codigo))
+  // Lo cerrado mientras se editaba sale como está guardado (lo quitado vuelve,
+  // lo agregado se va); lo abierto, como esté en el borrador.
   const filas =
     formula.bloqueada || !borrador
       ? vigente
-      : borrador.map((f) => {
-          const g = guardadas.get(f.codigo)
-          return g?.bloqueada ? { ...f, peso: String(g.peso) } : f
-        })
+      : [
+          ...formula.evaluaciones.flatMap((e) =>
+            e.bloqueada
+              ? [{ codigo: e.codigo, peso: String(e.peso) }]
+              : borrador.filter((f) => f.codigo === e.codigo),
+          ),
+          ...borrador.filter((f) => agregables.has(f.codigo)),
+        ]
   // Lo que se puede agregar: lo quitado sin guardar y lo que ofrece el servidor.
   const libres = [
     ...formula.evaluaciones.filter((e) => !e.obligatoria && !e.bloqueada),
