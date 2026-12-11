@@ -313,10 +313,11 @@ function Editor({
       )}
 
       <div className="flex flex-wrap gap-2.5">
+        {/* aria-disabled y no `disabled`: el foco no se pierde al guardar. El envío lo frena `onSubmit`. */}
         <button
           type="submit"
-          disabled={!puedeGuardar}
-          className={`h-11 rounded-md bg-accion px-5.5 font-semibold text-15 text-superficie disabled:bg-atenuado disabled:text-texto-2 max-lg:w-full ${foco}`}
+          aria-disabled={!puedeGuardar}
+          className={`h-11 rounded-md bg-accion px-5.5 font-semibold text-15 text-superficie aria-disabled:bg-atenuado aria-disabled:text-texto-2 max-lg:w-full ${foco}`}
         >
           Guardar fórmula
         </button>

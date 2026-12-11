@@ -48,14 +48,14 @@ it('las unidades cerradas salen desactivadas y solo se guarda con cambios que su
   ).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Quitar/ })).toBeNull()
   expect(estado()).toHaveTextContent('Fórmula vigente.')
-  expect(boton('Guardar fórmula')).toBeDisabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
 
   escribir('Práctica calificada 1 · Unidad 4', '15')
   expect(estado()).toHaveTextContent('Los pesos suman 90 %; deben sumar 100 %.')
   expect(
     screen.getByText('PROM FINAL = completa los pesos'),
   ).toBeInTheDocument()
-  expect(boton('Guardar fórmula')).toBeDisabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
 })
 
 it('agrega una evaluación con el foco en su peso y, al quitarla, vuelve a lo vigente', async () => {
@@ -75,7 +75,7 @@ it('agrega una evaluación con el foco en su peso y, al quitarla, vuelve a lo vi
       'PROM FINAL = 0.25 × P1U1 + 0.25 × P1U2 + 0.25 × P1U3 + 0.15 × P1U4 + 0.10 × EF',
     ),
   ).toBeInTheDocument()
-  expect(boton('Guardar fórmula')).toBeEnabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'false')
 
   fireEvent.click(boton('Quitar Examen final'))
   expect(
@@ -112,9 +112,14 @@ it('guarda la lista completa y avisa', async () => {
     }),
   )
   agregarExamen()
+  boton('Guardar fórmula').focus()
   fireEvent.click(boton('Guardar fórmula'))
 
   await waitFor(() => expect(estado()).toHaveTextContent('Fórmula guardada.'))
+  // Queda desactivado sin soltar el foco, y pulsarlo no vuelve a enviar.
+  expect(boton('Guardar fórmula')).toHaveFocus()
+  expect(boton('Guardar fórmula')).toBeEnabled()
+  fireEvent.click(boton('Guardar fórmula'))
   expect(enviado).toHaveBeenCalledWith({
     evaluaciones: [
       { codigo: 'P1U1', peso: 25 },
@@ -125,7 +130,8 @@ it('guarda la lista completa y avisa', async () => {
     ],
   })
   expect(screen.queryByText('Nueva')).toBeNull()
-  expect(boton('Guardar fórmula')).toBeDisabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
+  expect(enviado).toHaveBeenCalledTimes(1)
 })
 
 it('si el servidor rechaza, muestra su texto y conserva el borrador', async () => {
@@ -145,7 +151,7 @@ it('si el servidor rechaza, muestra su texto y conserva el borrador', async () =
     'Las unidades publicadas o vencidas no se pueden cambiar.',
   )
   expect(peso('Examen final')).toHaveValue('10')
-  expect(boton('Guardar fórmula')).toBeEnabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'false')
 })
 
 it('sin conexión, avisa en español', async () => {
@@ -165,7 +171,7 @@ it('bloqueada: nada se edita', async () => {
   for (const campo of screen.getAllByRole('textbox'))
     expect(campo).toBeDisabled()
   expect(screen.queryByRole('combobox')).toBeNull()
-  expect(boton('Guardar fórmula')).toBeDisabled()
+  expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'true')
   expect(boton('Volver a la fórmula original')).toBeDisabled()
 })
 
