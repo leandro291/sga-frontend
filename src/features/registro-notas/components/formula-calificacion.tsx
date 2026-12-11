@@ -8,32 +8,18 @@ import { esPeso, type Fila, sumaDe, textoFormula } from '../utils/formula'
 
 type Formula = components['schemas']['Formula']
 
-/** El bloque «Fórmula de calificación» de una sección: se monta con `key` por sección. */
+/** El contenido de la pestaña «Fórmula de calificación»: se monta con `key` por sección. */
 export function FormulaCalificacion({ seccionId }: { seccionId: number }) {
   const { data, isPending, refetch } = useFormula(seccionId)
-  const titulo = useId()
-  return (
-    <section
-      aria-labelledby={titulo}
-      className="overflow-hidden rounded-lg border border-borde bg-superficie"
-    >
-      <h2
-        id={titulo}
-        className="flex min-h-13 items-center border-borde border-b px-4 font-semibold text-16 text-marino lg:px-5.5"
-      >
-        Fórmula de calificación
-      </h2>
-      {isPending ? (
-        <Cargando />
-      ) : !data ? (
-        <ErrorCarga
-          mensaje="No se pudo cargar la fórmula."
-          alReintentar={() => refetch()}
-        />
-      ) : (
-        <Editor seccionId={seccionId} formula={data} />
-      )}
-    </section>
+  return isPending ? (
+    <Cargando />
+  ) : !data ? (
+    <ErrorCarga
+      mensaje="No se pudo cargar la fórmula."
+      alReintentar={() => refetch()}
+    />
+  ) : (
+    <Editor seccionId={seccionId} formula={data} />
   )
 }
 

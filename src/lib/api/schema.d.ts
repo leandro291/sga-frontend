@@ -71,6 +71,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/secciones/{seccion_id}/notas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Notas
+         * @description Las notas de cada alumno de una sección suya por evaluación, su promedio final y
+         *     qué evaluaciones se pueden editar.
+         */
+        get: operations["ver_notas_api_v1_secciones__seccion_id__notas_get"];
+        /**
+         * Guardar Notas
+         * @description Guarda las celdas cambiadas (`nota` vacía = borrar) de una sección suya. Todo o
+         *     nada: con una celda inválida o cerrada no se guarda ninguna.
+         */
+        put: operations["guardar_notas_api_v1_secciones__seccion_id__notas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/notas/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notas Excel
+         * @description Las notas de una sección suya, en Excel.
+         */
+        get: operations["notas_excel_api_v1_secciones__seccion_id__notas_excel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -380,6 +426,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlumnoDeNotas */
+        AlumnoDeNotas: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Notas */
+            notas: {
+                [key: string]: number | null;
+            };
+            /** Prom Final */
+            prom_final: number | null;
+        };
         /** AlumnoDeSeccion */
         AlumnoDeSeccion: {
             /** Codigo */
@@ -652,6 +713,19 @@ export interface components {
             /** Bloqueada */
             bloqueada: boolean;
         };
+        /** EvaluacionDeNotas */
+        EvaluacionDeNotas: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
+            /** Editable */
+            editable: boolean;
+        };
         /** EvaluacionDisponible */
         EvaluacionDisponible: {
             /** Codigo */
@@ -902,6 +976,20 @@ export interface components {
             /** Plan */
             plan: string;
         };
+        /** NotaNueva */
+        NotaNueva: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nota */
+            nota: number | string | null;
+        };
+        /** NotasNuevas */
+        NotasNuevas: {
+            /** Notas */
+            notas: components["schemas"]["NotaNueva"][];
+        };
         /**
          * NuevoEnlace
          * @description Entrada de un enlace o una grabación; el título y la dirección los valida el
@@ -967,12 +1055,31 @@ export interface components {
             /** Peso */
             peso: number;
         };
+        /** RegistroDeNotas */
+        RegistroDeNotas: {
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionDeNotas"][];
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDeNotas"][];
+            resumen: components["schemas"]["ResumenDeNotas"];
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeNotas"][];
+        };
         /** RequisitoCurso */
         RequisitoCurso: {
             /** Codigo */
             codigo: string;
             /** Aprobado */
             aprobado: boolean;
+        };
+        /** ResumenDeNotas */
+        ResumenDeNotas: {
+            /** Alumnos */
+            alumnos: number;
+            /** Registradas */
+            registradas: number;
+            /** Esperadas */
+            esperadas: number;
         };
         /** ResumenSeccion */
         ResumenSeccion: {
@@ -1161,6 +1268,17 @@ export interface components {
         TituloNuevo: {
             /** Titulo */
             titulo: string;
+        };
+        /** UnidadDeNotas */
+        UnidadDeNotas: {
+            /** Numero */
+            numero: number;
+            /** Limite */
+            limite: string | null;
+            /** Publicada */
+            publicada: boolean;
+            /** Vencida */
+            vencida: boolean;
         };
         /** UnidadDocente */
         UnidadDocente: {
@@ -1409,6 +1527,146 @@ export interface operations {
                 content?: never;
             };
             /** @description Los pesos no suman 100, o un peso o código no vale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_notas_api_v1_secciones__seccion_id__notas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_notas_api_v1_secciones__seccion_id__notas_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotasNuevas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Una celda es de una unidad vencida o publicada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Una nota, evaluación o alumno no vale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notas_excel_api_v1_secciones__seccion_id__notas_excel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El Excel de las notas de la sección. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
             422: {
                 headers: {
                     [name: string]: unknown;
