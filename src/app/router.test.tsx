@@ -348,6 +348,12 @@ it('cursos: abre el periodo en curso dentro de la barra, con su pestaña activa'
   expect(
     within(pestanas).getByRole('link', { name: 'Mis Cursos' }),
   ).toHaveAttribute('aria-current', 'page')
+  // El botón de la banda.
+  expect(
+    screen
+      .getAllByRole('link', { name: 'Sílabo y material' })
+      .map((a) => a.getAttribute('href')),
+  ).toContain('/material')
 
   fireEvent.change(screen.getByRole('combobox', { name: 'Periodo' }), {
     target: { value: '2026A' },
