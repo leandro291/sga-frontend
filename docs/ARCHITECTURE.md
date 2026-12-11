@@ -34,7 +34,7 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios
+├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios, logo-sga
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
 ├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos, horarios, material-clase y secciones-alumnos)
@@ -63,7 +63,7 @@ Nombres de features en español y archivos en kebab-case.
 | Feature | Para qué | Módulo del backend |
 |---|---|---|
 | `salud` (existe) | estado de la API y la base de datos | ninguno: `GET /api/v1/salud` vive en `app/api/router.py` |
-| `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`) | `identidad` |
+| `auth` (existe) | inicio de sesión, sesión y roles (`GET /api/v1/yo`). La pantalla `/ingresar` es `PortadaIngreso` (recibe el formulario como `children`; escritorio desde `lg`: panel marino y formulario; celular: cabecera, formulario y comunicados), con los comunicados de texto fijo (`utils/comunicados.ts`); `utils/apariencia-clerk.ts` dice cómo se ve y qué dice Clerk. Referencia: `muestras/lienzo/ingresar.html` | `identidad` |
 | `barra-sga` (existe) | barra superior, menú Aplicación, alertas fijas, ayuda, perfil y pestañas; cabecera y menú del celular | ninguno: recibe la persona de `/yo` por props |
 | `espacio-estudiante` (existe) | portada `/` del estudiante: «Mis clases de hoy» y «Mi matrícula» (`GET /api/v1/estudiante/inicio`, el back manda el estado de cada clase), más anuncios, accesos y «Mi último trámite» de texto fijo (`utils/contenido.ts`); «Mis clases de hoy» (`components/clases-de-hoy.tsx`) enlaza a `/horario`, haya clases o no, con el `pie` que le pasa `EspacioEstudiante`; `Anuncios` (`components/anuncios.tsx`) recibe sus `diapositivas` de `utils/contenido.ts`; el botón de la constancia lo recibe por la prop `imprimir` de `EspacioEstudiante` y `MiMatricula`, que `app/routes/_auth/index.tsx` arma con `ImprimirConstancia`; las pruebas de `ClasesDeHoy` y `Anuncios` viven aquí, con los datos de esta feature | `matricula` |
 | `espacio-docente` (existe) | portada `/` del docente, tarjeta 5.1 (`GET /api/v1/docente/inicio`, una sola llamada con `useInicioDocente`; el back manda el estado de las clases y de los eventos, el front no lee su reloj; cada `SeccionDelDocente` trae `curso_codigo` y sus `bloques` con aula). Escritorio, dos columnas; a la izquierda, «Anuncios académicos» y «Mis secciones · {periodo}» (`MisSecciones`: `Tabla` con Curso, Horario con una línea por bloque y aula, y los accesos Notas, Asistencia y Material); a la derecha, «Mis clases de hoy» (`ClasesDeHoy` con `TomarAsistencia` de `pie`: enlace solo con una clase «ahora» y la ruta de asistencia) y «Calendario académico» (`CalendarioAcademico`: los eventos del periodo con bloque de día y mes y el estado escrito en la nota). Celular, una columna: `ClaseDeAhora` («Tu clase de ahora», tarjeta marino con `TomarAsistencia variante="boton"`; no se pinta sin clase «ahora»), anuncios, `NotasUnidad4` (una fila-enlace por sección hacia notas, con «Plazo: 18 dic») y el calendario. `EspacioDocente` deja en el DOM el orden del celular y el del escritorio a la vez y oculta lo de un solo ancho con `max-lg:hidden` / `lg:hidden`, sin `order-*`: así el Tab sigue el orden visual en los dos anchos. Anuncios y plazo son texto fijo (`utils/contenido.ts`). Los accesos sin pantalla salen atenuados y sin enlace: `app/routes/_auth/index.tsx` lee `ruta` de las ventanas `dnotas`, `dasis` y `dmat` de `CARPETAS.docente` y se las pasa a `EspacioDocente` (`rutas`), así que se encienden solos cuando exista la ruta en `catalogo.ts`. Referencia del lienzo: `muestras/lienzo/espacio-docente.html` | `programacion` |
@@ -137,13 +137,20 @@ para la revisión.
 ## Clerk con TanStack Router
 
 - `ClerkProvider` (`app/provider.tsx`) envuelve a `QueryClientProvider`, con `publishableKey` de `env`,
-  `afterSignOutUrl="/ingresar"` y `localization={esMX}`. No recibe `routerPush` ni `routerReplace`: al entrar y al salir
-  Clerk recarga la página, y así la caché de Query no guarda nada de la persona anterior (cuesta un parpadeo).
+  `afterSignOutUrl="/ingresar"`, `localization={TEXTOS_CLERK}` y `appearance={APARIENCIA_CLERK}`. No recibe
+  `routerPush` ni `routerReplace`: al entrar y al salir Clerk recarga la página, y así la caché de Query no guarda nada
+  de la persona anterior (cuesta un parpadeo).
+- Apariencia y textos, en un solo archivo (`features/auth/utils/apariencia-clerk.ts`): `variables` con los tokens del
+  tema, `elements` con clases de Tailwind y, sobre `esMX`, el título «Ingresar» y el campo «Código de estudiante o
+  docente». Las clases ganan a Clerk por `cssLayerName: 'clerk'` y
+  `@layer theme, base, clerk, components, utilities;` en `src/index.css`.
+- Se entra con Google, o con código y contraseña (el código es el *username* de Clerk); el código al correo y
+  «¿Olvidaste tu contraseña?» son los flujos de Clerk. El formulario es el suyo: no hay uno propio.
 - `app/app.tsx` registra al importar el `getToken` suelto de `@clerk/react` (espera a que Clerk cargue y da `null` sin
   sesión) en `lib/api`; muestra «Cargando…» (`role="status"`) hasta que `isLoaded` de `useAuth()` es verdadero y luego
   pinta `<RouterProvider context={{ auth: { isSignedIn } }} />`. El router se crea una vez con
   `auth: undefined!` y el contexto se tipa con `createRootRouteWithContext` (`routes/__root.tsx`).
-- Rutas: `/ingresar` (pública) pinta `<SignIn />` con navegación por hash (la de serie en React), sin ruta comodín ni
+- Rutas: `/ingresar` (pública) pinta `<SignIn />` dentro de `PortadaIngreso`, con navegación por hash (la de serie en React), sin ruta comodín ni
   registro; con sesión, su `beforeLoad` lleva a `/`. Las privadas cuelgan de `routes/_auth.tsx` (ruta de diseño sin
   segmento), cuyo `beforeLoad` lanza `redirect({ to: '/ingresar' })` sin sesión. `/salud` sigue pública, y `/verificar/$codigo` también: va fuera de `_auth` y sin `beforeLoad`, así que la ve cualquiera, con o sin sesión (a diferencia de `/ingresar`, no redirige a quien ya entró) y sin `BarraSGA`. Como `app.tsx` espera a Clerk, quien escanea ve «Cargando…» hasta que `isLoaded`, aunque no necesite sesión.
 - Token: `lib/api/client.ts` expone `registrarToken()`; un middleware `onRequest` de `openapi-fetch` pone
