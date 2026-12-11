@@ -5,8 +5,11 @@ export type MaterialDocente = components['schemas']['MaterialDocente']
 export type Seccion = components['schemas']['SeccionMaterial']
 export type Semana = components['schemas']['SemanaDocente']
 export type Material = components['schemas']['MaterialSemana']
+export type MaterialEstudiante = components['schemas']['MaterialEstudiante']
 
 export const URL_MATERIAL = 'http://localhost:8000/api/v1/docente/material'
+export const URL_MATERIAL_ESTUDIANTE =
+  'http://localhost:8000/api/v1/estudiante/material'
 
 // Lunes 2026-08-31 + 7 días por semana; `hasta` es el sábado.
 function dia(desdeLunes: number, suma: number) {
@@ -92,4 +95,14 @@ export const MATERIAL: MaterialDocente = {
   semana_actual: 2,
   docente: 'Dr. Jorge Villanueva',
   secciones: [SECCION_CON_SILABO, SECCION_SIN_SILABO],
+}
+
+// Lo que ve Alejandra: cada curso con su docente.
+export const MATERIAL_ESTUDIANTE: MaterialEstudiante = {
+  periodo: MATERIAL.periodo,
+  semana_actual: 2,
+  secciones: [
+    { ...SECCION_CON_SILABO, docente: 'Ing. Rosa Huamaní' },
+    { ...SECCION_SIN_SILABO, docente: 'Mg. Pedro Cárdenas' },
+  ],
 }

@@ -77,6 +77,7 @@ const V = {
     titulo: 'Sílabo y material',
     icono: HOJA,
     ayuda: 'El sílabo y el material de cada semana que publica tu docente.',
+    ruta: '/material',
   },
   notas: {
     id: 'notas',

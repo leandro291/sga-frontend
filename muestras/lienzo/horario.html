@@ -1,5 +1,6 @@
 <!--
-  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb; los enlaces «Ver sílabo y material»,
+  de la versión 1796907534-72d5 (4.3).
   Archivos: project/Horario.dc.html (escritorio: banda, sección «Horario de la semana» y aside «Detalle de la clase») y
   project/HorarioMovil.dc.html (celular, solo la parte del estudiante: hoja del detalle).
   Referencia para src/features/horarios/components/ y src/app/routes/_auth/horario.tsx; no se sirve ni se compila.
@@ -9,7 +10,6 @@
     no se copian aquí. La leyenda queda dentro del componente, bajo la cabecera de la sección.
   - Sin «Calendario 2026B» (repite el título) ni el aviso de estado del detalle («En curso ahora…», «Próxima…»,
     «Cruce con…»): repiten las marcas «Ahora», «Terminada» y «Cruce» de la grilla.
-  - Sin «Ver sílabo y material» (llega con la 4.3).
   - La semana lleva el año («Semana del 30 de noviembre al 5 de diciembre de 2026») y no sale en el celular, donde
     cada día ya dice su fecha.
   - Banda: carpeta «Gestión Educativa» y botón «Imprimir» (impresión del navegador) en vez de «Exportar a PDF» con
@@ -67,6 +67,7 @@
 <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Todas las sesiones del curso</span>
 <sc-for list="{{d.ses}}" as="s"><span style="font-size:15px;font-variant-numeric:tabular-nums">{{s}}</span></sc-for>
 </div>
+<a href="MaterialCurso.dc.html" style="display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:none">Ver sílabo y material</a>
 </div>
 </aside>
 </div>
@@ -87,7 +88,8 @@
 <dt style="color:var(--c-texto-2, #535C77)">Clase virtual</dt><dd style="margin:0;font-weight:500"><sc-if value="{{d.link}}"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none">Entrar al aula virtual</a></sc-if><sc-if value="{{d.noLink}}"><span style="color:var(--c-texto-2, #535C77)">Sin enlace</span></sc-if></dd>
 </dl>
 <div style="display:flex;flex-direction:column;gap:4px;padding-top:16px;border-top:1px solid var(--c-borde, #E0E4EE)"><h3 style="margin:0;font-size:15px;font-weight:700;color:var(--c-marino, #131E43)">Todas las sesiones del curso</h3><sc-for list="{{d.ses}}" as="x"><span style="font-size:15px;font-variant-numeric:tabular-nums">{{x}}</span></sc-for></div>
-<button type="button" style="height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cerrar</button>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="MaterialMovil.dc.html" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font-size:15px;font-weight:600;text-decoration:none">Ver sílabo y material</a>
+<button type="button" style="height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cerrar</button></div>
 </div>
 </div>
 </div>

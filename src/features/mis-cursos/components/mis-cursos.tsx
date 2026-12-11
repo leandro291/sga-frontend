@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useId, useMemo, useRef } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
@@ -27,6 +28,11 @@ const ESTADOS = {
 const FOCO =
   'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
 
+const aMaterial = (curso: Curso) => ({
+  to: '/material' as const,
+  search: { curso: curso.codigo },
+})
+
 const enlaceExterno = (href: string) => ({
   href,
   target: '_blank',
@@ -40,15 +46,38 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
     {
       id: 'curso',
       header: 'Curso',
-      cell: ({ row }) => (
+      cell: ({ row }) => {
+        const curso = row.original
+        const nombre = (
+          <span>
+            <span className="font-semibold text-marino-2 tabular-nums">
+              {curso.codigo}
+            </span>{' '}
+            · {curso.nombre}
+          </span>
+        )
         // `Tabla` no parte líneas: nombre y docente sí, para que quepa en 1440 px.
-        <span className="whitespace-normal font-medium">
-          <span className="font-semibold text-marino-2 tabular-nums">
-            {row.original.codigo}
-          </span>{' '}
-          · {row.original.nombre}
-        </span>
-      ),
+        // El material es solo del periodo en curso.
+        if (periodo.estado !== 'en_curso')
+          return <span className="whitespace-normal font-medium">{nombre}</span>
+        return (
+          <span className="flex flex-col items-start whitespace-normal py-1 font-medium">
+            <Link
+              {...aMaterial(curso)}
+              className={`inline-flex min-h-11 items-center rounded-sm text-texto ${FOCO}`}
+            >
+              {nombre}
+            </Link>
+            <Link
+              {...aMaterial(curso)}
+              aria-label={`Sílabo y material de ${curso.nombre}`}
+              className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-13 text-accion hover:text-marino-2 ${FOCO}`}
+            >
+              Sílabo y material
+            </Link>
+          </span>
+        )
+      },
     },
     { accessorKey: 'seccion', header: 'Sección' },
     {
@@ -245,6 +274,15 @@ export function MisCursos({
               >
                 Entrar al aula virtual
               </a>
+            )}
+            {esActual && (
+              <Link
+                {...aMaterial(c)}
+                aria-label={`Sílabo y material de ${c.nombre}`}
+                className={`flex min-h-11 items-center justify-center rounded-md border border-borde-campo font-semibold text-15 text-accion hover:bg-accion-suave ${FOCO}`}
+              >
+                Sílabo y material
+              </Link>
             )}
           </article>
         ))}
