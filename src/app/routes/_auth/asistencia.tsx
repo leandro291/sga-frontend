@@ -1,13 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
+import { useAsistenciaEstudiante } from '@/features/asistencia/api/use-asistencia'
+import { AsistenciaEstudiante } from '@/features/asistencia/components/asistencia-estudiante'
 import { useYo } from '@/features/auth/api/use-yo'
-import { nombreCompleto } from '@/features/barra-sga/utils/catalogo'
+import { nombreCompleto, rolDe } from '@/features/barra-sga/utils/catalogo'
 import { RegistroAsistencia } from '@/features/registro-asistencia/components/registro-asistencia'
 import { useSecciones } from '@/features/secciones-alumnos/api/use-secciones'
 import { SelectorSeccion } from '@/features/secciones-alumnos/components/selector-seccion'
 
-function PaginaAsistencia() {
+function PaginaDocente() {
   const { data, isPending, refetch } = useSecciones()
   const { data: yo } = useYo()
   // Abre en la sección de `?seccion=`; sin ella o con una ajena, en la primera.
@@ -42,10 +44,51 @@ function PaginaAsistencia() {
   )
 }
 
+function PaginaEstudiante() {
+  const { data, isPending, refetch } = useAsistenciaEstudiante()
+  const { curso } = Route.useSearch()
+  const navigate = Route.useNavigate()
+
+  if (isPending) return <Cargando />
+  // Solo sin datos: si falla una relectura, la página sigue.
+  if (!data)
+    return (
+      <ErrorCarga
+        mensaje="No se pudo cargar tu asistencia."
+        alReintentar={() => refetch()}
+      />
+    )
+
+  return (
+    <AsistenciaEstudiante
+      datos={data}
+      elegida={curso}
+      // Cambiar de curso no suma pasos a «Atrás».
+      alElegir={(codigo) =>
+        navigate({ search: { curso: codigo }, replace: true })
+      }
+    />
+  )
+}
+
+// Cada rol pide solo su endpoint (el otro daría 403); `PuertaAcceso` ya cargó `yo`.
+function PaginaAsistencia() {
+  const { data } = useYo()
+  return data && rolDe(data.roles) === 'docente' ? (
+    <PaginaDocente />
+  ) : (
+    <PaginaEstudiante />
+  )
+}
+
 export const Route = createFileRoute('/_auth/asistencia')({
-  // La sección con la que abre va en la URL: el horario del docente enlaza a la suya.
-  validateSearch: (search: Record<string, unknown>): { seccion?: number } => ({
+  // Lo que abre va en la URL: la sección (docente) o el curso (estudiante); el
+  // horario y «Mis Cursos» enlazan a la suya.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { seccion?: number; curso?: string } => ({
     seccion: typeof search.seccion === 'number' ? search.seccion : undefined,
+    curso: typeof search.curso === 'string' ? search.curso : undefined,
   }),
   component: PaginaAsistencia,
 })
