@@ -5,6 +5,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -21,6 +22,7 @@ import {
   INICIO,
   URL_INICIO,
 } from '@/features/espacio-estudiante/testing/inicio'
+import { SECCIONES as SECCIONES_HORARIO } from '@/features/horarios/testing/horario-docente'
 import {
   MATERIAL,
   MATERIAL_ESTUDIANTE,
@@ -36,6 +38,8 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
+import { FORMULA, urlFormula } from '@/features/registro-notas/testing/formula'
+import { NOTAS, urlNotas } from '@/features/registro-notas/testing/notas'
 import {
   ALUMNOS,
   DOCENTE,
@@ -729,5 +733,159 @@ it('secciones: si fallan avisa y, al reintentar sin secciones, dice que no hay',
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(
     await screen.findByText('No tienes secciones en este periodo.'),
+  ).toBeInTheDocument()
+})
+
+const inicioDocente = http.get(URL_INICIO_DOCENTE, () =>
+  HttpResponse.json({ ...INICIO_DOCENTE, secciones: SECCIONES_HORARIO }),
+)
+
+it('horario del docente: su semana y los alumnos, con su pestaña activa y sin pedir lo del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    docente,
+    inicioDocente,
+    secciones,
+    http.get(URL_CURSOS, () => {
+      pedido()
+      return HttpResponse.json({ periodos: [EN_CURSO] })
+    }),
+    http.get(URL_INICIO, () => {
+      pedido()
+      return HttpResponse.json(INICIO)
+    }),
+  )
+  pintar('/horario')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Programación Horaria · 2026B',
+    }),
+  ).toBeInTheDocument()
+  expect(
+    await screen.findByText('3 secciones · 58 alumnos'),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('region', { name: 'Horario de la semana' }),
+  ).toHaveTextContent('Semana del 30 de noviembre al 5 de diciembre de 2026')
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Programación Horaria' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  // Abre en la clase de ahora (02S) y sus accesos llevan a esa sección.
+  const panel = screen.getByRole('complementary', {
+    name: 'Detalle de la clase',
+  })
+  expect(panel).toHaveTextContent('Alumnos de la sección22')
+  expect(
+    within(panel).getByRole('link', { name: 'Registro de Notas' }),
+  ).toHaveAttribute('href', '/notas?seccion=2')
+  expect(
+    within(panel).getByRole('link', { name: 'Material de clase' }),
+  ).toHaveAttribute('href', '/material-clase?seccion=2')
+  expect(within(panel).queryByRole('link', { name: /asistencia/ })).toBeNull()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('horario del docente: si falla el conteo de alumnos, el horario sale igual con «—»', async () => {
+  server.use(
+    docente,
+    inicioDocente,
+    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/horario')
+  expect(await screen.findByText('3 secciones')).toBeInTheDocument()
+  expect(
+    screen.getByRole('complementary', { name: 'Detalle de la clase' }),
+  ).toHaveTextContent('Alumnos de la sección—')
+})
+
+it('horario del docente: si falla avisa y, al reintentar sin clases, dice que no hay', async () => {
+  server.use(
+    docente,
+    secciones,
+    http.get(URL_INICIO_DOCENTE, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/horario')
+  expect(
+    await screen.findByText('No se pudo cargar tu horario.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_INICIO_DOCENTE, () =>
+      HttpResponse.json({ ...INICIO_DOCENTE, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes clases en este periodo.'),
+  ).toBeInTheDocument()
+})
+
+it('horario del estudiante: no pide los endpoints del docente', async () => {
+  const pedido = vi.fn()
+  server.use(
+    yo,
+    inicio,
+    cursos(EN_CURSO),
+    http.get(URL_INICIO_DOCENTE, () => {
+      pedido()
+      return HttpResponse.json(INICIO_DOCENTE)
+    }),
+    http.get(URL_SECCIONES, () => {
+      pedido()
+      return HttpResponse.json(DOCENTE)
+    }),
+  )
+  pintar('/horario')
+  await screen.findByRole('region', { name: 'Horario de la semana' })
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+const pulsada = (nombre: RegExp) =>
+  within(screen.getByRole('group', { name: 'Sección' })).getByRole('button', {
+    name: nombre,
+  })
+
+it('notas: «?seccion=» abre esa sección y, si es ajena, la primera', async () => {
+  server.use(
+    docente,
+    secciones,
+    http.get(urlNotas(2), () => HttpResponse.json(NOTAS)),
+    http.get(urlNotas(3), () => HttpResponse.json(NOTAS)),
+    http.get(urlFormula(2), () => HttpResponse.json(FORMULA)),
+    http.get(urlFormula(3), () => HttpResponse.json(FORMULA)),
+  )
+  pintar('/notas?seccion=2')
+  await screen.findByRole('group', { name: 'Sección' })
+  expect(pulsada(/02S/)).toHaveAttribute('aria-pressed', 'true')
+  cleanup()
+
+  pintar('/notas?seccion=99')
+  await screen.findByRole('group', { name: 'Sección' })
+  expect(pulsada(/03S/)).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('material de clase: «?seccion=» abre esa sección y, si es ajena, la primera', async () => {
+  server.use(
+    docente,
+    http.get(URL_MATERIAL, () => HttpResponse.json(MATERIAL)),
+  )
+  pintar('/material-clase?seccion=11')
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'ISEE504 · Base de Datos II',
+    }),
+  ).toBeInTheDocument()
+  cleanup()
+
+  pintar('/material-clase?seccion=abc')
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'ISEE503 · Programación Web II',
+    }),
   ).toBeInTheDocument()
 })
