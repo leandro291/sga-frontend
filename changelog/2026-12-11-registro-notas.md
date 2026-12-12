@@ -17,7 +17,7 @@
 - Chip de estado: «Borrador» con unidades abiertas, «Publicada» si todas lo están y «Cerrada» si alguna venció sin publicar.
 - Celular: la misma pantalla con la tabla desplazable; periodo y sección van en la barra de título.
 - `FormulaCalificacion` ya no trae su borde ni su título: el título es la pestaña.
-- `schema.d.ts` regenerado con el backend de la misma tarjeta (rama `feature/registro-notas`, 4c6cbbd); `muestras/lienzo/notas-por-alumno.html` con el fragmento del
+- `schema.d.ts` regenerado con el backend de la misma tarjeta (rama `feature/registro-notas`); `muestras/lienzo/notas-por-alumno.html` con el fragmento del
   lienzo y sus diferencias.
 - Corrección de hallazgos del reviewer: la regla «aprueba con 11» pasa a `src/utils/notas.ts` (`NOTA_MINIMA` y `claseNota`, que
   antes vivía en `secciones-alumnos`) y la usan las dos features; la muestra del lienzo queda igual a lo aprobado (celda de 80 × 44 px,
