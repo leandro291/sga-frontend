@@ -109,10 +109,12 @@ export function PanelSesiones({
           </span>
         </p>
         {/* Cada ancho lo pone en su sitio, para que el Tab siga el orden visual. */}
-        {destino && !enDestino && (
+        {destino && (
           <button
             type="button"
-            aria-label={textoDestino}
+            // El nombre empieza por el texto visible (WCAG 2.5.3).
+            aria-label={`Hoy: ${textoDestino.toLowerCase()}`}
+            aria-disabled={enDestino}
             onClick={ir(destino)}
             className={`${IR} lg:hidden`}
           >

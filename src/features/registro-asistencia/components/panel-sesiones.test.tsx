@@ -32,10 +32,13 @@ it('anterior, siguiente y «Ir a la clase de ahora» cambian la sesión; los ext
   expect(screen.getAllByText(/Grupo 90G/).length).toBeGreaterThan(0)
   expect(boton('Sesión siguiente')).toHaveAttribute('aria-disabled', 'true')
 
-  // El botón del celular («Hoy») y el de escritorio llevan el mismo nombre.
-  const ir = screen.getAllByRole('button', { name: 'Ir a la clase de ahora' })
-  expect(ir).toHaveLength(2)
-  fireEvent.click(ir[1])
+  // El «Hoy» del celular no se desmonta al pulsarlo: el foco no cae en `body`.
+  const hoy = boton('Hoy: ir a la clase de ahora')
+  expect(hoy).toHaveTextContent('Hoy')
+  hoy.focus()
+  fireEvent.click(hoy)
+  expect(hoy).toHaveFocus()
+  expect(hoy).toHaveAttribute('aria-disabled', 'true')
   expect(celda(/Semana 14, \(T\) Teoría/)).toHaveAttribute(
     'aria-pressed',
     'true',
