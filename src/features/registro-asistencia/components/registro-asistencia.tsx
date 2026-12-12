@@ -31,21 +31,42 @@ const BOTON_BANDA =
 const BOTON = `h-11 rounded-md border px-4 font-semibold text-15 ${foco}`
 const PRINCIPAL = `${BOTON} border-accion bg-accion text-superficie aria-disabled:border-atenuado aria-disabled:bg-atenuado aria-disabled:text-texto-2`
 const MODIFICAR = `${BOTON} border-accion bg-superficie text-marino-2`
-const CANCELAR = `${BOTON} border-borde-campo bg-superficie text-texto`
+const CANCELAR = `${BOTON} border-borde-campo bg-superficie text-texto aria-disabled:border-borde aria-disabled:text-texto-2`
 
-/** «Registro de Asistencia» de una sección: sesiones, marcado y guardado. Se monta con `key` por sección. */
-export function RegistroAsistencia({
-  seccion,
-  periodo,
-  docente,
-  selector,
-}: {
+type Props = {
   seccion: Seccion
   periodo: string
   docente?: string
   /** El selector de sección va antes del panel de sesiones. */
   selector: ReactNode
-}) {
+}
+
+/** El último guardado rechazado: su sesión y el texto del aviso. */
+type Fallo = { clave: string; titulo: string; detalle: string }
+
+/** «Registro de Asistencia» de una sección: sesiones, marcado y guardado. */
+export function RegistroAsistencia(props: Props) {
+  // Por encima de la sección: el PUT puede fallar cuando ya se mira otra.
+  const [fallo, setFallo] = useState<Fallo>()
+  return (
+    // `key`: la sesión elegida y el borrador son de cada sección.
+    <DeSeccion
+      key={props.seccion.id}
+      {...props}
+      fallo={fallo}
+      alFallar={setFallo}
+    />
+  )
+}
+
+function DeSeccion({
+  seccion,
+  periodo,
+  docente,
+  selector,
+  fallo,
+  alFallar,
+}: Props & { fallo?: Fallo; alFallar: (fallo?: Fallo) => void }) {
   const sesiones = useSesiones(seccion.id)
   const lista = sesiones.data?.sesiones
   const [elegida, setElegida] = useState<string>()
@@ -83,12 +104,6 @@ export function RegistroAsistencia({
     sin === 0 &&
     (!editando || hayCambios)
   const textoGuardar = editando ? 'Guardar cambios' : 'Guardar asistencia'
-  // El error es de la sesión que se mandó, no de la que se mira ahora.
-  const error =
-    guardar.variables && claveDe(guardar.variables) === clave
-      ? guardar.error
-      : null
-
   const cambiarBorrador = (marcas?: Marcas) =>
     setBorradores(({ [clave as string]: _, ...resto }) =>
       marcas ? { ...resto, [clave as string]: marcas } : resto,
@@ -100,23 +115,33 @@ export function RegistroAsistencia({
     mensajeRef.current?.focus()
   }
   function cancelar() {
+    // Con un PUT en vuelo no hay nada que descartar: se guardaría igual.
+    if (guardando) return
     cambiarBorrador()
-    guardar.reset()
+    if (fallo?.clave === clave) alFallar()
     mensajeRef.current?.focus()
   }
   function enviar() {
     if (!puedeGuardar || !actual) return
-    const { horario_id, semana } = actual
-    guardar.mutate(
-      { horario_id, semana, alumnos },
-      {
-        onSuccess: () => {
-          cambiarBorrador()
-          if (editando)
-            setCorregidas((c) => ({ ...c, [claveDe(actual)]: true }))
-          mensajeRef.current?.focus()
-        },
+    const { horario_id, semana, fecha } = actual
+    alFallar()
+    // `mutateAsync` y no los callbacks de `mutate`: estos se pierden al cambiar de sección.
+    guardar.mutateAsync({ horario_id, semana, alumnos }).then(
+      () => {
+        cambiarBorrador()
+        if (editando) setCorregidas((c) => ({ ...c, [claveDe(actual)]: true }))
+        mensajeRef.current?.focus()
       },
+      (error: Error) =>
+        alFallar({
+          clave: claveDe(actual),
+          // Con código HTTP es el texto del servidor; sin él, no hubo respuesta.
+          titulo:
+            typeof error.cause === 'number'
+              ? error.message
+              : 'No se pudo conectar con la API.',
+          detalle: `Sesión del ${textoDiaCorto(fecha)} · ${seccion.curso_codigo} ${seccion.seccion}.`,
+        }),
     )
   }
 
@@ -192,6 +217,7 @@ export function RegistroAsistencia({
       {editando && (
         <button
           type="button"
+          aria-disabled={guardando}
           onClick={cancelar}
           className={`${CANCELAR} ${clases}`}
         >
@@ -228,16 +254,12 @@ export function RegistroAsistencia({
         }
       />
       <Avisos>
-        {error && (
+        {fallo && (
           <Aviso
             tono="peligro"
-            // Con código HTTP es el texto del servidor; sin él, no hubo respuesta.
-            titulo={
-              typeof error.cause === 'number'
-                ? error.message
-                : 'No se pudo conectar con la API.'
-            }
-            alCerrar={guardar.reset}
+            titulo={fallo.titulo}
+            detalle={fallo.detalle}
+            alCerrar={() => alFallar()}
           />
         )}
       </Avisos>

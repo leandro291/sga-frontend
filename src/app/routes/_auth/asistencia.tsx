@@ -27,9 +27,7 @@ function PaginaAsistencia() {
     return <Vacio mensaje="No tienes secciones en este periodo." />
 
   return (
-    // `key`: la sesión elegida y el borrador son de cada sección.
     <RegistroAsistencia
-      key={elegida.id}
       seccion={elegida}
       periodo={data.periodo.codigo}
       docente={yo && nombreCompleto(yo)}

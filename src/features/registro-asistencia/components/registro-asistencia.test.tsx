@@ -13,6 +13,7 @@ import {
   within,
 } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
+import { type ReactNode, useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
 import {
@@ -33,6 +34,18 @@ vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const URL_AHORA = urlSesion(2, 1, 14)
 
+function pintar(component: () => ReactNode) {
+  const router = createRouter({
+    routeTree: createRootRoute({ component }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}
+
 function montar() {
   server.use(
     http.get(urlSesiones(2), () => HttpResponse.json({ sesiones: SESIONES })),
@@ -42,24 +55,14 @@ function montar() {
       HttpResponse.json(detalleDe(PROGRAMADA)),
     ),
   )
-  const router = createRouter({
-    routeTree: createRootRoute({
-      component: () => (
-        <RegistroAsistencia
-          seccion={SECCION}
-          periodo="2026B"
-          docente="Jorge Villanueva Ríos"
-          selector={<p>Selector de sección</p>}
-        />
-      ),
-    }),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  pintar(() => (
+    <RegistroAsistencia
+      seccion={SECCION}
+      periodo="2026B"
+      docente="Jorge Villanueva Ríos"
+      selector={<p>Selector de sección</p>}
+    />
+  ))
   return screen.findByRole('table')
 }
 
@@ -91,7 +94,11 @@ it('una pendiente se marca, se guarda y pasa a Registrada con las faltas del ser
     http.get(URL_AHORA, () => HttpResponse.json(guardada)),
     http.get(urlSesiones(2), () =>
       HttpResponse.json({
-        sesiones: [REGISTRADA, { ...AHORA, estado: 'registrada' }, PROGRAMADA],
+        sesiones: [
+          REGISTRADA,
+          { ...AHORA, estado: 'registrada', ahora: false },
+          { ...PROGRAMADA, estado: 'pendiente' },
+        ],
       }),
     ),
   )
@@ -104,8 +111,9 @@ it('una pendiente se marca, se guarda y pasa a Registrada con las faltas del ser
   await waitFor(() => expect(aviso).toHaveFocus())
   expect(screen.getByRole('table')).toHaveTextContent('3 de 32')
   for (const radio of radios()) expect(radio).toBeDisabled()
-  // Sigue en la misma sesión aunque ya no esté pendiente.
-  expect(dato('Sesión')).toHaveTextContent('Semana 14')
+  // Sigue en la misma sesión aunque la inicial sería ahora la pendiente.
+  await screen.findByRole('button', { name: /Grupo 90G.*: pendiente/ })
+  expect(dato('Sesión')).toHaveTextContent('(T) Teoría · Semana 14')
   expect(botones('Modificar asistencia').length).toBeGreaterThan(0)
 })
 
@@ -179,9 +187,158 @@ it('la programada no deja marcar ni guardar', async () => {
   )
 })
 
-it('un 409 muestra su texto y el borrador queda', async () => {
-  await montar()
+/** Un `PUT` que no responde hasta llamar a `responder`. */
+function putRetenido(url: string) {
+  const envios = vi.fn()
+  let responder!: (respuesta: Response) => void
+  const respuesta = new Promise<Response>((resolver) => {
+    responder = resolver
+  })
   server.use(
+    http.put(url, () => {
+      envios()
+      return respuesta
+    }),
+  )
+  return { envios, responder }
+}
+
+const rechazo = () =>
+  HttpResponse.json(
+    { detail: 'Esta sesión todavía no empieza.' },
+    { status: 409 },
+  )
+
+const esperarGuardando = () =>
+  waitFor(() => {
+    for (const radio of radios()) expect(radio).toBeDisabled()
+  })
+
+it('mientras guarda no se reenvía, no se marca ni se cancela', async () => {
+  await montar()
+  pulsar('Sesión anterior')
+  await screen.findByText('Asistencia registrada a las 10:15.')
+  pulsar('Modificar asistencia')
+  fireEvent.click(radios()[1])
+  const put = putRetenido(urlSesion(2, 1, 13))
+  pulsar('Guardar cambios')
+
+  await esperarGuardando()
+  for (const b of botones('Cancelar'))
+    expect(b).toHaveAttribute('aria-disabled', 'true')
+  pulsar('Cancelar')
+  pulsar('Guardar cambios')
+  expect(mensaje('Modificando la asistencia del Jue 26 nov.')).toBeVisible()
+  expect(radios()[1]).toBeChecked()
+
+  put.responder(rechazo())
+  // El fallo sale y el borrador sigue.
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Esta sesión todavía no empieza.',
+  )
+  expect(radios()[1]).toBeChecked()
+  expect(put.envios).toHaveBeenCalledTimes(1)
+})
+
+it('cancelar otra sesión con un guardado en vuelo no suelta su resultado', async () => {
+  await montar()
+  pulsar('Sesión anterior')
+  await screen.findByText('Asistencia registrada a las 10:15.')
+  pulsar('Modificar asistencia')
+  pulsar('Sesión siguiente')
+  await screen.findByText('Faltan 3 alumnos por marcar.')
+  pulsar('Marcar los que faltan como Asistió')
+  const put = putRetenido(URL_AHORA)
+  pulsar('Guardar asistencia')
+  await esperarGuardando()
+
+  pulsar('Sesión anterior')
+  await screen.findByText('Modificando la asistencia del Jue 26 nov.')
+  pulsar('Cancelar')
+  expect(mensaje('Modificando la asistencia del Jue 26 nov.')).toBeVisible()
+
+  const guardada = detalleDe(
+    { ...AHORA, estado: 'registrada' },
+    ['A', 'A', 'A'],
+    '2026-12-03T15:20:00Z',
+  )
+  server.use(http.get(URL_AHORA, () => HttpResponse.json(guardada)))
+  put.responder(HttpResponse.json(guardada))
+  await waitFor(() =>
+    expect(botones('Cancelar')[0]).toHaveAttribute('aria-disabled', 'false'),
+  )
+  pulsar('Sesión siguiente')
+  expect(
+    await screen.findByText('Asistencia registrada a las 10:20.'),
+  ).toBeInTheDocument()
+})
+
+it('el fallo sale aunque se mire otra sesión y dice de cuál es', async () => {
+  await montar()
+  pulsar('Marcar los que faltan como Asistió')
+  const put = putRetenido(URL_AHORA)
+  pulsar('Guardar asistencia')
+  await esperarGuardando()
+  pulsar('Sesión anterior')
+  await screen.findByText('Asistencia registrada a las 10:15.')
+  pulsar('Modificar asistencia')
+
+  put.responder(rechazo())
+  const aviso = await screen.findByRole('alert')
+  expect(aviso).toHaveTextContent('Sesión del Jue 3 dic · ISEE504 02S.')
+  // Cancelar otra sesión no se lleva el aviso.
+  await waitFor(() =>
+    expect(botones('Cancelar')[0]).toHaveAttribute('aria-disabled', 'false'),
+  )
+  pulsar('Cancelar')
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+})
+
+const OTRA = { ...SECCION, id: 3, seccion: '01S' }
+
+/** La pantalla con un selector que de verdad cambia de sección. */
+function DosSecciones() {
+  const [seccion, setSeccion] = useState(SECCION)
+  return (
+    <RegistroAsistencia
+      seccion={seccion}
+      periodo="2026B"
+      selector={
+        <button type="button" onClick={() => setSeccion(OTRA)}>
+          Otra sección
+        </button>
+      }
+    />
+  )
+}
+
+it('el fallo sale aunque se haya cambiado de sección', async () => {
+  server.use(
+    http.get(urlSesiones(2), () => HttpResponse.json({ sesiones: SESIONES })),
+    http.get(URL_AHORA, () => HttpResponse.json(DETALLE_AHORA)),
+    http.get(urlSesiones(3), () => HttpResponse.json({ sesiones: [] })),
+  )
+  const put = putRetenido(URL_AHORA)
+  pintar(DosSecciones)
+  await screen.findByRole('table')
+  pulsar('Marcar los que faltan como Asistió')
+  pulsar('Guardar asistencia')
+  await esperarGuardando()
+  pulsar('Otra sección')
+  await screen.findByText('No hay sesiones en esta sección.')
+
+  put.responder(rechazo())
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Sesión del Jue 3 dic · ISEE504 02S.',
+  )
+})
+
+it('un 409 muestra su texto, relee la sesión y el borrador queda', async () => {
+  await montar()
+  const releida = detalleDe(AHORA)
+  releida.alumnos[2].faltas = 5
+  server.use(
+    http.get(URL_AHORA, () => HttpResponse.json(releida)),
     http.put(URL_AHORA, () =>
       HttpResponse.json(
         { detail: 'Esta sesión todavía no empieza.' },
@@ -194,6 +351,9 @@ it('un 409 muestra su texto y el borrador queda', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Esta sesión todavía no empieza.',
   )
+  await waitFor(() =>
+    expect(screen.getByRole('table')).toHaveTextContent('5 de 32'),
+  )
   expect(dato('Marcados')).toHaveTextContent('3 de 3')
   fireEvent.click(screen.getByRole('button', { name: 'Cerrar aviso' }))
   await waitFor(() =>
@@ -205,19 +365,9 @@ it('sin sesiones lo dice; si fallan, avisa y deja reintentar', async () => {
   server.use(
     http.get(urlSesiones(2), () => HttpResponse.json({}, { status: 500 })),
   )
-  const router = createRouter({
-    routeTree: createRootRoute({
-      component: () => (
-        <RegistroAsistencia seccion={SECCION} periodo="2026B" selector={null} />
-      ),
-    }),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  pintar(() => (
+    <RegistroAsistencia seccion={SECCION} periodo="2026B" selector={null} />
+  ))
   expect(
     await screen.findByText('No se pudieron cargar las sesiones.'),
   ).toBeInTheDocument()
