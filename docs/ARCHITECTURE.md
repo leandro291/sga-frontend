@@ -34,11 +34,11 @@ src
 │   ├── provider.tsx       # ClerkProvider (por fuera) + QueryClientProvider
 │   └── router.tsx         # crea el router
 ├── assets/                # (*) imágenes y archivos estáticos
-├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios, logo-sga
+├── components/            # compartidos: chip-estado, estados, aviso, icono-tono, tabla, visor-pdf, horario-semanal, banda-ventana, campo-archivo, tarjeta, clases-de-hoy, anuncios, logo-sga, pestanas-registro
 │   ├── material/          # MaterialSemanas (sílabo y material en 16 semanas) y lo que solo él usa; su entrada es `material-semanas.tsx`
 │   └── ui/                # (*) componentes de shadcn/ui
 ├── config/env.ts          # variables VITE_* validadas con Zod al arrancar
-├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos, horarios, material-clase, secciones-alumnos, registro-notas, merito y registro-asistencia)
+├── features/              # una carpeta por funcionalidad (hoy salud, auth, barra-sga, matricula, espacio-estudiante, espacio-docente, constancias, mis-cursos, horarios, material-clase, secciones-alumnos, registro-notas, merito, registro-asistencia y calificaciones)
 ├── hooks/                 # (*)
 ├── lib/
 │   ├── api/               # client.ts (openapi-fetch + $api + token) y schema.d.ts generado
@@ -47,7 +47,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y día con mes abreviado), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula); estilos.ts: el foco visible de botones y enlaces; notas.ts: `NOTA_MINIMA` (11) y `claseNota` (color de una nota), compartidos por `secciones-alumnos` y `registro-notas`; texto.ts: `normalizar` (minúsculas y sin tildes) para buscar
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y día con mes abreviado), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula); estilos.ts: el foco visible de botones y enlaces; notas.ts: `NOTA_MINIMA` (11) y `claseNota` (color de una nota), compartidos por `secciones-alumnos`, `registro-notas` y `calificaciones`; texto.ts: `normalizar` (minúsculas y sin tildes) para buscar
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
@@ -80,8 +80,9 @@ Nombres de features en español y archivos en kebab-case.
 | `notas` | consulta de notas del estudiante | `evaluacion` |
 | `asistencia` | consulta de asistencia del estudiante (el registro del docente es `registro-asistencia`) | `asistencia` |
 | `constancias` (existe) | «Imprimir constancia» (`components/imprimir-constancia.tsx`, recibe el resultado de `useConstancia` por la prop `constancia` y exporta `AvisoConstancia`, que quien lo usa pone en su única región `Avisos`; `GET /api/v1/matricula/{periodo}/constancia`, de cualquier periodo con matrícula completada): token de Clerk → `useConstancia` pide el PDF como `blob` → URL `blob:` → `VisorPDF`, y al cerrarlo se revoca la URL; el nombre del archivo lo arma el front (`Constancia_Matricula_{periodo}_{numero}.pdf`). Lo pintan dos rutas que lo importan: `/` (por la prop `imprimir`) y `/matricula` (dentro de la franja marino, con la matrícula completada: en la banda de escritorio y en una fila bajo la barra de título del celular). Página pública `/verificar/{código}` (3.4; la abre el QR del PDF, sin sesión): `VerificacionDocumento` (`components/verificacion-documento.tsx`) recibe el `codigo` y pinta cargando, válido (titular, fecha en hora de Lima, código), no válido (`404`) o error con «Reintentar»; `useVerificacion` (`api/use-verificacion.ts`, `GET /api/v1/verificar/{codigo}` con `fetchClient`, el código HTTP en `error.cause`); la importa `app/routes/verificar.$codigo.tsx`. Pone `<title>` y `<meta name="robots" content="noindex">`. Reconocimiento al mérito (9.3): `AccionesReconocimiento` (`components/acciones-reconocimiento.tsx`, prop `periodo`) pinta «Imprimir» (abre `VisorPDF`; solo escritorio, `max-lg:hidden`) y «Descargar PDF» (acento; en celular de ancho completo y 48 px); no lleva `id` porque `OrdenMerito` pinta su nodo dos veces; trae su propia región `Avisos` (error: «No se pudo descargar el reconocimiento. Inténtalo de nuevo.») y un `role="status"` «Descarga iniciada: {nombre}». `useReconocimiento` (`api/use-reconocimiento.ts`, mutación `{periodo}` → `{url, nombre}`, `GET /api/v1/estudiante/merito/{periodo}/reconocimiento` como `blob`; nombre `Reconocimiento_{periodo}.pdf`); `usePedirPdf` (`api/use-pedir-pdf.ts`, lo usan este y `ImprimirConstancia`) lanza la mutación y revoca la URL `blob:` si el componente se desmontó con la petición en vuelo; la descarga crea un `<a download>` temporal y revoca la URL. Solo el podio tiene PDF: fuera de él el servidor responde `404`. Referencia del lienzo: `muestras/lienzo/reconocimiento.html` | `constancias`, `matricula` |
+| `calificaciones` (existe) | `/calificaciones?periodo=&curso=` del estudiante, «Registro de Calificaciones» (8.1; `/notas` es del docente): `useCalificaciones` (`GET /api/v1/estudiante/calificaciones`, con `fetchClient` y el código HTTP en `error.cause`; caché por `userId`) trae todos los periodos de una vez, ya filtrados por el back: la nota de una unidad no publicada llega `null` y el promedio solo con las 4 unidades resueltas; el front no calcula ni la nota ni el promedio ni los pesos. La ruta (`app/routes/_auth/calificaciones.tsx`) elige periodo (en curso o el primero) y curso (el primero) de la URL, uno desconocido cae al primero, y cambiar uno hace `navigate` con `replace`. `Calificaciones` pinta banda («Imprimir» con `window.print()`), `PestanasRegistro` (celular), un `<select>` de periodo (chip «Periodo pasado» y «Volver al periodo actual»), la `Tabla` de cursos con U1 a U4 y PROM FINAL (la fila elegida lleva `aria-current`, por la prop `destacada` de `Tabla`) o tarjetas en el celular, y `DetalleCurso` (solo escritorio: tarjetas, fórmula armada con `evaluaciones` y «Estructura» con el chip Publicada / Pendiente / Sin publicar de cada unidad). Cada nota sale de `utils/formato.ts` (`celdaUnidad`, `celdaPromedio`): «—» con texto para lectores si falta y «desaprobatoria» bajo 11 (`claseNota`). Al imprimir se ocultan barra, banda, selector y pestañas y se usa el diseño de escritorio. `PestanasRegistro` (`components/`) recibe las rutas de «Calificaciones» y «Asistencia» (de `rutaDe`) y deja atenuada, sin enlace, la que no tenga. Referencia del lienzo: `muestras/lienzo/calificaciones.html` | `evaluacion` |
 
-Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `mis-cursos`, `horarios`, `material-clase`, `secciones-alumnos`, `registro-notas`, `merito` y `registro-asistencia`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
+Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `mis-cursos`, `horarios`, `material-clase`, `secciones-alumnos`, `registro-notas`, `merito`, `registro-asistencia` y `calificaciones`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
 Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
@@ -174,6 +175,11 @@ para la revisión.
 
 ## Pendiente
 
+- Calificaciones del estudiante (8.1): falta la revisión a mano con el backend, el seed y una sesión real de Clerk (1440 y 390 px,
+  solo teclado y lector de pantalla en las notas bajo 11; vista previa de impresión). Se revisó leyendo el código contra
+  `muestras/lienzo/calificaciones.html` y con datos de ejemplo en las pruebas. La pestaña «Asistencia» del celular y el enlace
+  «Asistencia» del detalle quedan apagados hasta que la 8.2 ponga `ruta` a `V.asistencia`. Sin PDF del servidor ni notas por evaluación.
+
 - Portada del docente (5.1): falta verla en un navegador real con Clerk (1440 y 390 px, Tab); se revisó leyendo el código
   contra el lienzo (`muestras/lienzo/espacio-docente.html`). Diferencias conocidas: `Tarjeta`, `Anuncios` y `ClasesDeHoy` se
   comparten con el estudiante y siguen su medida (cabecera con relleno de 32 px, título de 16 px en el celular, anuncio con
@@ -205,8 +211,8 @@ para la revisión.
 - Programación Horaria (4.2): la grilla solo dibuja clases que calzan en las 8 franjas del seed; la lista y el Excel
   muestran todas. Falta probarla con una sesión real de Clerk.
 
-- Mis Cursos (4.1): sin enlaces a «Notas» (8.1) ni «Asistencia» (8.2): cada tarjeta agrega el suyo en
-  `features/mis-cursos`. Sin nota final en los periodos pasados (8.1).
+- Mis Cursos (4.1): sin enlace a «Asistencia» (8.2): cada tarjeta agrega el suyo en
+  `features/mis-cursos`. «Notas» (8.1) ya enlaza en todos los periodos.
 
 - Portada del estudiante (2.1): falta verla en un navegador real con Clerk (1440 y 390 px, carrusel con teclado, Tab);
   se revisó el diseño con datos de ejemplo en 1440, 1024 y 390 px. En el celular el orden visual (clases primero) no es
