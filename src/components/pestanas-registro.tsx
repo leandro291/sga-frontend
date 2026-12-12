@@ -4,8 +4,7 @@ import { foco } from '@/utils/estilos'
 
 type Ruta = LinkProps['to']
 
-const BASE =
-  'flex h-11.5 items-center justify-center border-transparent border-b-3 text-15'
+const BASE = 'flex h-11.5 items-center justify-center border-b-3 text-15'
 
 /**
  * Celular: pestañas «Calificaciones» y «Asistencia» del estudiante. Son dos rutas (en
@@ -38,7 +37,9 @@ export function PestanasRegistro({
             activeProps={{
               className: 'border-resalte font-semibold text-marino',
             }}
-            inactiveProps={{ className: 'font-medium text-texto-2' }}
+            inactiveProps={{
+              className: 'border-transparent font-medium text-texto-2',
+            }}
             className={cn(BASE, foco)}
           >
             {texto}
@@ -47,7 +48,10 @@ export function PestanasRegistro({
           <span
             key={texto}
             aria-disabled="true"
-            className={cn(BASE, 'font-medium text-texto-2 opacity-60')}
+            className={cn(
+              BASE,
+              'border-transparent font-medium text-texto-2 opacity-60',
+            )}
           >
             {texto}
           </span>
