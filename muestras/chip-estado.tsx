@@ -9,6 +9,7 @@ const ESTADOS: [TonoEstado, string][] = [
   ['en-proceso', 'En proceso'],
   ['borrador', 'Borrador'],
   ['pendiente', 'Pendiente'],
+  ['programada', 'Programada'],
   ['aviso', 'Cupo lleno'],
   ['aviso', 'Cruce de horario'],
   ['peligro', 'Desaprobado'],
