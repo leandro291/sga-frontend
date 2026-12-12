@@ -79,3 +79,19 @@ it('en el celular, una tarjeta por curso con faltas, A · T · F · J y su cuadr
     ).getByText('13 faltas'),
   ).toBeInTheDocument()
 })
+
+it('el curso inhabilitado lleva el chip «Inhabilitado» en la tabla y en su tarjeta, y el otro no', () => {
+  render(<Pantalla />)
+  expect(within(fila('ISEE504')).getByText('Inhabilitado')).toBeInTheDocument()
+  expect(
+    within(
+      screen.getByRole('article', { name: 'Sistemas Digitales' }),
+    ).getByText('Inhabilitado'),
+  ).toBeInTheDocument()
+  expect(within(fila('ISEE503')).queryByText('Inhabilitado')).toBeNull()
+  expect(
+    within(
+      screen.getByRole('article', { name: 'Programación Web II' }),
+    ).queryByText('Inhabilitado'),
+  ).toBeNull()
+})

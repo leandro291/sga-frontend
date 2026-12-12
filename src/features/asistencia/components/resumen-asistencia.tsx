@@ -55,7 +55,14 @@ function columnasDe(): ColumnaTabla<Seccion>[] {
     {
       id: 'curso',
       header: 'Curso',
-      cell: ({ row }) => <BotonCurso seccion={row.original} />,
+      cell: ({ row }) => (
+        <span className="flex items-center gap-3">
+          <BotonCurso seccion={row.original} />
+          {row.original.inhabilitado && (
+            <ChipEstado tono="peligro">Inhabilitado</ChipEstado>
+          )}
+        </span>
+      ),
     },
     { accessorKey: 'seccion', header: 'Sección' },
     {
@@ -122,9 +129,14 @@ function Tarjeta({
             · {s.porcentaje} % de asistencia
           </p>
         </div>
-        <ChipEstado tono={F ? 'peligro' : 'exito'}>
-          {F === 0 ? 'Sin faltas' : F === 1 ? '1 falta' : `${F} faltas`}
-        </ChipEstado>
+        <div className="flex flex-col items-end gap-1.5">
+          <ChipEstado tono={F ? 'peligro' : 'exito'}>
+            {F === 0 ? 'Sin faltas' : F === 1 ? '1 falta' : `${F} faltas`}
+          </ChipEstado>
+          {s.inhabilitado && (
+            <ChipEstado tono="peligro">Inhabilitado</ChipEstado>
+          )}
+        </div>
       </div>
       <p className="text-13 text-texto-2 tabular-nums">
         <span aria-hidden="true">
