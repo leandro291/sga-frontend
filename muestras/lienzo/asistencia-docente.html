@@ -16,13 +16,12 @@
 
   Otras diferencias:
   - Fechas como «Jue 3 dic» (`textoDiaCorto`), sin cero a la izquierda ni el año en el campo «Fecha».
-  - El mensaje de estado es el mismo en los dos anchos (el celular del lienzo usa textos más cortos) y, con la sesión registrada,
-    dice «Asistencia registrada a las HH:MM.» con la hora de `registrada_en` (hora de Lima).
+  - El mensaje de estado es el mismo en los dos anchos (el celular del lienzo usa textos más cortos). Como en el lienzo, una sesión
+    ya registrada dice «Asistencia registrada el <fecha>.» (la fecha de la sesión) y «a las HH:MM» queda para lo recién guardado; esa
+    hora sale de `registrada_en` (hora de Lima).
   - Botones de 44 px (el lienzo usa 36 y 40) y radios de 40 × 40 (38 de alto en el lienzo).
   - Los botones fuera de uso llevan `aria-disabled`, no `disabled`, para no perder el foco; los radios sí van `disabled`.
   - Con el filtro «Sin marcar», la fila que tiene el foco no sale al marcarla: sale al pasar a otra.
-  - En una sesión ya registrada el lienzo dice «Asistencia registrada el <fecha>.» y deja «a las HH:MM» solo para lo recién guardado;
-    aquí va siempre con la hora.
   - Los botones del pie del celular miden 44 px (48 en el lienzo).
   - El mensaje del celular va en caja, como en escritorio (en el lienzo es texto suelto).
   - El chip «Pendiente» lleva el icono de aviso, un triángulo (un reloj en el lienzo).

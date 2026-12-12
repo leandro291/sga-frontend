@@ -33,6 +33,8 @@ import { RegistroAsistencia } from './registro-asistencia'
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const URL_AHORA = urlSesion(2, 1, 14)
+// La registrada de antes dice su fecha; la hora, solo lo recién guardado.
+const YA_REGISTRADA = 'Asistencia registrada el Jue 26 nov.'
 
 function pintar(component: () => ReactNode) {
   const router = createRouter({
@@ -121,7 +123,7 @@ it('una registrada se modifica, se cancela sin cambios y se guarda con cambios',
   await montar()
   pulsar('Sesión anterior')
   const registrada = await screen.findByText(
-    'Asistencia registrada a las 10:15.',
+    YA_REGISTRADA,
   )
   for (const radio of radios()) expect(radio).toBeDisabled()
 
@@ -217,7 +219,7 @@ const esperarGuardando = () =>
 it('mientras guarda no se reenvía, no se marca ni se cancela', async () => {
   await montar()
   pulsar('Sesión anterior')
-  await screen.findByText('Asistencia registrada a las 10:15.')
+  await screen.findByText(YA_REGISTRADA)
   pulsar('Modificar asistencia')
   fireEvent.click(radios()[1])
   const put = putRetenido(urlSesion(2, 1, 13))
@@ -243,7 +245,7 @@ it('mientras guarda no se reenvía, no se marca ni se cancela', async () => {
 it('cancelar otra sesión con un guardado en vuelo no suelta su resultado', async () => {
   await montar()
   pulsar('Sesión anterior')
-  await screen.findByText('Asistencia registrada a las 10:15.')
+  await screen.findByText(YA_REGISTRADA)
   pulsar('Modificar asistencia')
   pulsar('Sesión siguiente')
   await screen.findByText('Faltan 3 alumnos por marcar.')
@@ -280,7 +282,7 @@ it('el fallo sale aunque se mire otra sesión y dice de cuál es', async () => {
   pulsar('Guardar asistencia')
   await esperarGuardando()
   pulsar('Sesión anterior')
-  await screen.findByText('Asistencia registrada a las 10:15.')
+  await screen.findByText(YA_REGISTRADA)
   pulsar('Modificar asistencia')
 
   put.responder(rechazo())

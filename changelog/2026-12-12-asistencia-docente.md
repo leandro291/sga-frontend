@@ -10,6 +10,8 @@
 - El docente navega las sesiones de su sección (anterior, siguiente, la de ahora o la pendiente y la rejilla de 16 semanas), marca A/T/F/J
   por alumno, marca de una vez a los que faltan como «Asistió» y guarda. Una sesión registrada se corrige con «Modificar asistencia»,
   «Guardar cambios» y «Cancelar»; una programada va bloqueada.
+- Como en el lienzo, una sesión ya registrada dice «Asistencia registrada el <fecha>.» (la fecha de la sesión); «a las HH:MM» (hora de
+  `registrada_en`, en Lima) queda para lo recién guardado. El spec solo nombra el mensaje con hora: este es el cambio respecto de él.
 - «Faltas en el curso» («N de M») y la etiqueta «Inhabilitado» salen como los manda el servidor; el front no calcula reglas.
 - Feature nueva `registro-asistencia`; `ChipEstado` suma el tono `programada` (borde punteado).
 - `schema.d.ts` regenerado desde el OpenAPI de la rama `feature/asistencia-docente` de `sga-backend`; muestra

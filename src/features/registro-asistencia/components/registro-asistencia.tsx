@@ -81,8 +81,8 @@ function DeSeccion({
   const guardar = useGuardarSesion(seccion.id)
   // Por sesión. En una registrada, tener borrador (aunque vacío) es estar modificándola.
   const [borradores, setBorradores] = useState<Record<string, Marcas>>({})
-  // Sesiones que se corrigieron aquí: su mensaje dice «Cambios guardados».
-  const [corregidas, setCorregidas] = useState<Record<string, true>>({})
+  // Sesiones guardadas aquí: solo su mensaje lleva la hora; las demás, la fecha.
+  const [guardadas, setGuardadas] = useState<Record<string, string>>({})
   const mensajeRef = useRef<HTMLParagraphElement>(null)
 
   // El detalle está más al día que la lista tras guardar.
@@ -129,7 +129,12 @@ function DeSeccion({
     guardar.mutateAsync({ horario_id, semana, alumnos }).then(
       () => {
         cambiarBorrador()
-        if (editando) setCorregidas((c) => ({ ...c, [claveDe(actual)]: true }))
+        setGuardadas((g) => ({
+          ...g,
+          [claveDe(actual)]: editando
+            ? 'Cambios guardados'
+            : 'Asistencia registrada',
+        }))
         mensajeRef.current?.focus()
       },
       (error: Error) =>
@@ -145,6 +150,7 @@ function DeSeccion({
     )
   }
 
+  const recien = clave ? guardadas[clave] : undefined
   const [mensaje, color] = !sesion
     ? ['', '']
     : sesion.estado === 'programada'
@@ -161,7 +167,9 @@ function DeSeccion({
           ? ['', '']
           : registrada
             ? [
-                `${clave && corregidas[clave] ? 'Cambios guardados' : 'Asistencia registrada'}${detalle.data.registrada_en ? ` a las ${horaLima(detalle.data.registrada_en)}` : ''}.`,
+                recien && detalle.data.registrada_en
+                  ? `${recien} a las ${horaLima(detalle.data.registrada_en)}.`
+                  : `Asistencia registrada el ${textoDiaCorto(sesion.fecha)}.`,
                 'bg-exito-suave text-exito',
               ]
             : !alumnos.length
