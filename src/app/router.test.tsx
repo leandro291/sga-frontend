@@ -435,6 +435,50 @@ it('merito: abre en el periodo más reciente con puesto, con el acumulado y su p
   ).toBeInTheDocument()
 })
 
+it('merito: los botones del reconocimiento solo salen en el podio y abren el PDF', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+  server.use(
+    yo,
+    http.get(URL_MERITO, () => HttpResponse.json(MERITO)),
+    http.get(
+      `${URL_MERITO}/2026A/reconocimiento`,
+      () =>
+        new HttpResponse(new Blob(['%PDF-1.7']), {
+          headers: { 'Content-Type': 'application/pdf' },
+        }),
+    ),
+  )
+  pintar('/merito')
+  await screen.findByRole('heading', { name: 'Reconocimiento · 2026A' })
+  // El nodo `acciones` se pinta dos veces (escritorio y celular); «Imprimir» solo en escritorio.
+  expect(screen.getAllByRole('button', { name: 'Descargar PDF' })).toHaveLength(
+    2,
+  )
+  fireEvent.click(screen.getAllByRole('button', { name: 'Imprimir' })[0])
+  expect(
+    await screen.findByRole('heading', { name: 'Reconocimiento_2026A.pdf' }),
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+
+  const sinBotones = () => {
+    expect(
+      screen.queryByRole('button', { name: 'Descargar PDF' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Imprimir' }),
+    ).not.toBeInTheDocument()
+  }
+  fireEvent.click(screen.getByRole('button', { name: /^2026B/ }))
+  sinBotones() // en curso
+  fireEvent.click(screen.getByRole('button', { name: 'Año anterior' }))
+  fireEvent.click(screen.getByRole('button', { name: /^2025B/ }))
+  sinBotones() // 19.º: fuera del podio
+  fireEvent.click(screen.getByRole('button', { name: /^2025A/ }))
+  expect(screen.getAllByRole('button', { name: 'Descargar PDF' })).toHaveLength(
+    2,
+  )
+})
+
 it('merito: si falla avisa y, al reintentar sin periodos, lo dice', async () => {
   server.use(
     yo,

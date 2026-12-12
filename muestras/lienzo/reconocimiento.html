@@ -1,0 +1,56 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1797033847-903c.
+  Archivos: project/Reconocimiento.dc.html (la hoja A4 del PDF; solo se mira, la dibuja la plantilla del backend
+  `sga-backend/app/modules/constancias/templates/reconocimiento.html`) y, de project/OrdenMerito.dc.html (cabecera `#om-doc`) y
+  project/OrdenMeritoMovil.dc.html (barra inferior), los botones «Imprimir» y «Descargar PDF».
+  Referencia para src/features/constancias/components/acciones-reconocimiento.tsx; no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-11-reconocimiento.md, aprobado el 11 dic):
+  - La hoja sale en DejaVu Sans, no en Atkinson, y con colores en hex (WeasyPrint no lee variables del tema); la fecha es hoy.
+  - «Imprimir» abre el visor con el PDF real; «Descargar PDF» baja `Reconocimiento_{periodo}.pdf` (sin código de estudiante: el
+    front no lo tiene). Escritorio: ambos en la cabecera del panel; celular: solo «Descargar PDF», de ancho completo y 48 px.
+  - Los botones usan `aria-disabled` mientras piden el PDF y no llevan `id` (el nodo se pinta en escritorio y en celular).
+  - Botones de escritorio: 44 px de alto (`min-h-11`, regla táctil), no los 40 px del lienzo. En celular, el texto del estado es
+    de 15 px (14 px en el lienzo) y el icono de 15 px (17 px en el lienzo).
+  - La hoja de abajo es solo una referencia de composición, en px y con Atkinson: el PDF usa los tamaños de la plantilla del
+    backend en pt (título 20 pt, número de la medalla 30 px, nombre 22/18/15 pt según el largo) y no los 27 px, 34 px y demás de
+    esta hoja.
+  - El aviso de error es un `Aviso` («No se pudo descargar el reconocimiento. Inténtalo de nuevo.»); el lienzo no lo dibuja.
+-->
+
+<!-- Botones de escritorio (cabecera `#om-doc`); `{{xlTxt}}` = «Descarga iniciada: Reconocimiento_{periodo}.pdf» -->
+<span style="display:flex;gap:10px"><button type="button" id="om-pdf" aria-haspopup="dialog" style="height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"></path></svg>Imprimir</button><span role="status" style="align-self:center;font-size:15px;color:var(--c-texto-2, #535C77)">{{xlTxt}}</span><button type="button" style="height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Descargar PDF</button></span>
+
+<!-- Celular: barra bajo el panel, solo «Descargar PDF» -->
+<div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--c-superficie, #FFFFFF);border-top:1px solid var(--c-borde, #E0E4EE)">
+<span role="status" style="font-size:14px;color:var(--c-texto-2, #535C77);text-align:center">{{xlTxt}}</span>
+<button type="button" style="width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Descargar PDF</button>
+</div>
+
+<!-- Hoja A4 (Reconocimiento.dc.html): 595 × 842 px = A4 en pt; composición y colores como en la plantilla del PDF (tamaños de texto distintos, ver arriba) -->
+<article aria-label="Reconocimiento al mérito académico, periodo {{p}}" style="width:595px;height:842px;box-sizing:border-box;padding:22px;background:var(--c-superficie, #FFFFFF);box-shadow:0 8px 28px rgba(19,30,67,.16);font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;color:var(--c-texto, #12182E);-webkit-font-smoothing:antialiased">
+<div style="height:100%;box-sizing:border-box;border:2px solid var(--c-dorado, #D2A646);padding:6px"><div style="height:100%;box-sizing:border-box;border:1px solid var(--c-dorado, #D2A646);padding:44px 48px 36px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<span style="font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--c-dorado-texto, #7A5A10)">Escuela Profesional de Ingeniería de Sistemas</span>
+<svg width="112" height="132" viewBox="0 0 112 132" aria-hidden="true" style="margin-top:28px"><path d="M34 70L20 128l18-10 12 14 10-50z" style="fill:var(--c-marino-2, #2442A8)"></path><path d="M78 70l14 58-18-10-12 14-10-50z" style="fill:var(--c-accion, #2F5BE0)"></path><circle cx="56" cy="52" r="46" style="fill:{{med}}"></circle><circle cx="56" cy="52" r="36" style="fill:var(--c-marino, #131E43)"></circle><circle cx="56" cy="52" r="31" fill="none" stroke-width="1.5" stroke-dasharray="3 4" style="stroke:{{med}}"></circle><text x="56" y="64" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="34" font-weight="700" style="fill:var(--c-fondo, #F6F7FB)">{{n}}.º</text></svg>
+<span style="margin-top:22px;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--c-marino, #131E43)">Reconocimiento al Mérito Académico</span>
+<span style="margin-top:26px;font-size:13px;color:var(--c-texto-2, #535C77)">Se otorga a</span>
+<span style="margin-top:6px;max-width:100%;box-sizing:border-box;padding:0 24px 8px;border-bottom:2px solid var(--c-dorado, #D2A646);font-size:{{nfs}};line-height:1.2;font-weight:700;color:var(--c-texto, #12182E);overflow-wrap:anywhere">{{nombre}}</span>
+<span style="margin-top:6px;font-size:12px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Código {{codigo}}</span>
+<p style="margin:22px 0 0;max-width:420px;font-size:14px;line-height:1.6">por haber ocupado el <b>{{ordTxt}} puesto{{empTxt}}</b> en el orden de mérito de la Escuela Profesional de Ingeniería de Sistemas en el periodo académico <b>{{p}}</b>, con un promedio ponderado de <b>{{prom}}</b>.</p>
+<div style="margin-top:26px;width:100%;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));border-top:1px solid var(--c-borde, #E0E4EE);border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<span style="display:flex;flex-direction:column;gap:2px;padding:12px 0"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Puesto</span><span style="font-size:18px;font-weight:700;color:var(--c-marino, #131E43);font-variant-numeric:tabular-nums">{{n}}.º de {{tot}}</span></span>
+<span style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-left:1px solid var(--c-borde, #E0E4EE);border-right:1px solid var(--c-borde, #E0E4EE)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Promedio</span><span style="font-size:18px;font-weight:700;color:var(--c-nota-aprobada, #0B5ED7);font-variant-numeric:tabular-nums">{{prom}}</span></span>
+<span style="display:flex;flex-direction:column;gap:2px;padding:12px 0"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Ciclo</span><span style="font-size:18px;font-weight:700;color:var(--c-marino, #131E43);font-variant-numeric:tabular-nums">{{c}}</span></span>
+</div>
+<span style="margin-top:20px;font-size:13px">{{fecha}}</span>
+<span style="flex:1"></span>
+<div style="width:100%;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:40px"><span style="padding-top:8px;border-top:1px solid var(--c-texto, #12182E);font-size:12px;font-weight:600">Dirección de Escuela</span><span style="padding-top:8px;border-top:1px solid var(--c-texto, #12182E);font-size:12px;font-weight:600">Decanato</span></div>
+<span style="margin-top:18px;font-size:11px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">N.º de registro {{reg}}</span>
+</div></div>
+</article>
+
+<!--
+  Del script del lienzo: medalla 1 = dorado #D2A646, 2 = plata #AEB8DE, 3 = bronce #7A5A10; frase «primer», «segundo», «tercer»
+  puesto (+ « (compartido)» con empate); tamaño del nombre por largo: ≤28 letras, ≤40 y más. N.º de registro:
+  OM-{periodo}-{puesto:03d}, con el código de estudiante al final (spec, decisión 3).
+-->
