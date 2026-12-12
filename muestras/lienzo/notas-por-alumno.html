@@ -6,6 +6,19 @@
   no se sirve ni se compila.
 
   Diferencias con el lienzo, ya aprobadas por el director:
+  - «Publicar» (6.3) publica en el servidor la unidad vigente no publicada y se llama «Publicar Unidad N» (el lienzo dice «Publicar
+    notas» si hay varias columnas editables). Se activa aunque falten notas, mientras no haya cambios sin guardar: si los hay, queda
+    desactivado y el motivo («Guarda tus cambios antes de publicar.») se ve junto al botón y lo describe (`aria-describedby`). Sin alumnos también queda desactivado («No hay alumnos en esta
+    sección.»). Si se pulsa desde «Fórmula de calificación» (el botón de la banda se ve en las dos pestañas), vuelve a «Notas por
+    alumno» para que el aviso y un posible error se vean.
+  - Pide confirmación en un diálogo modal (el lienzo publica al primer clic): «Publicar la Unidad N» (`h2`) · «Tus N alumnos verán
+    estas notas y no podrás cambiarlas.» y, si faltan notas, «Faltan N notas; quedarán en blanco y contarán 0.» («Falta 1 nota; quedará
+    en blanco y contará 0.»). Las notas que faltan quedan en blanco y cuentan 0.
+  - Después de publicar sale el mensaje del lienzo «Publicaste las notas. Tus N alumnos ya las ven…» (el foco pasa a ese mensaje), el
+    chip pasa a «Publicada» y campos y botones quedan fuera de servicio (el servidor responde sin celdas editables); la fórmula se
+    relee y queda bloqueada.
+  - Chip: «Borrador» con una unidad abierta, «Acta cerrada» si venció la U4 y el servidor la cerró, «Publicada» si todas lo están y
+    «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
   - Las notas admiten hasta 2 decimales (coma o punto); el lienzo es de enteros (`maxlength=2`, `/^\d{1,2}$/`).
   - Se guarda en el servidor con el botón «Guardar notas» (solo las celdas cambiadas); el lienzo no lo tiene y solo guarda en la
     página. El mensaje de estado del botón es «Cambios sin guardar.» / «Notas guardadas.».
@@ -15,19 +28,23 @@
     muestra con las notas completas. En el front, queda el último valor guardado hasta que se guarda.
   - Qué se edita lo decide el backend (`editable`, unidad vigente y no publicada); el lienzo fija U1 a U3 y deja editable lo demás.
   - «Por registrar» y «Plazo para publicar» salen de las evaluaciones y de la fecha límite de la unidad vigente.
-  - El chip de estado es «Borrador» con unidades abiertas, «Publicada» si todas lo están y «Cerrada» si alguna venció sin publicar.
-  - Sin «Publicar» ni el mensaje «Publicaste las notas…»: llegan con el PR de la tarjeta 6.3 (#30).
   - El selector es `SelectorSeccion` de `secciones-alumnos`; la fórmula (6.1) es la segunda pestaña y no pierde su borrador al
     cambiar de pestaña. Las pestañas se mueven con las flechas, Inicio y Fin.
   - Celular: el lienzo no lo dibuja. La tabla se desplaza hacia los lados, los datos de cabecera se omiten (periodo y sección van en la
-    barra de título), el chip va en la barra y «Exportar a Excel» pasa junto a «Guardar notas».
+    barra de título), el chip va en la barra y «Exportar a Excel» y «Publicar Unidad N» pasan junto a «Guardar notas».
 -->
 
 <!-- ===== Banda, datos, selector, mensaje y pestañas (DocNotas.dc.html) ===== -->
 <div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Registro de Notas · {{secTit}}</h1><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{eBg}};color:{{eFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eIc}}"></path></svg>{{est}}</span></div>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span role="status" style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">{{xlTxt}}</span><button type="button" onClick="{{bajarXl}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Exportar a Excel</button></div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span role="status" style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">{{xlTxt}}</span><span id="dn-motivo" style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">{{motivo}}</span><button type="button" aria-disabled="{{pubDis}}" aria-describedby="dn-motivo" onClick="{{publicar}}" style="height:44px;padding:0 18px;border:1px solid {{pBd}};border-radius:8px;background:{{pBg}};color:{{pFg}};font:inherit;font-size:15px;font-weight:600">{{pubLbl}}</button><button type="button" onClick="{{bajarXl}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Exportar a Excel</button></div>
 </div>
+
+<!-- Diálogo de confirmación (no está en el lienzo; sigue el de «Completar matrícula»). -->
+<dialog aria-labelledby="dn-ct" aria-describedby="dn-cd" style="width:480px;max-width:calc(100% - 64px);padding:0;border:0;border-radius:12px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E)">
+<div style="padding:28px 28px 0"><h2 id="dn-ct" style="margin:0;font-size:20px;font-weight:700;color:var(--c-marino, #131E43)">Publicar la Unidad {{n}}</h2><div id="dn-cd" style="margin-top:8px;font-size:15px;color:var(--c-texto-2, #535C77)"><p style="margin:0">Tus {{alumnos}} alumnos verán estas notas y no podrás cambiarlas.</p><p style="margin:8px 0 0;font-weight:600;color:var(--c-texto, #12182E)">{{faltanTxt}}</p></div></div>
+<div style="display:flex;justify-content:flex-end;gap:10px;padding:28px"><button type="button" style="height:44px;padding:0 22px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Cancelar</button><button type="button" style="height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Publicar</button></div>
+</dialog>
 
 <div style="background:var(--c-superficie, #FFFFFF);padding:22px 32px;display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:16px 32px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
 <sc-for list="{{campos}}" as="c" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{c.l}}</span><span style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">{{c.v}}</span></div></sc-for>

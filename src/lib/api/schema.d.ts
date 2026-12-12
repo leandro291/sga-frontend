@@ -117,6 +117,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/secciones/{seccion_id}/unidades/{numero}/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publicar Unidad
+         * @description Publica la unidad vigente de una sección suya: sus notas pasan a verlas los
+         *     alumnos y la unidad se bloquea; las notas que falten quedan en blanco y cuentan 0.
+         *     No se puede deshacer desde la app.
+         */
+        post: operations["publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -1059,6 +1081,8 @@ export interface components {
         RegistroDeNotas: {
             /** Evaluaciones */
             evaluaciones: components["schemas"]["EvaluacionDeNotas"][];
+            /** Acta Cerrada */
+            acta_cerrada: boolean;
             /** Unidades */
             unidades: components["schemas"]["UnidadDeNotas"][];
             resumen: components["schemas"]["ResumenDeNotas"];
@@ -1277,8 +1301,12 @@ export interface components {
             limite: string | null;
             /** Publicada */
             publicada: boolean;
+            /** Publicada En */
+            publicada_en: string | null;
             /** Vencida */
             vencida: boolean;
+            /** Notas Faltantes */
+            notas_faltantes: number;
         };
         /** UnidadDocente */
         UnidadDocente: {
@@ -1667,6 +1695,57 @@ export interface operations {
                 content?: never;
             };
             /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                numero: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es la unidad vigente, ya está publicada o venció, no tiene evaluaciones o la sección no tiene alumnos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id o el número de unidad no valen. */
             422: {
                 headers: {
                     [name: string]: unknown;
