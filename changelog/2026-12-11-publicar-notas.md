@@ -1,7 +1,7 @@
 # feat: publicar unidad y acta cerrada (6.3, front)
 
 - **Fecha:** 2026-12-11
-- **PR:** https://github.com/leandro291/sga-frontend/pull/30
+- **PR:** https://github.com/leandro291/sga-frontend/pull/31
 - **Spec:** Sin spec (decisión del director)
 
 ## Qué cambió
