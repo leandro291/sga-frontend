@@ -39,6 +39,12 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
+import {
+  DETALLE_AHORA,
+  SESIONES,
+  urlSesion,
+  urlSesiones,
+} from '@/features/registro-asistencia/testing/asistencia'
 import { FORMULA, urlFormula } from '@/features/registro-notas/testing/formula'
 import { NOTAS, urlNotas } from '@/features/registro-notas/testing/notas'
 import {
@@ -200,7 +206,7 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     'Calendario académico',
   ])
     expect(screen.getByRole('region', { name: bloque })).toBeInTheDocument()
-  // «Material» (7.2) y «Notas» (6.1) ya tienen pantalla; Asistencia sigue atenuada.
+  // Los tres accesos de cada sección ya tienen pantalla.
   const secciones = within(
     screen.getByRole('region', { name: 'Mis secciones · 2026B' }),
   )
@@ -210,7 +216,9 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
   expect(
     secciones.getAllByRole('link', { name: /^Notas de / })[0],
   ).toHaveAttribute('href', '/notas')
-  expect(secciones.queryByRole('link', { name: /^Asistencia de / })).toBeNull()
+  expect(
+    secciones.getAllByRole('link', { name: /^Asistencia de / })[0],
+  ).toHaveAttribute('href', '/asistencia')
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -838,7 +846,9 @@ it('horario del docente: su semana y los alumnos, con su pestaña activa y sin p
   expect(
     within(panel).getByRole('link', { name: 'Material de clase' }),
   ).toHaveAttribute('href', '/material-clase?seccion=2')
-  expect(within(panel).queryByRole('link', { name: /asistencia/ })).toBeNull()
+  expect(
+    within(panel).getByRole('link', { name: 'Tomar asistencia' }),
+  ).toHaveAttribute('href', '/asistencia?seccion=2')
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -956,5 +966,70 @@ it('material de clase: «?seccion=» abre esa sección y, si es ajena, la primer
       level: 2,
       name: 'ISEE503 · Programación Web II',
     }),
+  ).toBeInTheDocument()
+})
+
+const sesiones = [2, 3].flatMap((id) => [
+  http.get(urlSesiones(id), () => HttpResponse.json({ sesiones: SESIONES })),
+  http.get(urlSesion(id, 1, 14), () => HttpResponse.json(DETALLE_AHORA)),
+])
+
+it('asistencia sin sesión redirige a ingresar', async () => {
+  expect(await destino('/asistencia', false)).toBe('/ingresar')
+})
+
+it('asistencia: con su pestaña activa; «?seccion=» abre esa sección y, si es ajena, la primera', async () => {
+  server.use(docente, secciones, ...sesiones)
+  pintar('/asistencia')
+  await screen.findByRole('table')
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Registro de Asistencia' }),
+  ).toHaveAttribute('aria-current', 'page')
+  cleanup()
+
+  pintar('/asistencia?seccion=2')
+  await screen.findByRole('table')
+  expect(pulsada(/02S/)).toHaveAttribute('aria-pressed', 'true')
+  cleanup()
+
+  pintar('/asistencia?seccion=99')
+  await screen.findByRole('table')
+  expect(pulsada(/03S/)).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('asistencia: el estudiante no pide nada de «/secciones/*»', async () => {
+  const pedido = vi.fn()
+  server.use(
+    yo,
+    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 403 })),
+    http.get('http://localhost:8000/api/v1/secciones/*', () => {
+      pedido()
+      return HttpResponse.json({}, { status: 403 })
+    }),
+  )
+  pintar('/asistencia?seccion=2')
+  await screen.findByText('No se pudieron cargar tus secciones.')
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('asistencia: si fallan las secciones avisa y, al reintentar sin ellas, lo dice', async () => {
+  server.use(
+    docente,
+    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/asistencia')
+  expect(
+    await screen.findByText('No se pudieron cargar tus secciones.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_SECCIONES, () =>
+      HttpResponse.json({ periodo: null, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes secciones en este periodo.'),
   ).toBeInTheDocument()
 })

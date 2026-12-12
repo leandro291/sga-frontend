@@ -136,6 +136,7 @@ const V = {
     titulo: 'Registro de Asistencia',
     icono: ASISTENCIA,
     ayuda: 'Marca la asistencia de la sesión y guárdala al terminar.',
+    ruta: '/asistencia',
   },
   dmat: {
     id: 'dmat',

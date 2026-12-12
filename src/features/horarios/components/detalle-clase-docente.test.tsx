@@ -63,19 +63,15 @@ it('sin enlace sale «Sin enlace», el grupo del bloque y «—» si no llegó e
 })
 
 it('los accesos con ruta abren la sección elegida y sin ruta quedan atenuados', async () => {
-  await montar(
-    clase(2, 0),
-    { notas: '/notas', material: '/material-clase' },
-    22,
-  )
+  await montar(clase(2, 0), { asistencia: '/asistencia', notas: '/notas' }, 22)
   expect(
     screen.getByRole('link', { name: 'Registro de Notas' }),
   ).toHaveAttribute('href', '/notas?seccion=2')
   expect(
-    screen.getByRole('link', { name: 'Material de clase' }),
-  ).toHaveAttribute('href', '/material-clase?seccion=2')
-  expect(screen.queryByRole('link', { name: /Tomar asistencia/ })).toBeNull()
+    screen.getByRole('link', { name: 'Tomar asistencia' }),
+  ).toHaveAttribute('href', '/asistencia?seccion=2')
+  expect(screen.queryByRole('link', { name: /Material/ })).toBeNull()
   expect(
-    screen.getByText('Tomar asistencia', { exact: false }),
+    screen.getByText('Material de clase', { exact: false }),
   ).toHaveTextContent('Disponible pronto')
 })
