@@ -150,7 +150,7 @@ Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack
 | `pnpm gen:api` | `openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts` |
 
 **Muestras** (`muestras/`, solo desarrollo): una página por archivo de `src/components/`, con su nombre
-(`muestras/chip-estado.html` + `chip-estado.tsx`), datos del lienzo y sin Clerk, API ni rutas de la app; cada `.tsx` llama a
+(`muestras/chip-estado.html` + `chip-estado.tsx`; de una subcarpeta, la de su entrada: `material-semanas` para `components/material/`), datos del lienzo y sin Clerk, API ni rutas de la app; cada `.tsx` llama a
 `montar` (`muestras/montar.tsx`). Con `pnpm dev` se abren en `http://localhost:5173/muestras/<archivo>.html`. `vite build`
 solo toma `index.html`, así que no llegan a `dist/`; `typecheck` las revisa (`tsconfig.app.json`). Si una muestra recién
 creada no tiene sus clases de Tailwind, reinicia `pnpm dev`.
