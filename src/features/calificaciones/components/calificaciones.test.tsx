@@ -67,7 +67,7 @@ it('pinta U1–U4 y el promedio; bajo 11 en rojo con texto de lector; promedio n
     '02S',
     'Dr. Jorge Villanueva',
     '13',
-    '8 desaprobatoria'.replace('8', '08'),
+    '08 desaprobatoria',
     '12',
     '— pendiente',
     '— sin nota final todavía',
