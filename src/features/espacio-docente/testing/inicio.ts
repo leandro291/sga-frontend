@@ -18,7 +18,8 @@ const bloque = (
   inicio: string,
   fin: string,
   aula: string,
-) => ({ tipo, dia, inicio: `${inicio}:00`, fin: `${fin}:00`, aula })
+  grupo: string | null = null,
+) => ({ tipo, dia, inicio: `${inicio}:00`, fin: `${fin}:00`, aula, grupo })
 
 export const INICIO: Inicio = {
   fecha: '2026-12-03',
@@ -30,9 +31,10 @@ export const INICIO: Inicio = {
       curso_codigo: 'ISEE302',
       curso_nombre: 'Física II',
       seccion: '03S',
+      enlace_clase: null,
       bloques: [
         bloque('T', 5, '08:00', '11:20', 'Aula 108'),
-        bloque('L', 5, '11:20', '13:00', 'Lab. de Física 1'),
+        bloque('L', 5, '11:20', '13:00', 'Lab. de Física 1', '90G'),
       ],
     },
     {
@@ -40,6 +42,7 @@ export const INICIO: Inicio = {
       curso_codigo: 'ISEE504',
       curso_nombre: 'Sistemas Digitales',
       seccion: '01S',
+      enlace_clase: null,
       bloques: [
         bloque('T', 2, '13:50', '15:30', 'Aula 302'),
         bloque('P', 3, '08:00', '11:20', 'Aula 302'),
@@ -50,6 +53,7 @@ export const INICIO: Inicio = {
       curso_codigo: 'ISEE504',
       curso_nombre: 'Sistemas Digitales',
       seccion: '02S',
+      enlace_clase: 'https://meet.google.com/abc-defg-hij',
       bloques: [
         bloque('T', 4, '08:00', '09:40', 'Aula 302'),
         bloque('P', 4, '09:40', '13:00', 'Aula 302'),
