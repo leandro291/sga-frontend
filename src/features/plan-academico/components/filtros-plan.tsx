@@ -31,7 +31,7 @@ export function FiltrosPlan({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3.5 border-borde border-b px-5.5 py-4">
-      <label className="flex h-10 min-w-0 flex-[0_1_17.5rem] items-center gap-2.5 rounded-lg border border-borde-campo px-3.5 text-texto-2 focus-within:outline-2 focus-within:outline-accion focus-within:outline-offset-2">
+      <label className="flex h-11 min-w-0 flex-[0_1_17.5rem] items-center gap-2.5 rounded-lg border border-borde-campo px-3.5 text-texto-2 focus-within:outline-2 focus-within:outline-accion focus-within:outline-offset-2">
         <svg
           width="15"
           height="15"
