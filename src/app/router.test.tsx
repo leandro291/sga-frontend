@@ -39,6 +39,7 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
+import { PLAN, URL_PLAN } from '@/features/plan-academico/testing/plan'
 import {
   DETALLE_AHORA,
   SESIONES,
@@ -1093,5 +1094,63 @@ it('asistencia: si fallan las secciones avisa y, al reintentar sin ellas, lo dic
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(
     await screen.findByText('No tienes secciones en este periodo.'),
+  ).toBeInTheDocument()
+})
+
+it('plan sin sesión redirige a ingresar', async () => {
+  expect(await destino('/plan', false)).toBe('/ingresar')
+})
+
+it('plan: desde el menú, con la banda, el plan propio marcado, el resumen del servidor e «Imprimir plan»', async () => {
+  const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+  server.use(
+    yo,
+    inicio,
+    http.get(URL_PLAN, () => HttpResponse.json(PLAN)),
+  )
+  pintar('/')
+  await screen.findByRole('heading', { level: 1, name: 'Espacio de trabajo' })
+  fireEvent.click(screen.getByRole('button', { name: 'Aplicación' }))
+  const menu = screen.getByRole('dialog', { name: 'Menú Aplicación' })
+  fireEvent.click(within(menu).getByRole('link', { name: 'Plan Académico' }))
+
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Plan Académico · Plan de estudios 2023',
+    }),
+  ).toBeInTheDocument()
+  expect(screen.getAllByText('Vigente').length).toBeGreaterThan(0)
+  const propio = within(
+    screen.getByRole('region', { name: 'Lista de planes de estudio' }),
+  ).getByRole('row', { current: true })
+  expect(propio).toHaveTextContent('Plan de estudios 2023')
+  expect(propio).toHaveTextContent('Tu plan')
+  const cursos = screen.getByRole('region', { name: 'Cursos del plan 2023' })
+  expect(cursos).toHaveTextContent('26 de 61')
+  expect(cursos).toHaveTextContent('05 - Quinto')
+  expect(cursos).toHaveTextContent('14.37')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Imprimir plan' }))
+  expect(imprimir).toHaveBeenCalledOnce()
+})
+
+it('plan: si falla avisa y, al reintentar, muestra el plan', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/plan')
+  expect(
+    await screen.findByText('No se pudo cargar tu plan académico.'),
+  ).toBeInTheDocument()
+
+  server.use(http.get(URL_PLAN, () => HttpResponse.json(PLAN)))
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Plan Académico · Plan de estudios 2023',
+    }),
   ).toBeInTheDocument()
 })
