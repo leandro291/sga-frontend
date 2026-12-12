@@ -1,0 +1,77 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1797033847-903c.
+  Archivos: project/OrdenMerito.dc.html (escritorio: banda, selector de año y de periodo, cabecera `#om-doc` y estado vacío) y
+  project/OrdenMeritoMovil.dc.html (celular: año, periodos y estado vacío); del script, los textos de cada periodo.
+  Referencia para src/features/merito/components/{orden-merito,selector-periodo,panel-merito}.tsx; no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-11-orden-merito.md, aprobado el 11 dic):
+  - Sin la hoja A4 «Reconocimiento» (`dc-import`): el podio muestra una tarjeta de resumen «Reconocimiento · {periodo}» con puesto,
+    total, promedio ponderado y ciclo (pregunta 5 del spec). La hoja real la ve quien pulse «Imprimir» en la 9.3.
+  - Sin «Imprimir», «Descargar PDF» ni el visor PDF: son de la 9.3. `OrdenMerito` deja el lugar con la prop `acciones`
+    (en la cabecera del panel en escritorio y bajo el panel en celular).
+  - Los datos no están en el script: el puesto, el total, el promedio y el acumulado llegan del backend (el front no calcula).
+    El título de la banda es fijo porque la carrera es una sola. Acumulado ausente: «—».
+  - La medalla solo sale en escritorio; en el celular el botón dice «2.º puesto», «Puesto 19» o «En curso» (+ «(empate)»).
+  - El periodo elegido y el año son de la ruta (`useState`); las flechas eligen el primer periodo del año vecino.
+  - Letra mínima de 13 px (DESIGN-SYSTEM): lo que el lienzo dibuja más chico sube.
+-->
+
+<!-- Escritorio: banda -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Orden de Mérito · Ingeniería de Sistemas</h1></div>
+<span style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Promedio ponderado acumulado <b style="margin-left:8px;font-size:17px;color:var(--c-fondo, #F6F7FB);font-variant-numeric:tabular-nums">{{acum}}</b></span>
+</div>
+
+<!-- Escritorio: selector de año y de periodo -->
+<div style="display:flex;gap:16px">
+<div role="group" aria-label="Año" style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px"><button type="button" aria-label="Año anterior" onClick="{{prev}}" disabled="{{prevDis}}" style="width:44px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:{{prevFg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><span aria-live="polite" style="min-width:64px;text-align:center;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:26px;font-weight:700;color:var(--c-marino, #131E43);font-variant-numeric:tabular-nums">{{anio}}</span><button type="button" aria-label="Año siguiente" onClick="{{next}}" disabled="{{nextDis}}" style="width:44px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:{{nextFg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div role="group" aria-label="Periodo" style="flex:1;min-width:0;display:flex;gap:16px">
+<sc-for list="{{pers}}" as="r" hint-placeholder-count="5"><button type="button" aria-pressed="{{r.cur}}" onClick="{{r.pick}}" style="flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:72px;padding:14px 22px;border:{{r.bd}};border-radius:10px;background:{{r.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">{{r.p}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Ciclo {{r.c}} · {{r.sub}}</span></span>
+<sc-if value="{{r.podio}}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:40px;height:44px;border-radius:50%;background:{{r.med}};display:flex;align-items:center;justify-content:center"><span style="width:30px;height:34px;border-radius:50%;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{r.ord}}</span></span></sc-if>
+</button></sc-for>
+</div>
+</div>
+
+<!-- Escritorio: panel (cabecera `#om-doc`) y estado vacío -->
+<section aria-labelledby="om-doc" style="flex:1;display:flex;flex-direction:column;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;min-height:58px;box-sizing:border-box;padding:8px 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="om-doc" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">{{docTit}}</h2>
+<!-- aquí van «Imprimir» y «Descargar PDF» (9.3) -->
+</div>
+<div style="flex:1;display:flex;justify-content:center;align-items:flex-start;padding:38px 32px;background:var(--c-atenuado, #EEF0F7);overflow-x:auto">
+<!-- aquí va la hoja A4 «Reconocimiento» (no se construye: tarjeta de resumen) -->
+<sc-if value="{{nada}}" hint-placeholder-val="{{ false }}"><div role="status" style="width:595px;max-width:100%;height:842px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:58px;background:var(--c-superficie, #FFFFFF);border:1px dashed var(--c-borde-campo, #858EA8);text-align:center">
+<span style="width:72px;height:72px;border-radius:50%;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h6M14 3l4 4v4M14 3v4h4M17 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.5 19.5L22 22"></path></svg></span>
+<span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:24px;font-weight:700;color:var(--c-marino, #131E43)">No se encontró información</span>
+<span style="max-width:360px;font-size:15px;line-height:1.5;color:var(--c-texto-2, #535C77)">{{nadaTxt}}</span>
+</div></sc-if>
+</div>
+</section>
+
+<!-- Celular: año y periodos -->
+<div role="group" aria-label="Año" style="flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px"><button type="button" aria-label="Año anterior" onClick="{{prev}}" disabled="{{prevDis}}" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:{{prevFg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><span aria-live="polite" style="min-width:64px;text-align:center;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:20px;font-weight:700;color:var(--c-marino, #131E43);font-variant-numeric:tabular-nums">{{anio}}</span><button type="button" aria-label="Año siguiente" onClick="{{next}}" disabled="{{nextDis}}" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:{{nextFg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div style="flex:none;display:flex;gap:8px">
+<div role="group" aria-label="Periodo" style="flex:1;min-width:0;display:flex;gap:8px">
+<sc-for list="{{pers}}" as="r" hint-placeholder-count="5"><button type="button" aria-pressed="{{r.cur}}" onClick="{{r.pick}}" style="flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 12px;border:{{r.bd}};border-radius:10px;background:{{r.bg}};font:inherit;color:{{r.fg}};text-align:left">
+<span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{r.p}}</span><span style="font-size:14px;color:{{r.fg2}};font-variant-numeric:tabular-nums">{{r.corto}}</span>
+</button></sc-for>
+</div>
+</div>
+
+<!-- Celular: estado vacío -->
+<sc-if value="{{nada}}" hint-placeholder-val="{{ false }}"><div role="status" style="flex:none;min-height:420px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 24px;background:var(--c-superficie, #FFFFFF);border:1px dashed var(--c-borde-campo, #858EA8);border-radius:10px;text-align:center">
+<span style="width:64px;height:64px;border-radius:50%;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h6M14 3l4 4v4M14 3v4h4M17 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.5 19.5L22 22"></path></svg></span>
+<span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:18px;font-weight:700;color:var(--c-marino, #131E43)">No se encontró información</span>
+<span style="font-size:14px;line-height:1.5;color:var(--c-texto-2, #535C77)">{{nadaTxt}}</span>
+</div></sc-if>
+
+<!-- Script: textos de cada caso (los datos del ejemplo son ficticios) -->
+<script>
+  // sub (escritorio): !prom ? 'En curso' : (pu <= 3 ? 'Promedio ' + prom : 'Puesto ' + pu + ' de ' + tot) + (emp ? ' · empate' : '')
+  // corto (celular):  !prom ? 'En curso' : (pu <= 3 ? pu + '.º puesto' : 'Puesto ' + pu) + (emp ? ' (empate)' : '')
+  // docTit: vacio ? 'Orden de mérito' : hay ? 'Reconocimiento · ' + p : 'Orden de mérito · ' + p
+  // nadaTxt: vacio ? 'Aún no tienes periodos registrados.'
+  //   : !prom ? 'El orden de mérito de ' + p + ' se publica al cierre del periodo.'
+  //   : 'No figuras entre los tres primeros puestos de ' + p + '.'
+  // Medalla: 1 → dorado, 2 → sobre-marino-tenue, 3 → dorado-texto; el número va en un círculo marino.
+</script>
