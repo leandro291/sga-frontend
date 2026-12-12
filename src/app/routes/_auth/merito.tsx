@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
+import { AccionesReconocimiento } from '@/features/constancias/components/acciones-reconocimiento'
 import { useMerito } from '@/features/merito/api/use-merito'
 import { OrdenMerito } from '@/features/merito/components/orden-merito'
 import { promedio } from '@/features/merito/utils/formato'
@@ -45,6 +46,9 @@ function PaginaMerito() {
           periodos={periodos}
           elegido={elegido}
           alElegir={setCodigo}
+          acciones={(p) => (
+            <AccionesReconocimiento key={p.periodo} periodo={p.periodo} />
+          )}
         />
       </div>
     </>

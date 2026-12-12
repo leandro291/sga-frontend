@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Avisos } from '@/components/aviso'
@@ -27,7 +27,7 @@ function Uso() {
 }
 
 function pintar() {
-  render(
+  return render(
     <QueryClientProvider client={new QueryClient()}>
       <Uso />
     </QueryClientProvider>,
@@ -73,4 +73,24 @@ it('constancia: con un 404 muestra el aviso y el botón sigue disponible', async
   ).toBeInTheDocument()
   expect(boton).toHaveAttribute('aria-disabled', 'false')
   expect(boton).toHaveTextContent('Imprimir constancia')
+})
+
+it('constancia: si se desmonta con la petición en vuelo, revoca la URL', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:z')
+  const revocar = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  let soltar = () => {}
+  const compuerta = new Promise<void>((r) => (soltar = r))
+  server.use(
+    http.get(URL_CONSTANCIA, async () => {
+      await compuerta
+      return new HttpResponse(new Blob(['%PDF-1.7']))
+    }),
+  )
+  const { unmount } = pintar()
+  const boton = screen.getByRole('button', { name: 'Imprimir constancia' })
+  fireEvent.click(boton)
+  await waitFor(() => expect(boton).toHaveAttribute('aria-busy', 'true'))
+  unmount()
+  soltar()
+  await waitFor(() => expect(revocar).toHaveBeenCalledWith('blob:z'))
 })
