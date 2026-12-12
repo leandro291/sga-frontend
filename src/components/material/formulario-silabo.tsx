@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import { CampoArchivo } from '@/components/campo-archivo'
-import type { Edicion } from '../api/use-cambiar-material'
-import { BOTON, BOTON_PRINCIPAL, PANEL } from '../utils/clases'
-import { type Fallar, leerFallo } from '../utils/formato'
+import { BOTON, BOTON_PRINCIPAL, PANEL } from './clases'
+import type { Edicion } from './edicion'
+import { type Fallar, leerFallo } from './formato'
 
 /** Panel de la cabecera para subir o reemplazar el sílabo (solo PDF). */
 export function FormularioSilabo({

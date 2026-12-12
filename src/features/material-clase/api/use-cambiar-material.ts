@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { Edicion } from '@/components/material/edicion'
 import { fetchClient } from '@/lib/api/client'
 import { useClaveMaterial } from './use-material-docente'
 
@@ -106,11 +107,8 @@ export function useQuitarMaterial() {
   )
 }
 
-/**
- * Las acciones que `MaterialSemanas` recibe en modo editable. Cada una se
- * resuelve cuando la lectura ya se volvió a pedir, o falla con el `detail`.
- */
-export function useEdicion() {
+/** Las acciones de `Edicion`, ya conectadas a la API. */
+export function useEdicion(): Edicion {
   return {
     subirArchivo: useSubirArchivo().mutateAsync,
     subirSilabo: useSubirSilabo().mutateAsync,
@@ -119,5 +117,3 @@ export function useEdicion() {
     quitar: useQuitarMaterial().mutateAsync,
   }
 }
-
-export type Edicion = ReturnType<typeof useEdicion>

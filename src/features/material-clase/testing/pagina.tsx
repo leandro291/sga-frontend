@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
+import { MaterialSemanas } from '@/components/material/material-semanas'
 import { server } from '@/testing/server'
 import { useEdicion } from '../api/use-cambiar-material'
 import { useMaterialDocente } from '../api/use-material-docente'
-import { MaterialSemanas } from '../components/material-semanas'
 import { MATERIAL, URL_MATERIAL } from './material'
 
 // Hace lo que la página: lee el material y pasa las acciones de verdad.

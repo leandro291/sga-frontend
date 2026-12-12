@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
+import { MaterialSemanas } from '@/components/material/material-semanas'
 import { SECCION_CON_SILABO, SECCION_SIN_SILABO } from '../testing/material'
-import { MaterialSemanas } from './material-semanas'
 
 const pintar = (seccion = SECCION_CON_SILABO, semanaActual = 2) =>
   render(
