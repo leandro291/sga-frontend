@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import { VisorPDF } from '@/components/visor-pdf'
 import { useReconocimiento } from '../api/use-reconocimiento'
@@ -36,6 +36,14 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
   const [abierto, setAbierto] = useState<{ url: string; nombre: string }>()
   const [descargado, setDescargado] = useState('')
   const ocupado = reconocimiento.isPending
+  const montado = useRef(true)
+
+  useEffect(() => {
+    montado.current = true
+    return () => {
+      montado.current = false
+    }
+  }, [])
 
   function cerrar() {
     if (abierto) URL.revokeObjectURL(abierto.url)
@@ -45,7 +53,12 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
   function pedir(alTerminar: (pdf: { url: string; nombre: string }) => void) {
     if (ocupado) return
     setDescargado('')
-    reconocimiento.mutate({ periodo }, { onSuccess: alTerminar })
+    // `mutate(..., {onSuccess})` no corre si se desmontó (otro periodo): se revoca aquí.
+    reconocimiento.mutateAsync({ periodo }).then(
+      (pdf) =>
+        montado.current ? alTerminar(pdf) : URL.revokeObjectURL(pdf.url),
+      () => {}, // el error ya lo pinta `isError`
+    )
   }
 
   function descargar({ url, nombre }: { url: string; nombre: string }) {
@@ -63,6 +76,7 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-busy={ocupado}
         aria-disabled={ocupado}
         onClick={() => pedir(setAbierto)}
         className={`${BASE} border border-borde-campo bg-superficie text-texto max-lg:hidden`}
@@ -78,6 +92,7 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
       </span>
       <button
         type="button"
+        aria-busy={ocupado}
         aria-disabled={ocupado}
         onClick={() => pedir(descargar)}
         className={`${BASE} bg-accion text-superficie hover:bg-marino-2`}
