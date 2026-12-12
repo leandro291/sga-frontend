@@ -3,6 +3,7 @@ import { Aviso } from '@/components/aviso'
 import { VisorPDF } from '@/components/visor-pdf'
 import { cn } from '@/lib/utils'
 import type { useConstancia } from '../api/use-constancia'
+import { usePedirPdf } from '../api/use-pedir-pdf'
 
 /** Aviso de error de la constancia: quien la usa lo pone dentro de su única región `Avisos`. */
 export function AvisoConstancia({
@@ -39,6 +40,7 @@ export function ImprimirConstancia({
 }) {
   const [abierta, setAbierta] = useState<{ url: string; nombre: string }>()
   const ocupado = constancia.isPending
+  const pedir = usePedirPdf(constancia)
 
   function cerrar() {
     if (abierta) URL.revokeObjectURL(abierta.url)
@@ -53,10 +55,7 @@ export function ImprimirConstancia({
         aria-haspopup="dialog"
         aria-busy={ocupado}
         aria-disabled={ocupado}
-        onClick={() => {
-          if (ocupado) return
-          constancia.mutate({ periodo, numero }, { onSuccess: setAbierta })
-        }}
+        onClick={() => pedir({ periodo, numero }, setAbierta)}
         className={cn(
           'cursor-pointer flex min-h-11 items-center text-left font-semibold text-15 text-accion hover:text-marino-2 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 aria-disabled:cursor-progress',
           className,
