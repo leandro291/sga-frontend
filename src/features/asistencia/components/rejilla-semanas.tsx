@@ -108,7 +108,7 @@ export function RejillaSemanas({
   return (
     <ul aria-label="Asistencia por bloque" className="flex flex-col gap-2">
       <li aria-hidden="true" className="flex gap-3">
-        <span className="w-56 flex-none max-lg:hidden" />
+        <span className="w-64 flex-none max-lg:hidden" />
         <ol className="grid flex-1 gap-1" style={columnas}>
           {semanas.map((n) => (
             <li
@@ -125,7 +125,7 @@ export function RejillaSemanas({
           key={b.horario_id}
           className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3"
         >
-          <span className="text-13 text-texto-2 tabular-nums lg:w-56 lg:flex-none lg:font-medium lg:text-15 lg:text-texto">
+          <span className="text-13 text-texto-2 tabular-nums lg:w-64 lg:flex-none lg:font-medium lg:text-15 lg:text-texto">
             {textoHora(b)}
             {b.grupo && ` · Grupo ${b.grupo}`}
           </span>
