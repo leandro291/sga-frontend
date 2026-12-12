@@ -1,7 +1,7 @@
 # feat: registro de asistencia del docente (7.1, front)
 
 - **Fecha:** 2026-12-12
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/36
 - **Spec:** 2026-12-12-asistencia-docente-front.md
 
 ## Qué cambió
