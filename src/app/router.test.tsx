@@ -33,6 +33,7 @@ import {
   MATRICULA,
   URL_MATRICULA,
 } from '@/features/matricula/testing/matricula'
+import { MERITO, URL_MERITO } from '@/features/merito/testing/merito'
 import {
   EN_CURSO,
   FINALIZADO,
@@ -399,6 +400,59 @@ it('cursos: si falla avisa y, al reintentar sin matrículas, dice que no hay cur
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(
     await screen.findByText('Aún no tienes cursos matriculados.'),
+  ).toBeInTheDocument()
+})
+
+it('merito sin sesión redirige a ingresar', async () => {
+  expect(await destino('/merito', false)).toBe('/ingresar')
+})
+
+it('merito: abre en el periodo más reciente con puesto, con el acumulado y su pestaña activa', async () => {
+  server.use(
+    yo,
+    http.get(URL_MERITO, () => HttpResponse.json(MERITO)),
+  )
+  pintar('/merito')
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Orden de Mérito · Ingeniería de Sistemas',
+    }),
+  ).toBeInTheDocument()
+  // 2026B está en curso: abre en 2026A, que tiene puesto.
+  expect(
+    screen.getByRole('heading', { name: 'Reconocimiento · 2026A' }),
+  ).toBeInTheDocument()
+  expect(screen.getAllByText('14.28').length).toBeGreaterThan(0)
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(
+    within(pestanas).getByRole('link', { name: 'Orden de Mérito' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.click(screen.getByRole('button', { name: /^2026B/ }))
+  expect(
+    screen.getByRole('heading', { name: 'Orden de mérito · 2026B' }),
+  ).toBeInTheDocument()
+})
+
+it('merito: si falla avisa y, al reintentar sin periodos, lo dice', async () => {
+  server.use(
+    yo,
+    http.get(URL_MERITO, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/merito')
+  expect(
+    await screen.findByText('No se pudo cargar tu orden de mérito.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_MERITO, () =>
+      HttpResponse.json({ promedio_acumulado: null, periodos: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('Aún no tienes periodos registrados.'),
   ).toBeInTheDocument()
 })
 
