@@ -10,7 +10,6 @@ import {
   type Borrador,
   cambiosDe,
   fechaCorta,
-  pendientesDe,
   type Registro,
 } from '../utils/notas'
 import { ConfirmarPublicacion } from './confirmar-publicacion'
@@ -24,7 +23,6 @@ type Pestana = 'notas' | 'formula'
 const BOTON_BANDA =
   'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress aria-disabled:text-sobre-marino-tenue'
 
-const FALTAN = 'Faltan notas por registrar para publicar.'
 const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
 
 /** Borrador con una unidad abierta; con el acta cerrada, «Acta cerrada»; si no, «Publicada» (todas lo están) o «Cerrada» (vencida sin publicar). */
@@ -71,18 +69,20 @@ export function RegistroNotas({
   const plazo = registro?.unidades.find(
     (u) => u.numero === abierta?.unidad,
   )?.limite
-  // Se publica la unidad vigente, completa y sin nada pendiente de guardar.
+  // Se publica la unidad vigente (`abierta`) sin nada pendiente de guardar; las notas que falten cuentan 0.
   const cambios = registro && cambiosDe(registro, borrador)
   const sinGuardar =
     !!cambios && (cambios.celdas.length > 0 || cambios.invalidos.size > 0)
-  const incompleta =
-    !registro?.alumnos.length || pendientesDe(registro, {}).alumnos.size > 0
+  const faltantes =
+    registro?.unidades.find((u) => u.numero === abierta?.unidad)
+      ?.notas_faltantes ?? 0
   const publicacion: Publicacion | undefined = abierta && {
     texto: `Publicar Unidad ${abierta.unidad}`,
-    puede: !sinGuardar && !incompleta && !publicarUnidad.isPending,
-    motivo: sinGuardar ? SIN_GUARDAR : incompleta ? FALTAN : undefined,
+    puede: !sinGuardar && !publicarUnidad.isPending,
+    motivo: sinGuardar ? SIN_GUARDAR : undefined,
+    idMotivo: `${id}-motivo`,
     alPulsar: () => {
-      if (sinGuardar || incompleta || publicarUnidad.isPending) return
+      if (sinGuardar || publicarUnidad.isPending) return
       publicarUnidad.reset()
       setConfirmando(true)
     },
@@ -140,10 +140,21 @@ export function RegistroNotas({
         titulo={`Registro de Notas · ${titulo}`}
         estado={estado}
       >
+        {publicacion?.motivo && (
+          <span
+            id={`${id}-motivo-banda`}
+            className="text-15 text-sobre-marino-tenue"
+          >
+            {publicacion.motivo}
+          </span>
+        )}
         {publicacion && (
           <button
             type="button"
             aria-disabled={!publicacion.puede}
+            aria-describedby={
+              publicacion.motivo ? `${id}-motivo-banda` : undefined
+            }
             onClick={publicacion.alPulsar}
             className={
               publicacion.puede
@@ -187,6 +198,7 @@ export function RegistroNotas({
         <ConfirmarPublicacion
           unidad={abierta.unidad}
           alumnos={registro.alumnos.length}
+          faltantes={faltantes}
           abierto={confirmando}
           alCerrar={() => setConfirmando(false)}
           alConfirmar={() => {

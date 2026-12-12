@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { foco } from '@/utils/estilos'
 import { textoDia } from '@/utils/fecha'
 import { claseNota, NOTA_MINIMA } from '@/utils/notas'
@@ -22,6 +22,8 @@ export type Publicacion = {
   texto: string
   puede: boolean
   motivo?: string
+  /** `id` del texto del motivo en esta pantalla (celular), para `aria-describedby`. */
+  idMotivo: string
   alPulsar: () => void
 }
 
@@ -75,6 +77,11 @@ export function NotasPorAlumno({
 }) {
   const id = useId()
   const guardar = useGuardarNotas(seccionId)
+  // Al publicar, el botón desaparece: el foco pasa al aviso para no quedarse en `body`.
+  const avisoRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (publicada) avisoRef.current?.focus()
+  }, [publicada])
   const [filtro, setFiltro] = useState<Filtro>('todos')
 
   const editables = registro.evaluaciones.filter((e) => e.editable)
@@ -149,8 +156,10 @@ export function NotasPorAlumno({
       className="flex flex-col"
     >
       <p
+        ref={avisoRef}
+        tabIndex={-1}
         role="status"
-        className={`m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${colorAviso}`}
+        className={`m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${foco} ${colorAviso}`}
       >
         {aviso}
       </p>
@@ -352,6 +361,9 @@ export function NotasPorAlumno({
             <button
               type="button"
               aria-disabled={!publicacion.puede}
+              aria-describedby={
+                publicacion.motivo ? publicacion.idMotivo : undefined
+              }
               onClick={publicacion.alPulsar}
               className={`h-11 rounded-md border border-resalte bg-resalte px-5.5 font-semibold text-15 text-marino aria-disabled:border-borde-campo aria-disabled:bg-superficie aria-disabled:text-texto-2 lg:hidden max-lg:w-full ${foco}`}
             >
@@ -360,7 +372,12 @@ export function NotasPorAlumno({
           )}
         </div>
         {publicacion?.motivo && (
-          <p className="text-15 text-texto-2">{publicacion.motivo}</p>
+          <p
+            id={publicacion.idMotivo}
+            className="text-15 text-texto-2 lg:hidden"
+          >
+            {publicacion.motivo}
+          </p>
         )}
         {errorPublicar && (
           <p role="alert" className="font-semibold text-15 text-peligro">

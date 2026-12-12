@@ -363,31 +363,52 @@ it('si no cargan las notas, ofrece reintentar', async () => {
 
 const publicar = () =>
   screen.getAllByRole('button', { name: 'Publicar Unidad 4' })[0]
-const FALTAN = 'Faltan notas por registrar para publicar.'
 const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
+const celular = () =>
+  screen.getAllByRole('button', { name: 'Publicar Unidad 4' })[1]
 
-it('«Publicar Unidad 4» espera a que la unidad esté completa y guardada, y dice por qué', async () => {
+it('«Publicar Unidad 4» se activa aunque falten notas y avisa en el diálogo cuántas', async () => {
   await pintar()
-  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(screen.getByText(FALTAN)).toBeInTheDocument()
+  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
+  expect(screen.queryByText(SIN_GUARDAR)).toBeNull()
+  expect(
+    screen.queryByText('Faltan notas por registrar para publicar.'),
+  ).toBeNull()
   fireEvent.click(publicar())
-  expect(screen.queryByRole('dialog')).toBeNull()
+  const dialogo = await screen.findByRole('dialog', {
+    name: 'Publicar la Unidad 4',
+  })
+  expect(dialogo).toHaveTextContent(
+    'Falta 1 nota; quedará en blanco y contará 0.',
+  )
+  expect(dialogo).toHaveTextContent('Tus 2 alumnos verán estas notas')
 })
 
-it('con la unidad completa se activa, y un cambio sin guardar la vuelve a desactivar', async () => {
+it('con la unidad completa el diálogo no avisa de notas faltantes', async () => {
+  await pintar(GUARDADAS)
+  fireEvent.click(publicar())
+  const dialogo = await screen.findByRole('dialog')
+  expect(dialogo).not.toHaveTextContent('contará 0')
+})
+
+it('un cambio sin guardar desactiva «Publicar Unidad 4», dice por qué y no abre el diálogo', async () => {
   await pintar(GUARDADAS)
   expect(publicar()).toHaveAttribute('aria-disabled', 'false')
-  expect(screen.queryByText(FALTAN)).toBeNull()
+  expect(publicar()).not.toHaveAccessibleDescription()
 
   escribir(ALVARADO, '10')
   expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(screen.getByText(SIN_GUARDAR)).toBeInTheDocument()
+  expect(publicar()).toHaveAccessibleDescription(SIN_GUARDAR)
+  expect(celular()).toHaveAccessibleDescription(SIN_GUARDAR)
+  fireEvent.click(publicar())
+  expect(screen.queryByRole('dialog')).toBeNull()
+
   escribir(ALVARADO, '14,25')
   expect(publicar()).toHaveAttribute('aria-disabled', 'false')
 
   escribir(ALVARADO, '21')
   expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(screen.getByText(SIN_GUARDAR)).toBeInTheDocument()
+  expect(publicar()).toHaveAccessibleDescription(SIN_GUARDAR)
 })
 
 it('pide confirmación, publica una sola vez y deja la pantalla de solo lectura', async () => {
@@ -408,6 +429,9 @@ it('pide confirmación, publica una sola vez y deja la pantalla de solo lectura'
   const dialogo = await screen.findByRole('dialog', {
     name: 'Publicar la Unidad 4',
   })
+  expect(within(dialogo).getByRole('heading', { level: 2 })).toHaveTextContent(
+    'Publicar la Unidad 4',
+  )
   expect(dialogo).toHaveTextContent('Tus 2 alumnos verán estas notas')
   expect(dialogo).toHaveTextContent('no podrás cambiarlas')
 
@@ -422,11 +446,12 @@ it('pide confirmación, publica una sola vez y deja la pantalla de solo lectura'
       name: 'Publicar',
     }),
   )
-  expect(
-    await screen.findByText(
-      'Publicaste las notas. Tus 2 alumnos ya las ven en su Registro de Calificaciones.',
-    ),
-  ).toBeInTheDocument()
+  const aviso = await screen.findByText(
+    'Publicaste las notas. Tus 2 alumnos ya las ven en su Registro de Calificaciones.',
+  )
+  expect(aviso).toBeInTheDocument()
+  // El botón ya no existe: el foco pasa al aviso y no se queda en `body`.
+  await waitFor(() => expect(aviso).toHaveFocus())
   expect(enviado).toHaveBeenCalledOnce()
   expect(screen.queryAllByRole('textbox')).toHaveLength(0)
   expect(screen.queryByRole('button', { name: 'Publicar Unidad 4' })).toBeNull()

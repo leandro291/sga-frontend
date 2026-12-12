@@ -87,7 +87,7 @@ export interface paths {
         /**
          * Guardar Notas
          * @description Guarda las celdas cambiadas (`nota` vacía = borrar) de una sección suya. Todo o
-         *     nada: con una celda inválida o cerrada no se guarda ninguna.
+         *     nada: con una celda inválida o bloqueada no se guarda ninguna.
          */
         put: operations["guardar_notas_api_v1_secciones__seccion_id__notas_put"];
         post?: never;
@@ -129,7 +129,8 @@ export interface paths {
         /**
          * Publicar Unidad
          * @description Publica la unidad vigente de una sección suya: sus notas pasan a verlas los
-         *     alumnos y la unidad se bloquea. No se puede deshacer desde la app.
+         *     alumnos y la unidad se bloquea; las notas que falten quedan en blanco y cuentan 0.
+         *     No se puede deshacer desde la app.
          */
         post: operations["publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post"];
         delete?: never;
@@ -1304,6 +1305,8 @@ export interface components {
             publicada_en: string | null;
             /** Vencida */
             vencida: boolean;
+            /** Notas Faltantes */
+            notas_faltantes: number;
         };
         /** UnidadDocente */
         UnidadDocente: {
@@ -1641,7 +1644,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Una celda es de una unidad vencida o publicada. */
+            /** @description Una celda no es de la unidad vigente o está publicada. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1735,7 +1738,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description No es la unidad vigente, ya está cerrada o faltan notas. */
+            /** @description No es la unidad vigente, ya está publicada o venció, no tiene evaluaciones o la sección no tiene alumnos. */
             409: {
                 headers: {
                     [name: string]: unknown;

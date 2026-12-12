@@ -61,6 +61,7 @@ export const NOTAS: Registro = {
     publicada: numero < 4,
     publicada_en: numero < 4 ? `2026-0${numero + 5}-30T23:00:00Z` : null,
     vencida: numero < 4,
+    notas_faltantes: numero === 4 ? 1 : 0,
   })),
   resumen: { alumnos: 2, registradas: 1, esperadas: 2 },
   alumnos: [ALVARADO, CASTILLO],
@@ -69,6 +70,7 @@ export const NOTAS: Registro = {
 /** Lo que responde el servidor tras guardar 14,25 a Alvarado y 12 a Castillo. */
 export const GUARDADAS: Registro = {
   ...NOTAS,
+  unidades: NOTAS.unidades.map((u) => ({ ...u, notas_faltantes: 0 })),
   resumen: { alumnos: 2, registradas: 2, esperadas: 2 },
   alumnos: [
     { ...ALVARADO, notas: { ...ALVARADO.notas, P1U4: 14.25 }, prom_final: 14 },
