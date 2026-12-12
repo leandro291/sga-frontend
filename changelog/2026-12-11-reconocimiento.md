@@ -12,6 +12,7 @@
   `merito.tsx` solo pasa `acciones` a `OrdenMerito` (con `key` por periodo).
 - `schema.d.ts` regenerado con el backend de la misma tarjeta (solo se suma la ruta del reconocimiento).
 - Los botones marcan `aria-busy` mientras piden el PDF y, si se cambia de periodo con la petición en vuelo, la URL `blob:` se revoca.
+- `usePedirPdf` (`constancias/api`): pide el PDF, revoca la URL `blob:` si el componente se desmontó con la petición en vuelo y deja el error de la acción por `console.error` en vez de un rechazo sin manejar. También lo usa `ImprimirConstancia`, que antes dejaba la URL sin revocar al desmontarse (toca la constancia, fuera del alcance original de la 9.3; el comportamiento visible no cambia).
 - `muestras/lienzo/reconocimiento.html`: fragmento del lienzo (hoja A4 y botones de escritorio y celular).
 - Documentos: filas `constancias` y `merito` de `ARCHITECTURE.md`.
 
