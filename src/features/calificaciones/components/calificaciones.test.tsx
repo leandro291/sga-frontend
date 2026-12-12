@@ -1,0 +1,157 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
+import {
+  BASE_DATOS,
+  CALIFICACIONES,
+  type Periodo,
+  pendiente,
+  publicada,
+} from '../testing/calificaciones'
+import { Calificaciones } from './calificaciones'
+
+afterEach(() => vi.restoreAllMocks())
+
+// Escritorio (tabla y detalle) y celular (tarjetas) están los dos en el DOM; los separa el CSS.
+function Pantalla({ periodos }: { periodos: Periodo[] }) {
+  const [periodo, setPeriodo] = useState(periodos[0].periodo)
+  const [codigo, setCodigo] = useState<string>()
+  const elegido = periodos.find((p) => p.periodo === periodo) ?? periodos[0]
+  const curso =
+    elegido.cursos.find((c) => c.codigo === codigo) ?? elegido.cursos[0]
+  return (
+    <Calificaciones
+      periodos={periodos}
+      elegido={elegido}
+      curso={curso}
+      alElegirPeriodo={(p) => {
+        setPeriodo(p)
+        setCodigo(undefined)
+      }}
+      alElegirCurso={setCodigo}
+    />
+  )
+}
+
+// Los enlaces son de TanStack Router: se monta dentro de un router de una sola ruta.
+async function pintar(periodos = CALIFICACIONES.periodos) {
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => <Pantalla periodos={periodos} />,
+    }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('combobox')
+}
+
+const fila = (curso: string) =>
+  screen.getByRole('row', { name: new RegExp(curso) })
+const tarjeta = (curso: string) => screen.getByRole('article', { name: curso })
+const celdas = (f: HTMLElement) =>
+  within(f)
+    .getAllByRole('cell')
+    .map((c) => c.textContent)
+
+it('pinta U1–U4 y el promedio; bajo 11 en rojo con texto de lector; promedio nulo es «—»', async () => {
+  await pintar()
+  // ISEE504: U2 = 8 (desaprobatoria); U4 pendiente; sin promedio.
+  expect(celdas(fila('ISEE504'))).toStrictEqual([
+    'ISEE504 · Sistemas Digitales',
+    '02S',
+    'Dr. Jorge Villanueva',
+    '13',
+    '8 desaprobatoria'.replace('8', '08'),
+    '12',
+    '— pendiente',
+    '— sin nota final todavía',
+  ])
+  const baja = within(fila('ISEE504')).getByText('08')
+  expect(baja).toHaveClass('text-peligro')
+  expect(within(fila('ISEE504')).getByText('13')).toHaveClass(
+    'text-nota-aprobada',
+  )
+  // En la tarjeta del celular también.
+  expect(within(tarjeta('Sistemas Digitales')).getByText('08')).toHaveClass(
+    'text-peligro',
+  )
+  expect(tarjeta('Sistemas Digitales')).toHaveTextContent(
+    'PROM FINAL— sin nota final todavía',
+  )
+})
+
+it('no pinta la nota de una unidad sin publicar', async () => {
+  const [en_curso, ...resto] = CALIFICACIONES.periodos
+  const web = {
+    ...en_curso.cursos[0],
+    // Un dato mal filtrado: el front no debe mostrar esos números.
+    unidades: [
+      publicada(1, 16, '2026-10-02'),
+      { ...pendiente(2), nota: 15 },
+      { ...pendiente(3), estado: 'sin_publicar' as const, nota: 17 },
+      pendiente(4),
+    ],
+  }
+  await pintar([{ ...en_curso, cursos: [web] }, ...resto])
+  const f = fila('ISEE503')
+  expect(celdas(f).slice(3, 7)).toStrictEqual([
+    '16',
+    '— pendiente',
+    '— sin publicar',
+    '— pendiente',
+  ])
+  expect(f).not.toHaveTextContent('15')
+  expect(f).not.toHaveTextContent('17')
+  expect(tarjeta('Programación Web II')).not.toHaveTextContent('17')
+})
+
+it('elige periodo y curso: cambia la tabla y el detalle', async () => {
+  await pintar()
+  const selector = screen.getByRole('combobox', { name: 'Periodo' })
+  expect(selector).toHaveValue('2026B')
+  expect(fila('ISEE503')).toHaveAttribute('aria-current', 'true')
+  expect(
+    screen.getByRole('heading', {
+      name: 'Calificaciones · ISEE503 Programación Web II',
+    }),
+  ).toBeInTheDocument()
+
+  fireEvent.click(
+    within(fila('ISEE504')).getByRole('button', { name: /Sistemas Digitales/ }),
+  )
+  expect(fila('ISEE504')).toHaveAttribute('aria-current', 'true')
+  expect(fila('ISEE503')).not.toHaveAttribute('aria-current')
+  expect(
+    screen.getByRole('heading', {
+      name: 'Calificaciones · ISEE504 Sistemas Digitales',
+    }),
+  ).toBeInTheDocument()
+
+  fireEvent.change(selector, { target: { value: '2026A' } })
+  expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
+  expect(screen.queryByText('Programación Web II')).not.toBeInTheDocument()
+  expect(celdas(fila(BASE_DATOS.codigo)).slice(3)).toStrictEqual([
+    '14',
+    '12',
+    '15',
+    '09 desaprobatoria',
+    '13',
+  ])
+
+  fireEvent.click(screen.getByRole('button', { name: /Volver al periodo/ }))
+  expect(selector).toHaveValue('2026B')
+  expect(selector).toHaveFocus()
+})
+
+it('imprime', async () => {
+  const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
+  await pintar()
+  fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }))
+  expect(imprimir).toHaveBeenCalledOnce()
+})
