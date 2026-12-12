@@ -55,3 +55,7 @@ it('la lista usa «y» y el plan corto quita «de estudios»', () => {
   expect(lista(['A'])).toBe('A')
   expect(planCorto('Plan de estudios 2026')).toBe('plan 2026')
 })
+
+it('el estado no lleva nota si no está aprobado, aunque llegue una', () => {
+  expect(textoEstado({ estado: 'cursando', nota: 15 })).toBe('En curso')
+})

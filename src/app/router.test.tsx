@@ -1135,6 +1135,22 @@ it('plan: desde el menú, con la banda, el plan propio marcado, el resumen del s
   expect(imprimir).toHaveBeenCalledOnce()
 })
 
+it('plan: si el plan está cerrado, la banda dice «Cerrado» y no «Vigente»', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () =>
+      HttpResponse.json({ ...PLAN, plan: { ...PLAN.plan, estado: 'cerrado' } }),
+    ),
+  )
+  pintar('/plan')
+  await screen.findByRole('heading', {
+    level: 1,
+    name: 'Plan Académico · Plan de estudios 2023',
+  })
+  expect(screen.getAllByText('Cerrado').length).toBeGreaterThan(0)
+  expect(screen.queryByText('Vigente')).not.toBeInTheDocument()
+})
+
 it('plan: si falla avisa y, al reintentar, muestra el plan', async () => {
   server.use(
     yo,
