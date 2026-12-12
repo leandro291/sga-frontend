@@ -1,4 +1,5 @@
 import type { TonoEstado } from '@/components/chip-estado'
+import { hhmm } from '@/components/clases-de-hoy'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
 
@@ -54,7 +55,7 @@ export const textoTipo = (s: Pick<Sesion, 'tipo' | 'grupo'>) =>
 
 /** «08:00 a 09:40». */
 export const textoRango = (s: Pick<Sesion, 'inicio' | 'fin'>) =>
-  `${s.inicio.slice(0, 5)} a ${s.fin.slice(0, 5)}`
+  `${hhmm(s.inicio)} a ${hhmm(s.fin)}`
 
 // Hora de Lima fija: es la del servidor, no la del reloj del navegador.
 const HORA = new Intl.DateTimeFormat('es-PE', {
