@@ -8,7 +8,9 @@
   Diferencias con el lienzo, ya aprobadas por el director:
   - «Publicar» (6.3) publica en el servidor la unidad vigente no publicada y se llama «Publicar Unidad N» (el lienzo dice «Publicar
     notas» si hay varias columnas editables). Se activa aunque falten notas, mientras no haya cambios sin guardar: si los hay, queda
-    desactivado y el motivo («Guarda tus cambios antes de publicar.») se ve junto al botón y lo describe (`aria-describedby`).
+    desactivado y el motivo («Guarda tus cambios antes de publicar.») se ve junto al botón y lo describe (`aria-describedby`). Sin alumnos también queda desactivado («No hay alumnos en esta
+    sección.»). Si se pulsa desde «Fórmula de calificación» (el botón de la banda se ve en las dos pestañas), vuelve a «Notas por
+    alumno» para que el aviso y un posible error se vean.
   - Pide confirmación en un diálogo modal (el lienzo publica al primer clic): «Publicar la Unidad N» (`h2`) · «Tus N alumnos verán
     estas notas y no podrás cambiarlas.» y, si faltan notas, «Faltan N notas; quedarán en blanco y contarán 0.» («Falta 1 nota; quedará
     en blanco y contará 0.»). Las notas que faltan quedan en blanco y cuentan 0.

@@ -501,6 +501,67 @@ it('sin conexión al publicar, el aviso sale en español', async () => {
   )
 })
 
+it('con 2 notas faltantes el diálogo usa el plural', async () => {
+  await pintar({
+    ...NOTAS,
+    unidades: NOTAS.unidades.map((u) =>
+      u.numero === 4 ? { ...u, notas_faltantes: 2 } : u,
+    ),
+  })
+  fireEvent.click(publicar())
+  expect(await screen.findByRole('dialog')).toHaveTextContent(
+    'Faltan 2 notas; quedarán en blanco y contarán 0.',
+  )
+})
+
+it('sin alumnos «Publicar Unidad 4» queda desactivado, dice por qué y no abre el diálogo', async () => {
+  await pintar({
+    ...GUARDADAS,
+    alumnos: [],
+    resumen: { alumnos: 0, registradas: 0, esperadas: 0 },
+  })
+  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
+  expect(publicar()).toHaveAccessibleDescription(
+    'No hay alumnos en esta sección.',
+  )
+  fireEvent.click(publicar())
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('publicar desde la pestaña «Fórmula» vuelve a «Notas por alumno»: el aviso se ve y tiene el foco', async () => {
+  await pintar(GUARDADAS)
+  server.use(http.post(urlPublicar(2, 4), () => HttpResponse.json(PUBLICADA)))
+  fireEvent.click(screen.getByRole('tab', { name: 'Fórmula de calificación' }))
+  fireEvent.click(publicar())
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Publicar',
+    }),
+  )
+  const aviso = await screen.findByText(/^Publicaste las notas/)
+  expect(aviso).toBeVisible()
+  await waitFor(() => expect(aviso).toHaveFocus())
+})
+
+it('si el servidor rechaza una publicación hecha desde «Fórmula», el error se ve', async () => {
+  await pintar(GUARDADAS)
+  server.use(
+    http.post(urlPublicar(2, 4), () =>
+      HttpResponse.json({ detail: 'Unidad ya publicada.' }, { status: 409 }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('tab', { name: 'Fórmula de calificación' }))
+  fireEvent.click(publicar())
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Publicar',
+    }),
+  )
+  const alerta = await screen.findByRole('alert')
+  expect(alerta).toHaveTextContent('Unidad ya publicada.')
+  expect(alerta).toBeVisible()
+})
+
 it('el chip distingue «Acta cerrada» de «Cerrada» (vencida sin publicar) y no hay qué publicar', async () => {
   await pintar(ACTA_CERRADA)
   expect(screen.getAllByText('Acta cerrada').length).toBeGreaterThan(0)

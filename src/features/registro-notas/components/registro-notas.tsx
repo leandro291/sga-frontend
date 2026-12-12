@@ -24,6 +24,7 @@ const BOTON_BANDA =
   'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress aria-disabled:text-sobre-marino-tenue'
 
 const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
+const SIN_ALUMNOS = 'No hay alumnos en esta sección.'
 
 /** Borrador con una unidad abierta; con el acta cerrada, «Acta cerrada»; si no, «Publicada» (todas lo están) o «Cerrada» (vencida sin publicar). */
 function estadoDe(registro: Registro): { tono: TonoEstado; texto: string } {
@@ -73,17 +74,20 @@ export function RegistroNotas({
   const cambios = registro && cambiosDe(registro, borrador)
   const sinGuardar =
     !!cambios && (cambios.celdas.length > 0 || cambios.invalidos.size > 0)
+  const sinAlumnos = registro?.alumnos.length === 0
   const faltantes =
     registro?.unidades.find((u) => u.numero === abierta?.unidad)
       ?.notas_faltantes ?? 0
   const publicacion: Publicacion | undefined = abierta && {
     texto: `Publicar Unidad ${abierta.unidad}`,
-    puede: !sinGuardar && !publicarUnidad.isPending,
-    motivo: sinGuardar ? SIN_GUARDAR : undefined,
+    puede: !sinGuardar && !sinAlumnos && !publicarUnidad.isPending,
+    motivo: sinGuardar ? SIN_GUARDAR : sinAlumnos ? SIN_ALUMNOS : undefined,
     idMotivo: `${id}-motivo`,
     alPulsar: () => {
-      if (sinGuardar || publicarUnidad.isPending) return
+      if (sinGuardar || sinAlumnos || publicarUnidad.isPending) return
       publicarUnidad.reset()
+      // El botón de la banda también se ve desde «Fórmula»: el aviso y el error van en «Notas por alumno».
+      setPestana('notas')
       setConfirmando(true)
     },
   }
