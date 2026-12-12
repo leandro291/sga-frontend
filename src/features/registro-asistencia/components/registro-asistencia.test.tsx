@@ -34,7 +34,7 @@ vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const URL_AHORA = urlSesion(2, 1, 14)
 // La registrada de antes dice su fecha; la hora, solo lo recién guardado.
-const YA_REGISTRADA = 'Asistencia registrada el Jue 26 nov.'
+const YA_REGISTRADA = 'Asistencia de la sesión del Jue 26 nov.'
 const AVISO_AHORA =
   'Sesión del Jue 3 dic · (T) Teoría · 08:00 a 09:40 · ISEE504 02S.'
 
@@ -364,7 +364,7 @@ it('al volver a la sección con el guardado en vuelo no se puede reenviar', asyn
   )
   server.use(http.get(URL_AHORA, () => HttpResponse.json(guardada)))
   put.responder(HttpResponse.json(guardada))
-  await screen.findByText('Asistencia registrada el Jue 3 dic.')
+  await screen.findByText('Asistencia de la sesión del Jue 3 dic.')
   expect(put.envios).toHaveBeenCalledTimes(1)
 })
 

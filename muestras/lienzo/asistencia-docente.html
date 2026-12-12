@@ -16,9 +16,10 @@
 
   Otras diferencias:
   - Fechas como «Jue 3 dic» (`textoDiaCorto`), sin cero a la izquierda ni el año en el campo «Fecha».
-  - El mensaje de estado es el mismo en los dos anchos (el celular del lienzo usa textos más cortos). Como en el lienzo, una sesión
-    ya registrada dice «Asistencia registrada el <fecha>.» (la fecha de la sesión) y «a las HH:MM» queda para lo recién guardado; esa
-    hora sale de `registrada_en` (hora de Lima).
+  - El mensaje de estado es el mismo en los dos anchos (el celular del lienzo usa textos más cortos). Difiere del lienzo: una sesión
+    ya registrada dice «Asistencia de la sesión del <fecha>.» y no «Asistencia registrada el <fecha>.», porque esa fecha es la de la
+    sesión y no la del registro (decisión del director). «a las HH:MM» queda para lo recién guardado; esa hora sale de
+    `registrada_en` (hora de Lima).
   - Botones de 44 px (el lienzo usa 36 y 40) y radios de 40 × 40 (38 de alto en el lienzo).
   - Los botones fuera de uso llevan `aria-disabled`, no `disabled`, para no perder el foco; los radios sí van `disabled`.
   - Con el filtro «Sin marcar», la fila que tiene el foco no sale al marcarla: sale al pasar a otra.
@@ -109,7 +110,7 @@
     // radio marcado: fondo y borde del color de la marca, texto superficie; sin marcar: texto del color, borde borde-campo.
     const LK = { reg: ['Registrada', exito-suave, exito], curso: ['En curso', resalte, marino], pend: ['Pendiente', aviso-suave, aviso], prog: ['Programada', superficie, texto-2, 'dashed borde-campo'] };
     futura → 'Esta sesión es el ' + fecha + '. Podrás registrarla ese día.' (atenuado)
-    registrada y sin editar → 'Asistencia registrada el ' + fecha + '.'; recién guardada, 'Asistencia registrada a las ' | 'Cambios guardados a las ' + hora (exito-suave)
+    registrada y sin editar → 'Asistencia de la sesión del ' + fecha + '.' (difiere del lienzo, que dice «registrada el»; la fecha es la de la sesión); recién guardada, 'Asistencia registrada a las ' | 'Cambios guardados a las ' + hora (exito-suave)
     editando → 'Modificando la asistencia del ' + fecha + '.' (dorado-suave)
     sin marca → 'Faltan N alumnos por marcar.' (accion-suave); todos → 'Todos los alumnos están marcados.' (dorado-suave)
     ready = !lock && !sin.length && (editando || !saved)

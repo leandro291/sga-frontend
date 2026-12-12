@@ -169,7 +169,7 @@ function DeSeccion({
             ? [
                 recien && detalle.data.registrada_en
                   ? `${recien} a las ${horaLima(detalle.data.registrada_en)}.`
-                  : `Asistencia registrada el ${textoDiaCorto(sesion.fecha)}.`,
+                  : `Asistencia de la sesión del ${textoDiaCorto(sesion.fecha)}.`,
                 'bg-exito-suave text-exito',
               ]
             : !alumnos.length
