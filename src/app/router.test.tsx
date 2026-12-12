@@ -922,6 +922,21 @@ it('horario del estudiante: no pide los endpoints del docente', async () => {
   expect(pedido).not.toHaveBeenCalled()
 })
 
+// Con `?seccion=` la ventana sigue siendo la actual: en su pestaña y en el menú.
+function esActual(ventana: string) {
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  expect(within(pestanas).getByRole('link', { name: ventana })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Aplicación' }))
+  const menu = screen.getByRole('dialog', { name: 'Menú Aplicación' })
+  expect(within(menu).getByRole('link', { name: ventana })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+}
+
 const pulsada = (nombre: RegExp) =>
   within(screen.getByRole('group', { name: 'Sección' })).getByRole('button', {
     name: nombre,
@@ -939,6 +954,7 @@ it('notas: «?seccion=» abre esa sección y, si es ajena, la primera', async ()
   pintar('/notas?seccion=2')
   await screen.findByRole('group', { name: 'Sección' })
   expect(pulsada(/02S/)).toHaveAttribute('aria-pressed', 'true')
+  esActual('Registro de Notas')
   cleanup()
 
   pintar('/notas?seccion=99')
@@ -958,6 +974,7 @@ it('material de clase: «?seccion=» abre esa sección y, si es ajena, la primer
       name: 'ISEE504 · Base de Datos II',
     }),
   ).toBeInTheDocument()
+  esActual('Material de clase')
   cleanup()
 
   pintar('/material-clase?seccion=abc')
@@ -991,6 +1008,7 @@ it('asistencia: con su pestaña activa; «?seccion=» abre esa sección y, si es
   pintar('/asistencia?seccion=2')
   await screen.findByRole('table')
   expect(pulsada(/02S/)).toHaveAttribute('aria-pressed', 'true')
+  esActual('Registro de Asistencia')
   cleanup()
 
   pintar('/asistencia?seccion=99')

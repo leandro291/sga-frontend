@@ -15,6 +15,8 @@
 - «Faltas en el curso» («N de M») y la etiqueta «Inhabilitado» salen como los manda el servidor; el front no calcula reglas.
 - Un guardado en vuelo sigue bloqueando aunque se cambie de sección y se vuelva; el aviso de un guardado rechazado dice también el
   tipo y la hora del bloque.
+- Arreglo previo de la barra: con `?seccion=` (`/notas`, `/material-clase`, `/asistencia`) la pestaña y el enlace del menú de la
+  ventana activa vuelven a llevar `aria-current`.
 - Feature nueva `registro-asistencia`; `ChipEstado` suma el tono `programada` (borde punteado).
 - `schema.d.ts` regenerado desde el OpenAPI de la rama `feature/asistencia-docente` de `sga-backend`; muestra
   `muestras/lienzo/asistencia-docente.html` con lo que se aparta del lienzo.

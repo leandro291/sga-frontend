@@ -202,9 +202,6 @@ para la revisión.
 - Registro de Asistencia (7.1): falta la revisión a mano con el backend, el seed y una sesión real de Clerk del Dr. Villanueva
   (1440, 1024 y 390 px, solo teclado y lector de pantalla en los radios). Se vio el panel y la lista con datos de ejemplo en esos anchos.
   No avisa al salir de la página con cambios sin guardar.
-- La pestaña de la ventana activa pierde `aria-current` cuando la URL trae `?seccion=` (`/notas`, `/material-clase`, `/asistencia`):
-  sigue resaltada, pero el lector de pantalla no la anuncia como actual (`activeOptions` de `pestanas-ventanas.tsx`).
-
 - Programación Horaria (4.2): la grilla solo dibuja clases que calzan en las 8 franjas del seed; la lista y el Excel
   muestran todas. Falta probarla con una sesión real de Clerk.
 

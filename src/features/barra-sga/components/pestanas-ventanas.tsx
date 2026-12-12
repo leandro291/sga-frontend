@@ -32,7 +32,8 @@ export function PestanasVentanas({
           >
             <Link
               to={v.ruta}
-              activeOptions={{ exact: true }}
+              // Sin `includeSearch: false`, `?seccion=` le quita `aria-current`.
+              activeOptions={{ exact: true, includeSearch: false }}
               className={cn(
                 foco,
                 'flex h-9.5 items-center gap-2.5 whitespace-nowrap pr-2.5 text-15',
