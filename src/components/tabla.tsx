@@ -5,6 +5,7 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
 // Tabla base sin funciones extra (orden, filtros y selección, cuando una pantalla los pida).
 const caracteristicas = tableFeatures({})
@@ -73,7 +74,10 @@ export function Tabla<T extends RowData>({
               <tr
                 key={fila.id}
                 aria-current={elegida || undefined}
-                className={`h-13 border-atenuado border-t ${elegida ? 'bg-dorado-suave' : ''}`}
+                className={cn(
+                  'h-13 border-atenuado border-t',
+                  elegida && 'bg-dorado-suave',
+                )}
               >
                 {fila.getAllCells().map((c) => (
                   <td key={c.id} className={celda}>
