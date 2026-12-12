@@ -320,6 +320,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/merito": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Merito Estudiante
+         * @description «Orden de Mérito»: su puesto y promedio ponderado por periodo, y el acumulado.
+         */
+        get: operations["merito_estudiante_api_v1_estudiante_merito_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/material": {
         parameters: {
             query?: never;
@@ -1000,6 +1020,23 @@ export interface components {
             /** Plan */
             plan: string;
         };
+        /**
+         * Merito
+         * @description Su lugar entre quienes cursaron el mismo ciclo en un periodo: `puesto` de
+         *     `total`, su `promedio` ponderado (2 decimales) y si otro comparte ese promedio.
+         */
+        Merito: {
+            /** Puesto */
+            puesto: number;
+            /** Total */
+            total: number;
+            /** Promedio */
+            promedio: number;
+            /** Ciclo */
+            ciclo: number;
+            /** Empate */
+            empate: boolean;
+        };
         /** NotaNueva */
         NotaNueva: {
             /** Detalle Id */
@@ -1031,6 +1068,16 @@ export interface components {
             titulo: string;
             /** Url */
             url: string;
+        };
+        /**
+         * OrdenDeMerito
+         * @description «Orden de Mérito»: del periodo más nuevo al más viejo.
+         */
+        OrdenDeMerito: {
+            /** Promedio Acumulado */
+            promedio_acumulado: number | null;
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoMerito"][];
         };
         /**
          * PeriodoCursado
@@ -1071,6 +1118,17 @@ export interface components {
              * Format: date
              */
             fin: string;
+        };
+        /**
+         * PeriodoMerito
+         * @description Un periodo del alumno; `merito` es `None` mientras está en curso.
+         */
+        PeriodoMerito: {
+            /** Periodo */
+            periodo: string;
+            /** Ciclo */
+            ciclo: number;
+            merito: components["schemas"]["Merito"] | null;
         };
         /** PesoNuevo */
         PesoNuevo: {
@@ -2163,6 +2221,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursosEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merito_estudiante_api_v1_estudiante_merito_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdenDeMerito"];
                 };
             };
             /** @description Inicia sesión para continuar. */
