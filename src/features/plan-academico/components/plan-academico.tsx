@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { type KeyboardEvent, useId, useState } from 'react'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
 import { cicloCorto, planCorto, promedio } from '../utils/formato'
@@ -48,7 +48,7 @@ export function PlanAcademico({ plan }: { plan: Plan }) {
       `${resumen.cursos_aprobados} de ${resumen.cursos_total}`,
     ],
     [
-      'Créditos aprobados',
+      'Créditos obligatorios aprobados',
       `${resumen.creditos_aprobados} de ${resumen.creditos_total}`,
     ],
     [
@@ -68,7 +68,8 @@ export function PlanAcademico({ plan }: { plan: Plan }) {
     ])
 
   // Flechas, Inicio y Fin cambian de pestaña, como pide el patrón de pestañas.
-  function teclado(tecla: string) {
+  function teclado(e: KeyboardEvent<HTMLButtonElement>) {
+    const tecla = e.key
     const i = pestanas.findIndex(([p]) => p === pestana)
     const siguiente =
       tecla === 'ArrowRight'
@@ -81,6 +82,7 @@ export function PlanAcademico({ plan }: { plan: Plan }) {
               ? pestanas.length - 1
               : -1
     if (siguiente < 0) return
+    e.preventDefault()
     setPestana(pestanas[siguiente][0])
     document.getElementById(`${id}-${pestanas[siguiente][0]}`)?.focus()
   }
@@ -119,7 +121,7 @@ export function PlanAcademico({ plan }: { plan: Plan }) {
                 aria-controls={`${id}-panel-${p}`}
                 tabIndex={pestana === p ? 0 : -1}
                 onClick={() => setPestana(p)}
-                onKeyDown={(e) => teclado(e.key)}
+                onKeyDown={teclado}
                 className={`h-13 border-0 border-b-3 bg-transparent px-4 font-semibold text-15 ${foco} ${
                   pestana === p
                     ? 'border-resalte text-marino'
