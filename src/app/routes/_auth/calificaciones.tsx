@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { rutaDe } from '@/features/barra-sga/utils/catalogo'
 import { useCalificaciones } from '@/features/calificaciones/api/use-calificaciones'
@@ -28,7 +29,16 @@ function PaginaCalificaciones() {
   const elegida =
     elegido?.cursos.find((c) => c.codigo === curso) ?? elegido?.cursos[0]
   if (!elegido || !elegida)
-    return <Vacio mensaje="No tienes cursos con calificaciones." />
+    return (
+      <>
+        <BandaVentana
+          carpeta="Gestión Educativa"
+          titulo="Registro de Calificaciones"
+        />
+        <BarraTitulo titulo="Registro de Calificaciones" />
+        <Vacio mensaje="No tienes cursos con calificaciones." />
+      </>
+    )
 
   return (
     <Calificaciones
