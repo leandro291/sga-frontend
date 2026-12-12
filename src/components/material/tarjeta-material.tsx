@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { components } from '@/lib/api/schema'
-import type { Edicion } from '../api/use-cambiar-material'
-import { BOTON, BOTON_PRINCIPAL, campo, FOCO } from '../utils/clases'
+import { foco } from '@/utils/estilos'
+import { BOTON, BOTON_PRINCIPAL, campo } from './clases'
+import type { Edicion } from './edicion'
 import {
   errorTitulo,
   type Fallar,
   fechaPublicado,
   leerFallo,
   megas,
-} from '../utils/formato'
+} from './formato'
 import { Icono } from './icono'
 
 type Material = components['schemas']['MaterialSemana']
@@ -46,7 +47,7 @@ function datos(m: Material) {
   }
 }
 
-const ICONO_BOTON = `flex size-11 flex-none items-center justify-center rounded-md border border-borde-campo bg-superficie disabled:text-texto-2 ${FOCO}`
+const ICONO_BOTON = `flex size-11 flex-none items-center justify-center rounded-md border border-borde-campo bg-superficie disabled:text-texto-2 ${foco}`
 
 /**
  * Un material de una semana. Con `edicion` se puede cambiar su título en el
@@ -185,7 +186,7 @@ export function TarjetaMaterial({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${tipo.accion}: ${material.titulo}`}
-            className={`flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-borde-campo bg-superficie font-semibold text-15 text-marino-2 ${FOCO}`}
+            className={`flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-borde-campo bg-superficie font-semibold text-15 text-marino-2 ${foco}`}
           >
             <Icono d={tipo.iconoAccion} />
             {tipo.accion}
@@ -247,7 +248,7 @@ export function TarjetaMaterial({
                 <button
                   type="button"
                   onClick={quitar}
-                  className={`h-11 rounded-md bg-peligro px-6 font-semibold text-15 text-superficie ${FOCO}`}
+                  className={`h-11 rounded-md bg-peligro px-6 font-semibold text-15 text-superficie ${foco}`}
                 >
                   Quitar
                 </button>

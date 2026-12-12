@@ -1,15 +1,16 @@
 import { useId, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import type { components } from '@/lib/api/schema'
-import type { Edicion } from '../api/use-cambiar-material'
-import { BOTON, FOCO } from '../utils/clases'
+import { foco as focoVisible } from '@/utils/estilos'
+import { BOTON } from './clases'
+import type { Edicion } from './edicion'
 import {
   cuantos,
   fechaCorta,
   fechaPublicado,
   normalizar,
   rango,
-} from '../utils/formato'
+} from './formato'
 import { FormularioSilabo } from './formulario-silabo'
 import { Icono } from './icono'
 import { SemanaMaterial } from './semana-material'
@@ -48,7 +49,7 @@ const UNIDAD = {
 // 16 semanas en 4 unidades de 4.
 const unidadDe = (semana: number) => Math.ceil(semana / 4)
 
-const BOTON_SILABO = `flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-superficie px-4 font-semibold text-15 max-lg:grow ${FOCO}`
+const BOTON_SILABO = `flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-superficie px-4 font-semibold text-15 max-lg:grow ${focoVisible}`
 
 /**
  * El curso de una sección y su material en 16 semanas: cabecera, tira de
@@ -247,7 +248,7 @@ export function MaterialSemanas({
                       quitarFiltros()
                       setFoco({ semana: s.numero })
                     }}
-                    className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border-t-3 tabular-nums lg:rounded-t-none ${FOCO} ${
+                    className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border-t-3 tabular-nums lg:rounded-t-none ${focoVisible} ${
                       estado === 'actual'
                         ? 'border-t-resalte bg-superficie font-bold text-marino'
                         : elegida
@@ -283,7 +284,7 @@ export function MaterialSemanas({
                 setTipo(f.tipo)
                 setFoco(undefined)
               }}
-              className={`flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-15 ${FOCO} ${tipo === f.tipo ? 'border-marino bg-marino text-fondo' : 'border-borde-campo bg-superficie text-texto'}`}
+              className={`flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-15 ${focoVisible} ${tipo === f.tipo ? 'border-marino bg-marino text-fondo' : 'border-borde-campo bg-superficie text-texto'}`}
             >
               {f.texto}
               <span className="font-medium tabular-nums">

@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
+import { MaterialSemanas } from '@/components/material/material-semanas'
 import { useMaterialEstudiante } from '@/features/material-clase/api/use-material-estudiante'
-import { MaterialSemanas } from '@/features/material-clase/components/material-semanas'
 import { SelectorSeccion } from '@/features/material-clase/components/selector-seccion'
 
 function PaginaMaterial() {

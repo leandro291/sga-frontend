@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
+import { MaterialSemanas } from '@/components/material/material-semanas'
 import { useEdicion } from '@/features/material-clase/api/use-cambiar-material'
 import { useMaterialDocente } from '@/features/material-clase/api/use-material-docente'
-import { MaterialSemanas } from '@/features/material-clase/components/material-semanas'
 import { SelectorSeccion } from '@/features/material-clase/components/selector-seccion'
 
 function PaginaMaterialClase() {

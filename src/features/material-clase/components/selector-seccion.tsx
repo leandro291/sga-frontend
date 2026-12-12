@@ -1,5 +1,5 @@
 import type { components } from '@/lib/api/schema'
-import { FOCO } from '../utils/clases'
+import { foco } from '@/utils/estilos'
 
 // Las de la alumna traen además su docente.
 type Seccion = components['schemas']['SeccionMaterial'] & { docente?: string }
@@ -39,7 +39,7 @@ export function SelectorSeccion({
             type="button"
             aria-pressed={si}
             onClick={() => alElegir(s.id)}
-            className={`flex min-h-12 min-w-22 flex-none flex-col justify-center rounded-md border px-3 py-1 text-left tabular-nums lg:min-h-19 lg:shrink-0 lg:grow lg:basis-55 lg:gap-0.5 lg:rounded-lg lg:px-5.5 lg:py-3.5 ${FOCO} ${porCurso ? 'max-lg:min-h-14 max-lg:max-w-50' : ''} ${
+            className={`flex min-h-12 min-w-22 flex-none flex-col justify-center rounded-md border px-3 py-1 text-left tabular-nums lg:min-h-19 lg:shrink-0 lg:grow lg:basis-55 lg:gap-0.5 lg:rounded-lg lg:px-5.5 lg:py-3.5 ${foco} ${porCurso ? 'max-lg:min-h-14 max-lg:max-w-50' : ''} ${
               si
                 ? 'border-marino bg-marino text-fondo lg:border-2 lg:border-dorado lg:bg-dorado-suave lg:text-texto'
                 : 'border-borde-campo bg-superficie text-texto lg:border-borde'

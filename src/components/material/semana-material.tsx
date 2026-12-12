@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { components } from '@/lib/api/schema'
-import type { Edicion } from '../api/use-cambiar-material'
-import { FOCO } from '../utils/clases'
-import { type Fallar, rango } from '../utils/formato'
+import { foco as focoVisible } from '@/utils/estilos'
+import type { Edicion } from './edicion'
+import { type Fallar, rango } from './formato'
 import { FormularioMaterial } from './formulario-material'
 import { Icono } from './icono'
 import { TarjetaMaterial } from './tarjeta-material'
@@ -111,7 +111,7 @@ export function SemanaMaterial({
                 setHecho('')
                 alAbrirFormulario(!formularioAbierto)
               }}
-              className={`ml-auto flex h-11 items-center gap-2 rounded-md border border-accion bg-superficie px-4 font-semibold text-15 text-marino-2 ${FOCO}`}
+              className={`ml-auto flex h-11 items-center gap-2 rounded-md border border-accion bg-superficie px-4 font-semibold text-15 text-marino-2 ${focoVisible}`}
             >
               <Icono d="M12 5v14M5 12h14" size={14} />
               Agregar material

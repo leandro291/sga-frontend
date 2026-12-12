@@ -1,5 +1,5 @@
-import type { Edicion } from '@/features/material-clase/api/use-cambiar-material'
-import { MaterialSemanas } from '@/features/material-clase/components/material-semanas'
+import type { Edicion } from '@/components/material/edicion'
+import { MaterialSemanas } from '@/components/material/material-semanas'
 import { SelectorSeccion } from '@/features/material-clase/components/selector-seccion'
 import { MATERIAL } from '@/features/material-clase/testing/material'
 import { montar } from './montar'

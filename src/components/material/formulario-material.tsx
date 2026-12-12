@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import { CampoArchivo } from '@/components/campo-archivo'
-import type { Edicion } from '../api/use-cambiar-material'
-import { BOTON, BOTON_PRINCIPAL, campo, PANEL } from '../utils/clases'
-import { errorTitulo, type Fallar, leerFallo } from '../utils/formato'
+import { BOTON, BOTON_PRINCIPAL, campo, PANEL } from './clases'
+import type { Edicion } from './edicion'
+import { errorTitulo, type Fallar, leerFallo } from './formato'
 
 const TIPOS = [
   { valor: 'archivo', texto: 'Archivo' },
