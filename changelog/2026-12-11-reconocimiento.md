@@ -11,6 +11,7 @@
 - `useReconocimiento` (mutación `{periodo}` → URL `blob:` y nombre) y `AccionesReconocimiento`, en la feature `constancias`.
   `merito.tsx` solo pasa `acciones` a `OrdenMerito` (con `key` por periodo).
 - `schema.d.ts` regenerado con el backend de la misma tarjeta (solo se suma la ruta del reconocimiento).
+- Los botones marcan `aria-busy` mientras piden el PDF y, si se cambia de periodo con la petición en vuelo, la URL `blob:` se revoca.
 - `muestras/lienzo/reconocimiento.html`: fragmento del lienzo (hoja A4 y botones de escritorio y celular).
 - Documentos: filas `constancias` y `merito` de `ARCHITECTURE.md`.
 

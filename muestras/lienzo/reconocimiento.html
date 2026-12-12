@@ -10,6 +10,11 @@
   - «Imprimir» abre el visor con el PDF real; «Descargar PDF» baja `Reconocimiento_{periodo}.pdf` (sin código de estudiante: el
     front no lo tiene). Escritorio: ambos en la cabecera del panel; celular: solo «Descargar PDF», de ancho completo y 48 px.
   - Los botones usan `aria-disabled` mientras piden el PDF y no llevan `id` (el nodo se pinta en escritorio y en celular).
+  - Botones de escritorio: 44 px de alto (`min-h-11`, regla táctil), no los 40 px del lienzo. En celular, el texto del estado es
+    de 15 px (14 px en el lienzo) y el icono de 15 px (17 px en el lienzo).
+  - La hoja de abajo es solo una referencia de composición, en px y con Atkinson: el PDF usa los tamaños de la plantilla del
+    backend en pt (título 20 pt, número de la medalla 30 px, nombre 22/18/15 pt según el largo) y no los 27 px, 34 px y demás de
+    esta hoja.
   - El aviso de error es un `Aviso` («No se pudo descargar el reconocimiento. Inténtalo de nuevo.»); el lienzo no lo dibuja.
 -->
 
@@ -22,7 +27,7 @@
 <button type="button" style="width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Descargar PDF</button>
 </div>
 
-<!-- Hoja A4 (Reconocimiento.dc.html): 595 × 842 px = A4 en pt; textos y colores como en la plantilla del PDF -->
+<!-- Hoja A4 (Reconocimiento.dc.html): 595 × 842 px = A4 en pt; composición y colores como en la plantilla del PDF (tamaños de texto distintos, ver arriba) -->
 <article aria-label="Reconocimiento al mérito académico, periodo {{p}}" style="width:595px;height:842px;box-sizing:border-box;padding:22px;background:var(--c-superficie, #FFFFFF);box-shadow:0 8px 28px rgba(19,30,67,.16);font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;color:var(--c-texto, #12182E);-webkit-font-smoothing:antialiased">
 <div style="height:100%;box-sizing:border-box;border:2px solid var(--c-dorado, #D2A646);padding:6px"><div style="height:100%;box-sizing:border-box;border:1px solid var(--c-dorado, #D2A646);padding:44px 48px 36px;display:flex;flex-direction:column;align-items:center;text-align:center">
 <span style="font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--c-dorado-texto, #7A5A10)">Escuela Profesional de Ingeniería de Sistemas</span>
