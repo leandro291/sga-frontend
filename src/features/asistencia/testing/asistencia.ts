@@ -2,8 +2,7 @@ import type { components } from '@/lib/api/schema'
 
 // Parte de lo que ve Alejandra en 2026B (semana 14): un curso con teoría y práctica de
 // grupo, y otro inhabilitado.
-export type AsistenciaEstudiante =
-  components['schemas']['AsistenciaEstudiante']
+export type AsistenciaEstudiante = components['schemas']['AsistenciaEstudiante']
 export type SeccionAsistencia = components['schemas']['SeccionAsistencia']
 type Bloque = components['schemas']['BloqueDeAlumno']
 type Marca = NonNullable<Bloque['semanas'][number]['marca']>
