@@ -57,8 +57,9 @@ const MARCAS: Record<
 
 function Celda({ semana }: { semana: Bloque['semanas'][number] }) {
   const { marca, ahora } = semana
+  // `ahora` viene del reloj del servidor: puede llegar con marca ya puesta.
   const texto = marca
-    ? MARCAS[marca].texto
+    ? MARCAS[marca].texto + (ahora ? ', clase en curso' : '')
     : ahora
       ? 'clase en curso, aún sin registrar'
       : 'sin registrar'

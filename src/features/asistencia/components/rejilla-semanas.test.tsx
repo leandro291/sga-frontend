@@ -58,3 +58,21 @@ it('‹ y › mueven la ventana y se desactivan en los extremos; una semana sin 
     ),
   ).toHaveLength(5)
 })
+
+it('una clase en curso con marca ya puesta conserva la marca y dice que está en curso', async () => {
+  const [teoria] = PROGRAMACION.bloques
+  const semanas = teoria.semanas.map((s) =>
+    s.semana === 14 ? { ...s, marca: 'F' as const, ahora: true } : s,
+  )
+  pintar(
+    <DetalleSemanas
+      seccion={{ ...PROGRAMACION, bloques: [{ ...teoria, semanas }] }}
+      semanaActual={14}
+    />,
+  )
+  expect(
+    await screen.findByRole('img', {
+      name: /^Semana 14, .*: falta, clase en curso$/,
+    }),
+  ).toHaveTextContent('F')
+})
