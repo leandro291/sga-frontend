@@ -1,0 +1,106 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1797033847-903c (leída el 12 dic).
+  ESCRITORIO: project/DocHorario.dc.html (banda, sección «Horario de la semana» con su vista «Lista» y aside «Detalle de la clase»).
+  Coincide con la copia local del 6 dic (`.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/`); solo cambia el gris del borde de
+  la leyenda y de los accesos (`#C2C8DA` en la copia, `#858EA8` en el publicado, que es `borde-campo` del DESIGN-SYSTEM).
+  CELULAR: el publicado ya no trae la pantalla en `DocHorarioMovil.dc.html` (la copia del 6 dic sí): ahora es
+  `<dc-import name="HorarioMovil" rol="docente">`, es decir, project/HorarioMovil.dc.html con `rol="docente"`
+  (selector de día, tarjetas y hoja del detalle) y la barra de título de project/CabeceraMovil.dc.html.
+  Referencia para src/features/horarios/components/{programacion-docente,lista-clases-docente,detalle-clase-docente,cabecera-semana}.tsx
+  y src/app/routes/_auth/horario.tsx; no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-12-programacion-horaria-docente-front.md, aprobado el 12 dic):
+  - La grilla, la leyenda, el selector de día y las tarjetas del celular son `components/horario-semanal.tsx` tal cual (no se copian aquí).
+    La celda dice «ISEE504 · 02S» (código y sección); el grupo y los alumnos van en el detalle y la lista, no dentro de la celda.
+  - Los alumnos y los accesos van en el detalle: el lienzo del escritorio ya los dibuja ahí; la tarjeta del celular no lleva
+    «· N alumnos» (el publicado sí) ni «Abrir registro de la sección» (la copia del 6 dic sí).
+  - «Alumnos de la sección» (el total de la sección, también en un bloque de grupo; el back no manda alumnos por grupo). Sin el conteo: «—».
+  - El detalle del celular suma «Grupo» y «Clase virtual» (el publicado solo los dibuja para el estudiante; el back ya los manda).
+  - Sin el aviso de estado del detalle («En curso ahora…», «Cruce…», «Próxima…»): repite las marcas de la grilla. Sin «Calendario 2026B».
+  - Sin «horas por semana» en la banda (el back no manda el dato) y sin Imprimir ni Excel.
+  - Banda: carpeta «Carga académica»; la semana lleva el año («Semana del 30 de noviembre al 5 de diciembre de 2026») y no sale en el celular.
+  - «Semana» / «Lista» sin el rótulo «Vista» encima y de 44 px; la lista usa el estilo de `components/tabla.tsx`, no el azul suave; la fila elegida no se pinta.
+  - Lista: columnas Curso, Sección, Grupo, Horario, Aula y Alumnos (la copia no tenía Grupo; el back lo manda). La columna se llama «Horario».
+  - El panel va a la derecha desde `xl` (1280 px); por debajo y en el celular, hoja `<dialog>` desde abajo con «Cerrar».
+  - «Tomar asistencia» sale atenuado con «Disponible pronto» mientras no exista su pantalla; «Registro de Notas» y «Material de clase»
+    abren la sección elegida (`?seccion=`). En la hoja del celular ninguno es el botón azul: son tres accesos iguales de 48 px.
+-->
+
+<!-- ===== ESCRITORIO · DocHorario.dc.html · banda ===== -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Carga académica</span><h1 style="margin:0;font-size:19px;font-weight:600">Programación Horaria · 2026B</h1></div>
+<span style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">3 secciones · 58 alumnos</span>
+</div>
+
+<!-- ===== ESCRITORIO · DocHorario.dc.html · «Horario de la semana» ===== -->
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<section aria-label="Horario de la semana" style="flex:999 1 760px;min-width:0;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;padding:16px 22px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<div role="group" aria-label="Vista" style="display:flex;padding:3px;border-radius:8px;background:var(--c-atenuado, #EEF0F7)"><sc-for list="{{vistas}}" as="v"><button type="button" aria-pressed="{{v.pr}}" style="height:34px;padding:0 18px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:600;background:{{v.bg}};color:{{v.fg}}">{{v.t}}</button></sc-for></div>
+<span style="align-self:center;font-size:15px;color:var(--c-texto-2, #535C77)">Semana del 30 de noviembre al 5 de diciembre de 2026</span>
+<span style="flex:1"></span>
+<div aria-label="Leyenda" style="align-self:center;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--c-texto-2, #535C77)"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:var(--c-marino, #131E43)"></span>(T) Teoría</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-accion-suave, #E9EEFF);border:1px solid var(--c-borde-campo, #858EA8)"></span>(P) Práctica</span><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:var(--c-superficie, #FFFFFF);border:1.5px solid var(--c-accion, #2F5BE0)"></span>(L) Laboratorio</span></div>
+</div>
+<!-- vista «semana»: HorarioSemanal (grilla de 8 franjas; celda: «(T) ISEE504 · 02S», nombre, «08:00–09:40 · Aula 302») -->
+<!-- vista «lista» -->
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:900px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600">Sección</th><th scope="col" style="padding:12px 14px;font-weight:600">Grupo</th><th scope="col" style="padding:12px 14px;font-weight:600">Horario</th><th scope="col" style="padding:12px 14px;font-weight:600">Aula</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600;text-align:right">Alumnos</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7)">
+<td style="padding:6px 14px 6px 22px"><button type="button" style="min-height:40px;padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--c-texto, #12182E);text-align:left"><span style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{r.id}}</span> · {{r.n}}</button></td>
+<td style="padding:0 14px;font-variant-numeric:tabular-nums">{{r.sec}}</td><td style="padding:0 14px;font-variant-numeric:tabular-nums;color:var(--c-texto-2, #535C77)">{{r.gr}}</td>
+<td style="padding:0 14px;font-variant-numeric:tabular-nums">{{r.txt}}</td><td style="padding:0 14px">{{r.aula}}</td><td style="padding:0 22px 0 14px;text-align:right;font-variant-numeric:tabular-nums">{{r.al}}</td>
+</tr></sc-for></tbody>
+</table>
+</div>
+</section>
+
+<!-- ===== ESCRITORIO · DocHorario.dc.html · «Detalle de la clase» ===== -->
+<aside aria-labelledby="h-det" style="flex:1 1 300px;min-width:0;max-width:380px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="h-det" style="margin:0;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Detalle de la clase</h2></div>
+<div aria-live="polite" style="padding:22px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{d.id}} · {{d.tipoLargo}}</span><span style="font-size:21px;line-height:1.3;font-weight:700;color:var(--c-marino, #131E43)">{{d.n}}</span></div>
+<dl style="margin:0;display:grid;grid-template-columns:auto minmax(0, 1fr);gap:10px 18px;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Horario</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.txt}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Aula</dt><dd style="margin:0;font-weight:500">{{d.aula}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Sección</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.sec}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Grupo</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.gr}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Alumnos de la sección</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.al}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Clase virtual</dt><dd style="margin:0;font-weight:500"><sc-if value="{{d.link}}"><a href="#" style="font-weight:600;text-decoration:none">Entrar al aula virtual</a></sc-if><sc-if value="{{d.noLink}}"><span style="color:var(--c-texto-2, #535C77)">Sin enlace</span></sc-if></dd>
+</dl>
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:18px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Todas las sesiones de la sección</span>
+<sc-for list="{{d.ses}}" as="s"><span style="font-size:15px;font-variant-numeric:tabular-nums">{{s}}</span></sc-for>
+</div>
+<nav aria-label="Esta sección en otras ventanas" style="display:flex;flex-direction:column;gap:10px"><a href="DocAsistencia.dc.html" style="display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;font-size:15px;font-weight:600;text-decoration:none">Tomar asistencia<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a href="DocNotas.dc.html" style="display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;font-size:15px;font-weight:600;text-decoration:none">Registro de Notas<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a href="DocMaterial.dc.html" style="display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;font-size:15px;font-weight:600;text-decoration:none">Material de clase<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></nav>
+</div>
+</aside>
+</div>
+
+<!-- ===== CELULAR · CabeceraMovil.dc.html · barra de título (marino, 56 px) ===== -->
+<div data-tone="dark" style="flex:none;display:flex;align-items:center;gap:6px;min-height:52px;box-sizing:border-box;padding:6px 12px 6px 4px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<a href="DocInicioMovil.dc.html" aria-label="Volver al espacio de trabajo" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--c-fondo, #F6F7FB)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<h1 style="margin:0;flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Programación Horaria</h1>
+<span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">2026B</span>
+</div>
+
+<!-- ===== CELULAR · HorarioMovil.dc.html (rol="docente") · hoja del detalle ===== -->
+<div style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end">
+<button type="button" tabindex="-1" aria-label="Cerrar detalle" style="position:absolute;inset:0;border:0;padding:0;background:rgba(18,24,46,.5);cursor:default"></button>
+<div role="dialog" aria-modal="true" aria-labelledby="hm-dlg-t" style="position:relative;max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;background:var(--c-superficie, #FFFFFF);box-shadow:0 -12px 40px rgba(19,30,67,.3)">
+<span aria-hidden="true" style="display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--c-borde, #E0E4EE)"></span>
+<div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{d.id}} · {{d.tipoLargo}}</span><h2 id="hm-dlg-t" style="margin:0;font-size:18px;font-weight:700;color:var(--c-marino, #131E43)">{{d.n}}</h2></div>
+<dl style="margin:0;display:grid;grid-template-columns:auto minmax(0, 1fr);gap:8px 16px;align-items:center;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Horario</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.txt}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Aula</dt><dd style="margin:0;font-weight:500">{{d.aula}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Sección</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.sec}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Grupo</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.gr}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Alumnos de la sección</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.al}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Clase virtual</dt><dd style="margin:0;font-weight:500"><sc-if value="{{d.link}}"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none">Entrar al aula virtual</a></sc-if><sc-if value="{{d.noLink}}"><span style="color:var(--c-texto-2, #535C77)">Sin enlace</span></sc-if></dd>
+</dl>
+<div style="display:flex;flex-direction:column;gap:4px;padding-top:16px;border-top:1px solid var(--c-borde, #E0E4EE)"><h3 style="margin:0;font-size:15px;font-weight:700;color:var(--c-marino, #131E43)">Todas las sesiones de la sección</h3><sc-for list="{{d.ses}}" as="x"><span style="font-size:15px;font-variant-numeric:tabular-nums">{{x}}</span></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="DocenteMovil.dc.html" style="display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:15px;font-weight:600;text-decoration:none">Tomar asistencia</a><a href="DocenteMovil.dc.html" style="display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:15px;font-weight:600;text-decoration:none">Registro de Notas</a><a href="DocMaterialMovil.dc.html" style="display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino, #131E43);font-size:15px;font-weight:600;text-decoration:none">Material de clase</a><button type="button" style="height:48px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cerrar</button></div>
+</div>
+</div>
+</div>

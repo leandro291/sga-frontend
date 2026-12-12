@@ -10,7 +10,8 @@ import { SelectorSeccion } from '@/features/material-clase/components/selector-s
 function PaginaMaterialClase() {
   const { data, isPending, refetch } = useMaterialDocente()
   const edicion = useEdicion()
-  const [id, setId] = useState<number>()
+  // Abre en la sección de `?seccion=`; sin ella o con una ajena, en la primera.
+  const [id, setId] = useState(Route.useSearch().seccion)
 
   if (isPending) return <Cargando />
   // Solo sin datos: si falla una relectura, la página y sus avisos siguen.
@@ -22,7 +23,6 @@ function PaginaMaterialClase() {
       />
     )
 
-  // Al abrir, la primera sección.
   const elegida = data.secciones.find((s) => s.id === id) ?? data.secciones[0]
 
   return (
@@ -55,5 +55,9 @@ function PaginaMaterialClase() {
 }
 
 export const Route = createFileRoute('/_auth/material-clase')({
+  // La sección con la que abre va en la URL: el horario del docente enlaza a la suya.
+  validateSearch: (search: Record<string, unknown>): { seccion?: number } => ({
+    seccion: typeof search.seccion === 'number' ? search.seccion : undefined,
+  }),
   component: PaginaMaterialClase,
 })

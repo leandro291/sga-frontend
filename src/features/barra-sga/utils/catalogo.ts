@@ -120,6 +120,7 @@ const V = {
     icono: HORARIO,
     ayuda:
       'Tus clases de la semana. Elige una clase para ver su detalle y abrir su registro.',
+    ruta: '/horario',
   },
   dnotas: {
     id: 'dnotas',
@@ -157,6 +158,10 @@ export const CARPETAS: Record<Rol, Carpeta[]> = {
     { titulo: 'Clase', ventanas: [V.dasis, V.dmat] },
   ],
 }
+
+/** La ruta de una ventana del docente, si ya tiene pantalla. */
+export const rutaDe = (id: string) =>
+  CARPETAS.docente.flatMap((c) => c.ventanas).find((v) => v.id === id)?.ruta
 
 // Texto fijo (RF-44 simplificado): no reaccionan a datos reales.
 export const ALERTAS: Record<Rol, Alerta[]> = {

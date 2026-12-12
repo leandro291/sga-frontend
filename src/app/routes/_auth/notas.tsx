@@ -10,7 +10,8 @@ import { SelectorSeccion } from '@/features/secciones-alumnos/components/selecto
 function PaginaNotas() {
   const { data, isPending, refetch } = useSecciones()
   const { data: yo } = useYo()
-  const [id, setId] = useState<number>()
+  // Abre en la sección de `?seccion=`; sin ella o con una ajena, en la primera.
+  const [id, setId] = useState(Route.useSearch().seccion)
 
   if (isPending) return <Cargando />
   // Solo sin datos: si falla una relectura, no se pierde el borrador.
@@ -44,5 +45,9 @@ function PaginaNotas() {
 }
 
 export const Route = createFileRoute('/_auth/notas')({
+  // La sección con la que abre va en la URL: el horario del docente enlaza a la suya.
+  validateSearch: (search: Record<string, unknown>): { seccion?: number } => ({
+    seccion: typeof search.seccion === 'number' ? search.seccion : undefined,
+  }),
   component: PaginaNotas,
 })

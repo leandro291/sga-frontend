@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
+import { foco } from '@/utils/estilos'
 import { textoAula, textoHora } from '@/utils/horario'
 
 type Curso = components['schemas']['CursoCursado']
@@ -12,10 +13,6 @@ export type Clase = {
   curso: Curso
   bloque: components['schemas']['BloqueCursado']
 }
-
-// Sin `cn`: un `text-15` le quitaría el color al `text-*`.
-const FOCO =
-  'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
 
 /** Datos de una clase: van en el panel (desde `xl`) y en la hoja (por debajo). */
 export function DetalleClase({
@@ -53,7 +50,7 @@ export function DetalleClase({
               href={curso.enlace_clase}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-accion hover:text-marino-2 ${FOCO}`}
+              className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-accion hover:text-marino-2 ${foco}`}
             >
               Entrar al aula virtual
             </a>
@@ -78,7 +75,7 @@ export function DetalleClase({
       <Link
         to="/material"
         search={{ curso: curso.codigo }}
-        className={`flex h-12 flex-none items-center justify-center rounded-lg bg-accion font-semibold text-15 text-superficie hover:bg-marino-2 xl:h-11 xl:justify-start xl:rounded-sm xl:bg-transparent xl:text-accion xl:hover:bg-transparent xl:hover:text-marino-2 ${FOCO}`}
+        className={`flex h-12 flex-none items-center justify-center rounded-lg bg-accion font-semibold text-15 text-superficie hover:bg-marino-2 xl:h-11 xl:justify-start xl:rounded-sm xl:bg-transparent xl:text-accion xl:hover:bg-transparent xl:hover:text-marino-2 ${foco}`}
       >
         Ver sílabo y material
       </Link>
@@ -86,16 +83,45 @@ export function DetalleClase({
   )
 }
 
-/** Bajo `xl`: hoja modal desde abajo. Se monta al abrir y avisa al cerrarse. */
-export function HojaClase({
-  clase,
-  alCerrar,
+/** Desde `xl`: el panel a la derecha de la grilla, con el detalle como `children`. */
+export function PanelClase({
+  idTitulo,
+  children,
 }: {
-  clase: Clase
+  idTitulo: string
+  children: ReactNode
+}) {
+  return (
+    <aside
+      aria-labelledby={idTitulo}
+      className="w-80 flex-none overflow-hidden rounded-lg border border-borde bg-superficie max-xl:hidden"
+    >
+      <div className="flex min-h-13 items-center border-borde border-b px-5.5">
+        <h2 id={idTitulo} className="font-semibold text-16 text-marino">
+          Detalle de la clase
+        </h2>
+      </div>
+      <div aria-live="polite" className="flex flex-col gap-4 p-5.5">
+        {children}
+      </div>
+    </aside>
+  )
+}
+
+/**
+ * Bajo `xl`: hoja modal desde abajo con el detalle como `children`. Se monta al
+ * abrir y avisa al cerrarse; `idTitulo` es el `id` del título que va dentro.
+ */
+export function HojaClase({
+  idTitulo,
+  alCerrar,
+  children,
+}: {
+  idTitulo: string
   alCerrar: () => void
+  children: ReactNode
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
-  const titulo = useId()
 
   useEffect(() => {
     dialogo.current?.showModal()
@@ -105,7 +131,7 @@ export function HojaClase({
     // biome-ignore lint/a11y/useKeyWithClickEvents: con teclado se cierra con Esc.
     <dialog
       ref={dialogo}
-      aria-labelledby={titulo}
+      aria-labelledby={idTitulo}
       onClose={alCerrar}
       // Toque en el fondo oscuro: solo ahí el destino es el propio diálogo.
       onClick={(e) => {
@@ -119,11 +145,11 @@ export function HojaClase({
         className="mx-auto mt-2 block h-1 w-10 rounded-xs bg-borde"
       />
       <div className="flex flex-col gap-4 p-4">
-        <DetalleClase clase={clase} idTitulo={titulo} />
+        {children}
         <button
           type="button"
           onClick={() => dialogo.current?.close()}
-          className={`h-12 flex-none rounded-lg border border-borde-campo bg-superficie font-semibold text-15 ${FOCO}`}
+          className={`h-12 flex-none rounded-lg border border-borde-campo bg-superficie font-semibold text-15 ${foco}`}
         >
           Cerrar
         </button>
