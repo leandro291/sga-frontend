@@ -104,6 +104,7 @@ const V = {
       'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4',
     ayuda:
       'Tu puesto en el orden de mérito de cada periodo. Si quedaste en el podio, puedes descargar tu reconocimiento.',
+    ruta: '/merito',
   },
   dsecs: {
     id: 'dsecs',
