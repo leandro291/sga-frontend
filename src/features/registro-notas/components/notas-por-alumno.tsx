@@ -16,6 +16,14 @@ import {
 
 type Filtro = 'todos' | 'sin' | 'err'
 
+/** El botón «Publicar Unidad N» y, si no se puede, por qué. */
+export type Publicacion = {
+  texto: string
+  puede: boolean
+  motivo?: string
+  alPulsar: () => void
+}
+
 const claseNota = (nota: number | null) =>
   nota === null
     ? 'text-texto-2'
@@ -53,6 +61,9 @@ export function NotasPorAlumno({
   alGuardado,
   alVerFormula,
   excel,
+  publicacion,
+  publicada,
+  errorPublicar,
 }: {
   seccionId: number
   registro: Registro
@@ -62,6 +73,11 @@ export function NotasPorAlumno({
   alVerFormula: () => void
   /** Solo en el celular: en escritorio el botón va en la banda. */
   excel: { alPulsar: () => void; ocupado: boolean }
+  /** En escritorio el botón está en la banda; aquí solo el del celular y el motivo. */
+  publicacion?: Publicacion
+  /** Se acaba de publicar la unidad: el aviso lo celebra. */
+  publicada: boolean
+  errorPublicar: Error | null
 }) {
   const id = useId()
   const guardar = useGuardarNotas(seccionId)
@@ -87,22 +103,31 @@ export function NotasPorAlumno({
     .filter((e) => pendientes.porCodigo.get(e.codigo))
     .map((e) => `${etiqueta(e.codigo)}: ${pendientes.porCodigo.get(e.codigo)}`)
     .join(' · ')
-  const [aviso, colorAviso] = !editables.length
+  const alumnosVen =
+    registro.alumnos.length === 1
+      ? 'Tu alumno ya las ve'
+      : `Tus ${registro.alumnos.length} alumnos ya las ven`
+  const [aviso, colorAviso] = publicada
     ? [
-        'Las unidades publicadas o vencidas no se pueden cambiar.',
-        'bg-atenuado text-texto-2',
+        `Publicaste las notas. ${alumnosVen} en su Registro de Calificaciones.`,
+        'bg-exito-suave text-exito',
       ]
-    : invalidos.size
+    : !editables.length
       ? [
-          `Hay ${invalidos.size} ${invalidos.size > 1 ? 'alumnos con notas fuera' : 'alumno con una nota fuera'} de rango (0 a 20).`,
-          'bg-peligro-suave text-peligro',
+          'Las unidades publicadas o vencidas no se pueden cambiar.',
+          'bg-atenuado text-texto-2',
         ]
-      : pendientes.alumnos.size
+      : invalidos.size
         ? [
-            `Faltan notas por registrar (${faltan}).${plazo ? ` Plazo: ${textoDia(plazo)}.` : ''}`,
-            'bg-accion-suave text-marino-2',
+            `Hay ${invalidos.size} ${invalidos.size > 1 ? 'alumnos con notas fuera' : 'alumno con una nota fuera'} de rango (0 a 20).`,
+            'bg-peligro-suave text-peligro',
           ]
-        : ['Notas completas.', 'bg-dorado-suave text-dorado-texto']
+        : pendientes.alumnos.size
+          ? [
+              `Faltan notas por registrar (${faltan}).${plazo ? ` Plazo: ${textoDia(plazo)}.` : ''}`,
+              'bg-accion-suave text-marino-2',
+            ]
+          : ['Notas completas.', 'bg-dorado-suave text-dorado-texto']
 
   const [estado, colorEstado] = invalidos.size
     ? ['Corrige las notas fuera de rango para guardar.', 'text-peligro']
@@ -329,7 +354,27 @@ export function NotasPorAlumno({
           >
             Exportar a Excel
           </button>
+          {publicacion && (
+            <button
+              type="button"
+              aria-disabled={!publicacion.puede}
+              onClick={publicacion.alPulsar}
+              className={`h-11 rounded-md border border-resalte bg-resalte px-5.5 font-semibold text-15 text-marino aria-disabled:border-borde-campo aria-disabled:bg-superficie aria-disabled:text-texto-2 lg:hidden max-lg:w-full ${foco}`}
+            >
+              {publicacion.texto}
+            </button>
+          )}
         </div>
+        {publicacion?.motivo && (
+          <p className="text-15 text-texto-2">{publicacion.motivo}</p>
+        )}
+        {errorPublicar && (
+          <p role="alert" className="font-semibold text-15 text-peligro">
+            {typeof errorPublicar.cause === 'number'
+              ? errorPublicar.message
+              : 'No se pudo conectar con la API.'}
+          </p>
+        )}
       </div>
     </form>
   )

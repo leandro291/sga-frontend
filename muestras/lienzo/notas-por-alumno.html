@@ -6,8 +6,14 @@
   no se sirve ni se compila.
 
   Se aparta a propósito del lienzo (spec 2026-12-11-registro-notas.md; decisiones de Leandro del 11 dic, falta el OK del director):
-  - Sin «Publicar» ni el mensaje «Publicaste las notas…» (6.3). El chip es «Borrador» con unidades abiertas, «Publicada» si todas
-    lo están y «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
+  - «Publicar» (6.3) publica en el servidor la unidad vigente, que se llama «Publicar Unidad N» (el lienzo dice «Publicar notas» si hay
+    varias columnas editables). Se activa solo con la unidad completa y guardada, y dice por qué no está activo («Faltan notas por
+    registrar para publicar.» / «Guarda tus cambios antes de publicar.»). Pide confirmación en un diálogo (el lienzo publica al primer
+    clic): «Publicar la Unidad N · Tus N alumnos verán estas notas y no podrás cambiarlas.».
+  - Después de publicar sale el mensaje del lienzo «Publicaste las notas. Tus N alumnos ya las ven…», el chip pasa a «Publicada» y
+    campos y botones quedan fuera de servicio (el servidor responde sin celdas editables); la fórmula se relee y queda bloqueada.
+  - Chip: «Borrador» con una unidad abierta, «Acta cerrada» si venció la U4 y el servidor la cerró, «Publicada» si todas lo están y
+    «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
   - Las notas admiten hasta 2 decimales (coma o punto); el lienzo es de enteros (`maxlength=2`, `/^\d{1,2}$/`).
   - Se guarda en el servidor con el botón «Guardar notas» (solo las celdas cambiadas); el lienzo no lo tiene y solo guarda en la
     página. El mensaje de estado del botón es «Cambios sin guardar.» / «Notas guardadas.».
@@ -20,7 +26,7 @@
   - El selector es `SelectorSeccion` de `secciones-alumnos`; la fórmula (6.1) es la segunda pestaña y no pierde su borrador al
     cambiar de pestaña. Las pestañas se mueven con las flechas, Inicio y Fin.
   - Celular: el lienzo no lo dibuja. La tabla se desplaza hacia los lados, los datos de cabecera se omiten (periodo y sección van en la
-    barra de título), el chip va en la barra y «Exportar a Excel» pasa junto a «Guardar notas».
+    barra de título), el chip va en la barra y «Exportar a Excel» y «Publicar Unidad N» pasan junto a «Guardar notas».
 -->
 
 <!-- ===== Banda, datos, selector, mensaje y pestañas (DocNotas.dc.html) ===== -->

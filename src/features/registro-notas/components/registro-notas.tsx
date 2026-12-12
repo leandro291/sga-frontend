@@ -5,10 +5,17 @@ import type { TonoEstado } from '@/components/chip-estado'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
-import { useExcelNotas, useNotas } from '../api/use-notas'
-import { type Borrador, fechaCorta, type Registro } from '../utils/notas'
+import { useExcelNotas, useNotas, usePublicarUnidad } from '../api/use-notas'
+import {
+  type Borrador,
+  cambiosDe,
+  fechaCorta,
+  pendientesDe,
+  type Registro,
+} from '../utils/notas'
+import { ConfirmarPublicacion } from './confirmar-publicacion'
 import { FormulaCalificacion } from './formula-calificacion'
-import { NotasPorAlumno } from './notas-por-alumno'
+import { NotasPorAlumno, type Publicacion } from './notas-por-alumno'
 
 type Seccion = components['schemas']['SeccionDocente']
 type Pestana = 'notas' | 'formula'
@@ -17,16 +24,20 @@ type Pestana = 'notas' | 'formula'
 const BOTON_BANDA =
   'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress aria-disabled:text-sobre-marino-tenue'
 
-/** Borrador mientras haya unidades abiertas; si no, publicada (todas lo están) o cerrada (vencida sin publicar). */
+const FALTAN = 'Faltan notas por registrar para publicar.'
+const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
+
+/** Borrador con una unidad abierta; con el acta cerrada, «Acta cerrada»; si no, «Publicada» (todas lo están) o «Cerrada» (vencida sin publicar). */
 function estadoDe(registro: Registro): { tono: TonoEstado; texto: string } {
   if (registro.evaluaciones.some((e) => e.editable))
     return { tono: 'borrador', texto: 'Borrador' }
+  if (registro.acta_cerrada) return { tono: 'pendiente', texto: 'Acta cerrada' }
   const conNotas = registro.unidades.filter((u) =>
     registro.evaluaciones.some((e) => e.unidad === u.numero),
   )
   return conNotas.length && conNotas.every((u) => u.publicada)
     ? { tono: 'exito', texto: 'Publicada' }
-    : { tono: 'pendiente', texto: 'Cerrada' }
+    : { tono: 'aviso', texto: 'Cerrada' }
 }
 
 /** «Registro de Notas» de una sección: datos, pestañas «Notas por alumno» y «Fórmula de calificación». Se monta con `key` por sección. */
@@ -45,6 +56,8 @@ export function RegistroNotas({
   const id = useId()
   const notas = useNotas(seccion.id)
   const excel = useExcelNotas(seccion.id)
+  const publicarUnidad = usePublicarUnidad(seccion.id)
+  const [confirmando, setConfirmando] = useState(false)
   // El borrador vive aquí, no en la pestaña: cambiar de pestaña no lo pierde.
   const [borrador, setBorrador] = useState<Borrador>({})
   const [pestana, setPestana] = useState<Pestana>('notas')
@@ -58,6 +71,22 @@ export function RegistroNotas({
   const plazo = registro?.unidades.find(
     (u) => u.numero === abierta?.unidad,
   )?.limite
+  // Se publica la unidad vigente, completa y sin nada pendiente de guardar.
+  const cambios = registro && cambiosDe(registro, borrador)
+  const sinGuardar =
+    !!cambios && (cambios.celdas.length > 0 || cambios.invalidos.size > 0)
+  const incompleta =
+    !registro?.alumnos.length || pendientesDe(registro, {}).alumnos.size > 0
+  const publicacion: Publicacion | undefined = abierta && {
+    texto: `Publicar Unidad ${abierta.unidad}`,
+    puede: !sinGuardar && !incompleta && !publicarUnidad.isPending,
+    motivo: sinGuardar ? SIN_GUARDAR : incompleta ? FALTAN : undefined,
+    alPulsar: () => {
+      if (sinGuardar || incompleta || publicarUnidad.isPending) return
+      publicarUnidad.reset()
+      setConfirmando(true)
+    },
+  }
   const datos: [string, string][] = [
     ['Periodo', periodo],
     ['Curso', `${seccion.curso_codigo} · ${seccion.curso_nombre}`],
@@ -111,6 +140,20 @@ export function RegistroNotas({
         titulo={`Registro de Notas · ${titulo}`}
         estado={estado}
       >
+        {publicacion && (
+          <button
+            type="button"
+            aria-disabled={!publicacion.puede}
+            onClick={publicacion.alPulsar}
+            className={
+              publicacion.puede
+                ? 'h-11 cursor-pointer rounded-lg border border-resalte bg-resalte px-4.5 font-semibold text-15 text-marino focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
+                : BOTON_BANDA
+            }
+          >
+            {publicacion.texto}
+          </button>
+        )}
         {registro && (
           // aria-disabled y no `disabled`: el foco no se pierde mientras baja.
           <button
@@ -139,6 +182,19 @@ export function RegistroNotas({
           />
         )}
       </Avisos>
+
+      {registro && abierta && (
+        <ConfirmarPublicacion
+          unidad={abierta.unidad}
+          alumnos={registro.alumnos.length}
+          abierto={confirmando}
+          alCerrar={() => setConfirmando(false)}
+          alConfirmar={() => {
+            setConfirmando(false)
+            publicarUnidad.mutate(abierta.unidad)
+          }}
+        />
+      )}
 
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-x-8 gap-y-4 border-borde border-b bg-superficie px-8 py-5.5 max-lg:hidden">
         {datos.map(([etiqueta, valor]) => (
@@ -202,6 +258,9 @@ export function RegistroNotas({
                 alGuardado={() => setBorrador({})}
                 alVerFormula={() => setPestana('formula')}
                 excel={{ alPulsar: bajarExcel, ocupado: excel.isPending }}
+                publicacion={publicacion}
+                publicada={publicarUnidad.isSuccess}
+                errorPublicar={publicarUnidad.error}
               />
             )}
           </div>

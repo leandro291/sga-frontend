@@ -8,6 +8,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -20,12 +21,16 @@ import type { components } from '@/lib/api/schema'
 import { server } from '@/testing/server'
 import { FORMULA, urlFormula } from '../testing/formula'
 import {
+  ACTA_CERRADA,
   CERRADAS,
   GUARDADAS,
   NOTAS,
+  PUBLICADA,
   type Registro,
   urlExcel,
   urlNotas,
+  urlPublicar,
+  VENCIDA_SIN_PUBLICAR,
 } from '../testing/notas'
 import { RegistroNotas } from './registro-notas'
 
@@ -353,4 +358,132 @@ it('si no cargan las notas, ofrece reintentar', async () => {
   server.use(http.get(urlNotas(2), () => HttpResponse.json(NOTAS)))
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(await screen.findByRole('table')).toBeInTheDocument()
+})
+
+const publicar = () =>
+  screen.getAllByRole('button', { name: 'Publicar Unidad 4' })[0]
+const FALTAN = 'Faltan notas por registrar para publicar.'
+const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
+
+it('«Publicar Unidad 4» espera a que la unidad esté completa y guardada, y dice por qué', async () => {
+  await pintar()
+  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByText(FALTAN)).toBeInTheDocument()
+  fireEvent.click(publicar())
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('con la unidad completa se activa, y un cambio sin guardar la vuelve a desactivar', async () => {
+  await pintar(GUARDADAS)
+  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
+  expect(screen.queryByText(FALTAN)).toBeNull()
+
+  escribir(ALVARADO, '10')
+  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByText(SIN_GUARDAR)).toBeInTheDocument()
+  escribir(ALVARADO, '14,25')
+  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
+
+  escribir(ALVARADO, '21')
+  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByText(SIN_GUARDAR)).toBeInTheDocument()
+})
+
+it('pide confirmación, publica una sola vez y deja la pantalla de solo lectura', async () => {
+  await pintar(GUARDADAS)
+  const enviado = vi.fn()
+  const formula = vi.fn()
+  server.use(
+    http.post(urlPublicar(2, 4), () => {
+      enviado()
+      return HttpResponse.json(PUBLICADA)
+    }),
+    http.get(urlFormula(2), () => {
+      formula()
+      return HttpResponse.json(FORMULA)
+    }),
+  )
+  fireEvent.click(publicar())
+  const dialogo = await screen.findByRole('dialog', {
+    name: 'Publicar la Unidad 4',
+  })
+  expect(dialogo).toHaveTextContent('Tus 2 alumnos verán estas notas')
+  expect(dialogo).toHaveTextContent('no podrás cambiarlas')
+
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+  await unRato()
+  expect(enviado).not.toHaveBeenCalled()
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  fireEvent.click(publicar())
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Publicar',
+    }),
+  )
+  expect(
+    await screen.findByText(
+      'Publicaste las notas. Tus 2 alumnos ya las ven en su Registro de Calificaciones.',
+    ),
+  ).toBeInTheDocument()
+  expect(enviado).toHaveBeenCalledOnce()
+  expect(screen.queryAllByRole('textbox')).toHaveLength(0)
+  expect(screen.queryByRole('button', { name: 'Publicar Unidad 4' })).toBeNull()
+  expect(screen.getAllByText('Publicada').length).toBeGreaterThan(0)
+  expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
+  await waitFor(() => expect(formula).toHaveBeenCalled())
+})
+
+it('si el servidor rechaza la publicación, muestra su texto y relee', async () => {
+  await pintar(GUARDADAS)
+  const lecturas = vi.fn()
+  server.use(
+    http.get(urlNotas(2), () => {
+      lecturas()
+      return HttpResponse.json(GUARDADAS)
+    }),
+    http.post(urlPublicar(2, 4), () =>
+      HttpResponse.json(
+        { detail: 'Solo se puede publicar la unidad vigente.' },
+        { status: 409 },
+      ),
+    ),
+  )
+  fireEvent.click(publicar())
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Publicar',
+    }),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Solo se puede publicar la unidad vigente.',
+  )
+  await waitFor(() => expect(lecturas).toHaveBeenCalled())
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('sin conexión al publicar, el aviso sale en español', async () => {
+  await pintar(GUARDADAS)
+  server.use(http.post(urlPublicar(2, 4), () => HttpResponse.error()))
+  fireEvent.click(publicar())
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Publicar',
+    }),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'No se pudo conectar con la API.',
+  )
+})
+
+it('el chip distingue «Acta cerrada» de «Cerrada» (vencida sin publicar) y no hay qué publicar', async () => {
+  await pintar(ACTA_CERRADA)
+  expect(screen.getAllByText('Acta cerrada').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('button', { name: /^Publicar/ })).toBeNull()
+  cleanup()
+
+  await pintar(VENCIDA_SIN_PUBLICAR)
+  expect(screen.getAllByText('Cerrada').length).toBeGreaterThan(0)
+  expect(screen.queryByText('Acta cerrada')).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Publicar/ })).toBeNull()
 })
