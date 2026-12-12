@@ -1,7 +1,7 @@
 # refactor: MaterialSemanas pasa a components/material
 
 - **Fecha:** 2026-12-12
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/32
 - **Spec:** 2026-12-12-material-semanas-compartido.md
 
 ## Qué cambió
