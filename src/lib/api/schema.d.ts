@@ -533,7 +533,7 @@ export interface components {
         };
         /**
          * BloqueDelDocente
-         * @description Un bloque de horario con su aula.
+         * @description Un bloque de horario con su aula y, si es de un grupo, su código (`90G`).
          */
         BloqueDelDocente: {
             /**
@@ -555,6 +555,8 @@ export interface components {
             fin: string;
             /** Aula */
             aula: string;
+            /** Grupo */
+            grupo: string | null;
         };
         /** Body_subir_material_api_v1_secciones__seccion_id__material_post */
         Body_subir_material_api_v1_secciones__seccion_id__material_post: {
@@ -1134,7 +1136,7 @@ export interface components {
         /**
          * SeccionDelDocente
          * @description Una sección que dicta el docente; `bloques` son los horarios de la sección y de
-         *     sus grupos, por día e inicio.
+         *     sus grupos, por día e inicio; `enlace_clase` es su aula virtual.
          */
         SeccionDelDocente: {
             /** Id */
@@ -1145,6 +1147,8 @@ export interface components {
             curso_nombre: string;
             /** Seccion */
             seccion: string;
+            /** Enlace Clase */
+            enlace_clase: string | null;
             /** Bloques */
             bloques: components["schemas"]["BloqueDelDocente"][];
         };

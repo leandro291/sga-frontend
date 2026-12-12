@@ -1,16 +1,17 @@
 import { useId, useState } from 'react'
 import { HorarioSemanal } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
-import { textoPlazo } from '@/utils/fecha'
-import { type Clase, DetalleClase, HojaClase } from './detalle-clase'
+import { enCurso, hhmm, semanaDe } from '../utils/semana'
+import { CabeceraSemana, type Vista } from './cabecera-semana'
+import {
+  type Clase,
+  DetalleClase,
+  HojaClase,
+  PanelClase,
+} from './detalle-clase'
 import { ListaClases } from './lista-clases'
 
 type Curso = components['schemas']['CursoCursado']
-
-const hhmm = (hora: string) => hora.slice(0, 5)
-// «2026-11-30» en la hora del navegador (el formato sueco es el ISO).
-const iso = (d: Date) => d.toLocaleDateString('sv')
-const VISTAS = { semana: 'Semana', lista: 'Lista' }
 
 /**
  * La semana actual del alumno (en escritorio, también como lista) y el detalle de
@@ -33,9 +34,10 @@ export function ProgramacionHoraria({
   hora: string
 }) {
   const [id, setId] = useState<string>()
-  const [vista, setVista] = useState<keyof typeof VISTAS>('semana')
+  const [vista, setVista] = useState<Vista>('semana')
   const [enHoja, setEnHoja] = useState(false)
   const tituloDetalle = useId()
+  const tituloHoja = useId()
 
   const clases: Clase[] = cursos
     .flatMap((curso) =>
@@ -51,24 +53,16 @@ export function ProgramacionHoraria({
         a.bloque.inicio.localeCompare(b.bloque.inicio),
     )
 
-  // Sin zona: se arma como hora local, que es como la lee `HorarioSemanal`.
-  const ahora = new Date(`${fecha}T${hhmm(hora)}`)
-  const hoy = ahora.getDay() || 7
-  const delLunes = (dias: number) =>
-    new Date(
-      ahora.getFullYear(),
-      ahora.getMonth(),
-      ahora.getDate() - hoy + 1 + dias,
-    )
-  const lunes = delLunes(0)
-  const ultimo = delLunes(clases.some((c) => c.bloque.dia === 7) ? 6 : 5)
+  const { ahora, hoy, lunes, desde, hasta } = semanaDe(
+    fecha,
+    hora,
+    clases.some((c) => c.bloque.dia === 7),
+  )
 
-  const enCurso = ({ bloque }: Clase) =>
-    bloque.dia === hoy &&
-    hhmm(bloque.inicio) <= hhmm(hora) &&
-    hhmm(hora) < hhmm(bloque.fin)
   const elegida =
-    clases.find((c) => c.id === id) ?? clases.find(enCurso) ?? clases[0]
+    clases.find((c) => c.id === id) ??
+    clases.find((c) => enCurso(c.bloque, hoy, hora)) ??
+    clases[0]
 
   function elegir(nueva: string) {
     setId(nueva)
@@ -84,27 +78,12 @@ export function ProgramacionHoraria({
             aria-label="Horario de la semana"
             className="min-w-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie xl:flex-1"
           >
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-4 border-borde border-b px-5.5 py-4 max-lg:hidden">
-              <fieldset
-                aria-label="Vista"
-                className="flex rounded-lg bg-atenuado p-1"
-              >
-                {(['semana', 'lista'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={vista === v}
-                    onClick={() => setVista(v)}
-                    className={`h-11 cursor-pointer rounded-md px-4.5 font-semibold text-15 focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 ${vista === v ? 'bg-superficie text-marino' : 'text-texto-2'}`}
-                  >
-                    {VISTAS[v]}
-                  </button>
-                ))}
-              </fieldset>
-              <p className="text-15 text-texto-2">
-                Semana del {textoPlazo(iso(lunes), iso(ultimo))}
-              </p>
-            </div>
+            <CabeceraSemana
+              vista={vista}
+              alCambiar={setVista}
+              desde={desde}
+              hasta={hasta}
+            />
             {vista === 'lista' && (
               <div className="max-lg:hidden">
                 <ListaClases clases={clases} alElegir={elegir} />
@@ -131,25 +110,14 @@ export function ProgramacionHoraria({
             </div>
           </section>
 
-          <aside
-            aria-labelledby={tituloDetalle}
-            className="w-80 flex-none overflow-hidden rounded-lg border border-borde bg-superficie max-xl:hidden"
-          >
-            <div className="flex min-h-13 items-center border-borde border-b px-5.5">
-              <h2
-                id={tituloDetalle}
-                className="font-semibold text-16 text-marino"
-              >
-                Detalle de la clase
-              </h2>
-            </div>
-            <div aria-live="polite" className="flex flex-col gap-4 p-5.5">
-              <DetalleClase clase={elegida} />
-            </div>
-          </aside>
+          <PanelClase idTitulo={tituloDetalle}>
+            <DetalleClase clase={elegida} />
+          </PanelClase>
 
           {enHoja && (
-            <HojaClase clase={elegida} alCerrar={() => setEnHoja(false)} />
+            <HojaClase idTitulo={tituloHoja} alCerrar={() => setEnHoja(false)}>
+              <DetalleClase clase={elegida} idTitulo={tituloHoja} />
+            </HojaClase>
           )}
         </div>
       </div>
