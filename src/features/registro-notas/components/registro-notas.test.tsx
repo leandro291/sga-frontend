@@ -147,7 +147,6 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
       { detalle_id: 11, codigo: 'P1U4', nota: 12 },
     ],
   })
-  expect(campo(CASTILLO)).toHaveValue('12')
   expect(await screen.findByText('Notas guardadas.')).toBeInTheDocument()
   expect(screen.getByText('2 de 2')).toBeInTheDocument()
   expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')

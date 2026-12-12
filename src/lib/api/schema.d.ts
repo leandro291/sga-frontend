@@ -87,7 +87,7 @@ export interface paths {
         /**
          * Guardar Notas
          * @description Guarda las celdas cambiadas (`nota` vacía = borrar) de una sección suya. Todo o
-         *     nada: con una celda inválida o cerrada no se guarda ninguna.
+         *     nada: con una celda inválida o bloqueada no se guarda ninguna.
          */
         put: operations["guardar_notas_api_v1_secciones__seccion_id__notas_put"];
         post?: never;
@@ -1616,7 +1616,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Una celda es de una unidad vencida o publicada. */
+            /** @description Una celda no es de la unidad vigente o está publicada. */
             409: {
                 headers: {
                     [name: string]: unknown;
