@@ -1,7 +1,7 @@
 # feat: Programación Horaria del docente (5.3, front)
 
 - **Fecha:** 2026-12-12
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/33
 - **Spec:** 2026-12-12-programacion-horaria-docente-front.md
 
 ## Qué cambió
