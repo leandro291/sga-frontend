@@ -1081,6 +1081,7 @@ it('asistencia del estudiante: abre el primer curso con su pestaña activa; eleg
   expect(
     await cursoDe('Asistencia por semana · ISEE503 Programación Web II'),
   ).toBeInTheDocument()
+  esActual('Registro de Asistencia')
   const entradas = router.history.length
 
   const resumen = screen.getByRole('region', {
