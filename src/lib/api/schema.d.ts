@@ -139,6 +139,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/secciones/{seccion_id}/sesiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Sesiones
+         * @description Las sesiones (clases de cada semana) de una sección suya, con su estado.
+         */
+        get: operations["ver_sesiones_api_v1_secciones__seccion_id__sesiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/sesiones/{horario_id}/{semana}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Sesion
+         * @description Una sesión de una sección suya con sus alumnos, la marca de cada uno y sus
+         *     faltas del curso.
+         */
+        get: operations["ver_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__get"];
+        /**
+         * Guardar Sesion
+         * @description Guarda o corrige la asistencia de una sesión ya empezada: una marca por cada
+         *     alumno. Todo o nada: con una marca inválida no se guarda ninguna.
+         */
+        put: operations["guardar_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -497,6 +543,27 @@ export interface components {
             faltas: number;
             /** Asistencia */
             asistencia: number;
+        };
+        /**
+         * AlumnoDeSesion
+         * @description Un alumno de la sesión con su marca (`None` = sin marca); faltas, programadas
+         *     e inhabilitado son del curso, no de la sesión.
+         */
+        AlumnoDeSesion: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Estado */
+            estado: ("A" | "T" | "F" | "J") | null;
+            /** Faltas */
+            faltas: number;
+            /** Programadas */
+            programadas: number;
+            /** Inhabilitado */
+            inhabilitado: boolean;
         };
         /** AlumnosDeSeccion */
         AlumnosDeSeccion: {
@@ -884,6 +951,21 @@ export interface components {
             /** Deuda Pendiente */
             deuda_pendiente: boolean;
             siguiente: components["schemas"]["SiguienteMatricula"] | null;
+        };
+        /** MarcaNueva */
+        MarcaNueva: {
+            /** Detalle Id */
+            detalle_id: number;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "A" | "T" | "F" | "J";
+        };
+        /** MarcasNuevas */
+        MarcasNuevas: {
+            /** Marcas */
+            marcas: components["schemas"]["MarcaNueva"][];
         };
         /**
          * MaterialDocente
@@ -1313,6 +1395,97 @@ export interface components {
             tema: string | null;
             /** Material */
             material: components["schemas"]["MaterialSemana"][];
+        };
+        /**
+         * Sesion
+         * @description Una clase de un bloque en una semana: `programada` aún no empieza, `pendiente`
+         *     ya empezó sin marcas, `registrada` tiene alguna marca; `ahora` = en curso.
+         */
+        Sesion: {
+            /** Horario Id */
+            horario_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "programada" | "pendiente" | "registrada";
+            /** Ahora */
+            ahora: boolean;
+        };
+        /** SesionDetalle */
+        SesionDetalle: {
+            /** Horario Id */
+            horario_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "programada" | "pendiente" | "registrada";
+            /** Ahora */
+            ahora: boolean;
+            /** Registrada En */
+            registrada_en: string | null;
+            /** Marcados */
+            marcados: number;
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeSesion"][];
+        };
+        /** SesionesDeSeccion */
+        SesionesDeSeccion: {
+            /** Sesiones */
+            sesiones: components["schemas"]["Sesion"][];
         };
         /**
          * SiguienteMatricula
@@ -1808,6 +1981,150 @@ export interface operations {
                 content?: never;
             };
             /** @description El id o el número de unidad no valen. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_sesiones_api_v1_secciones__seccion_id__sesiones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionesDeSeccion"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                horario_id: number;
+                semana: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDetalle"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección o la sesión no existen o no son suyas. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no vale o la semana no es de 1 a 16. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                horario_id: number;
+                semana: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcasNuevas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDetalle"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección o la sesión no existen o no son suyas. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La sesión no empezó o no es del periodo en curso. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falta, sobra o se repite un alumno, o una marca no vale. */
             422: {
                 headers: {
                     [name: string]: unknown;

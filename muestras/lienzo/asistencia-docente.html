@@ -1,0 +1,111 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk, versión 1797033847-903c, leído el 12 dic).
+  - project/DocAsistencia.dc.html (escritorio): la banda (con chip de estado y «Guardar asistencia»), los datos de cabecera,
+    el panel «Sesiones», el mensaje y la «Lista de alumnos», y de su script solo las reglas de pantalla.
+  - project/DocenteMovil.dc.html (celular), pestaña «Asistencia»: barra de sesión, mensaje, tarjetas por alumno y botón al pie.
+  Referencia para src/features/registro-asistencia/components/{registro-asistencia,panel-sesiones,lista-asistencia}.tsx y
+  src/app/routes/_auth/asistencia.tsx; no se sirve ni se compila.
+
+  Diferencias con el lienzo, ya aprobadas por el director:
+  - La rejilla de semanas y la leyenda van a 13 px (el lienzo usa 12).
+  - «Faltas en el curso» e «Inhabilitado» salen del servidor y cambian al guardar (el lienzo cuenta las faltas al marcar).
+  - «Faltas en el curso» es «N de M» (M = programadas) y junto al nombre sale la etiqueta «Inhabilitado» (icono y texto).
+  - Una sesión de grupo dice «Grupo 90G» junto al tipo.
+  - El celular no lleva las pestañas «Asistencia / Notas»: Notas es su propia ruta.
+  - «Guardar» se repite en la banda y en la lista solo en escritorio.
+
+  Otras diferencias:
+  - Fechas como «Jue 3 dic» (`textoDiaCorto`), sin cero a la izquierda ni el año en el campo «Fecha».
+  - El mensaje de estado es el mismo en los dos anchos (el celular del lienzo usa textos más cortos) y, con la sesión registrada,
+    dice «Asistencia registrada a las HH:MM.» con la hora de `registrada_en` (hora de Lima).
+  - Botones de 44 px (el lienzo usa 36 y 40) y radios de 40 × 40 (38 de alto en el lienzo).
+  - Los botones fuera de uso llevan `aria-disabled`, no `disabled`, para no perder el foco; los radios sí van `disabled`.
+  - Con el filtro «Sin marcar», la fila que tiene el foco no sale al marcarla: sale al pasar a otra.
+-->
+
+<!-- ===== Banda, datos y selector (DocAsistencia.dc.html) ===== -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Registro de Asistencia · {{secTit}}</h1><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{eBg}};color:{{eFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eIc}}"></path></svg>{{est}}</span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" disabled="{{gDis}}" style="height:40px;padding:0 18px;border:1px solid {{gBd}};border-radius:8px;background:{{gBg}};color:{{gFg}};font:inherit;font-size:15px;font-weight:600">{{gLbl}}</button></div>
+</div>
+
+<div style="background:var(--c-superficie, #FFFFFF);padding:22px 32px;display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:16px 32px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<sc-for list="{{campos}}" as="c" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{c.l}}</span><span style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">{{c.v}}</span></div></sc-for>
+</div>
+
+<div role="group" aria-label="Sección" style="display:flex;gap:16px;overflow-x:auto;padding:28px 32px 0">
+<sc-for list="{{secs}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" style="flex:1 0 220px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 22px;border:{{k.bd}};border-radius:10px;background:{{k.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left">
+<span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{k.id}} · {{k.sec}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{k.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{k.al}} alumnos</span>
+</button></sc-for>
+</div>
+
+<!-- ===== Panel «Sesiones» ===== -->
+<section aria-labelledby="da-ses" style="margin:22px 32px 0;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px 22px 18px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px">
+<h2 id="da-ses" style="margin:0;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Sesiones</h2>
+<div style="display:flex;align-items:center;gap:6px"><button type="button" aria-label="Sesión anterior" disabled="{{prevDis}}" style="width:40px;height:44px;border:1px solid var(--c-borde, #E0E4EE);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{prevFg}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><span aria-live="polite" style="min-width:300px;padding:0 10px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{sesTit}}</span><button type="button" aria-label="Sesión siguiente" disabled="{{nextDis}}" style="width:40px;height:44px;border:1px solid var(--c-borde, #E0E4EE);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{nextFg}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<button type="button" disabled="{{hoyDis}}" style="height:40px;padding:0 16px;border:1px solid {{hoyBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{hoyFg}};font:inherit;font-size:15px;font-weight:600">{{hoyLbl}}</button>
+<span style="flex:1"></span>
+<div aria-label="Leyenda" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--c-texto-2, #535C77)"><sc-for list="{{ley}}" as="l" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:3px;background:{{l.bg}};border:{{l.bd}}"></span>{{l.t}}</span></sc-for></div>
+</div>
+<div role="group" aria-label="Elegir sesión" style="display:grid;grid-template-columns:repeat(16, minmax(0, 1fr));gap:8px;overflow-x:auto">
+<sc-for list="{{semanas}}" as="w" hint-placeholder-count="16"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:62px"><span style="font-size:12px;font-weight:{{w.fw}};color:{{w.fg}};font-variant-numeric:tabular-nums">Sem. {{w.n}}</span><span style="display:flex;gap:3px"><sc-for list="{{w.ses}}" as="x" hint-placeholder-count="2"><button type="button" aria-pressed="{{x.pr}}" aria-label="{{x.al}}" style="width:28px;height:32px;box-sizing:border-box;border-radius:6px;border:{{x.bd}};background:{{x.bg}};color:{{x.fg}};font:inherit;font-size:12px;font-weight:700;box-shadow:{{x.ring}}">{{x.t}}</button></sc-for></span></div></sc-for>
+</div>
+</section>
+
+<!-- ===== Mensaje y «Lista de alumnos» ===== -->
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<p role="status" style="margin:0;padding:16px 18px;border-radius:8px;font-size:15px;line-height:1.5;background:{{mBg}};color:{{mFg}}">{{msg}}</p>
+<section aria-labelledby="da-tab" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;gap:6px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<h2 id="da-tab" style="margin:0;height:52px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px;border-bottom:3px solid var(--c-resalte, #F2B705);font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Lista de alumnos</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:16px 22px;border-bottom:1px solid var(--c-atenuado, #EEF0F7)">
+<div role="group" aria-label="Filtrar alumnos" style="display:flex;gap:8px"><sc-for list="{{chips}}" as="k" hint-placeholder-count="2"><button type="button" aria-pressed="{{k.pr}}" style="height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:16px;border:1px solid {{k.bd}};background:{{k.bg}};color:{{k.fg}};font:inherit;font-size:15px;font-weight:600">{{k.t}}<span style="font-variant-numeric:tabular-nums;font-weight:500">{{k.n}}</span></button></sc-for></div>
+<button type="button" disabled="{{todosDis}}" style="height:36px;padding:0 16px;border:1px solid {{tBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{tFg}};font:inherit;font-size:15px;font-weight:600">Marcar los que faltan como Asistió</button>
+<sc-if value="{{puedeCorregir}}" hint-placeholder-val="{{ false }}"><button type="button" style="height:36px;padding:0 16px;border-radius:8px;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--c-accion, #2F5BE0);background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8)">Modificar asistencia</button></sc-if><sc-if value="{{editable}}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{gDis}}" style="height:36px;padding:0 16px;border-radius:8px;font:inherit;font-size:15px;font-weight:600;border:1px solid {{gcBd}};background:{{gcBg}};color:{{gcFg}}">{{gLbl}}</button></sc-if><sc-if value="{{editando}}" hint-placeholder-val="{{ false }}"><button type="button" style="height:36px;padding:0 16px;border-radius:8px;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--c-borde-campo, #858EA8);background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E)">Cancelar</button></sc-if>
+<span style="flex:1"></span>
+<div aria-label="Totales de la sesión" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--c-texto-2, #535C77)"><sc-for list="{{tot}}" as="t" hint-placeholder-count="4"><span><b style="color:{{t.fg}}">{{t.k}}</b> {{t.t}} <b style="color:var(--c-texto, #12182E);font-variant-numeric:tabular-nums">{{t.n}}</b></span></sc-for></div>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:720px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600;width:40px">N.º</th><th scope="col" style="padding:12px 14px;font-weight:600">Código</th><th scope="col" style="padding:12px 14px;font-weight:600">Apellidos y nombres</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:center">Faltas en el curso</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Asistencia de la sesión</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="22"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7)">
+<td style="padding:0 14px 0 22px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{r.i}}</td>
+<td style="padding:0 14px;font-variant-numeric:tabular-nums">{{r.code}}</td>
+<td style="padding:0 14px;font-weight:500">{{r.name}}</td>
+<td style="padding:0 14px;text-align:center;font-variant-numeric:tabular-nums">{{r.fal}}</td>
+<td style="padding:6px 22px 6px 14px"><div role="radiogroup" aria-label="Asistencia de {{r.name}}" style="display:flex;gap:6px"><sc-for list="{{r.o}}" as="o" hint-placeholder-count="4"><label class="seg"><input type="radio" class="sr" name="{{r.nm}}" value="{{o.k}}" checked="{{o.on}}" disabled="{{r.lock}}"><span style="width:40px;height:38px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid {{o.bd}};background:{{o.bg}};color:{{o.fg}};font-size:15px;font-weight:700;opacity:{{r.op}}">{{o.k}}<span class="sr"> {{o.t}}</span></span></label></sc-for></div></td>
+</tr></sc-for></tbody>
+</table>
+</div>
+<sc-if value="{{vacio}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:28px 22px;font-size:15px;color:var(--c-texto-2, #535C77)">Todos los alumnos están marcados.</p></sc-if>
+</section>
+</div>
+
+<!-- ===== Celular, pestaña «Asistencia» (DocenteMovil.dc.html) ===== -->
+<section aria-label="Sesión" style="flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+<button type="button" aria-label="Sesión anterior" disabled="{{prevDis}}" style="flex:none;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:{{prevFg}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span aria-live="polite" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{sesTit}}</span><span style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--c-texto-2, #535C77)">{{tipoTxt}}<span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:{{eBg}};color:{{eFg}};border:{{eBd}}">{{est}}</span></span></span>
+<sc-if value="{{hayHoy}}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{hoyAl}}" style="flex:none;min-width:52px;height:44px;padding:0 12px;border:1px solid var(--c-accion, #2F5BE0);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600">Hoy</button></sc-if>
+<button type="button" aria-label="Sesión siguiente" disabled="{{nextDis}}" style="flex:none;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:{{nextFg}};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</section>
+<span role="status" style="flex:none;font-size:15px;font-weight:500;color:{{bFg}}">{{bMsg}}</span>
+<sc-if value="{{editable}}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{todosDis}}" style="flex:none;min-height:44px;border:1px solid {{tBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{tFg}};font:inherit;font-size:15px;font-weight:600">Marcar los que faltan como Asistió</button></sc-if>
+<div style="flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden"><sc-for list="{{asis}}" as="r" hint-placeholder-count="6"><div style="padding:12px 16px;border-top:{{r.bt}};display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:600">{{r.name}}</span><span style="flex:none;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{r.fal}}</span></div>
+<div role="radiogroup" aria-label="Asistencia de {{r.name}}" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px"><sc-for list="{{r.o}}" as="o" hint-placeholder-count="4"><label class="seg"><input type="radio" name="{{r.nm}}" value="{{o.k}}" checked="{{o.on}}" disabled="{{r.lock}}" style="position:absolute;inset:0;width:100%;height:44px;margin:0;opacity:0;cursor:pointer"><span style="height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:8px;border:1px solid {{o.bd}};background:{{o.bg}};color:{{o.fg}};font-size:15px;font-weight:700">{{o.k}}<span class="sr"> {{o.t}}</span></span></label></sc-for></div>
+</div></sc-for></div>
+<div style="flex:none;display:flex;gap:8px;padding:12px 16px;background:var(--c-superficie, #FFFFFF);border-top:1px solid var(--c-borde, #E0E4EE)"><button type="button" disabled="{{bDis}}" style="flex:1;height:48px;border:0;border-radius:8px;background:{{bBg}};color:{{bTx}};font:inherit;font-size:15px;font-weight:600">{{bLbl}}</button><sc-if value="{{editando}}" hint-placeholder-val="{{ false }}"><button type="button" style="flex:none;height:48px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Cancelar</button></sc-if></div>
+
+<!-- ===== Reglas de pantalla (script de DocAsistencia.dc.html y DocenteMovil.dc.html) ===== -->
+<!--
+    const L = { A: ['Asistió', exito-suave, exito], T: ['Tardanza', aviso-suave, aviso], F: ['Falta', peligro-suave, peligro], J: ['Justificada', accion-suave, marino-2] };
+    // radio marcado: fondo y borde del color de la marca, texto superficie; sin marcar: texto del color, borde borde-campo.
+    const LK = { reg: ['Registrada', exito-suave, exito], curso: ['En curso', resalte, marino], pend: ['Pendiente', aviso-suave, aviso], prog: ['Programada', superficie, texto-2, 'dashed borde-campo'] };
+    futura → 'Esta sesión es el ' + fecha + '. Podrás registrarla ese día.' (atenuado)
+    registrada y sin editar → 'Asistencia registrada a las ' | 'Cambios guardados a las ' + hora (exito-suave)
+    editando → 'Modificando la asistencia del ' + fecha + '.' (dorado-suave)
+    sin marca → 'Faltan N alumnos por marcar.' (accion-suave); todos → 'Todos los alumnos están marcados.' (dorado-suave)
+    ready = !lock && !sin.length && (editando || !saved)
+-->
