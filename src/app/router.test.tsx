@@ -1083,8 +1083,10 @@ it('asistencia del estudiante: abre el primer curso con su pestaña activa; eleg
   ).toBeInTheDocument()
   const entradas = router.history.length
 
-  const tabla = screen.getByRole('table')
-  fireEvent.click(within(tabla).getByRole('button', { name: /ISEE504/ }))
+  const resumen = screen.getByRole('region', {
+    name: 'Mis secciones · semana 14 de 16',
+  })
+  fireEvent.click(within(resumen).getByRole('button', { name: /ISEE504/ }))
   expect(
     await cursoDe('Asistencia por semana · ISEE504 Sistemas Digitales'),
   ).toBeInTheDocument()

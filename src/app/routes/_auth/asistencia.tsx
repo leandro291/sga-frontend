@@ -46,6 +46,7 @@ function PaginaDocente() {
 
 function PaginaEstudiante() {
   const { data, isPending, refetch } = useAsistenciaEstudiante()
+  const { data: yo } = useYo()
   const { curso } = Route.useSearch()
   const navigate = Route.useNavigate()
 
@@ -62,6 +63,7 @@ function PaginaEstudiante() {
   return (
     <AsistenciaEstudiante
       datos={data}
+      alumno={yo && nombreCompleto(yo)}
       elegida={curso}
       // Cambiar de curso no suma pasos a «Atrás».
       alElegir={(codigo) =>
