@@ -19,6 +19,11 @@ const TONOS = {
     clases: 'border-borde-campo bg-superficie text-marino-2',
     icono: RELOJ,
   },
+  // Curso del plan que ya se puede llevar (flecha): el «Habilitado» de Plan Académico.
+  habilitado: {
+    clases: 'border-accion-suave bg-accion-suave text-marino-2',
+    icono: 'M5 12h14M13 6l6 6-6 6',
+  },
   borrador: {
     clases: 'border-atenuado bg-atenuado text-texto-2',
     icono: NOTA,
