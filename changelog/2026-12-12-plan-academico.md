@@ -34,6 +34,7 @@ Tarjeta 9.1 (RF-06 a RF-09, RF-28 y RF-29): el alumno ve su avance en el plan y 
 - Sin «Ver mis notas», sin «2026B» ni «matrícula 2027A» fijos, sin «se convalida» ni «se reconoce como electivo» en «Tu situación»
   (ninguna regla del servidor los respalda) y sin visor PDF: ver la cabecera de la muestra.
 - «Pendiente» conserva el icono de punto de `ChipEstado`; el lienzo dibuja un candado.
+- El tipo de hora lectiva del detalle («Teórico-Práctico», etc.) lo deriva `tipoDeHoras` de las horas semanales T/P/L; el servidor no manda el tipo.
 
 ## Riesgo
 Bajo: solo lectura. Necesita `GET /api/v1/estudiante/plan-academico` del backend (misma tarjeta). Pueden chocar `catalogo.ts`,
