@@ -46,7 +46,7 @@ src
 ├── stores/                # (*) Zustand
 ├── testing/               # setup.ts (MSW) y server.ts
 ├── types/                 # (*)
-└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y día con mes abreviado), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula); estilos.ts: el foco visible de botones y enlaces; texto.ts: `normalizar` (minúsculas y sin tildes) para buscar
+└── utils/                 # fecha.ts: textos de fechas «AAAA-MM-DD» (plazo, día, día corto y día con mes abreviado), sin zona horaria (el día de la semana sale de `Date.UTC`); horario.ts: textos de un bloque de clase (hora y aula); estilos.ts: el foco visible de botones y enlaces; notas.ts: `NOTA_MINIMA` (11) y `claseNota` (color de una nota), compartidos por `secciones-alumnos` y `registro-notas`; texto.ts: `normalizar` (minúsculas y sin tildes) para buscar
 e2e/                       # (*) Playwright, fuera de src
 muestras/                  # una página por componente de components/, solo en desarrollo (no llega a dist/)
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)

@@ -1,4 +1,4 @@
-import { claseNota } from '../utils/formato'
+import { claseNota, NOTA_MINIMA } from '@/utils/notas'
 
 /** Una nota con su color, tal como llega (sin redondear) o con `decimales` fijos; «—» si no hay. El estado va también como texto para lectores de pantalla. */
 export function Nota({
@@ -10,7 +10,7 @@ export function Nota({
   minimo?: number
   decimales?: number
 }) {
-  const bajo = valor !== null && valor < (minimo ?? 11)
+  const bajo = valor !== null && valor < (minimo ?? NOTA_MINIMA)
   return (
     <span className={claseNota(valor, minimo)}>
       {valor === null
