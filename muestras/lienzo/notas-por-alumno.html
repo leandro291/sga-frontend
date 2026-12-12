@@ -5,18 +5,18 @@
   Referencia para src/features/registro-notas/components/{registro-notas,notas-por-alumno}.tsx y src/app/routes/_auth/notas.tsx;
   no se sirve ni se compila.
 
-  Se aparta a propósito del lienzo (spec 2026-12-11-registro-notas.md; decisiones de Leandro del 11 dic, falta el OK del director):
-  - Sin «Publicar» ni el mensaje «Publicaste las notas…» (6.3). El chip es «Borrador» con unidades abiertas, «Publicada» si todas
-    lo están y «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
+  Diferencias con el lienzo, ya aprobadas por el director:
   - Las notas admiten hasta 2 decimales (coma o punto); el lienzo es de enteros (`maxlength=2`, `/^\d{1,2}$/`).
   - Se guarda en el servidor con el botón «Guardar notas» (solo las celdas cambiadas); el lienzo no lo tiene y solo guarda en la
     página. El mensaje de estado del botón es «Cambios sin guardar.» / «Notas guardadas.».
-  - PROM FINAL lo calcula el backend con la mitad hacia arriba (regla 10); el lienzo calcula `Math.floor` en la página y solo lo
-    muestra con las notas completas. En el front, queda el último valor guardado hasta que se guarda.
   - Celda de 80 × 44 px (el lienzo usa 52 × 38) para que quepa «14,25»; error «De 0 a 20» con «, hasta 2 decimales» solo para
     lectores de pantalla.
-  - Qué se edita lo decide el backend (`editable`, unidad no vencida ni publicada); el lienzo fija U1 a U3 y deja editable lo demás.
-  - «Por registrar» y «Plazo para publicar» salen de las evaluaciones y de la fecha límite de la unidad abierta.
+  - PROM FINAL lo calcula el backend con la mitad hacia arriba (regla 10); el lienzo calcula `Math.floor` en la página y solo lo
+    muestra con las notas completas. En el front, queda el último valor guardado hasta que se guarda.
+  - Qué se edita lo decide el backend (`editable`, unidad vigente y no publicada); el lienzo fija U1 a U3 y deja editable lo demás.
+  - «Por registrar» y «Plazo para publicar» salen de las evaluaciones y de la fecha límite de la unidad vigente.
+  - El chip de estado es «Borrador» con unidades abiertas, «Publicada» si todas lo están y «Cerrada» si alguna venció sin publicar.
+  - Sin «Publicar» ni el mensaje «Publicaste las notas…»: llegan con el PR de la tarjeta 6.3 (#30).
   - El selector es `SelectorSeccion` de `secciones-alumnos`; la fórmula (6.1) es la segunda pestaña y no pierde su borrador al
     cambiar de pestaña. Las pestañas se mueven con las flechas, Inicio y Fin.
   - Celular: el lienzo no lo dibuja. La tabla se desplaza hacia los lados, los datos de cabecera se omiten (periodo y sección van en la
@@ -26,7 +26,7 @@
 <!-- ===== Banda, datos, selector, mensaje y pestañas (DocNotas.dc.html) ===== -->
 <div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Registro de Notas · {{secTit}}</h1><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{eBg}};color:{{eFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eIc}}"></path></svg>{{est}}</span></div>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span role="status" style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">{{xlTxt}}</span><button type="button" disabled="{{pubDis}}" onClick="{{publicar}}" style="height:40px;padding:0 18px;border:1px solid {{pBd}};border-radius:8px;background:{{pBg}};color:{{pFg}};font:inherit;font-size:15px;font-weight:600">{{pubLbl}}</button><button type="button" onClick="{{bajarXl}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Exportar a Excel</button></div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span role="status" style="font-size:15px;color:var(--c-sobre-marino-tenue, #AEB8DE)">{{xlTxt}}</span><button type="button" onClick="{{bajarXl}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Exportar a Excel</button></div>
 </div>
 
 <div style="background:var(--c-superficie, #FFFFFF);padding:22px 32px;display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:16px 32px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
@@ -57,17 +57,18 @@
 <td style="padding:0 14px 0 22px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{r.i}}</td>
 <td style="padding:0 14px;font-variant-numeric:tabular-nums">{{r.code}}</td>
 <td style="padding:0 14px;font-weight:500">{{r.name}}</td>
-<sc-for list="{{r.cells}}" as="x" hint-placeholder-count="4"><td style="padding:6px 14px;text-align:center;font-variant-numeric:tabular-nums;font-weight:{{x.fw}};color:{{x.fg}}"><sc-if value="{{x.fix}}" hint-placeholder-val="{{ true }}">{{x.v}}<span class="sr">{{x.sr}}</span></sc-if><sc-if value="{{x.edit}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px"><input inputmode="numeric" maxlength="2" value="{{x.v}}" onChange="{{x.set}}" disabled="{{x.dis}}" aria-label="{{x.al}}" aria-invalid="{{x.inv}}" aria-describedby="{{x.eid}}" style="width:52px;height:38px;box-sizing:border-box;border:{{x.iBd}};border-radius:6px;background:{{x.iBg}};font:inherit;font-size:15px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;color:{{x.iFg}}"><span id="{{x.eid}}" style="font-size:13px;font-weight:600;color:var(--c-peligro, #B3261E)">{{x.err}}</span></span></sc-if></td></sc-for>
+<sc-for list="{{r.cells}}" as="x" hint-placeholder-count="4"><td style="padding:6px 14px;text-align:center;font-variant-numeric:tabular-nums;font-weight:{{x.fw}};color:{{x.fg}}"><sc-if value="{{x.fix}}" hint-placeholder-val="{{ true }}">{{x.v}}<span class="sr">{{x.sr}}</span></sc-if><sc-if value="{{x.edit}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px"><input inputmode="decimal" maxlength="5" value="{{x.v}}" onChange="{{x.set}}" disabled="{{x.dis}}" aria-label="{{x.al}}" aria-invalid="{{x.inv}}" aria-describedby="{{x.eid}}" style="width:80px;height:44px;box-sizing:border-box;border:{{x.iBd}};border-radius:6px;background:{{x.iBg}};font:inherit;font-size:15px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;color:{{x.iFg}}"><span id="{{x.eid}}" style="font-size:13px;font-weight:600;color:var(--c-peligro, #B3261E)">{{x.err}}<span class="sr">, hasta 2 decimales</span></span></span></sc-if></td></sc-for>
 <td style="padding:0 14px;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:{{r.pFg}}">{{r.prom}}</td>
 </tr></sc-for></tbody>
 </table>
 </div>
 <sc-if value="{{vacio}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:28px 22px;font-size:15px;color:var(--c-texto-2, #535C77)">{{vacioTxt}}</p></sc-if>
+<div style="display:flex;flex-direction:column;gap:12px;padding:16px 22px;border-top:1px solid var(--c-atenuado, #EEF0F7)"><p role="status" style="margin:0;font-size:15px;font-weight:500;color:var(--c-texto-2, #535C77)">{{guardarTxt}}</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="submit" aria-disabled="{{guardarDis}}" style="height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Guardar notas</button></div></div>
 </sc-if>
 
 <!-- ===== Reglas de pantalla (script de DocNotas.dc.html) ===== -->
 <!--
-    const nom = c => CAT[c][1].replace('Práctica calificada 1 · ', ''), pad = v => String(v).padStart(2, '0'), nota = t => /^\d{1,2}$/.test(t) && +t <= 20;
+    const nom = c => CAT[c][1].replace('Práctica calificada 1 · ', ''), pad = v => String(v).padStart(2, '0'), nota = t => /^\d{1,2}([.,]\d{1,2})?$/.test(t) && +t.replace(',', '.') <= 20;
     const edits = F.map(x => x[0]).filter(c => !FIX.includes(c));
     const all = RAW.split('\n').map((l, k) => {
       const [code, name, u, u4] = l.split('|'), us = u.split(' ').map(Number), g = {}, raw = {};
