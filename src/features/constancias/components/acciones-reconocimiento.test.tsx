@@ -1,0 +1,91 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { afterEach, expect, it, vi } from 'vitest'
+import { server } from '@/testing/server'
+import { AccionesReconocimiento } from './acciones-reconocimiento'
+
+const URL_RECONOCIMIENTO =
+  'http://localhost:8000/api/v1/estudiante/merito/2026A/reconocimiento'
+const NOMBRE = 'Reconocimiento_2026A.pdf'
+
+const pdf = () =>
+  http.get(
+    URL_RECONOCIMIENTO,
+    () =>
+      new HttpResponse(new Blob(['%PDF-1.7']), {
+        headers: { 'Content-Type': 'application/pdf' },
+      }),
+  )
+
+function pintar() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AccionesReconocimiento periodo="2026A" />
+    </QueryClientProvider>,
+  )
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+it('imprimir: abre el visor con el nombre y revoca la URL al cerrar', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+  const revocar = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  server.use(pdf())
+  pintar()
+  const boton = screen.getByRole('button', { name: 'Imprimir' })
+  expect(boton).toHaveAttribute('aria-haspopup', 'dialog')
+  fireEvent.click(boton)
+  expect(await screen.findByRole('heading', { name: NOMBRE })).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+  expect(revocar).toHaveBeenCalledWith('blob:x')
+})
+
+it('descargar: baja el archivo con su nombre, revoca la URL y avisa', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:y')
+  const revocar = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const clic = vi
+    .spyOn(HTMLAnchorElement.prototype, 'click')
+    .mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe(NOMBRE)
+      expect(this.href).toBe('blob:y')
+    })
+  server.use(pdf())
+  pintar()
+  fireEvent.click(screen.getByRole('button', { name: 'Descargar PDF' }))
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    `Descarga iniciada: ${NOMBRE}`,
+  )
+  expect(clic).toHaveBeenCalledOnce()
+  expect(revocar).toHaveBeenCalledWith('blob:y')
+})
+
+it('con un 404 avisa y los botones siguen disponibles', async () => {
+  server.use(
+    http.get(URL_RECONOCIMIENTO, () =>
+      HttpResponse.json({ detail: 'Fuera del podio.' }, { status: 404 }),
+    ),
+  )
+  pintar()
+  const boton = screen.getByRole('button', { name: 'Descargar PDF' })
+  fireEvent.click(boton)
+  expect(
+    await screen.findByText(
+      'No se pudo descargar el reconocimiento. Inténtalo de nuevo.',
+    ),
+  ).toBeInTheDocument()
+  expect(boton).toHaveAttribute('aria-disabled', 'false')
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
+it('en celular «Imprimir» no se ve y «Descargar PDF» ocupa todo el ancho', () => {
+  pintar()
+  expect(screen.getByRole('button', { name: 'Imprimir' })).toHaveClass(
+    'max-lg:hidden',
+  )
+  expect(screen.getByRole('button', { name: 'Descargar PDF' })).toHaveClass(
+    'max-lg:w-full',
+    'max-lg:min-h-12',
+    'min-h-11',
+  )
+})
