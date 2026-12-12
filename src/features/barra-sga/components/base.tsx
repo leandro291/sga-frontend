@@ -20,7 +20,8 @@ export function Destino({
   return (
     <Link
       to={ventana.ruta}
-      activeOptions={{ exact: true }}
+      // Sin `includeSearch: false`, `?seccion=` le quita `aria-current`.
+      activeOptions={{ exact: true, includeSearch: false }}
       onClick={alIr}
       className={className}
     >

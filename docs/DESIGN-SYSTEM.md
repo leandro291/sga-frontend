@@ -96,6 +96,9 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 - Accesibilidad: contraste AA en los pares de texto; objetivos táctiles de 44 px (el mínimo AA de WCAG 2.2 es
   24 px; el proyecto fija 44); todo se maneja con teclado; foco visible con `:focus-visible` (si se quita el
   contorno nativo, el reemplazo tiene contraste 3:1 y `outline-offset`).
+  Única excepción de tamaño: los botones de la rejilla de sesiones de «Registro de Asistencia», 28 × 32 px como en
+  el lienzo. Solo salen en escritorio, superan el mínimo AA (24 px) y las flechas anterior y siguiente, de 44 px de
+  alto, llegan a las mismas sesiones.
 
 ## Con Tailwind v4 y shadcn
 

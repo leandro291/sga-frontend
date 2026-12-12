@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 const RELOJ = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'
 const NOTA = 'M6 3h9l3 3v15H6zM9 12h6M9 16h4'
 
-// Los 7 tonos del «Sistema visual»: fondo, texto, borde e icono.
+// Los tonos del «Sistema visual»: fondo, texto, borde e icono.
+// `programada` es la de «Registro de Asistencia»: borde punteado.
 const TONOS = {
   exito: {
     clases: 'border-exito-suave bg-exito-suave text-exito',
@@ -25,6 +26,10 @@ const TONOS = {
   pendiente: {
     clases: 'border-atenuado bg-atenuado text-texto-2',
     icono: 'M12 12h.01',
+  },
+  programada: {
+    clases: 'border-borde-campo border-dashed bg-superficie text-texto-2',
+    icono: RELOJ,
   },
   aviso: {
     clases: 'border-aviso-suave bg-aviso-suave text-aviso',

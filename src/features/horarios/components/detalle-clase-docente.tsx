@@ -137,7 +137,11 @@ export function DetalleClaseDocente({
         aria-label="Esta sección en otras ventanas"
         className="flex flex-col gap-2 xl:gap-2.5"
       >
-        <Acceso texto="Tomar asistencia" ruta={rutas.asistencia} />
+        <Acceso
+          texto="Tomar asistencia"
+          ruta={rutas.asistencia}
+          seccion={seccion.id}
+        />
         <Acceso
           texto="Registro de Notas"
           ruta={rutas.notas}
