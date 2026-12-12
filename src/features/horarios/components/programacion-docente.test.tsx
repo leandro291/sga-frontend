@@ -5,9 +5,11 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { ALUMNOS, FECHA, HORA, SECCIONES } from '../testing/horario-docente'
 import { ProgramacionDocente } from './programacion-docente'
+
+afterEach(() => vi.unstubAllGlobals())
 
 // Escritorio (grilla y panel) y celular (lista del día) están los dos en el DOM.
 // Los accesos son enlaces de TanStack Router: van dentro de un router.
@@ -59,7 +61,6 @@ it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', async ()
   expect(panel()).toHaveTextContent('ISEE302 · (L) Laboratorio')
   expect(panel()).toHaveTextContent('Grupo90G')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  vi.unstubAllGlobals()
 })
 
 it('por debajo, elegir una clase abre la hoja con sus accesos y «Cerrar» la cierra', async () => {
