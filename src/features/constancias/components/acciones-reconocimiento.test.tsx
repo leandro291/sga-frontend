@@ -80,6 +80,20 @@ it('mientras pide el PDF marca aria-busy y, si se desmonta, revoca la URL', asyn
   await waitFor(() => expect(revocar).toHaveBeenCalledWith('blob:z'))
 })
 
+it('si falla lo que se hace con el PDF, el error sale por consola y no queda sin manejar', async () => {
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:w')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const error = new Error('clic roto')
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+    throw error
+  })
+  const consola = vi.spyOn(console, 'error').mockImplementation(() => {})
+  server.use(pdf())
+  pintar()
+  fireEvent.click(screen.getByRole('button', { name: 'Descargar PDF' }))
+  await waitFor(() => expect(consola).toHaveBeenCalledWith(error))
+})
+
 it('con un 404 avisa y los botones siguen disponibles', async () => {
   server.use(
     http.get(URL_RECONOCIMIENTO, () =>

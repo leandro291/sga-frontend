@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import { VisorPDF } from '@/components/visor-pdf'
+import { usePedirPdf } from '../api/use-pedir-pdf'
 import { useReconocimiento } from '../api/use-reconocimiento'
 
 const BASE =
@@ -36,14 +37,7 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
   const [abierto, setAbierto] = useState<{ url: string; nombre: string }>()
   const [descargado, setDescargado] = useState('')
   const ocupado = reconocimiento.isPending
-  const montado = useRef(true)
-
-  useEffect(() => {
-    montado.current = true
-    return () => {
-      montado.current = false
-    }
-  }, [])
+  const pedirPdf = usePedirPdf(reconocimiento)
 
   function cerrar() {
     if (abierto) URL.revokeObjectURL(abierto.url)
@@ -53,12 +47,7 @@ export function AccionesReconocimiento({ periodo }: { periodo: string }) {
   function pedir(alTerminar: (pdf: { url: string; nombre: string }) => void) {
     if (ocupado) return
     setDescargado('')
-    // `mutate(..., {onSuccess})` no corre si se desmontó (otro periodo): se revoca aquí.
-    reconocimiento.mutateAsync({ periodo }).then(
-      (pdf) =>
-        montado.current ? alTerminar(pdf) : URL.revokeObjectURL(pdf.url),
-      () => {}, // el error ya lo pinta `isError`
-    )
+    pedirPdf({ periodo }, alTerminar)
   }
 
   function descargar({ url, nombre }: { url: string; nombre: string }) {
