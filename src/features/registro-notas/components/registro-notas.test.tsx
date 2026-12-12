@@ -144,7 +144,8 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
   expect(screen.getByText('Cambios sin guardar.')).toBeInTheDocument()
   expect(screen.getByText('Notas completas.')).toBeInTheDocument()
   fireEvent.click(boton('Guardar notas'))
-  await waitFor(() => expect(campo(ALVARADO)).toHaveValue('14,25'))
+  // El campo ya muestra «14,25» desde que se escribe: se espera al envío, no al valor.
+  await waitFor(() => expect(enviado).toHaveBeenCalled())
   expect(enviado).toHaveBeenCalledExactlyOnceWith({
     notas: [
       { detalle_id: 10, codigo: 'P1U4', nota: 14.25 },
@@ -152,7 +153,7 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
     ],
   })
   expect(campo(CASTILLO)).toHaveValue('12')
-  expect(screen.getByText('Notas guardadas.')).toBeInTheDocument()
+  expect(await screen.findByText('Notas guardadas.')).toBeInTheDocument()
   expect(screen.getByText('2 de 2')).toBeInTheDocument()
   expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
 })

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { foco } from '@/utils/estilos'
 import { textoDia } from '@/utils/fecha'
+import { claseNota, NOTA_MINIMA } from '@/utils/notas'
 import { useGuardarNotas } from '../api/use-notas'
 import { textoFormula } from '../utils/formula'
 import {
@@ -24,13 +25,6 @@ export type Publicacion = {
   alPulsar: () => void
 }
 
-const claseNota = (nota: number | null) =>
-  nota === null
-    ? 'text-texto-2'
-    : nota < 11
-      ? 'text-peligro'
-      : 'text-nota-aprobada'
-
 /** Una nota guardada, de solo lectura; el estado va también como texto para lectores de pantalla. */
 function NotaFija({
   nota,
@@ -45,7 +39,7 @@ function NotaFija({
     >
       {nota === null ? '—' : textoNota(nota)}
       {nota === null && <span className="sr-only">Sin registrar</span>}
-      {nota !== null && nota < 11 && (
+      {nota !== null && nota < NOTA_MINIMA && (
         <span className="sr-only"> (desaprobada)</span>
       )}
     </span>

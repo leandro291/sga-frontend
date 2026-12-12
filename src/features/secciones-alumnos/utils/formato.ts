@@ -19,9 +19,3 @@ export function textoDias(dias: number[]) {
       : (nombres[0] ?? '')
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
-
-/** Color de una nota: `peligro` bajo `minimo` (11 en una unidad; 10,5 en el promedio parcial); sin nota, en gris. */
-export function claseNota(nota: number | null, minimo = 11) {
-  if (nota === null) return 'text-texto-2'
-  return nota < minimo ? 'text-peligro' : 'text-nota-aprobada'
-}
