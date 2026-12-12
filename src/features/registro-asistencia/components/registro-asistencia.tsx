@@ -78,7 +78,7 @@ function DeSeccion({
   if (clave && clave !== elegida) setElegida(clave)
 
   const detalle = useSesion(seccion.id, actual?.horario_id, actual?.semana)
-  const guardar = useGuardarSesion(seccion.id)
+  const { mutateAsync, guardando } = useGuardarSesion(seccion.id)
   // Por sesión. En una registrada, tener borrador (aunque vacío) es estar modificándola.
   const [borradores, setBorradores] = useState<Record<string, Marcas>>({})
   // Sesiones guardadas aquí: solo su mensaje lleva la hora; las demás, la fecha.
@@ -91,7 +91,6 @@ function DeSeccion({
   const registrada = sesion?.estado === 'registrada'
   const editando = registrada && !!borrador
   const editable = sesion?.estado === 'pendiente' || editando
-  const guardando = guardar.isPending
 
   const guardados = detalle.data?.alumnos ?? []
   const alumnos = conBorrador(guardados, borrador)
@@ -126,7 +125,7 @@ function DeSeccion({
     const { horario_id, semana, fecha } = actual
     alFallar()
     // `mutateAsync` y no los callbacks de `mutate`: estos se pierden al cambiar de sección.
-    guardar.mutateAsync({ horario_id, semana, alumnos }).then(
+    mutateAsync({ horario_id, semana, alumnos }).then(
       () => {
         cambiarBorrador()
         setGuardadas((g) => ({
@@ -145,7 +144,8 @@ function DeSeccion({
             typeof error.cause === 'number'
               ? error.message
               : 'No se pudo conectar con la API.',
-          detalle: `Sesión del ${textoDiaCorto(fecha)} · ${seccion.curso_codigo} ${seccion.seccion}.`,
+          // Con tipo y hora: un día puede tener más de un bloque.
+          detalle: `Sesión del ${textoDiaCorto(fecha)} · ${textoTipo(actual)} · ${textoRango(actual)} · ${seccion.curso_codigo} ${seccion.seccion}.`,
         }),
     )
   }

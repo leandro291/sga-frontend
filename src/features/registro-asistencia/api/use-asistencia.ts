@@ -1,5 +1,10 @@
 import { useAuth } from '@clerk/react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { fetchClient } from '@/lib/api/client'
 import type { components } from '@/lib/api/schema'
 
@@ -71,7 +76,11 @@ export function useGuardarSesion(seccion: number) {
     v.horario_id,
     v.semana,
   ]
-  return useMutation({
+  // Por clave y no por `isPending`: el PUT sigue en vuelo aunque la pantalla se remonte.
+  const mutationKey = ['guardar-sesion', userId, seccion]
+  const guardando = useIsMutating({ mutationKey }) > 0
+  const mutacion = useMutation({
+    mutationKey,
     mutationFn: async ({ horario_id, semana, alumnos }: Variables) => {
       const { data, error, response } = await fetchClient.PUT(RUTA, {
         params: { path: { seccion_id: seccion, horario_id, semana } },
@@ -100,4 +109,5 @@ export function useGuardarSesion(seccion: number) {
     onError: (_, variables) =>
       queryClient.invalidateQueries({ queryKey: clave(variables) }),
   })
+  return { ...mutacion, guardando }
 }

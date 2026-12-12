@@ -35,6 +35,8 @@ vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 const URL_AHORA = urlSesion(2, 1, 14)
 // La registrada de antes dice su fecha; la hora, solo lo recién guardado.
 const YA_REGISTRADA = 'Asistencia registrada el Jue 26 nov.'
+const AVISO_AHORA =
+  'Sesión del Jue 3 dic · (T) Teoría · 08:00 a 09:40 · ISEE504 02S.'
 
 function pintar(component: () => ReactNode) {
   const router = createRouter({
@@ -122,9 +124,7 @@ it('una pendiente se marca, se guarda y pasa a Registrada con las faltas del ser
 it('una registrada se modifica, se cancela sin cambios y se guarda con cambios', async () => {
   await montar()
   pulsar('Sesión anterior')
-  const registrada = await screen.findByText(
-    YA_REGISTRADA,
-  )
+  const registrada = await screen.findByText(YA_REGISTRADA)
   for (const radio of radios()) expect(radio).toBeDisabled()
 
   pulsar('Modificar asistencia')
@@ -287,7 +287,7 @@ it('el fallo sale aunque se mire otra sesión y dice de cuál es', async () => {
 
   put.responder(rechazo())
   const aviso = await screen.findByRole('alert')
-  expect(aviso).toHaveTextContent('Sesión del Jue 3 dic · ISEE504 02S.')
+  expect(aviso).toHaveTextContent(AVISO_AHORA)
   // Cancelar otra sesión no se lleva el aviso.
   await waitFor(() =>
     expect(botones('Cancelar')[0]).toHaveAttribute('aria-disabled', 'false'),
@@ -306,33 +306,107 @@ function DosSecciones() {
       seccion={seccion}
       periodo="2026B"
       selector={
-        <button type="button" onClick={() => setSeccion(OTRA)}>
-          Otra sección
+        <button
+          type="button"
+          onClick={() => setSeccion(seccion === SECCION ? OTRA : SECCION)}
+        >
+          Cambiar de sección
         </button>
       }
     />
   )
 }
 
-it('el fallo sale aunque se haya cambiado de sección', async () => {
+function montarDosSecciones() {
   server.use(
     http.get(urlSesiones(2), () => HttpResponse.json({ sesiones: SESIONES })),
     http.get(URL_AHORA, () => HttpResponse.json(DETALLE_AHORA)),
     http.get(urlSesiones(3), () => HttpResponse.json({ sesiones: [] })),
   )
-  const put = putRetenido(URL_AHORA)
   pintar(DosSecciones)
-  await screen.findByRole('table')
+  return screen.findByRole('table')
+}
+
+/** Va a la otra sección (sin sesiones) o vuelve a la primera. */
+async function cambiarDeSeccion() {
+  const enLaPrimera = !!screen.queryByRole('table')
+  pulsar('Cambiar de sección')
+  if (enLaPrimera) await screen.findByText('No hay sesiones en esta sección.')
+  else await screen.findByRole('table')
+}
+
+it('al cambiar de sección no se llevan las marcas', async () => {
+  await montarDosSecciones()
+  pulsar('Marcar los que faltan como Asistió')
+  expect(dato('Marcados')).toHaveTextContent('3 de 3')
+  await cambiarDeSeccion()
+  await cambiarDeSeccion()
+  expect(dato('Marcados')).toHaveTextContent('0 de 3')
+})
+
+it('al volver a la sección con el guardado en vuelo no se puede reenviar', async () => {
+  await montarDosSecciones()
+  pulsar('Marcar los que faltan como Asistió')
+  const put = putRetenido(URL_AHORA)
+  pulsar('Guardar asistencia')
+  await esperarGuardando()
+  await cambiarDeSeccion()
+  await cambiarDeSeccion()
+
+  await esperarGuardando()
+  pulsar('Marcar los que faltan como Asistió')
+  pulsar('Guardar asistencia')
+
+  const guardada = detalleDe(
+    { ...AHORA, estado: 'registrada' },
+    ['A', 'A', 'A'],
+    '2026-12-03T15:20:00Z',
+  )
+  server.use(http.get(URL_AHORA, () => HttpResponse.json(guardada)))
+  put.responder(HttpResponse.json(guardada))
+  await screen.findByText('Asistencia registrada el Jue 3 dic.')
+  expect(put.envios).toHaveBeenCalledTimes(1)
+})
+
+it('tras un rechazo, reintentar con éxito quita el aviso', async () => {
+  await montar()
+  server.use(http.put(URL_AHORA, rechazo))
+  pulsar('Marcar los que faltan como Asistió')
+  pulsar('Guardar asistencia')
+  expect(await screen.findByRole('alert')).toHaveTextContent(AVISO_AHORA)
+
+  const guardada = detalleDe(
+    { ...AHORA, estado: 'registrada' },
+    ['A', 'A', 'A'],
+    '2026-12-03T15:20:00Z',
+  )
+  server.use(
+    http.put(URL_AHORA, () => HttpResponse.json(guardada)),
+    http.get(URL_AHORA, () => HttpResponse.json(guardada)),
+  )
+  await waitFor(() =>
+    expect(botones('Guardar asistencia')[0]).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    ),
+  )
+  pulsar('Guardar asistencia')
+  await screen.findByText('Asistencia registrada a las 10:20.')
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  )
+})
+
+it('el fallo sale aunque se haya cambiado de sección', async () => {
+  await montarDosSecciones()
+  const put = putRetenido(URL_AHORA)
   pulsar('Marcar los que faltan como Asistió')
   pulsar('Guardar asistencia')
   await esperarGuardando()
-  pulsar('Otra sección')
-  await screen.findByText('No hay sesiones en esta sección.')
+  await cambiarDeSeccion()
 
   put.responder(rechazo())
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Sesión del Jue 3 dic · ISEE504 02S.',
-  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(AVISO_AHORA)
 })
 
 it('un 409 muestra su texto, relee la sesión y el borrador queda', async () => {

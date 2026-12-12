@@ -13,6 +13,8 @@
 - Como en el lienzo, una sesión ya registrada dice «Asistencia registrada el <fecha>.» (la fecha de la sesión); «a las HH:MM» (hora de
   `registrada_en`, en Lima) queda para lo recién guardado. El spec solo nombra el mensaje con hora: este es el cambio respecto de él.
 - «Faltas en el curso» («N de M») y la etiqueta «Inhabilitado» salen como los manda el servidor; el front no calcula reglas.
+- Un guardado en vuelo sigue bloqueando aunque se cambie de sección y se vuelva; el aviso de un guardado rechazado dice también el
+  tipo y la hora del bloque.
 - Feature nueva `registro-asistencia`; `ChipEstado` suma el tono `programada` (borde punteado).
 - `schema.d.ts` regenerado desde el OpenAPI de la rama `feature/asistencia-docente` de `sga-backend`; muestra
   `muestras/lienzo/asistencia-docente.html` con lo que se aparta del lienzo.
