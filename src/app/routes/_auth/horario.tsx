@@ -122,7 +122,8 @@ function HorarioDocente() {
         titulo={`Programación Horaria · ${periodo}`}
       >
         <span className="text-15 text-sobre-marino-tenue">
-          {inicio.data.secciones.length} secciones
+          {inicio.data.secciones.length}{' '}
+          {inicio.data.secciones.length === 1 ? 'sección' : 'secciones'}
           {total !== undefined && ` · ${total} alumnos`}
         </span>
       </BandaVentana>

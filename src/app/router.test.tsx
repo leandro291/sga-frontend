@@ -801,6 +801,21 @@ it('horario del docente: si falla el conteo de alumnos, el horario sale igual co
   ).toHaveTextContent('Alumnos de la sección—')
 })
 
+it('horario del docente: con una sola sección dice «1 sección»', async () => {
+  server.use(
+    docente,
+    http.get(URL_INICIO_DOCENTE, () =>
+      HttpResponse.json({
+        ...INICIO_DOCENTE,
+        secciones: SECCIONES_HORARIO.slice(0, 1),
+      }),
+    ),
+    secciones,
+  )
+  pintar('/horario')
+  expect(await screen.findByText(/^1 sección · /)).toBeInTheDocument()
+})
+
 it('horario del docente: si falla avisa y, al reintentar sin clases, dice que no hay', async () => {
   server.use(
     docente,
