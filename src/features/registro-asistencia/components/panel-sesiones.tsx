@@ -13,6 +13,10 @@ import {
 
 const SEMANAS = Array.from({ length: 16 }, (_, i) => i + 1)
 
+// La rejilla se desplaza hasta la sesión elegida (jsdom no trae `scrollIntoView`).
+const aLaVista = (boton: HTMLButtonElement | null) =>
+  boton?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+
 const FLECHA = `flex h-11 w-11 flex-none items-center justify-center rounded-md bg-superficie text-accion aria-disabled:text-borde-campo lg:w-10 lg:border lg:border-borde ${foco}`
 // `aria-disabled` y no `disabled`: el foco no se pierde al llegar al extremo o al destino.
 const IR = `h-11 flex-none rounded-md border border-accion bg-superficie px-3 font-semibold text-15 text-marino-2 aria-disabled:border-borde aria-disabled:text-texto-2 lg:px-4 ${foco}`
@@ -152,7 +156,7 @@ export function PanelSesiones({
         {SEMANAS.map((n) => (
           <div
             key={n}
-            className="flex min-w-15.5 flex-1 flex-col items-center gap-1.5"
+            className="flex min-w-15.5 flex-[1_0_auto] flex-col items-center gap-1.5"
           >
             <span
               className={`text-13 tabular-nums ${n === actual.semana ? 'font-bold text-marino' : 'font-medium text-texto-2'}`}
@@ -167,6 +171,7 @@ export function PanelSesiones({
                   return (
                     <button
                       key={claveDe(s)}
+                      ref={activa ? aLaVista : undefined}
                       type="button"
                       aria-pressed={activa}
                       aria-label={`Semana ${n}, ${textoTipo(s)}, ${textoDiaCorto(s.fecha)}: ${estadoDe(s).texto.toLowerCase()}`}
