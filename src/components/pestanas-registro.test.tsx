@@ -10,7 +10,10 @@ import { expect, it } from 'vitest'
 import { PestanasRegistro } from './pestanas-registro'
 
 // La página de calificaciones es `/`; asistencia, `/asistencia` (o sin ruta).
-async function pintar(inicial: '/' | '/asistencia', conAsistencia = true) {
+async function pintar(
+  inicial: '/' | '/?curso=ISEE504' | '/asistencia',
+  conAsistencia = true,
+) {
   const raiz = createRootRoute({
     component: () => (
       <PestanasRegistro
@@ -54,4 +57,12 @@ it('con ruta, asistencia es un enlace y aria-current sigue a la URL', async () =
   expect(
     screen.getByRole('link', { name: 'Calificaciones' }),
   ).not.toHaveAttribute('aria-current')
+})
+
+it('con ?curso= en la URL, la pestaña activa conserva aria-current', async () => {
+  await pintar('/?curso=ISEE504')
+  expect(screen.getByRole('link', { name: 'Calificaciones' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 })

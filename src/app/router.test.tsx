@@ -1128,6 +1128,14 @@ it('calificaciones: abre el periodo en curso con su pestaña activa; elegir curs
   })
   expect(enlace).toHaveAttribute('aria-current', 'page')
   expect(enlace).toHaveAttribute('href', '/calificaciones')
+  // Pestañas del celular: `rutaDe('notas')` resuelve la ruta del estudiante y, aun con
+  // `?curso=` en la URL (abajo), la pestaña activa sigue marcada.
+  const registro = screen.getByRole('navigation', {
+    name: 'Calificaciones y asistencia',
+  })
+  expect(
+    within(registro).getByRole('link', { name: 'Calificaciones' }),
+  ).toHaveAttribute('aria-current', 'page')
   const entradas = router.history.length
 
   fireEvent.click(
@@ -1143,6 +1151,9 @@ it('calificaciones: abre el periodo en curso con su pestaña activa; elegir curs
     periodo: '2026B',
     curso: 'ISEE504',
   })
+  expect(
+    within(registro).getByRole('link', { name: 'Calificaciones' }),
+  ).toHaveAttribute('aria-current', 'page')
 
   fireEvent.change(screen.getByRole('combobox', { name: 'Periodo' }), {
     target: { value: '2026A' },
@@ -1193,5 +1204,9 @@ it('calificaciones: si falla avisa y, al reintentar sin periodos, lo dice', asyn
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(
     await screen.findByText('No tienes cursos con calificaciones.'),
+  ).toBeInTheDocument()
+  // Sin periodos también hay banda y «Volver» en el celular.
+  expect(
+    screen.getByRole('link', { name: 'Volver al espacio de trabajo' }),
   ).toBeInTheDocument()
 })
