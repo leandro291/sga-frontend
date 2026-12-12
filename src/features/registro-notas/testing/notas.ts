@@ -6,6 +6,8 @@ type Alumno = components['schemas']['AlumnoDeNotas']
 export const urlNotas = (id: number) =>
   `http://localhost:8000/api/v1/secciones/${id}/notas`
 export const urlExcel = (id: number) => `${urlNotas(id)}/excel`
+export const urlPublicar = (id: number, unidad: number) =>
+  `http://localhost:8000/api/v1/secciones/${id}/unidades/${unidad}/publicar`
 
 const evaluacion = (unidad: number, editable: boolean) => ({
   codigo: `P1U${unidad}`,
@@ -46,6 +48,7 @@ export const CASTILLO = alumno(
 
 // ISEE504 02S en el seed: U1 a U3 cerradas y la U4 abierta, con una nota sin registrar.
 export const NOTAS: Registro = {
+  acta_cerrada: false,
   evaluaciones: [
     evaluacion(1, false),
     evaluacion(2, false),
@@ -56,7 +59,9 @@ export const NOTAS: Registro = {
     numero,
     limite: `2026-${numero === 4 ? '12-18' : `0${numero + 5}-30`}`,
     publicada: numero < 4,
+    publicada_en: numero < 4 ? `2026-0${numero + 5}-30T23:00:00Z` : null,
     vencida: numero < 4,
+    notas_faltantes: numero === 4 ? 1 : 0,
   })),
   resumen: { alumnos: 2, registradas: 1, esperadas: 2 },
   alumnos: [ALVARADO, CASTILLO],
@@ -65,6 +70,7 @@ export const NOTAS: Registro = {
 /** Lo que responde el servidor tras guardar 14,25 a Alvarado y 12 a Castillo. */
 export const GUARDADAS: Registro = {
   ...NOTAS,
+  unidades: NOTAS.unidades.map((u) => ({ ...u, notas_faltantes: 0 })),
   resumen: { alumnos: 2, registradas: 2, esperadas: 2 },
   alumnos: [
     { ...ALVARADO, notas: { ...ALVARADO.notas, P1U4: 14.25 }, prom_final: 14 },
@@ -72,14 +78,38 @@ export const GUARDADAS: Registro = {
   ],
 }
 
-/** Sin unidades abiertas: nada se edita. */
-export const CERRADAS: Registro = {
-  ...NOTAS,
-  evaluaciones: NOTAS.evaluaciones.map((e) => ({ ...e, editable: false })),
-  unidades: NOTAS.unidades.map((u) => ({
+/** Lo que responde el servidor al publicar la U4 de `GUARDADAS`: nada queda editable. */
+export const PUBLICADA: Registro = {
+  ...GUARDADAS,
+  evaluaciones: GUARDADAS.evaluaciones.map((e) => ({ ...e, editable: false })),
+  unidades: GUARDADAS.unidades.map((u) => ({
     ...u,
     publicada: true,
-    vencida: true,
+    publicada_en: u.publicada_en ?? '2026-12-11T15:00:00Z',
   })),
   resumen: { alumnos: 2, registradas: 0, esperadas: 0 },
+}
+
+/** Sin unidades abiertas: nada se edita. */
+export const CERRADAS: Registro = {
+  ...PUBLICADA,
+  alumnos: NOTAS.alumnos,
+}
+
+/** Vencida la U4 sin publicar: el acta ya está cerrada. */
+export const ACTA_CERRADA: Registro = {
+  ...CERRADAS,
+  acta_cerrada: true,
+  unidades: NOTAS.unidades.map((u) => ({ ...u, vencida: true })),
+}
+
+/** Venció una unidad sin publicarse y el acta sigue abierta. */
+export const VENCIDA_SIN_PUBLICAR: Registro = {
+  ...CERRADAS,
+  unidades: NOTAS.unidades.map((u) => ({
+    ...u,
+    vencida: true,
+    publicada: u.numero < 3,
+    publicada_en: u.numero < 3 ? u.publicada_en : null,
+  })),
 }
