@@ -366,6 +366,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/calificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calificaciones Estudiante
+         * @description «Registro de Calificaciones»: la nota publicada de cada unidad y el promedio.
+         */
+        get: operations["calificaciones_estudiante_api_v1_estudiante_calificaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/merito": {
         parameters: {
             query?: never;
@@ -691,6 +711,15 @@ export interface components {
             secciones: components["schemas"]["Eleccion"][];
         };
         /**
+         * CalificacionesEstudiante
+         * @description «Registro de Calificaciones»: sus periodos ya empezados, del más nuevo al más
+         *     viejo.
+         */
+        CalificacionesEstudiante: {
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoCalificado"][];
+        };
+        /**
          * ClaseDeHoy
          * @description Una clase del día; `estado` lo calcula el back con la hora de `ahora()`.
          */
@@ -745,6 +774,27 @@ export interface components {
              * Format: time
              */
             inicio: string;
+        };
+        /**
+         * CursoCalificado
+         * @description Un curso con sus 4 unidades, su fórmula y su `promedio` final (entero), que solo
+         *     sale con todas las unidades resueltas.
+         */
+        CursoCalificado: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Docente */
+            docente: string;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadCalificada"][];
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionCalificada"][];
+            /** Promedio */
+            promedio: number | null;
         };
         /**
          * CursoCursado
@@ -828,6 +878,20 @@ export interface components {
              * Format: date-time
              */
             publicado_en: string;
+        };
+        /**
+         * EvaluacionCalificada
+         * @description Una evaluación de la fórmula del curso; los pesos suman 100.
+         */
+        EvaluacionCalificada: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
         };
         /** EvaluacionDeFormula */
         EvaluacionDeFormula: {
@@ -1180,6 +1244,18 @@ export interface components {
             promedio_acumulado: number | null;
             /** Periodos */
             periodos: components["schemas"]["PeriodoMerito"][];
+        };
+        /** PeriodoCalificado */
+        PeriodoCalificado: {
+            /** Periodo */
+            periodo: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "finalizado";
+            /** Cursos */
+            cursos: components["schemas"]["CursoCalificado"][];
         };
         /**
          * PeriodoCursado
@@ -1547,6 +1623,27 @@ export interface components {
         TituloNuevo: {
             /** Titulo */
             titulo: string;
+        };
+        /**
+         * UnidadCalificada
+         * @description Una unidad del alumno. `nota` (0 a 20) solo sale si la unidad está `publicada`;
+         *     `sin_publicar` es una unidad vencida que el docente no publicó (cuenta 0) y
+         *     `pendiente`, la que aún no toca o está vigente. `limite` es su `fin_unidad`.
+         */
+        UnidadCalificada: {
+            /** Numero */
+            numero: number;
+            /** Nota */
+            nota: number | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "publicada" | "sin_publicar" | "pendiente";
+            /** Limite */
+            limite: string | null;
+            /** Publicada El */
+            publicada_el: string | null;
         };
         /** UnidadDeNotas */
         UnidadDeNotas: {
@@ -2558,6 +2655,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CursosEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    calificaciones_estudiante_api_v1_estudiante_calificaciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalificacionesEstudiante"];
                 };
             };
             /** @description Inicia sesión para continuar. */
