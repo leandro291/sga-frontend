@@ -1,6 +1,14 @@
 import { useId, useState } from 'react'
 import { CampoArchivo } from '@/components/campo-archivo'
-import { BOTON, BOTON_PRINCIPAL, campo, PANEL } from './clases'
+import {
+  ACCIONES,
+  BOTON,
+  BOTON_PRINCIPAL,
+  COLUMNA_ARCHIVO,
+  campo,
+  FILA_ARCHIVO,
+  PANEL,
+} from './clases'
 import type { Edicion } from './edicion'
 import { errorTitulo, type Fallar, leerFallo } from './formato'
 
@@ -140,66 +148,68 @@ export function FormularioMaterial({
         </span>
       </div>
 
-      <div className="min-w-0 grow basis-55">
-        {esArchivo ? (
-          <CampoArchivo
-            id={`${id}-archivo`}
-            etiqueta="Archivo"
-            formatos={['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP']}
-            error={errorDe('archivo')}
-            alCambiar={(a) => {
-              setArchivo(a)
-              setRechazo(undefined)
-            }}
-          />
-        ) : (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-url`} className="font-semibold text-15">
-              {tipo === 'grabacion'
-                ? 'Enlace de la grabación'
-                : 'Dirección del enlace'}
-            </label>
-            <input
-              id={`${id}-url`}
-              type="url"
-              placeholder="https://"
-              maxLength={2048}
-              value={url}
-              onChange={(e) => {
-                setUrl(e.target.value)
+      <div className={FILA_ARCHIVO}>
+        <div className={COLUMNA_ARCHIVO}>
+          {esArchivo ? (
+            <CampoArchivo
+              id={`${id}-archivo`}
+              etiqueta="Archivo"
+              formatos={['PDF', 'PPTX', 'DOCX', 'XLSX', 'ZIP']}
+              error={errorDe('archivo')}
+              alCambiar={(a) => {
+                setArchivo(a)
                 setRechazo(undefined)
               }}
-              aria-invalid={!!eUrl}
-              aria-describedby={`${id}-url-error`}
-              className={campo(eUrl)}
             />
-            <span
-              id={`${id}-url-error`}
-              aria-live="polite"
-              className="font-semibold text-14 text-peligro"
-            >
-              {eUrl}
-            </span>
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <label htmlFor={`${id}-url`} className="font-semibold text-15">
+                {tipo === 'grabacion'
+                  ? 'Enlace de la grabación'
+                  : 'Dirección del enlace'}
+              </label>
+              <input
+                id={`${id}-url`}
+                type="url"
+                placeholder="https://"
+                maxLength={2048}
+                value={url}
+                onChange={(e) => {
+                  setUrl(e.target.value)
+                  setRechazo(undefined)
+                }}
+                aria-invalid={!!eUrl}
+                aria-describedby={`${id}-url-error`}
+                className={campo(eUrl)}
+              />
+              <span
+                id={`${id}-url-error`}
+                aria-live="polite"
+                className="font-semibold text-14 text-peligro"
+              >
+                {eUrl}
+              </span>
+            </div>
+          )}
+        </div>
 
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={!listo || enviando}
-          className={`h-12 ${BOTON_PRINCIPAL}`}
-        >
-          Publicar
-        </button>
-        <button
-          type="button"
-          onClick={alCancelar}
-          disabled={enviando}
-          className={`h-12 ${BOTON}`}
-        >
-          Cancelar
-        </button>
+        <div className={ACCIONES}>
+          <button
+            type="submit"
+            disabled={!listo || enviando}
+            className={`h-12 ${BOTON_PRINCIPAL}`}
+          >
+            Publicar
+          </button>
+          <button
+            type="button"
+            onClick={alCancelar}
+            disabled={enviando}
+            className={`h-12 ${BOTON}`}
+          >
+            Cancelar
+          </button>
+        </div>
       </div>
     </form>
   )
