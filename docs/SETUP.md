@@ -200,3 +200,32 @@ no arranca y Zod la nombra en la consola. Cambiar una variable pide reconstruir.
 
   Para la app completa en 5174, suma `http://localhost:5174` a `CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES` del `.env` del
   backend. Al terminar: `git worktree remove ../worktrees/<tema>/front` (desde `sga-frontend/`).
+
+## 10. Despliegue
+
+El front en línea es `sga-intranet` en **Vercel** y habla con la API `sga-api` en Render. Es el paso C de «Despliegue»
+del [SETUP del backend](https://github.com/leandro291/sga-backend/blob/develop/docs/SETUP.md), que trae el orden
+completo (Render va antes), Stripe, las cuentas y la verificación.
+
+1. `vercel.json` ya está en `main` (el código pasa de `develop` a `main` por PR con merge commit).
+2. Vercel › Add New › Project › `sga-frontend`, nombre `sga-intranet`, preset Vite.
+3. Variables de **Production**:
+
+   | Variable | Valor |
+   |---|---|
+   | `VITE_API_URL` | la URL de Render (`https://….onrender.com`), sin `/` final |
+   | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_test_…` (la misma aplicación de Clerk que en local) |
+   | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, para usar el pnpm de `packageManager` |
+
+4. Settings › Build and Deployment › Node.js **24.x** y volver a desplegar.
+5. La URL final (`https://….vercel.app`, sin `/` final) va en el backend, en `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS`,
+   `PAGOS_URL_RETORNO` (+ `/deudas`) y `VERIFICAR_URL_BASE` (+ `/verificar`); si cambió, redesplegar Render.
+6. Comprobar: el log dice Node 24 y pnpm 12; abrir `/horario` directo y recargar no da 404.
+
+Cambiar una `VITE_*` exige redesplegar (se incrusta al construir). **Volver atrás:** redesplegar la versión anterior.
+
+**Solo `main`, sin previews.** `vercel.json` desactiva los despliegues de las demás ramas: la API acepta una lista exacta
+de orígenes (`CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES`) y cada preview tiene otra URL, así que no podría hablar con
+ella. El mismo archivo devuelve `index.html` en las rutas de la SPA (el `nginx.conf` solo sirve a la imagen Docker).
+
+La imagen Docker (§7) sigue siendo opcional: Vercel no la usa.
