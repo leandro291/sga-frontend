@@ -141,7 +141,11 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
   )
   escribir(ALVARADO, '14,25')
   escribir(CASTILLO, '12')
-  expect(screen.getByText('Cambios sin guardar.')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+    ),
+  ).toBeInTheDocument()
   expect(screen.getByText('Notas completas.')).toBeInTheDocument()
   fireEvent.click(boton('Guardar notas'))
   // El campo ya muestra «14,25» desde que se escribe: se espera al envío, no al valor.
@@ -241,7 +245,11 @@ it('si el servidor rechaza, muestra su texto, relee y conserva lo escrito', asyn
   expect(await screen.findByRole('alert')).toHaveTextContent(CERRADA)
   await waitFor(() => expect(lecturas).toHaveBeenCalled())
   expect(campo(ALVARADO)).toHaveValue('14,25')
-  expect(screen.getByText('Cambios sin guardar.')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+    ),
+  ).toBeInTheDocument()
 })
 
 it('sin conexión, el aviso sale en español', async () => {
