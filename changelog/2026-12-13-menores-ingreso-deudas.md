@@ -1,7 +1,7 @@
 # fix: detalles del ingreso y de deudas y pagos
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/44
 - **Spec:** build normal
 
 ## Qué cambió
