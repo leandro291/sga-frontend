@@ -1,7 +1,7 @@
 # feat: pestañas de calificaciones y asistencia en /asistencia
 
 - **Fecha:** 2026-12-12
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/40
 - **Spec:** build normal
 
 ## Qué cambió
