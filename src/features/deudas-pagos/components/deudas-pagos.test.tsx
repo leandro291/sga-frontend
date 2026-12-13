@@ -36,7 +36,7 @@ it('con deuda: resumen, la fila pendiente y los 6 pagos', async () => {
   const pend = within(
     screen.getByRole('region', { name: 'Tabla de deudas pendientes' }),
   )
-  expect(pend.getAllByRole('columnheader')).toHaveLength(5)
+  expect(pend.getAllByRole('columnheader')).toHaveLength(6)
   for (const th of pend.getAllByRole('columnheader'))
     expect(th).toHaveAttribute('scope', 'col')
   expect(pend.getByRole('cell', { name: 'Derecho de matrícula' })).toBeVisible()
@@ -46,7 +46,9 @@ it('con deuda: resumen, la fila pendiente y los 6 pagos', async () => {
   expect(
     screen.queryByText('No tienes deudas pendientes.'),
   ).not.toBeInTheDocument()
-  expect(screen.queryByText('Ver código de pago')).not.toBeInTheDocument()
+  expect(
+    pend.getByRole('button', { name: 'Ver código de pago' }),
+  ).toBeInTheDocument()
 
   const pagos = within(
     screen.getByRole('region', { name: 'Tabla de pagos realizados' }),
