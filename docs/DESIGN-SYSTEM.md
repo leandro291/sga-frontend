@@ -41,8 +41,8 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | | `peligro-suave` | `#fce9e7` | fondo de error |
 | Notas | `nota-aprobada` | `#0b5ed7` | nota aprobatoria |
 
-El logo (`components/logo-sga.tsx`, «Baluarte» con «SGA UNAC») usa los colores de la universidad, solo de marca y sin token:
-`#0064ae`, `#108dcd` y `#ffca00`; sobre marino, `fondo` y el mismo amarillo.
+El logo (`components/logo-sga.tsx`, «Baluarte» con «SGA») usa los colores de la universidad, solo de marca y sin token:
+`#0064ae` y `#ffca00`; sobre marino, `fondo` y el mismo amarillo.
 
 ### Letra (`--text-*`) y espacio
 
@@ -117,7 +117,7 @@ hay que volver a medir.
 - Nota aprobatoria `nota-aprobada` (#0b5ed7) y desaprobatoria `peligro` (#b3261e), sin rótulos visibles pero con
   texto accesible (para lectores de pantalla). No hay token propio para la desaprobatoria: es `peligro`.
 - Sin textos explicativos pequeños: solo datos, etiquetas, acciones y errores breves.
-- Sin escudo ni nombre de la universidad; única excepción: el logo «SGA UNAC» (`components/logo-sga.tsx`).
+- Sin escudo ni nombre de la universidad.
 - Las acciones principales siempre visibles, no escondidas en pestañas ni desplegables.
 - Créditos solo como texto, sin gráficos ni cuadrículas.
 - Accesibilidad: contraste AA en los pares de texto; objetivos táctiles de 44 px (el mínimo AA de WCAG 2.2 es
@@ -153,5 +153,5 @@ hay que volver a medir.
 - Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
 - La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
 - Nunca hexadecimales sueltos. Únicas excepciones: el rojo de la bandera del Perú (`#d91023`) en
-  `features/auth/components/fondo-fortaleza.tsx` y los tres colores del logo (`#0064ae`, `#108dcd`, `#ffca00`) en
+  `features/auth/components/fondo-fortaleza.tsx` y los dos colores del logo (`#0064ae`, `#ffca00`) en
   `components/logo-sga.tsx`.

@@ -113,7 +113,7 @@ export function BarraSGA({
           <div className="flex min-h-14.5 flex-wrap items-center gap-2 border-borde border-b bg-superficie px-7.5 py-2.5">
             <Link
               to="/"
-              aria-label="SGA UNAC, ir al espacio de trabajo"
+              aria-label="SGA, ir al espacio de trabajo"
               className={cn(foco, 'mr-1.5 flex items-center pr-3.5')}
             >
               <LogoSga />
