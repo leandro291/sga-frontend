@@ -161,4 +161,6 @@ it('imprime', async () => {
   await pintar()
   fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }))
   expect(imprimir).toHaveBeenCalledOnce()
+  // La banda y el selector se ocultan al imprimir: la hoja lleva el periodo aparte.
+  expect(screen.getByText('Periodo 2026B')).toHaveClass('print:block')
 })

@@ -136,13 +136,17 @@ export function Calificaciones({
           aria-labelledby={`${id}-titulo`}
           className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie"
         >
-          <div className="flex flex-wrap items-end justify-between gap-x-7 gap-y-3 border-borde border-b bg-superficie px-4 py-3 lg:items-center lg:px-5.5 lg:py-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-7 gap-y-3 border-borde border-b bg-superficie px-4 py-3 lg:items-center lg:px-5.5 lg:py-4 print:justify-start">
             <h2
               id={`${id}-titulo`}
               className="font-semibold text-16 text-marino max-lg:hidden max-lg:print:block"
             >
               {titulo}
             </h2>
+            {/* La banda y el selector no se imprimen: la hoja dice aquí su periodo. */}
+            <p className="hidden text-15 text-texto-2 print:block">
+              Periodo {elegido.periodo}
+            </p>
             <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3 print:hidden">
               <label htmlFor={`${id}-periodo`} className="text-13 text-texto-2">
                 Periodo
