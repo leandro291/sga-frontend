@@ -1,0 +1,280 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), copia local `.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/`
+  (el artifact oficial devuelve «not found»; es la misma versión que usaron las muestras previas).
+  Archivos: Avance.dc.html (escritorio: banda, tabla de planes, cabecera Ingreso/Ciclo/Sede, pestañas, ciclos plegables,
+  detalle del curso, equivalencias; «Imprimir plan» abre el visor PDF `VisorPDF`, cuyo documento se arma en `pdfDoc`) y
+  AvanceMovil.dc.html (celular: tira de ciclos con marca de estado, ciclo actual y una tarjeta por curso).
+  Referencia para src/features/plan-academico/components/*.tsx; no se sirve ni se compila.
+
+  Los datos del script (RAW, NOTAS, PER y EQ) NO se copian: el plan, los estados, las notas, los periodos y las equivalencias
+  llegan del backend (`GET /api/v1/estudiante/plan-academico`); el front no calcula estados, créditos ni promedios.
+
+  Se aparta a propósito del lienzo (spec 2026-12-12-plan-academico-front.md, aprobado el 12 dic):
+  - «Imprimir plan» llama a `window.print()` y la hoja sale de la propia página (`hidden print:block`): sin VisorPDF ni PDF del servidor.
+    La hoja lleva título, alumno, código, plan, promedio ponderado y la tabla por ciclo de `ciclos[]` (la de `pdfDoc`).
+  - Sin «Ver mis notas» en el curso en curso (llega con 8.1) y sin textos fijos («2026B», «matrícula 2027A», «se reconoce como electivo»):
+    «Habilitado» dice «Ya aprobaste sus requisitos» con enlace a /matricula y ISEG206 sale «Sin equivalente en el plan 2026».
+  - El número de cursos y de equivalencias salen del servidor (66 cursos del plan 2023 y 65 equivalencias en el seed, no los 10 del lienzo).
+  - Resumen del servidor (cursos y créditos aprobados, electivos, promedio ponderado): el lienzo no lo dibuja; se agrega al lado de
+    «Ingreso · Ciclo actual · Sede». `cursos_total`/`cursos_aprobados` cuentan solo obligatorios (26 de 61 en Alejandra); el lienzo
+    cuenta los 66 en la pestaña, y la de aquí también cuenta `cursos[]` (66).
+  - Celular: sin planes, pestañas, «Equivalencias», detalle del curso ni «Imprimir plan» (como el lienzo móvil).
+  - Letra mínima de 13 px (DESIGN-SYSTEM) salvo `Electivo` y `Tu plan`, que se quedan en 12 px (`text-12`) como el lienzo: lo demás que el
+    lienzo dibuja más chico sube.
+  - Sin la barra de filtros (buscador «Filtrar por código o curso», chips de estado, «Quitar filtros» y aviso sin resultados):
+    solo queda «Expandir/Contraer todos los ciclos», a la derecha y de 44 px de alto (decisión del director, 2026-12-13).
+  - El resumen rotula «Créditos obligatorios aprobados» y «Cursos obligatorios aprobados»: el lienzo no dibuja ese resumen y el
+    backend cuenta solo obligatorios.
+  - Se puede elegir un plan de la tabla (spec 2026-12-13-ver-cursos-por-plan.md): el lienzo no dibuja otros planes. El nombre es
+    un enlace (`/plan?plan=<id>`); el dorado suave y la barra lateral marcan el plan que se ve, no el del alumno («Tu plan» sigue
+    como etiqueta). En otro plan: la línea «Estás viendo…» con «Volver a tu plan» en vez del resumen, sin «Estado» ni
+    «Equivalencias», y el detalle sin estado, nota ni mensaje. «Imprimir plan» imprime siempre el del alumno.
+-->
+
+<!-- Escritorio: Avance.dc.html -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Plan Académico · Plan de estudios 2023</h1><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-exito-suave, #E3F3EA);color:var(--c-exito, #1D6B45)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Vigente</span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="p-pdf" aria-haspopup="dialog" onClick="{{abrirPdf}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Imprimir plan</button></div>
+</div>
+
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div style="flex:999 1 720px;min-width:0;display:flex;flex-direction:column;gap:28px">
+
+<section aria-labelledby="p-planes" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="p-planes" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Planes de estudio · Ingeniería de Sistemas</h2></div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:720px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:var(--c-texto-2, #535C77);border-bottom:1px solid var(--c-borde, #E0E4EE)"><th scope="col" style="padding:10px 22px;font-weight:600">Plan</th><th scope="col" style="padding:10px 14px;font-weight:600">Resolución</th><th scope="col" style="padding:10px 14px;font-weight:600">Vigente desde</th><th scope="col" style="padding:10px 14px;font-weight:600;text-align:right">Cursos</th><th scope="col" style="padding:10px 22px 10px 14px;font-weight:600">Estado</th></tr></thead>
+<tbody>
+<tr style="height:44px;border-bottom:1px solid var(--c-atenuado, #EEF0F7)"><td style="padding:0 22px">Plan de estudios 2026</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">Res. N.º 041-2026-CU</td><td style="padding:0 14px">2026A</td><td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">64</td><td style="padding:0 22px 0 14px">Vigente</td></tr>
+<tr aria-current="true" style="height:44px;border-bottom:1px solid var(--c-atenuado, #EEF0F7);background:var(--c-dorado-suave, #FBF2DC)"><td style="padding:0 22px;font-weight:600"><span style="display:flex;align-items:center;gap:10px">Plan de estudios 2023<span style="display:inline-flex;align-items:center;height:20px;padding:0 10px;border-radius:6px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB);font-size:12px;font-weight:600">Tu plan</span></span></td><td style="padding:0 14px;font-variant-numeric:tabular-nums">Res. N.º 012-2023-CU</td><td style="padding:0 14px">2023A</td><td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">66</td><td style="padding:0 22px 0 14px">Vigente</td></tr>
+<tr style="height:44px;color:var(--c-texto-2, #535C77)"><td style="padding:0 22px">Plan de estudios 2019</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">Res. N.º 087-2019-CU</td><td style="padding:0 14px">2019A</td><td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">68</td><td style="padding:0 22px 0 14px">Cerrado</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-label="Cursos del plan 2023" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:16px 32px;padding:18px 22px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Ingreso</span><span style="font-size:15px;font-weight:500">2024B</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Ciclo actual</span><span style="font-size:15px;font-weight:500">05 - Quinto</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Sede</span><span style="font-size:15px;font-weight:500">Callao</span></div>
+</div>
+<div role="tablist" aria-label="Detalle del plan" style="display:flex;gap:6px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<button type="button" role="tab" id="p-t-cur" aria-selected="{{tc.sel}}" aria-controls="p-panel" onClick="{{tc.pick}}" style="height:52px;padding:0 16px;border:0;border-bottom:3px solid {{tc.bd}};background:transparent;color:{{tc.fg}};font:inherit;font-size:15px;font-weight:{{tc.fw}}">Cursos del plan <span style="font-weight:500;color:var(--c-texto-2, #535C77)">(66)</span></button>
+<button type="button" role="tab" id="p-t-eq" aria-selected="{{te.sel}}" aria-controls="p-panel" onClick="{{te.pick}}" style="height:52px;padding:0 16px;border:0;border-bottom:3px solid {{te.bd}};background:transparent;color:{{te.fg}};font:inherit;font-size:15px;font-weight:{{te.fw}}">Equivalencias con el plan 2026 <span style="font-weight:500;color:var(--c-texto-2, #535C77)">({{nEq}})</span></button>
+</div>
+<div id="p-panel" role="tabpanel" aria-labelledby="{{tabId}}">
+<sc-if value="{{isCur}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:flex-end;padding:4px 8px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<button type="button" onClick="{{toggleAll}}" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--c-accion, #2F5BE0);font:inherit;font-size:15px;font-weight:600">{{allLabel}}</button>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:1000px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Código</th><th scope="col" style="padding:12px 14px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Créd.</th><th scope="col" style="padding:12px 14px;font-weight:600">Tipo de hora lectiva</th><th scope="col" style="padding:12px 8px;font-weight:600;text-align:center"><abbr title="Horas de teoría por semana" style="text-decoration:none">T</abbr></th><th scope="col" style="padding:12px 8px;font-weight:600;text-align:center"><abbr title="Horas de práctica por semana" style="text-decoration:none">P</abbr></th><th scope="col" style="padding:12px 8px;font-weight:600;text-align:center"><abbr title="Horas de laboratorio por semana" style="text-decoration:none">L</abbr></th><th scope="col" style="padding:12px 14px;font-weight:600">Requisitos</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Estado</th></tr></thead>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="10">
+<tbody>
+<tr style="background:var(--c-fondo, #F6F7FB);border-top:1px solid var(--c-borde, #E0E4EE)"><th scope="rowgroup" colspan="9" style="padding:0;text-align:left;font-weight:400">
+<button type="button" aria-expanded="{{g.open}}" onClick="{{g.toggle}}" style="width:100%;min-height:44px;display:flex;align-items:center;gap:14px;padding:0 22px;border:0;background:transparent;font:inherit;text-align:left;color:var(--c-texto, #12182E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{g.rot}};stroke:var(--c-marino-2, #2442A8)"><path d="M9 6l6 6-6 6"></path></svg><span style="font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{g.label}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{g.sum}}</span></button>
+</th></tr>
+<sc-for list="{{g.rows}}" as="c" hint-placeholder-count="6">
+<tr aria-current="{{c.cur}}" style="border-top:1px solid var(--c-atenuado, #EEF0F7);background:{{c.bg}}">
+<td style="padding:14px 14px 14px 22px;font-variant-numeric:tabular-nums;color:var(--c-marino-2, #2442A8);font-weight:600">{{c.id}}</td>
+<td style="padding:8px 14px"><button type="button" onClick="{{c.pick}}" style="display:flex;align-items:center;gap:10px;min-height:36px;padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--c-texto, #12182E);text-align:left">{{c.n}}<sc-if value="{{c.ele}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;background:var(--c-atenuado, #EEF0F7);color:var(--c-texto-2, #535C77);font-size:12px;font-weight:600">Electivo</span></sc-if></button></td>
+<td style="padding:14px;text-align:right;font-variant-numeric:tabular-nums">{{c.cr}}</td>
+<td style="padding:14px;color:var(--c-texto-2, #535C77)">{{c.tipo}}</td>
+<td style="padding:14px 8px;text-align:center;font-variant-numeric:tabular-nums">{{c.T}}</td>
+<td style="padding:14px 8px;text-align:center;font-variant-numeric:tabular-nums">{{c.P}}</td>
+<td style="padding:14px 8px;text-align:center;font-variant-numeric:tabular-nums">{{c.L}}</td>
+<td style="padding:8px 14px"><span style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{c.reqs}}" as="r" hint-placeholder-count="1"><button type="button" onClick="{{r.pick}}" aria-label="{{r.al}}" style="height:30px;padding:0 8px;border:1px solid var(--c-borde, #E0E4EE);border-radius:6px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:{{r.fg}}">{{r.id}}</button></sc-for><sc-if value="{{c.noReq}}" hint-placeholder-val="{{ false }}"><span style="color:var(--c-texto-2, #535C77)">—</span></sc-if></span></td>
+<td style="padding:14px 22px 14px 14px"><span style="display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:{{c.bBg}};color:{{c.bFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.bIc}}"></path></svg>{{c.badge}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</sc-for>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{isEq}}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto">
+<table style="width:100%;min-width:900px;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Plan 2023</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Créd.</th><th scope="col" style="padding:12px 14px;font-weight:600">Plan 2026</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Créd.</th><th scope="col" style="padding:12px 14px;font-weight:600">Equivalencia</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600">Tu situación</th></tr></thead>
+<tbody><sc-for list="{{eqs}}" as="e" hint-placeholder-count="8"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);height:54px">
+<td style="padding:0 14px 0 22px"><span style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{e.a}}</span> · {{e.an}}</td><td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{e.ac}}</td>
+<td style="padding:0 14px"><span style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{e.b}}</span> · {{e.bn}}</td><td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{e.bc}}</td>
+<td style="padding:0 14px"><span style="display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{e.tBg}};color:{{e.tFg}}">{{e.t}}</span></td>
+<td style="padding:0 22px 0 14px;color:{{e.sFg}};font-weight:{{e.sFw}}">{{e.s}}</td>
+</tr></sc-for></tbody>
+</table>
+</div></sc-if>
+</div>
+</section>
+</div>
+
+<aside aria-labelledby="p-det" style="flex:1 1 300px;min-width:0;max-width:380px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="p-det" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Detalle del curso</h2></div>
+<div aria-live="polite" style="padding:22px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{d.id}}</span>
+<span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:21px;line-height:1.3;font-weight:700;color:var(--c-marino, #131E43)">{{d.n}}</span>
+<span style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:{{d.bBg}};color:{{d.bFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.bIc}}"></path></svg>{{d.badge}}</span>
+</div>
+<dl style="margin:0;display:grid;grid-template-columns:auto minmax(0, 1fr);gap:10px 18px;font-size:15px">
+<dt style="color:var(--c-texto-2, #535C77)">Ciclo</dt><dd style="margin:0;font-weight:500">{{d.cic}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Condición</dt><dd style="margin:0;font-weight:500">{{d.cond}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Créditos</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.cr}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Tipo</dt><dd style="margin:0;font-weight:500">{{d.tipo}}</dd>
+<dt style="color:var(--c-texto-2, #535C77)">Horas por semana</dt><dd style="margin:0;font-weight:500;font-variant-numeric:tabular-nums">{{d.hrs}}</dd>
+</dl>
+<p style="margin:0;padding:16px;border-radius:8px;font-size:15px;line-height:1.5;background:{{d.mBg}};color:{{d.mFg}}">{{d.msg}}<sc-if value="{{d.hasLink}}" hint-placeholder-val="{{ false }}"> <a href="{{d.href}}" style="font-weight:600;color:var(--c-marino-2, #2442A8)">{{d.link}}</a></sc-if></p>
+<div style="display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Requisitos</span>
+<sc-for list="{{d.req}}" as="r" hint-placeholder-count="1"><button type="button" onClick="{{r.pick}}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:6px 14px;border:1px solid var(--c-borde, #E0E4EE);border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;text-align:left"><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{r.id}}</span><span style="font-size:15px;color:var(--c-texto, #12182E)">{{r.n}}</span></span><span style="flex:none;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{r.bBg}};color:{{r.bFg}}">{{r.badge}}</span></button></sc-for>
+<sc-if value="{{d.noReq}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Sin requisitos.</span></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-texto-2, #535C77)">Es requisito de</span>
+<sc-for list="{{d.dep}}" as="r" hint-placeholder-count="2"><button type="button" onClick="{{r.pick}}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:6px 14px;border:1px solid var(--c-borde, #E0E4EE);border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;text-align:left"><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{r.id}}</span><span style="font-size:15px;color:var(--c-texto, #12182E)">{{r.n}}</span></span><span style="flex:none;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{r.bBg}};color:{{r.bFg}}">{{r.badge}}</span></button></sc-for>
+<sc-if value="{{d.noDep}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Ningún curso del plan.</span></sc-if>
+</div>
+</div>
+</aside>
+</div>
+
+<!-- Escritorio: script (sin datos) -->
+<script>
+  renderVals() {
+    const { sel, open } = this.state;
+    // (RAW: los cursos del plan inventados no se copian; salen del servidor)
+    const TIPO = { TP: 'Teórico-Práctico', TL: 'Teórico-Laboratorio', P: 'Práctico' };
+    const HRS = { TP4: [3, 2, 0], TP3: [2, 2, 0], TP2: [1, 2, 0], TL4: [3, 0, 2], TL3: [2, 0, 2], P2: [0, 4, 0] };
+    const CIC = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo'];
+    // (PER: periodos inventados, no se copian; salen del servidor)
+    // (NOTAS: notas inventadas, no se copian; salen del servidor)
+    const all = RAW.split('\n').map(l => {
+      const [id, n, cr, t, rq, e] = l.split('|'), s = id.slice(4);
+      return { id, n, cr: +cr, t, req: rq ? rq.split(',') : [], ele: e === 'E', cic: s.length === 4 ? +s.slice(0, 2) : +s[0] };
+    });
+    const by = Object.fromEntries(all.map(c => [c.id, c]));
+    let k = 0;
+    all.forEach(c => { if (c.cic <= 4) Object.assign(c, { st: 'apr', nota: NOTAS[k++], per: PER[c.cic - 1] }); else if (c.cic === 5) c.st = 'cur'; });
+    all.forEach(c => { if (!c.st) c.st = c.req.every(r => by[r].st === 'apr') ? 'hab' : 'pen'; });
+    const apr = all.filter(c => c.st === 'apr');
+    const prom = (apr.reduce((a, c) => a + c.nota * c.cr, 0) / apr.reduce((a, c) => a + c.cr, 0)).toFixed(2);
+    const OK = 'M5 12.5l4.5 4.5L19 7.5', CLK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', ARR = 'M5 12h14M13 6l6 6-6 6', LCK = 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3';
+    const ST = { apr: ['Aprobado', 'var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)', OK], cur: ['En curso', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-dorado-texto, #7A5A10)', CLK], hab: ['Habilitado', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)', ARR], pen: ['Pendiente', 'var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)', LCK] };
+    const FG = { apr: 'var(--c-exito, #1D6B45)', cur: 'var(--c-dorado-texto, #7A5A10)', hab: 'var(--c-texto-2, #535C77)', pen: 'var(--c-texto-2, #535C77)' };
+    const badge = c => ({ badge: ST[c.st][0] + (c.st === 'apr' ? ' · ' + c.nota : ''), bBg: ST[c.st][1], bFg: ST[c.st][2], bIc: ST[c.st][3] });
+    const pick = id => () => this.setState({ sel: id });
+    const pad = n => String(n).padStart(2, '0');
+    const row = c => {
+      const h = HRS[c.t + c.cr];
+      return { id: c.id, n: c.n, cr: c.cr, tipo: TIPO[c.t], T: h[0], P: h[1], L: h[2], ele: c.ele, noReq: !c.req.length,
+        reqs: c.req.map(r => ({ id: r, fg: FG[by[r].st], al: r + ', ' + ST[by[r].st][0].toLowerCase() + '. Ver detalle', pick: pick(r) })),
+        ...badge(c), cur: c.id === sel ? 'true' : 'false', bg: c.id === sel ? 'var(--c-dorado-suave, #FBF2DC)' : 'var(--c-superficie, #FFFFFF)', pick: pick(c.id) };
+    };
+    const groups = CIC.map((name, i) => {
+      const cic = i + 1, cs = all.filter(c => c.cic === cic), isOpen = !!open[cic];
+      const n = s => cs.filter(c => c.st === s).length, ele = cs.filter(c => c.ele).length;
+      const sum = cs.length + ' cursos' + (n('apr') === cs.length ? ' · todos aprobados' : '') + (n('cur') ? ' · en curso en 2026B' : '') + (n('hab') ? ' · ' + n('hab') + ' habilitado' + (n('hab') > 1 ? 's' : '') : '') + (ele ? ' · ' + ele + ' electivo' + (ele > 1 ? 's' : '') : '');
+      return { label: 'Ciclo ' + pad(cic) + ' · ' + name, sum, open: isOpen ? 'true' : 'false', rot: isOpen ? 'rotate(90deg)' : 'none',
+        rows: isOpen ? cs.map(row) : [], toggle: () => this.setState({ open: { ...open, [cic]: !open[cic] } }) };
+    });
+    const allOpen = CIC.every((_, i) => open[i + 1]);
+    const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+    const c = by[sel], h = HRS[c.t + c.cr], mini = x => ({ id: x.id, n: x.n, badge: ST[x.st][0] + (x.st === 'apr' ? ' · ' + x.nota : ''), bBg: ST[x.st][1], bFg: ST[x.st][2], pick: pick(x.id) });
+    const dep = all.filter(x => x.req.includes(c.id));
+    let msg, mBg = 'var(--c-fondo, #F6F7FB)', mFg = 'var(--c-texto, #12182E)', link = '', href = '#';
+    if (c.st === 'apr') { msg = 'Aprobado con ' + c.nota + ' en el periodo ' + c.per + '.'; mBg = 'var(--c-exito-suave, #E3F3EA)'; mFg = 'var(--c-exito, #1D6B45)'; }
+    else if (c.st === 'cur') { msg = 'En curso en 2026B.'; mBg = 'var(--c-dorado-suave, #FBF2DC)'; mFg = 'var(--c-dorado-texto, #7A5A10)'; link = 'Ver mis notas'; }
+    else if (c.st === 'hab') { msg = 'Habilitado para la matrícula 2027A.'; mBg = 'var(--c-accion-suave, #E9EEFF)'; mFg = 'var(--c-marino-2, #2442A8)'; link = 'Ir a Matrícula 2027A'; href = 'Matricula.dc.html'; }
+    else { const miss = c.req.filter(r => by[r].st !== 'apr'); msg = miss.every(r => by[r].st === 'cur') ? 'Falta aprobar ' + list(miss) + ' (en curso).' : 'Te falta aprobar ' + list(miss) + '.'; }
+    const d = { id: c.id, n: c.n, ...badge(c), cic: pad(c.cic) + ' · ' + CIC[c.cic - 1], cond: c.ele ? 'Electivo' : 'Obligatorio', cr: c.cr, tipo: TIPO[c.t],
+      hrs: 'Teoría ' + h[0] + ' · Práctica ' + h[1] + ' · Laboratorio ' + h[2], msg, mBg, mFg, link, href, hasLink: !!link,
+      req: c.req.map(r => mini(by[r])), noReq: !c.req.length, dep: dep.map(mini), noDep: !dep.length };
+    const pdfDoc = JSON.stringify({ t: 'Avance del plan de estudios', p: '2026B', info: [['Estudiante', 'Alejandra Quispe Huamán'], ['Código', '2415210318'], ['Plan', 'Plan de estudios 2023'], ['Promedio ponderado', prom]],
+      cols: [['Ciclo', 'l', 'auto'], ['Cursos', 'c', '48px'], ['Créditos', 'c', '56px'], ['Aprobados', 'c', '64px'], ['En curso', 'c', '56px'], ['Por llevar', 'c', '60px']],
+      rows: CIC.map((name, i) => { const cs = all.filter(c => c.cic === i + 1), n = s => cs.filter(c => c.st === s).length; return ['Ciclo ' + pad(i + 1) + ' · ' + name, String(cs.length), String(cs.reduce((a, c) => a + c.cr, 0)), { v: String(n('apr')), c: n('apr') ? 'pass' : 'muted' }, String(n('cur')), String(n('hab') + n('pen'))]; }) });
+    const tab = this.state.tab, tb = k => ({ sel: tab === k ? 'true' : 'false', bd: tab === k ? 'var(--c-resalte, #F2B705)' : 'transparent', fg: tab === k ? 'var(--c-marino, #131E43)' : 'var(--c-texto-2, #535C77)', fw: tab === k ? 600 : 500, pick: () => this.setState({ tab: k }) });
+    // (EQ: equivalencias inventadas, no se copian; salen del servidor)
+    const TQ = { Directa: ['var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'], 'Por contenido': ['var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'], 'Sin equivalencia': ['var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)'] };
+    const eqs = EQ.map(([a, b, bn, bc, t]) => { const c = by[a], ap = c.st === 'apr'; return { a, an: c.n, ac: c.cr, b, bn, bc: bc || '—', t, tBg: TQ[t][0], tFg: TQ[t][1],
+      s: ap ? (t === 'Sin equivalencia' ? 'Aprobado · se reconoce como electivo' : 'Aprobado · se convalida') : c.st === 'cur' ? 'En curso' : 'Por llevar', sFg: ap ? 'var(--c-exito, #1D6B45)' : 'var(--c-texto-2, #535C77)', sFw: ap ? 600 : 400 }; });
+    return { tc: tb('cur'), te: tb('eq'), isCur: tab === 'cur', isEq: tab === 'eq', tabId: tab === 'cur' ? 'p-t-cur' : 'p-t-eq', eqs, nEq: EQ.length, pdfDoc, pdf: this.state.pdf, abrirPdf: () => this.setState({ pdf: true, xl: '' }), cerrarPdf: () => this.setState({ pdf: false }), prom, groups, d,
+      allLabel: allOpen ? 'Contraer todos los ciclos' : 'Expandir todos los ciclos',
+      toggleAll: () => this.setState({ open: allOpen ? {} : Object.fromEntries(CIC.map((_, i) => [i + 1, true])) }) };
+  }
+}
+</script>
+
+<!-- Celular: AvanceMovil.dc.html -->
+<header style="flex:none;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:2px;padding:0 6px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<a href="MenuMovil.dc.html" aria-label="Menú Aplicación" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino, #131E43);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg></a>
+<a href="InicioMovil.dc.html" style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-weight:700;font-size:18px;color:var(--c-marino, #131E43);text-decoration:none">SGA</a>
+<span style="flex:1"></span>
+<a href="AlertasMovil.dc.html" aria-label="Alertas, 2 sin leer" style="position:relative;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;top:6px;right:5px;min-width:17px;height:17px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB);font-size:12px;font-weight:600;line-height:17px;text-align:center">2</span></a>
+<a href="MenuMovil.dc.html" aria-label="Perfil: Alejandra Quispe" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;text-decoration:none"><span style="width:32px;height:32px;border-radius:50%;background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino-2, #2442A8);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center">AQ</span></a>
+</header>
+<div data-tone="dark" style="flex:none;display:flex;align-items:center;gap:6px;min-height:52px;box-sizing:border-box;padding:6px 12px 6px 4px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<a href="InicioMovil.dc.html" aria-label="Volver al espacio de trabajo" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--c-fondo, #F6F7FB)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<h1 style="margin:0;flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plan Académico</h1>
+<span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Plan de estudios 2023</span>
+</div>
+
+<div style="flex:none;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<div role="group" aria-label="Elegir ciclo" style="display:flex;gap:6px;overflow-x:auto;padding:10px 12px 8px"><sc-for list="{{cics}}" as="k" hint-placeholder-count="10"><button type="button" aria-pressed="{{k.pr}}" aria-label="{{k.al}}" onClick="{{k.pick}}" style="flex:none;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;background:{{k.bg}};color:{{k.fg}};border:1px solid {{k.bd}}">{{k.n}}<span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:{{k.mk}}"></span></button></sc-for></div>
+<div style="display:flex;justify-content:space-between;gap:8px;padding:0 14px 10px;font-size:13px;color:var(--c-texto-2, #535C77)"><span>Ciclo actual: 05 - Quinto</span></div>
+</div>
+
+<main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-size:17px;font-weight:700;color:var(--c-marino, #131E43)">{{titulo}}</h2><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{sum}}</span></div>
+<sc-for list="{{cursos}}" as="c" hint-placeholder-count="6">
+<article style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-size:15px;font-weight:600;line-height:1.35">{{c.n}}</span><span style="flex:none;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:{{c.bBg}};color:{{c.bFg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.bIc}}"></path></svg>{{c.badge}}</span></div>
+<span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-weight:600;color:var(--c-marino-2, #2442A8)">{{c.id}}</span> · {{c.cr}} créditos · {{c.cond}}</span>
+<span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.tipo}} · T {{c.T}} · P {{c.P}} · L {{c.L}}</span>
+<span style="font-size:13px;color:var(--c-texto-2, #535C77)">Requisitos: <span style="color:var(--c-texto, #12182E);font-weight:500;font-variant-numeric:tabular-nums">{{c.req}}</span></span>
+</article>
+</sc-for>
+</main>
+</div>
+
+<!-- Celular: script (sin datos) -->
+<script>
+  renderVals() {
+    const { cic } = this.state;
+    // (RAW: los cursos del plan inventados no se copian; salen del servidor)
+    const TIPO = { TP: 'Teórico-Práctico', TL: 'Teórico-Laboratorio', P: 'Práctico' };
+    const HRS = { TP4: [3, 2, 0], TP3: [2, 2, 0], TP2: [1, 2, 0], TL4: [3, 0, 2], TL3: [2, 0, 2], P2: [0, 4, 0] };
+    const CIC = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo'];
+    // (NOTAS: notas inventadas, no se copian; salen del servidor)
+    const all = RAW.split('\n').map(l => {
+      const [id, n, cr, t, rq, e] = l.split('|'), s = id.slice(4);
+      return { id, n, cr: +cr, t, req: rq ? rq.split(',') : [], ele: e === 'E', cic: s.length === 4 ? +s.slice(0, 2) : +s[0] };
+    });
+    const by = Object.fromEntries(all.map(c => [c.id, c]));
+    let k = 0;
+    all.forEach(c => { if (c.cic <= 4) Object.assign(c, { st: 'apr', nota: NOTAS[k++] }); else if (c.cic === 5) c.st = 'cur'; });
+    all.forEach(c => { if (!c.st) c.st = c.req.every(r => by[r].st === 'apr') ? 'hab' : 'pen'; });
+    const apr = all.filter(c => c.st === 'apr');
+    const prom = (apr.reduce((a, c) => a + c.nota * c.cr, 0) / apr.reduce((a, c) => a + c.cr, 0)).toFixed(2);
+    const OK = 'M5 12.5l4.5 4.5L19 7.5', CLK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', ARR = 'M5 12h14M13 6l6 6-6 6', LCK = 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3';
+    const ST = { apr: ['Aprobado', 'var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)', OK], cur: ['En curso', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-dorado-texto, #7A5A10)', CLK], hab: ['Habilitado', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)', ARR], pen: ['Pendiente', 'var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)', LCK] };
+    const pad = n => String(n).padStart(2, '0');
+    const cicState = i => { const cs = all.filter(c => c.cic === i); return cs.every(c => c.st === 'apr') ? 'apr' : cs.some(c => c.st === 'cur') ? 'cur' : 'pen'; };
+    const MK = { apr: 'var(--c-exito, #1D6B45)', cur: 'var(--c-resalte, #F2B705)', pen: 'transparent' }, WORD = { apr: 'aprobado', cur: 'en curso', pen: 'por llevar' };
+    const cics = CIC.map((_, i) => {
+      const n = i + 1, on = n === cic, s = cicState(n);
+      return { n: pad(n), al: 'Ciclo ' + pad(n) + ', ' + WORD[s], pr: on ? 'true' : 'false', bg: on ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', fg: on ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-texto, #12182E)', bd: on ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #C2C8DA)', mk: s === 'pen' ? 'transparent' : MK[s], pick: () => this.setState({ cic: n }) };
+    });
+    const cs = all.filter(c => c.cic === cic);
+    const cursos = cs.map(c => {
+      const h = HRS[c.t + c.cr];
+      return { id: c.id, n: c.n, cr: c.cr, cond: c.ele ? 'Electivo' : 'Obligatorio', tipo: TIPO[c.t], T: h[0], P: h[1], L: h[2], req: c.req.length ? c.req.join(', ') : 'ninguno',
+        badge: ST[c.st][0] + (c.st === 'apr' ? ' · ' + c.nota : ''), bBg: ST[c.st][1], bFg: ST[c.st][2], bIc: ST[c.st][3] };
+    });
+    const s = cicState(cic), hab = cs.filter(c => c.st === 'hab').length;
+    const sum = cs.length + ' cursos · ' + (s === 'apr' ? 'todos aprobados' : s === 'cur' ? 'en curso en 2026B' : hab ? hab + ' habilitado' + (hab > 1 ? 's' : '') + ' para 2027A' : 'por llevar');
+    return { cics, cursos, prom, titulo: 'Ciclo ' + pad(cic) + ' · ' + CIC[cic - 1], sum };
+  }
+}
+</script>

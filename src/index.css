@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source not "../docs";
+@source not "../changelog";
+@source not "../CLAUDE.md";
+
+/*
+ * Respaldo mientras llega la fuente (o si no llega): `size-adjust` iguala el ancho de un texto en español
+ * al de Atkinson, para que las líneas no salten. Arial y Liberation Sans miden igual; Roboto es el de Android.
+ */
+@font-face {
+  font-family: "Atkinson respaldo";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Atkinson respaldo";
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 98%;
+}
+@font-face {
+  font-family: "Atkinson respaldo Roboto";
+  font-weight: 400 500;
+  src: local("Roboto");
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: "Atkinson respaldo Roboto";
+  font-weight: 600 800;
+  src: local("Roboto Bold");
+  size-adjust: 104%;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans:
+    "Atkinson Hyperlegible Next", "Atkinson respaldo",
+    "Atkinson respaldo Roboto", system-ui, sans-serif;
+  --color-marino: #131e43;
+  --color-marino-2: #2442a8;
+  --color-accion: #2f5be0;
+  --color-accion-suave: #e9eeff;
+  --color-resalte: #f2b705;
+  --color-dorado: #d2a646;
+  --color-dorado-suave: #fbf2dc;
+  --color-dorado-texto: #7a5a10;
+  --color-fondo: #f6f7fb;
+  --color-superficie: #ffffff;
+  --color-atenuado: #eef0f7;
+  --color-borde: #e0e4ee;
+  --color-borde-campo: #858ea8;
+  --color-texto: #12182e;
+  --color-texto-2: #535c77;
+  --color-sobre-marino-tenue: #aeb8de;
+  --color-exito: #1d6b45;
+  --color-exito-suave: #e3f3ea;
+  --color-aviso: #8a5300;
+  --color-aviso-suave: #fcefd9;
+  --color-peligro: #b3261e;
+  --color-peligro-suave: #fce9e7;
+  --color-nota-aprobada: #0b5ed7;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-22: 1.375rem;
+  --text-26: 1.625rem;
+  --text-28: 1.75rem;
+  --text-44: 2.75rem;
+  --spacing: 0.25rem;
+  /* El alto de la ventana: `zoom` no ajusta `dvh`, así que se usa esto y no `min-h-dvh`. */
+  --spacing-pantalla: calc(100dvh / var(--escala, 1));
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: var(--color-fondo);
+  --foreground: var(--color-texto);
+  --card: var(--color-superficie);
+  --card-foreground: var(--color-texto);
+  --popover: var(--color-superficie);
+  --popover-foreground: var(--color-texto);
+  --primary: var(--color-accion);
+  --primary-foreground: var(--color-superficie);
+  --secondary: var(--color-atenuado);
+  --secondary-foreground: var(--color-texto);
+  --muted: var(--color-atenuado);
+  --muted-foreground: var(--color-texto-2);
+  --accent: var(--color-accion-suave);
+  --accent-foreground: var(--color-marino-2);
+  --destructive: var(--color-peligro);
+  --border: var(--color-borde);
+  --input: var(--color-borde-campo);
+  --ring: var(--color-accion);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Tailwind v4 deja la flecha en los botones: manita en lo que se pulsa, salvo si está desactivado (sigue la flecha). */
+  :is(
+    button,
+    [role="button"],
+    summary,
+    select,
+    input:is([type="checkbox"], [type="radio"], [type="file"]),
+    label:has(
+      input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled)
+    )
+  ):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  /* Solo con el dedo: con ratón, el botón encogido se sale del puntero y se pierde el clic. */
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    button:not(:disabled, [aria-disabled="true"], [role="tab"]) {
+      transition: scale 160ms ease-out;
+
+      &:active {
+        scale: 0.97;
+      }
+    }
+  }
+}
+
+/*
+ * Escritorio con ratón: todo al 80 %, como el zoom del navegador. Ni el celular ni las pantallas táctiles.
+ * Los puntos de corte no cambian.
+ */
+@media screen and (min-width: 64rem) and (pointer: fine) {
+  :root {
+    --escala: 0.8;
+    zoom: var(--escala);
+  }
+}
+
+/* Fuera de capas para ganar a `text-15`: con menos de 16 px, iOS hace zoom al tocar un campo. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}

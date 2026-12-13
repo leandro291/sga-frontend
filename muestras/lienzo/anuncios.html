@@ -1,0 +1,60 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivo: project/Main.dc.html, sección «Anuncios académicos» (#w-anun), y project/CarruselMovil.dc.html (#cm-anun), copiadas de
+  muestras/lienzo/espacio-estudiante.html; del script, el carrusel.
+  Referencia para src/components/anuncios.tsx; no se sirve ni se compila.
+  Se aparta a propósito: las diapositivas llegan por la prop `diapositivas` (cada pantalla guarda sus textos; spec
+  2026-12-10-portada-docente-front.md).
+-->
+
+<!-- Escritorio -->
+<section aria-labelledby="w-anun" aria-roledescription="carrusel" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 14px 0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-anun" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:400px;box-sizing:border-box;padding:58px 82px;gap:22px;background:{{car.s.bg}};color:{{car.s.fg}};text-decoration:none;overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;height:34px;padding:0 22px;border-radius:15px;font-size:15px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="240" height="240" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:54px;padding:0 14px 0 22px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:28px;height:52px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span style="margin-left:8px;font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:6px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<!-- Celular -->
+<section aria-labelledby="cm-anun" aria-roledescription="carrusel" style="width:100%;box-sizing:border-box;flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;min-height:56px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="cm-anun" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Anuncios académicos</h2></div>
+<div aria-live="{{car.live}}">
+<div role="group" aria-roledescription="diapositiva" aria-label="{{car.s.alt}}" style="display:flex;height:248px;box-sizing:border-box;padding:24px 16px;gap:16px;background:{{car.s.bg}};color:{{car.s.fg}};overflow:hidden">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px"><span style="font-size:14px;font-weight:600;color:{{car.s.kfg}}">{{car.s.k}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em">{{car.s.t}}</span><span style="align-self:flex-start;display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:16px;font-size:14px;font-weight:600;background:{{car.s.cbg}};color:{{car.s.cfg}}">{{car.s.c}}</span></span>
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;align-self:center;stroke:{{car.s.dfg}}"><path d="{{car.s.d}}"></path></svg>
+</div>
+</div>
+<sc-if value="{{car.varios}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;padding:8px;border-top:1px solid var(--c-borde, #E0E4EE)">
+<div style="display:flex;align-items:center;gap:8px"><sc-for list="{{car.dots}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" aria-label="Ir al anuncio {{o.n}}" aria-current="{{o.cur}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center"><span style="width:{{o.w}};height:8px;border-radius:4px;background:{{o.bg}}"></span></button></sc-for><span class="sr" aria-live="off">{{car.pos}}</span></div>
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" onClick="{{car.prev}}" aria-label="Anuncio anterior" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button type="button" onClick="{{car.toggle}}" aria-label="{{car.pLbl}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{car.pIc}}"></path></svg></button>
+<button type="button" onClick="{{car.next}}" aria-label="Anuncio siguiente" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div></sc-if>
+</section>
+
+<!-- Script del carrusel -->
+  carrusel() {
+    const S = [
+      ['Bienestar universitario · Comedor', 'Nuevo control de acceso con ticket QR', 'Desde el 3 de diciembre', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'var(--c-resalte, #F2B705)', 'var(--c-marino, #131E43)', 'var(--c-accion, #2F5BE0)', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z'],
+      ['Registros académicos', 'Matrícula 2027A', 'Del 15 al 26 de marzo de 2027', 'var(--c-accion, #2F5BE0)', 'var(--c-superficie, #FFFFFF)', 'var(--c-accion-suave, #E9EEFF)', 'var(--c-superficie, #FFFFFF)', 'var(--c-marino, #131E43)', 'var(--c-sobre-marino-tenue, #AEB8DE)', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2'],
+      ['Calendario académico', 'Cierre del semestre 2026B', 'Fin de clases: 19 de diciembre', 'var(--c-dorado-suave, #FBF2DC)', 'var(--c-marino, #131E43)', 'var(--c-dorado-texto, #7A5A10)', 'var(--c-marino, #131E43)', 'var(--c-fondo, #F6F7FB)', 'var(--c-dorado, #D2A646)', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6']
+    ].map(([k, t, c, bg, fg, kfg, cbg, cfg, dfg, d]) => ({ k, t, c, bg, fg, kfg, cbg, cfg, dfg, d, alt: t + '. ' + c + '. ' + k }));
+    const { pausa } = this.state, i = this.state.i % S.length, go = n => this.setState({ i: (n + S.length) % S.length });
+    return { n: S.length, varios: S.length > 1, s: S[i], pos: (i + 1) + ' de ' + S.length, live: pausa ? 'polite' : 'off',
+      dots: S.map((x, n) => ({ n: n + 1, cur: n === i ? 'true' : 'false', w: n === i ? '22px' : '8px', bg: n === i ? 'var(--c-marino, #131E43)' : 'var(--c-texto-2, #535C77)', go: () => go(n) })),
+      prev: () => go(i - 1), next: () => go(i + 1), toggle: () => this.setState({ pausa: !pausa }),
+      pLbl: pausa ? 'Reanudar anuncios' : 'Pausar anuncios', pIc: pausa ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14' };
+  }
