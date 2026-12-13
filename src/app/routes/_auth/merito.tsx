@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  TextoBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { AccionesReconocimiento } from '@/features/constancias/components/acciones-reconocimiento'
 import { useMerito } from '@/features/merito/api/use-merito'
@@ -33,12 +37,10 @@ function PaginaMerito() {
     <>
       <BandaVentana
         carpeta="Gestión Educativa"
-        titulo="Orden de Mérito · Ingeniería de Sistemas"
+        titulo="Orden de Mérito"
+        contexto="Ingeniería de Sistemas"
       >
-        <span className="text-15 text-sobre-marino-tenue">
-          Promedio ponderado acumulado{' '}
-          <b className="ml-2 text-17 text-fondo tabular-nums">{acum}</b>
-        </span>
+        <TextoBanda dato={acum}>Promedio ponderado acumulado</TextoBanda>
       </BandaVentana>
       <BarraTitulo titulo="Orden de Mérito" derecha={`Promedio ${acum}`} />
       <div className="lg:px-8 lg:pt-7 lg:pb-12">

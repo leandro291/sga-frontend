@@ -1,6 +1,10 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
@@ -25,9 +29,6 @@ import { PanelSesiones } from './panel-sesiones'
 
 type Seccion = components['schemas']['SeccionDocente']
 
-// Sobre la banda marino (solo escritorio).
-const BOTON_BANDA =
-  'h-11 cursor-pointer rounded-lg border border-resalte bg-resalte px-4.5 font-semibold text-15 text-marino focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-default aria-disabled:border-marino-2 aria-disabled:bg-transparent aria-disabled:text-sobre-marino-tenue'
 const BOTON = `h-11 rounded-md border px-4 font-semibold text-15 ${foco}`
 const PRINCIPAL = `${BOTON} border-accion bg-accion text-superficie aria-disabled:border-atenuado aria-disabled:bg-atenuado aria-disabled:text-texto-2`
 const MODIFICAR = `${BOTON} border-accion bg-superficie text-marino-2`
@@ -239,18 +240,18 @@ function DeSeccion({
     <>
       <BandaVentana
         carpeta="Gestión Educativa"
-        titulo={`Registro de Asistencia · ${seccion.curso_codigo} ${seccion.curso_nombre} ${seccion.seccion}`}
+        titulo="Registro de Asistencia"
+        contexto={`${seccion.curso_codigo} ${seccion.curso_nombre} ${seccion.seccion}`}
         estado={estado}
       >
         {sesion && (
-          <button
-            type="button"
+          <BotonBanda
+            variante={puedeGuardar ? 'resalte' : 'contorno'}
             aria-disabled={!puedeGuardar}
             onClick={enviar}
-            className={BOTON_BANDA}
           >
             {textoGuardar}
-          </button>
+          </BotonBanda>
         )}
       </BandaVentana>
       <BarraTitulo

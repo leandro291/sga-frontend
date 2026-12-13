@@ -1,6 +1,10 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  EnlaceBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useCursos } from '@/features/mis-cursos/api/use-cursos'
 import { MisCursos } from '@/features/mis-cursos/components/mis-cursos'
@@ -30,14 +34,10 @@ function PaginaCursos() {
     <>
       <BandaVentana
         carpeta="Gestión Educativa"
-        titulo={`Mis Cursos · ${elegido.codigo}`}
+        titulo="Mis Cursos"
+        contexto={elegido.codigo}
       >
-        <Link
-          to="/material"
-          className="flex h-11 items-center rounded-lg bg-superficie px-4.5 font-semibold text-15 text-marino hover:bg-accion-suave focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2"
-        >
-          Sílabo y material
-        </Link>
+        <EnlaceBanda to="/material">Sílabo y material</EnlaceBanda>
       </BandaVentana>
       <BarraTitulo titulo="Mis Cursos" derecha={elegido.codigo} />
       <div className="lg:px-8 lg:pt-7 lg:pb-12">
