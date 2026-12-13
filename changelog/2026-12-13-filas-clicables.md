@@ -1,7 +1,7 @@
 # fix: filas de tabla clicables enteras y manita en todo lo pulsable
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/50
 - **Spec:** build normal
 
 ## Qué cambió
