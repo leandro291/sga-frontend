@@ -174,6 +174,14 @@ it('menú del celular', async () => {
   ).toBeVisible()
 })
 
+it('cabecera del celular: el logo lleva al inicio', async () => {
+  await montar()
+  // La barra de escritorio y la del celular están las dos en el DOM.
+  const enlace = screen.getByRole('link', { name: 'SGA UNAC' })
+  expect(enlace).toHaveAttribute('href', '/')
+  expect(enlace.querySelector('svg')).toHaveClass('w-30')
+})
+
 it('Ctrl K', async () => {
   await montar()
   const menu = document.getElementById('sga-menu')

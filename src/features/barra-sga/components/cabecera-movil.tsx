@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { LogoSga } from '@/components/logo-sga'
 import { cn } from '@/lib/utils'
 import type { Dialogo } from '../hooks/use-dialogo'
 import { foco, Icono, TRAZOS } from './base'
@@ -30,14 +31,8 @@ export function CabeceraMovil({
       >
         <Icono d={TRAZOS.aplicacion} tamano={24} />
       </button>
-      <Link
-        to="/"
-        className={cn(
-          foco,
-          'flex h-11 min-w-11 items-center rounded-md px-2 font-bold text-18 text-marino tracking-tight',
-        )}
-      >
-        SGA
+      <Link to="/" className={cn(foco, 'flex items-center rounded-md px-2')}>
+        <LogoSga />
       </Link>
       <span className="flex-1" />
       <button
