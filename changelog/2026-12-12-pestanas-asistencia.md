@@ -7,7 +7,7 @@
 ## Qué cambió
 - `/asistencia` del estudiante muestra en el celular `PestanasRegistro`, con «Asistencia» activa y «Calificaciones» hacia
   `/calificaciones`. Como en calificaciones, no salen en carga, error ni sin cursos; el docente no las ve.
-- Pendiente de `ARCHITECTURE.md` y cabecera de `muestras/lienzo/asistencia-estudiante.html` al día.
+- `ARCHITECTURE.md` (incluido su pendiente) y la cabecera de `muestras/lienzo/asistencia-estudiante.html` quedan al día.
 
 ## Por qué
 Tarjeta 8.1: Notas y Asistencia con pestañas en el celular (dos rutas, aprobado). Desde `/asistencia` no se podía volver.
