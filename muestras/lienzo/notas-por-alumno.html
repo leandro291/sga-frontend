@@ -1,11 +1,13 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk, versión 1797029201-621a, leído el 11 dic).
   - project/DocNotas.dc.html: la banda (con chip de estado y «Exportar a Excel»), los datos de cabecera, el mensaje de notas,
-    las pestañas, la franja «Fórmula», los filtros y la tabla de «Notas por alumno», y de su script solo las reglas de pantalla.
+    las pestañas, la franja «Fórmula» y la tabla de «Notas por alumno», y de su script solo las reglas de pantalla.
   Referencia para src/features/registro-notas/components/{registro-notas,notas-por-alumno}.tsx y src/app/routes/_auth/notas.tsx;
   no se sirve ni se compila.
 
   Diferencias con el lienzo, ya aprobadas por el director:
+  - Sin la fila de filtros («Todos», «Con notas pendientes», «Por revisar») ni el mensaje «Faltan notas por registrar (…). Plazo: …»
+    (decisión del director, 2026-12-13); los demás mensajes se quedan.
   - «Publicar» (6.3) publica en el servidor la unidad vigente no publicada y se llama «Publicar Unidad N» (el lienzo dice «Publicar
     notas» si hay varias columnas editables). Se activa aunque falten notas, mientras no haya cambios sin guardar: si los hay, queda
     desactivado y el motivo («Guarda tus cambios antes de publicar.») se ve junto al botón y lo describe (`aria-describedby`). Sin alumnos también queda desactivado («No hay alumnos en esta
@@ -66,9 +68,6 @@
 </div>
 <sc-if value="{{isN}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 22px;background:var(--c-dorado-suave, #FBF2DC);border-bottom:1px solid var(--c-atenuado, #EEF0F7)"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-dorado-texto, #7A5A10)">Fórmula</span><span style="font-size:15px;font-weight:600;color:var(--c-texto, #12182E);font-variant-numeric:tabular-nums">PROM FINAL = {{fSaved}}</span><span style="flex:1"></span><button type="button" onClick="{{tF.pick}}" style="height:40px;display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid var(--c-accion, #2F5BE0);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg>{{edLbl}}</button></div>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:16px 22px;border-bottom:1px solid var(--c-atenuado, #EEF0F7)">
-<div role="group" aria-label="Filtrar alumnos" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{chips}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.pr}}" onClick="{{k.pick}}" style="height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:16px;border:1px solid {{k.bd}};background:{{k.bg}};color:{{k.fg}};font:inherit;font-size:15px;font-weight:600">{{k.t}}<span style="font-variant-numeric:tabular-nums;font-weight:500">{{k.n}}</span></button></sc-for></div>
-</div>
 <div style="overflow-x:auto">
 <table style="width:100%;min-width:1000px;border-collapse:collapse;font-size:15px">
 <thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600;width:40px">N.º</th><th scope="col" style="padding:12px 14px;font-weight:600">Código</th><th scope="col" style="padding:12px 14px;font-weight:600">Apellidos y nombres</th><sc-for list="{{cols}}" as="h" hint-placeholder-count="4"><th scope="col" style="padding:8px 14px;font-weight:600;text-align:center"><span style="display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap">{{h.t}}<span style="font-size:13px;font-weight:500;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{h.w}}</span></span></th></sc-for><th scope="col" style="padding:12px 14px;font-weight:600;text-align:center">PROM FINAL</th></tr></thead>
@@ -99,10 +98,9 @@
       const miss = edits.filter(c => raw[c].trim() === ''), bad = edits.filter(c => raw[c].trim() !== '' && !nota(raw[c].trim())), ok = !miss.length && !bad.length;
       return { i: k + 1, code, name, g, raw, miss, bad, ok, tot: ok ? F.reduce((a, [c, w]) => a + g[c] * w, 0) : 0 };
     });
-    const nOk = all.filter(s => s.ok).length, nMiss = all.filter(s => s.miss.length).length, nBad = all.filter(s => s.bad.length).length;
+    const nOk = all.filter(s => s.ok).length, nBad = all.filter(s => s.bad.length).length;
     const fill = all.reduce((a, s) => a + edits.length - s.miss.length - s.bad.length, 0);
-    const keep = s => f === 'sin' ? s.miss.length > 0 : f === 'err' ? s.bad.length > 0 : true;
-    const rows = all.filter(keep).map(s => {
+    const rows = all.map(s => {
       const cells = F.map(([k]) => {
         if (FIX.includes(k)) { const v = s.g[k]; return { fix: true, edit: false, v: pad(v), sr: v < 11 ? ' desaprobatoria' : '', fg: v < 11 ? 'var(--c-peligro, #B3261E)' : 'var(--c-nota-aprobada, #0B5ED7)', fw: 600 }; }
         const t = s.raw[k].trim(), bad = t !== '' && !nota(t), empty = t === '';
@@ -113,14 +111,10 @@
       return { i: s.i, code: s.code, name: s.name, bg: s.bad.length ? 'var(--c-peligro-suave, #FCE9E7)' : 'var(--c-superficie, #FFFFFF)', cells,
         prom: s.ok ? pad(Math.floor(s.tot / 100)) : '—', pFg: !s.ok ? 'var(--c-texto-2, #535C77)' : s.tot >= 1100 ? 'var(--c-nota-aprobada, #0B5ED7)' : 'var(--c-peligro, #B3261E)' };
     });
-    const chips = [['todos', 'Todos', all.length], ['sin', 'Con notas pendientes', nMiss], ['err', 'Por revisar', nBad]].map(([k, t, n]) => ({ t, n, pr: f === k ? 'true' : 'false',
-      bg: f === k ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', fg: f === k ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-texto, #12182E)', bd: f === k ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #858EA8)', pick: () => this.setState({ f: k }) }));
     const soloU4 = edits.length === 1 && edits[0] === 'P1U4', ready = nOk === all.length && !pub;
-    const falta = edits.map(c => [c, all.filter(s => s.miss.includes(c)).length]).filter(x => x[1]).map(([c, n]) => nom(c) + ': ' + n).join(' · ');
     const msg = pub ? 'Publicaste las notas. Tus ' + all.length + ' alumnos ya las ven en su Registro de Calificaciones.'
       : nBad ? 'Hay ' + nBad + (nBad > 1 ? ' alumnos con notas' : ' alumno con una nota') + ' fuera de rango (0 a 20).'
-      : nMiss ? 'Faltan notas por registrar (' + falta + '). Plazo: 18 de diciembre.'
       : 'Notas completas.';
-    const [mBg, mFg] = pub ? ['var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'] : nBad ? ['var(--c-peligro-suave, #FCE9E7)', 'var(--c-peligro, #B3261E)'] : nMiss ? ['var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'] : ['var(--c-dorado-suave, #FBF2DC)', 'var(--c-dorado-texto, #7A5A10)'];
+    const [mBg, mFg] = pub ? ['var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'] : nBad ? ['var(--c-peligro-suave, #FCE9E7)', 'var(--c-peligro, #B3261E)'] : ['var(--c-dorado-suave, #FBF2DC)', 'var(--c-dorado-texto, #7A5A10)'];
 
 -->

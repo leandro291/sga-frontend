@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CASTILLO, NOTAS } from '../testing/notas'
+import { NOTAS } from '../testing/notas'
 import {
   aNota,
   cambiosDe,
   clave,
   esNota,
+  faltanNotas,
   fechaCorta,
-  pendientesDe,
   textoNota,
 } from './notas'
 
@@ -72,14 +72,9 @@ describe('cambiosDe', () => {
   })
 })
 
-it('pendientesDe cuenta lo vacío contando lo escrito', () => {
-  const sin = pendientesDe(NOTAS, {})
-  expect([[...sin.alumnos], sin.porCodigo.get('P1U4')]).toEqual([
-    [CASTILLO.detalle_id],
-    1,
-  ])
-  const lleno = pendientesDe(NOTAS, { [clave(11, 'P1U4')]: '12' })
-  expect(lleno.alumnos.size).toBe(0)
-  const vaciado = pendientesDe(NOTAS, { [clave(10, 'P1U4')]: '' })
-  expect(vaciado.alumnos.size).toBe(2)
+it('faltanNotas mira lo vacío contando lo escrito', () => {
+  expect(faltanNotas(NOTAS, {})).toBe(true)
+  expect(faltanNotas(NOTAS, { [clave(11, 'P1U4')]: '12' })).toBe(false)
+  const vaciado = { [clave(10, 'P1U4')]: '', [clave(11, 'P1U4')]: '12' }
+  expect(faltanNotas(NOTAS, vaciado)).toBe(true)
 })
