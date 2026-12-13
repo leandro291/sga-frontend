@@ -1,10 +1,8 @@
 import type { components } from '@/lib/api/schema'
-import { normalizar } from '@/utils/texto'
 
 export type Curso = components['schemas']['CursoPlan']
 export type CicloPlan = components['schemas']['CicloPlan']
 export type Estado = Curso['estado']
-export type Filtro = 'todos' | Estado
 
 const NOMBRES = [
   'Primero',
@@ -72,20 +70,6 @@ export function resumenCiclo(c: CicloPlan) {
     if (c.por_llevar) partes.push(`${c.por_llevar} por llevar`)
   }
   return partes.join(' · ')
-}
-
-/** Los cursos que cumplen el estado y la búsqueda por código o nombre, sin tildes. */
-export function filtrarCursos(
-  cursos: Curso[],
-  filtro: Filtro,
-  consulta: string,
-) {
-  const q = normalizar(consulta.trim())
-  return cursos.filter(
-    (c) =>
-      (filtro === 'todos' || c.estado === filtro) &&
-      (!q || normalizar(`${c.codigo} ${c.nombre}`).includes(q)),
-  )
 }
 
 /** «A, B y C». */

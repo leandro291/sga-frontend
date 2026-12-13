@@ -3,7 +3,6 @@ import { CURSOS, PLAN } from '../testing/plan'
 import {
   cicloCorto,
   cicloTitulo,
-  filtrarCursos,
   lista,
   planCorto,
   resumenCiclo,
@@ -39,15 +38,6 @@ it('el resumen del ciclo usa los números del servidor', () => {
     '7 cursos · 25 créditos · 6 aprobados · 1 por llevar',
   )
   expect(resumenCiclo(c5)).toBe('5 cursos · 20 créditos · 5 en curso')
-})
-
-it('filtra por estado y por código o nombre sin tildes ni mayúsculas', () => {
-  expect(
-    filtrarCursos(CURSOS, 'todos', 'DISCRETA').map((c) => c.codigo),
-  ).toEqual(['ISEE304'])
-  expect(filtrarCursos(CURSOS, 'todos', 'electronica')).toHaveLength(1)
-  expect(filtrarCursos(CURSOS, 'cursando', 'isee50')).toHaveLength(5)
-  expect(filtrarCursos(CURSOS, 'aprobado', 'isee304')).toEqual([])
 })
 
 it('la lista usa «y» y el plan corto quita «de estudios»', () => {

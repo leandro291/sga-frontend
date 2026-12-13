@@ -1,7 +1,7 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), copia local `.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/`
   (el artifact oficial devuelve «not found»; es la misma versión que usaron las muestras previas).
-  Archivos: Avance.dc.html (escritorio: banda, tabla de planes, cabecera Ingreso/Ciclo/Sede, pestañas, filtros, ciclos plegables,
+  Archivos: Avance.dc.html (escritorio: banda, tabla de planes, cabecera Ingreso/Ciclo/Sede, pestañas, ciclos plegables,
   detalle del curso, equivalencias; «Imprimir plan» abre el visor PDF `VisorPDF`, cuyo documento se arma en `pdfDoc`) y
   AvanceMovil.dc.html (celular: tira de ciclos con marca de estado, ciclo actual y una tarjeta por curso).
   Referencia para src/features/plan-academico/components/*.tsx; no se sirve ni se compila.
@@ -17,11 +17,12 @@
   - El número de cursos y de equivalencias salen del servidor (66 cursos del plan 2023 y 65 equivalencias en el seed, no los 10 del lienzo).
   - Resumen del servidor (cursos y créditos aprobados, electivos, promedio ponderado): el lienzo no lo dibuja; se agrega al lado de
     «Ingreso · Ciclo actual · Sede». `cursos_total`/`cursos_aprobados` cuentan solo obligatorios (26 de 61 en Alejandra); el lienzo
-    cuenta los 66 en «Todos» y en la pestaña, y los chips y la pestaña de aquí siguen contando `cursos[]` (66).
-  - Celular: sin planes, filtros, pestañas, «Equivalencias», detalle del curso ni «Imprimir plan» (como el lienzo móvil).
+    cuenta los 66 en la pestaña, y la de aquí también cuenta `cursos[]` (66).
+  - Celular: sin planes, pestañas, «Equivalencias», detalle del curso ni «Imprimir plan» (como el lienzo móvil).
   - Letra mínima de 13 px (DESIGN-SYSTEM) salvo `Electivo` y `Tu plan`, que se quedan en 12 px (`text-12`) como el lienzo: lo demás que el
     lienzo dibuja más chico sube.
-  - Buscador de cursos de 44 px de alto (el lienzo lo dibuja de 40 px): objetivo táctil de 44 px.
+  - Sin la barra de filtros (buscador «Filtrar por código o curso», chips de estado, «Quitar filtros» y aviso sin resultados):
+    solo queda «Expandir/Contraer todos los ciclos», a la derecha y de 44 px de alto (decisión del director, 2026-12-13).
   - El resumen rotula «Créditos obligatorios aprobados» y «Cursos obligatorios aprobados»: el lienzo no dibuja ese resumen y el
     backend cuenta solo obligatorios.
 -->
@@ -61,11 +62,8 @@
 </div>
 <div id="p-panel" role="tabpanel" aria-labelledby="{{tabId}}">
 <sc-if value="{{isCur}}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
-<label style="flex:0 1 280px;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;color:var(--c-texto-2, #535C77)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"></path></svg><input type="search" aria-label="Filtrar por código o curso" placeholder="Filtrar por código o curso" value="{{q}}" onChange="{{onQ}}" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--c-texto, #12182E)"></label>
-<div role="group" aria-label="Filtrar por estado" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{chips}}" as="f" hint-placeholder-count="5"><button type="button" aria-pressed="{{f.pr}}" onClick="{{f.pick}}" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:16px;font:inherit;font-size:15px;font-weight:600;background:{{f.bg}};color:{{f.fg}};border:1px solid {{f.bd}}">{{f.t}}<span style="font-weight:500;font-variant-numeric:tabular-nums;color:{{f.nfg}}">{{f.n}}</span></button></sc-for></div>
-<span style="flex:1"></span>
-<button type="button" disabled="{{filtering}}" onClick="{{toggleAll}}" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--c-accion, #2F5BE0);font:inherit;font-size:15px;font-weight:600">{{allLabel}}</button>
+<div style="display:flex;justify-content:flex-end;padding:4px 8px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<button type="button" onClick="{{toggleAll}}" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--c-accion, #2F5BE0);font:inherit;font-size:15px;font-weight:600">{{allLabel}}</button>
 </div>
 <div style="overflow-x:auto">
 <table style="width:100%;min-width:1000px;border-collapse:collapse;font-size:15px">
@@ -73,7 +71,7 @@
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="10">
 <tbody>
 <tr style="background:var(--c-fondo, #F6F7FB);border-top:1px solid var(--c-borde, #E0E4EE)"><th scope="rowgroup" colspan="9" style="padding:0;text-align:left;font-weight:400">
-<button type="button" aria-expanded="{{g.open}}" disabled="{{filtering}}" onClick="{{g.toggle}}" style="width:100%;min-height:44px;display:flex;align-items:center;gap:14px;padding:0 22px;border:0;background:transparent;font:inherit;text-align:left;color:var(--c-texto, #12182E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{g.rot}};stroke:var(--c-marino-2, #2442A8)"><path d="M9 6l6 6-6 6"></path></svg><span style="font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{g.label}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{g.sum}}</span></button>
+<button type="button" aria-expanded="{{g.open}}" onClick="{{g.toggle}}" style="width:100%;min-height:44px;display:flex;align-items:center;gap:14px;padding:0 22px;border:0;background:transparent;font:inherit;text-align:left;color:var(--c-texto, #12182E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{g.rot}};stroke:var(--c-marino-2, #2442A8)"><path d="M9 6l6 6-6 6"></path></svg><span style="font-size:15px;font-weight:600;color:var(--c-marino, #131E43)">{{g.label}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{g.sum}}</span></button>
 </th></tr>
 <sc-for list="{{g.rows}}" as="c" hint-placeholder-count="6">
 <tr aria-current="{{c.cur}}" style="border-top:1px solid var(--c-atenuado, #EEF0F7);background:{{c.bg}}">
@@ -92,7 +90,6 @@
 </sc-for>
 </table>
 </div>
-<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:28px 22px;font-size:15px;color:var(--c-texto-2, #535C77)">Ningún curso coincide con el filtro.<button type="button" onClick="{{clear}}" style="height:40px;padding:0 16px;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Quitar filtros</button></div></sc-if>
 </sc-if>
 <sc-if value="{{isEq}}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto">
 <table style="width:100%;min-width:900px;border-collapse:collapse;font-size:15px">
@@ -142,7 +139,7 @@
 <!-- Escritorio: script (sin datos) -->
 <script>
   renderVals() {
-    const { sel, open, q, est } = this.state;
+    const { sel, open } = this.state;
     // (RAW: los cursos del plan inventados no se copian; salen del servidor)
     const TIPO = { TP: 'Teórico-Práctico', TL: 'Teórico-Laboratorio', P: 'Práctico' };
     const HRS = { TP4: [3, 2, 0], TP3: [2, 2, 0], TP2: [1, 2, 0], TL4: [3, 0, 2], TL3: [2, 0, 2], P2: [0, 4, 0] };
@@ -165,9 +162,6 @@
     const badge = c => ({ badge: ST[c.st][0] + (c.st === 'apr' ? ' · ' + c.nota : ''), bBg: ST[c.st][1], bFg: ST[c.st][2], bIc: ST[c.st][3] });
     const pick = id => () => this.setState({ sel: id });
     const pad = n => String(n).padStart(2, '0');
-    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const nq = norm(q.trim()), filtering = !!nq || est !== 'all';
-    const match = c => (est === 'all' || c.st === est) && (!nq || norm(c.id + ' ' + c.n).includes(nq));
     const row = c => {
       const h = HRS[c.t + c.cr];
       return { id: c.id, n: c.n, cr: c.cr, tipo: TIPO[c.t], T: h[0], P: h[1], L: h[2], ele: c.ele, noReq: !c.req.length,
@@ -175,16 +169,11 @@
         ...badge(c), cur: c.id === sel ? 'true' : 'false', bg: c.id === sel ? 'var(--c-dorado-suave, #FBF2DC)' : 'var(--c-superficie, #FFFFFF)', pick: pick(c.id) };
     };
     const groups = CIC.map((name, i) => {
-      const cic = i + 1, cs = all.filter(c => c.cic === cic), rows = cs.filter(match), isOpen = filtering || !!open[cic];
+      const cic = i + 1, cs = all.filter(c => c.cic === cic), isOpen = !!open[cic];
       const n = s => cs.filter(c => c.st === s).length, ele = cs.filter(c => c.ele).length;
       const sum = cs.length + ' cursos' + (n('apr') === cs.length ? ' · todos aprobados' : '') + (n('cur') ? ' · en curso en 2026B' : '') + (n('hab') ? ' · ' + n('hab') + ' habilitado' + (n('hab') > 1 ? 's' : '') : '') + (ele ? ' · ' + ele + ' electivo' + (ele > 1 ? 's' : '') : '');
-      return { show: rows.length > 0, label: 'Ciclo ' + pad(cic) + ' · ' + name, sum, open: isOpen ? 'true' : 'false', rot: isOpen ? 'rotate(90deg)' : 'none',
-        rows: isOpen ? rows.map(row) : [], toggle: () => this.setState({ open: { ...open, [cic]: !open[cic] } }) };
-    }).filter(g => g.show);
-    const cnt = s => all.filter(c => c.st === s).length;
-    const chips = [['all', 'Todos', all.length], ['apr', 'Aprobados', cnt('apr')], ['cur', 'En curso', cnt('cur')], ['hab', 'Habilitados', cnt('hab')], ['pen', 'Pendientes', cnt('pen')]].map(([key, t, n]) => {
-      const on = est === key;
-      return { t, n, pr: on ? 'true' : 'false', bg: on ? 'var(--c-marino, #131E43)' : 'var(--c-superficie, #FFFFFF)', fg: on ? 'var(--c-fondo, #F6F7FB)' : 'var(--c-texto, #12182E)', nfg: on ? 'var(--c-sobre-marino-tenue, #AEB8DE)' : 'var(--c-texto-2, #535C77)', bd: on ? 'var(--c-marino, #131E43)' : 'var(--c-borde-campo, #C2C8DA)', pick: () => this.setState({ est: key }) };
+      return { label: 'Ciclo ' + pad(cic) + ' · ' + name, sum, open: isOpen ? 'true' : 'false', rot: isOpen ? 'rotate(90deg)' : 'none',
+        rows: isOpen ? cs.map(row) : [], toggle: () => this.setState({ open: { ...open, [cic]: !open[cic] } }) };
     });
     const allOpen = CIC.every((_, i) => open[i + 1]);
     const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
@@ -206,8 +195,7 @@
     const TQ = { Directa: ['var(--c-exito-suave, #E3F3EA)', 'var(--c-exito, #1D6B45)'], 'Por contenido': ['var(--c-accion-suave, #E9EEFF)', 'var(--c-marino-2, #2442A8)'], 'Sin equivalencia': ['var(--c-atenuado, #EEF0F7)', 'var(--c-texto-2, #535C77)'] };
     const eqs = EQ.map(([a, b, bn, bc, t]) => { const c = by[a], ap = c.st === 'apr'; return { a, an: c.n, ac: c.cr, b, bn, bc: bc || '—', t, tBg: TQ[t][0], tFg: TQ[t][1],
       s: ap ? (t === 'Sin equivalencia' ? 'Aprobado · se reconoce como electivo' : 'Aprobado · se convalida') : c.st === 'cur' ? 'En curso' : 'Por llevar', sFg: ap ? 'var(--c-exito, #1D6B45)' : 'var(--c-texto-2, #535C77)', sFw: ap ? 600 : 400 }; });
-    return { tc: tb('cur'), te: tb('eq'), isCur: tab === 'cur', isEq: tab === 'eq', tabId: tab === 'cur' ? 'p-t-cur' : 'p-t-eq', eqs, nEq: EQ.length, pdfDoc, pdf: this.state.pdf, abrirPdf: () => this.setState({ pdf: true, xl: '' }), cerrarPdf: () => this.setState({ pdf: false }), prom, groups, chips, q, filtering, empty: groups.length === 0, d,
-      onQ: e => this.setState({ q: e.target.value }), clear: () => this.setState({ q: '', est: 'all' }),
+    return { tc: tb('cur'), te: tb('eq'), isCur: tab === 'cur', isEq: tab === 'eq', tabId: tab === 'cur' ? 'p-t-cur' : 'p-t-eq', eqs, nEq: EQ.length, pdfDoc, pdf: this.state.pdf, abrirPdf: () => this.setState({ pdf: true, xl: '' }), cerrarPdf: () => this.setState({ pdf: false }), prom, groups, d,
       allLabel: allOpen ? 'Contraer todos los ciclos' : 'Expandir todos los ciclos',
       toggleAll: () => this.setState({ open: allOpen ? {} : Object.fromEntries(CIC.map((_, i) => [i + 1, true])) }) };
   }

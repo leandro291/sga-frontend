@@ -20,7 +20,7 @@ function marca(c: CicloPlan) {
   return { palabra: 'por llevar', barra: 'bg-transparent' }
 }
 
-/** Celular de «Plan Académico»: tira de ciclos y una tarjeta por curso; sin filtros ni detalle. */
+/** Celular de «Plan Académico»: tira de ciclos y una tarjeta por curso; sin detalle. */
 export function PlanMovil({ plan }: { plan: Plan }) {
   const { ciclos, cursos, estudiante } = plan
   const [elegido, setElegido] = useState(
