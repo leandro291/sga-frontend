@@ -53,6 +53,7 @@ muestras/                  # una página por componente de components/, solo en 
 └── lienzo/                # fragmento del lienzo de cada pieza, solo de referencia (Biome lo ignora)
 Dockerfile                 # imagen: compila con pnpm y sirve dist/ con nginx (SETUP §7)
 nginx.conf                 # fallback de la SPA: lo que no es un archivo devuelve index.html
+vercel.json                # en línea: ese mismo fallback y despliegue solo de `main` (SETUP §10)
 ```
 
 Una feature trae solo las carpetas que necesita (`api/`, `components/`, `hooks/`, `stores/`, `testing/`, `types/`, `utils/`).
@@ -136,6 +137,9 @@ para la revisión.
 | PDF y QR en el backend | el front no lleva librerías de PDF ni QR: muestra el botón de descarga o la vista previa. Para exportar sin valor oficial se usa la impresión del navegador |
 | pnpm y Node 24 | gestor del proyecto y LTS vigente |
 | Imagen Docker en dos etapas: `ghcr.io/pnpm/pnpm:12` + Node 24 compila, `nginx:stable-alpine` sirve | la imagen final no lleva Node (se sirve como estáticos); pnpm desaconseja Corepack y da este ejemplo. Las `VITE_*` entran como `ARG` porque Vite las incrusta al construir: cambiarlas pide reconstruir. `nginx.conf` reemplaza `default.conf` con `try_files $uri $uri/ /index.html`: las rutas solo existen en el navegador y, sin el fallback, recargar `/salud` daría 404 |
+| En línea, Vercel (`sga-intranet`) contra la API en Render; la imagen Docker sigue siendo opcional | gratis y sirve los estáticos sin configurar servidor. `vercel.json` reescribe todo a `/index.html` (los archivos que existen se sirven antes) |
+| Vercel despliega solo `main`, sin previews | `CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES` del backend son listas exactas y cada preview tiene otra URL |
+| Node 24.x y pnpm fijados en el panel de Vercel | Node en Settings y `ENABLE_EXPERIMENTAL_COREPACK=1` para el pnpm de `packageManager`; sin cambiar `package.json` |
 | TypeScript fijado en `~5.9` | `openapi-typescript` no funciona con TypeScript 7 |
 | `routeTree.gen.ts` y `schema.d.ts` versionados | el CI no tiene backend para generar los tipos; TanStack recomienda versionar el árbol de rutas. Biome los ignora |
 | MSW se enciende al cargar `testing/setup.ts` | `openapi-fetch` guarda `globalThis.fetch` al crear el cliente; MSW debe parchearlo antes |
