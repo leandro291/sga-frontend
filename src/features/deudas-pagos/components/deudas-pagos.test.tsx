@@ -197,6 +197,13 @@ it('al volver con `ok`: «Confirmando…», y al quedar sin deuda deja de releer
   expect(back.lecturas).toBe(hechas)
 })
 
+it('con `ok` escrito a mano por quien no debía nada, no dice «Pago registrado»', async () => {
+  server.use(deuda(false))
+  montar('ok')
+  await resumen()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
 it('al volver con `ok` y sin aviso de Stripe: a los 30 s lo dice y deja de releer', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const back = contarLecturas()

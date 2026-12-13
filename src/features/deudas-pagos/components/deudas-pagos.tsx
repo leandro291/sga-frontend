@@ -1,6 +1,6 @@
 import { useAuth } from '@clerk/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import { useDeuda } from '../api/use-deuda'
 import { resumen } from '../utils/resumen'
@@ -42,14 +42,22 @@ export type Regreso = 'ok' | 'cancelado'
  * back (`useDeuda`). La banda y la barra de título las pone la ruta.
  *
  * `pago` solo decide el mensaje: si está pagado lo dice `deuda_pendiente`. Con
- * `ok` se relee hasta que no quede deuda, 30 s como máximo.
+ * `ok` se relee hasta que no quede deuda, 30 s como máximo. «Pago registrado»
+ * exige haber visto la deuda y luego no verla: un `?pago=ok` escrito a mano por
+ * quien nunca debió no confirma nada (y tampoco hay nada que esperar).
  */
 export function DeudasPagos({ pago }: { pago?: Regreso }) {
   const [agotado, setAgotado] = useState(false)
   const { data, isPending, refetch } = useDeuda({
     sondear: pago === 'ok' && !agotado,
   })
-  const confirmado = pago === 'ok' && data?.deuda_pendiente === false
+  // Lo primero que se leyó: ¿había deuda? (se fija una vez, al llegar el primer dato)
+  const habiaDeuda = useRef<boolean>(undefined)
+  if (data && habiaDeuda.current === undefined)
+    habiaDeuda.current = data.deuda_pendiente
+  const sinAviso = pago === 'ok' && habiaDeuda.current === false
+  const confirmado =
+    pago === 'ok' && habiaDeuda.current && data?.deuda_pendiente === false
   const queryClient = useQueryClient()
   const { userId } = useAuth()
 
@@ -76,7 +84,7 @@ export function DeudasPagos({ pago }: { pago?: Regreso }) {
     )
   return (
     <div className="flex flex-col gap-6 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
-      {pago && (
+      {pago && !sinAviso && (
         <p
           role="status"
           className={`rounded-lg px-4 py-3 font-semibold text-15 ${confirmado ? 'bg-exito-suave text-exito' : 'bg-accion-suave text-marino-2'}`}
