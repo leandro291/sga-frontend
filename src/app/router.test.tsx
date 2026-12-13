@@ -1318,12 +1318,22 @@ it('plan: elegir una fila deja el plan en la URL, marca solo esa y «atrás» vu
   await screen.findByRole('tab', { name: /^Equivalencias/ })
   expect(marcada()).toHaveTextContent('Tu plan')
 
-  // El resto de la fila hace lo mismo que el nombre.
+  // El resto de la fila hace lo mismo que el nombre. Desde «Equivalencias», el
+  // otro plan abre en sus cursos.
+  fireEvent.click(screen.getByRole('tab', { name: /^Equivalencias/ }))
   fireEvent.click(within(lista).getByRole('cell', { name: '2026A' }))
-  await screen.findByRole('tab', { name: 'Cursos del plan (2)' })
+  expect(
+    await screen.findByRole('tab', { name: 'Cursos del plan (2)' }),
+  ).toHaveAttribute('aria-selected', 'true')
+  expect(
+    screen.getByRole('tabpanel', { name: 'Cursos del plan (2)' }),
+  ).toBeInTheDocument()
   fireEvent.click(screen.getByRole('link', { name: 'Volver a tu plan' }))
   await screen.findByRole('tab', { name: /^Equivalencias/ })
   expect(router.state.location.search).toEqual({})
+  expect(
+    screen.getByRole('region', { name: 'Cursos del plan 2023' }),
+  ).toHaveFocus()
 })
 
 it('plan: un «?plan=» que no existe muestra el tuyo', async () => {

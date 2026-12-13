@@ -121,8 +121,10 @@ export function PlanAcademico({
       <div className="flex min-w-0 flex-col gap-7 xl:flex-1">
         <PlanesDeEstudio planes={plan.planes} elegido={idVisto} />
         <section
+          id={`${id}-cursos-del-plan`}
+          tabIndex={-1}
           aria-label={`Cursos del ${planCorto(otro?.nombre ?? plan.plan.nombre)}`}
-          className="overflow-hidden rounded-lg border border-borde bg-superficie"
+          className={`overflow-hidden rounded-lg border border-borde bg-superficie ${foco}`}
         >
           {otro ? (
             <div className="flex flex-wrap items-center justify-between gap-4 border-borde border-b px-5.5 py-4.5">
@@ -132,6 +134,10 @@ export function PlanAcademico({
               <Link
                 to="/plan"
                 resetScroll={false}
+                // El enlace desaparece al volver: el foco se queda en los cursos.
+                onClick={() =>
+                  document.getElementById(`${id}-cursos-del-plan`)?.focus()
+                }
                 className={`inline-flex h-11 items-center rounded-lg border border-borde-campo px-4 font-semibold text-15 ${foco}`}
               >
                 Volver a tu plan
@@ -227,10 +233,13 @@ export function PlanAcademico({
         </section>
       </div>
 
-      {curso && (
+      {curso ? (
         <PanelCurso idTitulo={tituloPanel}>
           <DetalleCurso curso={curso} cursos={cursos} alElegir={setElegido} />
         </PanelCurso>
+      ) : (
+        // Mientras carga otro plan se guarda el hueco: la tabla no salta.
+        consulta.isLoading && <div className="w-80 flex-none max-xl:hidden" />
       )}
 
       {enHoja && curso && (
