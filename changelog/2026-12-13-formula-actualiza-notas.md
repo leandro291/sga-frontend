@@ -1,7 +1,7 @@
 # fix: la tabla de notas se actualiza al cambiar la fórmula
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/51
 - **Spec:** build normal
 
 ## Qué cambió
