@@ -115,6 +115,10 @@ it('elige periodo y curso: cambia la tabla y el detalle', async () => {
   await pintar()
   const selector = screen.getByRole('combobox', { name: 'Periodo' })
   expect(selector).toHaveValue('2026B')
+  // Escritorio y celular: el título lleva el número de cursos del periodo.
+  expect(
+    screen.getAllByRole('heading', { name: 'Mis secciones · 2' }),
+  ).toHaveLength(2)
   expect(fila('ISEE503')).toHaveAttribute('aria-current', 'true')
   expect(
     screen.getByRole('heading', {
@@ -135,6 +139,9 @@ it('elige periodo y curso: cambia la tabla y el detalle', async () => {
 
   fireEvent.change(selector, { target: { value: '2026A' } })
   expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
+  expect(
+    screen.getAllByRole('heading', { name: 'Mis secciones · 1' }),
+  ).toHaveLength(2)
   expect(screen.queryByText('Programación Web II')).not.toBeInTheDocument()
   expect(celdas(fila(BASE_DATOS.codigo)).slice(3)).toStrictEqual([
     '14',
