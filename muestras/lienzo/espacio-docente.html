@@ -1,17 +1,18 @@
 <!--
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), página «Docente · notas y asistencia».
   Archivos: DocInicio.dc.html (mesa «Espacio de trabajo (docente)», 1440 px) y DocInicioMovil.dc.html (mesa «Espacio de
-  trabajo docente (celular)», 390×844). De cada uno: el <main> (título, subtítulo y tarjetas) y su script (carrusel,
+  trabajo docente (celular)», 390×844). De cada uno: el <main> (título y tarjetas) y su script (carrusel,
   secciones, clases, fechas). Sin BarraSGA, sin la cabecera del celular y sin la barra lateral del escritorio
   («Ventanas recientes», «Documentos recientes»: de la barra general, fuera de alcance de la 5.1).
   Referencia para src/features/espacio-docente (F2 a F5 del spec 2026-12-10-portada-docente-front.md); no se sirve ni se compila.
   Cuando el spec y el lienzo chocan, manda el spec: alumnos, asistencia y conteos «14 de 22» no van; el calendario trae los 8 eventos
   del back; «Tu clase de ahora» trae el código del curso y sin «· 22 alumnos»; el botón del celular dice «Tomar asistencia» (sin «· faltan 7»).
+  Sin subtítulo (fecha, periodo y secciones) bajo el título (director, 13 dic).
 -->
 
 <!-- ===== ESCRITORIO · DocInicio.dc.html · <main> ===== -->
 <main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:32px 38px 48px;display:flex;flex-direction:column;gap:28px">
-<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B · 3 secciones · 101 alumnos</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
 <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:28px">
@@ -119,7 +120,7 @@ class Component extends DCLogic {
 
 <!-- ===== CELULAR · DocInicioMovil.dc.html · <main> ===== -->
 <main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 12px 24px;display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;flex-direction:column;gap:2px;padding:0 4px"><h1 style="margin:0;font-size:22px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;padding:0 4px"><h1 style="margin:0;font-size:22px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 <section data-tone="dark" aria-labelledby="dm-ahora" style="border-radius:10px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB);padding:16px;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="dm-ahora" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-sobre-marino-tenue, #AEB8DE)">Tu clase de ahora</h2><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43)">Hasta las 13:00</span></div>

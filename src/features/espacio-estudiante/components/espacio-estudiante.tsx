@@ -3,7 +3,6 @@ import type { ComponentProps } from 'react'
 import { Anuncios } from '@/components/anuncios'
 import { ClasesDeHoy, PIE_ENLACE } from '@/components/clases-de-hoy'
 import { Cargando, ErrorCarga } from '@/components/estados'
-import { textoDia } from '@/utils/fecha'
 import { useInicio } from '../api/use-inicio'
 import { ANUNCIOS } from '../utils/contenido'
 import { AccesosDirectos } from './accesos-directos'
@@ -21,15 +20,7 @@ export function EspacioEstudiante({
   const { data, error, isPending, refetch } = useInicio()
   return (
     <div className="flex flex-col gap-4 p-4 pb-6 lg:gap-8 lg:p-8">
-      <div className="flex flex-col gap-1 lg:gap-2">
-        <h1 className="font-bold text-28 text-marino">Espacio de trabajo</h1>
-        {data && (
-          <p className="text-14 text-texto-2 first-letter:uppercase lg:text-15">
-            {textoDia(data.fecha)}
-            {data.periodo && ` · Periodo ${data.periodo}`}
-          </p>
-        )}
-      </div>
+      <h1 className="font-bold text-28 text-marino">Espacio de trabajo</h1>
       {isPending && <Cargando />}
       {error && (
         <ErrorCarga

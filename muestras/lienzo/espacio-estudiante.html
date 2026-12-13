@@ -17,7 +17,7 @@
     y relleno. Abre `VisorPDF` (muestras/visor-pdf.html) con el PDF del back en vez del diálogo del lienzo; «Preparando…»
     mientras llega y, si falla, un aviso con el botón disponible. El botón lo recibe `MiMatricula` por la prop `imprimir`
     (lo arma `app/routes/_auth/index.tsx` con `ImprimirConstancia`, de la feature `constancias`).
-  - Sin carrera en el subtítulo: «Jueves 3 de diciembre · Periodo 2026B».
+  - Sin subtítulo (fecha y periodo) bajo el título (director, 13 dic).
   - Deuda: una sola línea «Deudas: Al día / Pendiente» (con icono y texto); no «Deudas 2026B» ni «Deudas 2027A: S/ 120.00».
     El enlace «Preparar matrícula 2027A» pasa a «Ver matrícula 2027A» si ya la completó; en el celular lleva el plazo debajo.
   - Dorado y amarillo (`resalte`, `dorado-suave`) solo en «Ahora»: el punto y la etiqueta de la clase en curso y, en el
@@ -48,7 +48,7 @@
 <!-- ===== ESCRITORIO · Main.dc.html (main) ===== -->
 <main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:38px 46px 58px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
-<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B · Ingeniería de Sistemas</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 </div>
 
@@ -165,7 +165,7 @@
 
 <!-- ===== CELULAR · InicioMovil.dc.html (main) ===== -->
 <main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-size:26px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-size:26px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 <section aria-labelledby="im-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
 <div style="display:flex;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mis clases de hoy</h2></div>

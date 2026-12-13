@@ -159,9 +159,7 @@ it('pantalla dentro de la barra', async () => {
 it('inicio por rol: el estudiante ve su portada con los datos del back', async () => {
   server.use(yo, inicio)
   pintar('/')
-  expect(
-    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
-  ).toBeInTheDocument()
+  await screen.findByRole('region', { name: 'Mis clases de hoy' })
   for (const bloque of [
     'Mis clases de hoy',
     'Mi matrícula 2026B',
@@ -211,9 +209,7 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     }),
   )
   pintar('/')
-  expect(
-    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
-  ).toBeInTheDocument()
+  await screen.findByRole('region', { name: 'Tu clase de ahora' })
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   for (const bloque of [
     'Tu clase de ahora',
