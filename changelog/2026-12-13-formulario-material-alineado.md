@@ -1,7 +1,7 @@
 # fix: el formulario «Agregar material» y el del sílabo cuadran
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/54
 - **Spec:** build normal
 
 ## Qué cambió
