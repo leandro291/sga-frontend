@@ -3,7 +3,7 @@
 const MESES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')
 
 /** «5 sep», de una fecha `AAAA-MM-DD`. */
-export function fechaCorta(iso: string) {
+function fechaCorta(iso: string) {
   const [, mes, dia] = iso.split('-').map(Number)
   return `${dia} ${MESES[mes - 1]}`
 }

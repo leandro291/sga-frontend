@@ -4,13 +4,7 @@ import type { components } from '@/lib/api/schema'
 import { foco as focoVisible } from '@/utils/estilos'
 import { BOTON } from './clases'
 import type { Edicion } from './edicion'
-import {
-  cuantos,
-  fechaCorta,
-  fechaPublicado,
-  normalizar,
-  rango,
-} from './formato'
+import { cuantos, fechaPublicado, normalizar } from './formato'
 import { FormularioSilabo } from './formulario-silabo'
 import { Icono } from './icono'
 import { SemanaMaterial } from './semana-material'
@@ -30,19 +24,16 @@ const UNIDAD = {
     texto: 'Completada',
     chip: 'bg-exito-suave text-exito',
     placa: 'bg-marino text-resalte',
-    linea: 'border-marino',
   },
   en_curso: {
     texto: 'En curso',
     chip: 'bg-resalte text-marino',
     placa: 'bg-resalte text-marino',
-    linea: 'border-resalte',
   },
   proxima: {
     texto: 'Próxima',
     chip: 'bg-atenuado text-texto-2',
     placa: 'bg-atenuado text-texto-2',
-    linea: 'border-borde-campo',
   },
 }
 
@@ -52,8 +43,8 @@ const unidadDe = (semana: number) => Math.ceil(semana / 4)
 const BOTON_SILABO = `flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-superficie px-4 font-semibold text-15 max-lg:grow ${focoVisible}`
 
 /**
- * El curso de una sección y su material en 16 semanas: cabecera, tira de
- * semanas, filtros y unidades plegables. Sin `edicion` es de solo lectura.
+ * El curso de una sección y su material en 16 semanas: cabecera,
+ * filtros y unidades plegables. Sin `edicion` es de solo lectura.
  * El estado (filtros, unidades abiertas) es de la sección: móntalo con `key`.
  */
 export function MaterialSemanas({
@@ -71,7 +62,6 @@ export function MaterialSemanas({
   const [tipo, setTipo] = useState<Tipo | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [abiertas, setAbiertas] = useState(() => [unidadDe(semanaActual ?? 1)])
-  const [foco, setFoco] = useState<{ semana: number }>()
   const [formulario, setFormulario] = useState<number>()
   const [subiendoSilabo, setSubiendoSilabo] = useState(false)
   const [avisoSilabo, setAvisoSilabo] = useState('')
@@ -209,63 +199,6 @@ export function MaterialSemanas({
             </div>
           ))}
         </dl>
-
-        <div className="border-borde border-t bg-fondo p-4 lg:overflow-x-auto lg:px-3 lg:pt-2 lg:pb-3">
-          <div className="lg:min-w-160">
-            <div
-              aria-hidden="true"
-              className="grid grid-cols-4 gap-x-0.5 max-lg:hidden"
-            >
-              {seccion.unidades.map((u) => (
-                <span
-                  key={u.numero}
-                  className={`truncate border-b-2 px-2 pt-2.5 pb-2 font-semibold text-14 text-marino ${UNIDAD[estadoUnidad(u.numero)].linea}`}
-                >
-                  <span className="text-texto-2 tabular-nums">U{u.numero}</span>{' '}
-                  {u.nombre}
-                </span>
-              ))}
-            </div>
-            {/* biome-ignore lint/a11y/useSemanticElements: grupo de botones, no un formulario */}
-            <div
-              role="group"
-              aria-label="Ir a una semana"
-              className="grid grid-cols-4 gap-2 lg:grid-cols-16 lg:gap-x-0.5"
-            >
-              {seccion.semanas.map((s) => {
-                const estado = estadoSemana(s.numero)
-                const elegida = foco?.semana === s.numero
-                return (
-                  <button
-                    key={s.numero}
-                    type="button"
-                    aria-current={estado === 'actual' ? 'date' : undefined}
-                    aria-label={`Semana ${s.numero}, ${rango(s.desde, s.hasta)}${estado === 'actual' ? ', semana actual' : ''}, ${cuantos(s.material.length)}`}
-                    onClick={() => {
-                      const unidad = unidadDe(s.numero)
-                      if (!abiertas.includes(unidad))
-                        setAbiertas([...abiertas, unidad])
-                      quitarFiltros()
-                      setFoco({ semana: s.numero })
-                    }}
-                    className={`flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border-t-3 tabular-nums lg:rounded-t-none ${focoVisible} ${
-                      estado === 'actual'
-                        ? 'border-t-resalte bg-superficie font-bold text-marino'
-                        : elegida
-                          ? 'border-t-accion bg-superficie font-bold text-marino'
-                          : `border-t-transparent font-semibold ${estado === 'proxima' ? 'text-texto-2' : 'text-marino'}`
-                    }`}
-                  >
-                    <span className="text-15">S{s.numero}</span>
-                    <span className="font-normal text-14 text-texto-2">
-                      {fechaCorta(s.desde)}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-3 lg:gap-x-6 lg:gap-y-4">
@@ -280,10 +213,7 @@ export function MaterialSemanas({
               key={f.texto}
               type="button"
               aria-pressed={tipo === f.tipo}
-              onClick={() => {
-                setTipo(f.tipo)
-                setFoco(undefined)
-              }}
+              onClick={() => setTipo(f.tipo)}
               className={`flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-15 ${focoVisible} ${tipo === f.tipo ? 'border-marino bg-marino text-fondo' : 'border-borde-campo bg-superficie text-texto'}`}
             >
               {f.texto}
@@ -306,10 +236,7 @@ export function MaterialSemanas({
             placeholder="Buscar material"
             maxLength={60}
             value={busqueda}
-            onChange={(e) => {
-              setBusqueda(e.target.value)
-              setFoco(undefined)
-            }}
+            onChange={(e) => setBusqueda(e.target.value)}
             className="min-w-0 flex-1 bg-transparent text-15 text-texto outline-none"
           />
         </label>
@@ -360,14 +287,13 @@ export function MaterialSemanas({
                 type="button"
                 aria-expanded={abierta}
                 aria-controls={abierta ? panel : undefined}
-                onClick={() => {
-                  setFoco(undefined)
+                onClick={() =>
                   setAbiertas(
                     abiertas.includes(u.numero)
                       ? abiertas.filter((n) => n !== u.numero)
                       : [...abiertas, u.numero],
                   )
-                }}
+                }
                 className={`flex min-h-17 w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-accion focus-visible:-outline-offset-2 lg:gap-x-4 lg:px-6 lg:py-4 ${abierta ? 'border-borde border-b' : ''}`}
               >
                 <span className="sr-only">Unidad {u.numero}: </span>
@@ -406,7 +332,6 @@ export function MaterialSemanas({
                     semana={semana}
                     visibles={visibles}
                     estado={estadoSemana(semana.numero)}
-                    foco={foco?.semana === semana.numero ? foco : undefined}
                     edicion={edicion}
                     formularioAbierto={formulario === semana.numero}
                     alAbrirFormulario={(abrir) =>

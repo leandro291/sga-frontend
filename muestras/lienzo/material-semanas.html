@@ -13,6 +13,7 @@
   - Quitar pide confirmación en un <dialog> (decisión del director; el lienzo no la trae).
   - Tope de 10 MB (Cloudinary Free); el lienzo dice 50 MB.
   - «Semana actual», «Próxima» y «Completada» salen de `semana_actual` del back, no del reloj.
+  - Sin la tira de semanas bajo la cabecera (U1 a U4, S1 a S16; decisión del director, 2026-12-13).
 -->
 
 <!-- Selector de sección, escritorio (DocMaterial) -->
@@ -46,12 +47,6 @@ const items = (this.props.secs || demo).map(k => { const on = k.cur === 'true' |
 <dl style="margin:0;padding:{{k.dlp}};display:grid;grid-template-columns:{{k.dlc}};gap:{{k.dlg}}">
 <sc-for list="{{cab.campos}}" as="k" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><dt style="font-size:14px;color:var(--c-texto-2, #535C77)">{{k.l}}</dt><dd style="margin:0;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;color:{{k.fg}}">{{k.v}}</dd></div></sc-for>
 </dl>
-<div style="background:var(--c-fondo, #F6F7FB);border-top:1px solid var(--c-borde, #E0E4EE);padding:{{k.sp}};overflow-x:auto">
-<div style="min-width:{{k.minw}}">
-<sc-if value="{{k.labs}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="display:grid;grid-template-columns:{{gcols}};column-gap:2px"><sc-for list="{{labs}}" as="l" hint-placeholder-count="4"><span style="grid-column:{{l.col}};min-width:0;padding:10px 8px 8px;border-bottom:2px solid {{l.c}};font-size:14px;font-weight:600;color:var(--c-marino, #131E43);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-variant-numeric:tabular-nums;color:var(--c-texto-2, #535C77)">U{{l.n}}</span> {{l.t}}</span></sc-for></div></sc-if>
-<div role="group" aria-label="Ir a una semana" style="display:grid;grid-template-columns:{{k.gc}};gap:{{k.sgap}}"><sc-for list="{{segs}}" as="g" hint-placeholder-count="16"><button type="button" aria-label="{{g.al}}" aria-current="{{g.cur}}" onClick="{{g.pick}}" style="min-width:0;height:{{k.sh}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:0;border-top:3px solid {{g.top}};border-radius:{{k.sr}};background:{{g.bg}};color:{{g.fg}};font:inherit;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:{{g.fw}}">{{g.n}}</span><span style="font-size:14px;color:{{g.sfg}}">{{g.d}}</span></button></sc-for></div>
-</div>
-</div>
 </section>
 
 

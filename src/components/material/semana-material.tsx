@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { components } from '@/lib/api/schema'
 import { foco as focoVisible } from '@/utils/estilos'
 import type { Edicion } from './edicion'
@@ -17,16 +17,12 @@ const PUNTOS = {
 
 const CHIP = 'inline-flex h-6 items-center rounded-sm px-2 font-bold text-13'
 
-/**
- * Una semana de clases con su material. `foco` cambia cada vez que se elige en
- * la tira de semanas: la semana se desplaza a la vista y toma el foco.
- */
+/** Una semana de clases con su material. */
 export function SemanaMaterial({
   seccionId,
   semana,
   visibles,
   estado,
-  foco,
   edicion,
   formularioAbierto,
   alAbrirFormulario,
@@ -37,7 +33,6 @@ export function SemanaMaterial({
   /** El material que pasa los filtros. */
   visibles: Semana['material']
   estado: keyof typeof PUNTOS
-  foco?: object
   edicion?: Edicion
   formularioAbierto: boolean
   alAbrirFormulario: (abrir: boolean) => void
@@ -50,12 +45,6 @@ export function SemanaMaterial({
   // La última semana de cada unidad, sin tema, es la de su práctica calificada.
   const evaluacion = !tema && numero % 4 === 0
 
-  useEffect(() => {
-    if (!foco) return
-    item.current?.scrollIntoView?.({ block: 'start' })
-    item.current?.focus({ preventScroll: true })
-  }, [foco])
-
   const cerrarFormulario = () => {
     alAbrirFormulario(false)
     agregar.current?.focus()
@@ -66,7 +55,7 @@ export function SemanaMaterial({
       ref={item}
       tabIndex={-1}
       aria-label={`Semana ${numero}`}
-      className={`flex flex-wrap gap-3 border-atenuado border-t p-4 outline-none first:border-t-0 lg:gap-x-6 lg:gap-y-4 lg:p-6 ${estado === 'actual' ? 'bg-dorado-suave' : foco ? 'bg-accion-suave' : ''}`}
+      className={`flex flex-wrap gap-3 border-atenuado border-t p-4 outline-none first:border-t-0 lg:gap-x-6 lg:gap-y-4 lg:p-6 ${estado === 'actual' ? 'bg-dorado-suave' : ''}`}
     >
       <div className="flex basis-full items-start gap-3 lg:flex-none lg:basis-34">
         <span

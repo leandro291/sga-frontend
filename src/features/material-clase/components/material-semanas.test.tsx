@@ -84,11 +84,11 @@ it('los filtros y la búsqueda cambian la lista, con sus conteos', () => {
   expect(screen.getByText('Clase del 1 de setiembre')).toBeInTheDocument()
 })
 
-it('elegir una semana en la tira abre su unidad y la enfoca', () => {
+it('a cualquier semana se llega desplegando su unidad', () => {
   pintar()
-  fireEvent.click(screen.getByRole('button', { name: /^Semana 7,/ }))
-  expect(unidad(/^Unidad 2/)).toHaveAttribute('aria-expanded', 'true')
-  expect(semana(7)).toHaveFocus()
+  expect(screen.queryByRole('listitem', { name: 'Semana 7' })).toBeNull()
+  fireEvent.click(unidad(/^Unidad 2/))
+  expect(semana(7)).toBeInTheDocument()
 })
 
 it('solo lectura: el sílabo se descarga y no hay con qué cambiarlo', () => {
