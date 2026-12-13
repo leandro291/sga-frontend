@@ -1,7 +1,7 @@
 # feat: el ingreso pide código y contraseña a la vez, con formulario propio
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/43
 - **Spec:** `docs/specs/2026-12-13-ingreso-propio-front.md` (carpeta `Proyecto-SGA/`)
 
 ## Qué cambió
