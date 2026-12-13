@@ -23,7 +23,9 @@ export function LogoSga({ sobreMarino = false }: { sobreMarino?: boolean }) {
         viewBox="0 0 699 256"
         className={cn(
           'flex-none',
-          sobreMarino ? 'h-14 fill-fondo lg:h-16' : 'w-30 fill-[#0064ae]',
+          sobreMarino
+            ? 'h-14 fill-fondo lg:h-16'
+            : 'w-26 fill-[#0064ae] lg:w-30',
         )}
       >
         <path

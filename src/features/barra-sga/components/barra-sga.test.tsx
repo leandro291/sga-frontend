@@ -179,7 +179,8 @@ it('cabecera del celular: el logo lleva al inicio', async () => {
   // La barra de escritorio y la del celular están las dos en el DOM.
   const enlace = screen.getByRole('link', { name: 'SGA' })
   expect(enlace).toHaveAttribute('href', '/')
-  expect(enlace.querySelector('svg')).toHaveClass('w-30')
+  expect(enlace).toHaveClass('h-11')
+  expect(enlace.querySelector('svg')).toHaveClass('w-26', 'lg:w-30')
 })
 
 it('Ctrl K', async () => {

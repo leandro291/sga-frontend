@@ -31,7 +31,10 @@ export function CabeceraMovil({
       >
         <Icono d={TRAZOS.aplicacion} tamano={24} />
       </button>
-      <Link to="/" className={cn(foco, 'flex items-center rounded-md px-2')}>
+      <Link
+        to="/"
+        className={cn(foco, 'flex h-11 items-center rounded-md px-2')}
+      >
         <LogoSga />
       </Link>
       <span className="flex-1" />
