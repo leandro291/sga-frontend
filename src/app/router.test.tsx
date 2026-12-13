@@ -1488,12 +1488,10 @@ it('deudas: abre con la banda, el resumen y la barra la marca activa', async () 
   expect(
     await screen.findByRole('region', { name: 'Resumen' }),
   ).toBeInTheDocument()
+  // Banda y barra de título llevan el mismo título (sin el nombre del alumno).
   expect(
-    screen.getByRole('heading', {
-      level: 1,
-      name: 'Deudas y pagos · Quispe Rojas',
-    }),
-  ).toBeInTheDocument()
+    screen.getAllByRole('heading', { level: 1, name: 'Deudas y pagos' }),
+  ).toHaveLength(2)
   // La banda (escritorio) y la barra de título (celular) traen su enlace.
   const volver = screen.getAllByRole('link', { name: 'Volver a Matrícula' })
   expect(volver).toHaveLength(2)

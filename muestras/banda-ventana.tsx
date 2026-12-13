@@ -5,39 +5,47 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+  EnlaceBanda,
+  TextoBanda,
+} from '@/components/banda-ventana'
 import { montar } from './montar'
 
-const boton =
-  'h-10 rounded-md border px-4.5 font-semibold text-15 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
-
-// Banda de Matricula.dc.html y barras de MatriculaMovil, HorarioMovil,
+// Banda de matricula.html (muestras/lienzo) y barras de MatriculaMovil, HorarioMovil,
 // AvanceMovil y DeudasPagosMovil.
 function Muestra() {
   return (
     <main className="flex flex-col gap-6 py-8">
       <BandaVentana
         carpeta="Gestión Educativa"
-        titulo="Matrícula · 2027A - Quispe Huamán"
+        titulo="Matrícula"
+        contexto="2027A"
         estado={{ tono: 'borrador', texto: 'Borrador' }}
       >
-        <button
-          type="button"
-          className={`${boton} border-sobre-marino-tenue text-fondo`}
-        >
-          Completar matrícula
-        </button>
-        <button
-          type="button"
-          disabled
-          className={`${boton} border-marino-2 text-sobre-marino-tenue`}
-        >
-          Imprimir constancia
-        </button>
+        <BotonBanda variante="resalte">Matricular</BotonBanda>
+        <BotonBanda aria-disabled>Imprimir constancia</BotonBanda>
+      </BandaVentana>
+      {/* Sin botones: la banda mide lo mismo (60 px). */}
+      <BandaVentana carpeta="Gestión Educativa" titulo="Material de clase" />
+      <BandaVentana
+        carpeta="Carga académica"
+        titulo="Secciones y alumnos"
+        contexto="2026B"
+      >
+        <TextoBanda>3 secciones · 96 alumnos</TextoBanda>
+        <EnlaceBanda to="/">Volver</EnlaceBanda>
       </BandaVentana>
       <BarraTitulo
         titulo="Matrícula · 2027A"
         estado={{ tono: 'borrador', texto: 'Borrador' }}
+        pie={
+          <button type="button" className="h-11 w-full rounded-lg border">
+            Imprimir constancia
+          </button>
+        }
       />
       <BarraTitulo titulo="Programación Horaria" derecha="2026B" />
       <BarraTitulo

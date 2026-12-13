@@ -21,11 +21,13 @@
     «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
   - Las notas admiten hasta 2 decimales (coma o punto); el lienzo es de enteros (`maxlength=2`, `/^\d{1,2}$/`).
   - Se guarda en el servidor con el botón «Guardar notas» (solo las celdas cambiadas); el lienzo no lo tiene y solo guarda en la
-    página. El mensaje de estado del botón es «Cambios sin guardar.» / «Notas guardadas.».
+    página. El mensaje de estado del botón es «Cambios sin guardar. El PROM FINAL de esas filas es provisional.» / «Notas guardadas.».
   - Celda de 80 × 44 px (el lienzo usa 52 × 38) para que quepa «14,25»; error «De 0 a 20» con «, hasta 2 decimales» solo para
     lectores de pantalla.
   - PROM FINAL lo calcula el backend con la mitad hacia arriba (regla 10); el lienzo calcula `Math.floor` en la página y solo lo
-    muestra con las notas completas. En el front, queda el último valor guardado hasta que se guarda.
+    muestra con las notas completas. En el front, mientras se escribe, `utils/promedio.ts` muestra una vista previa con la regla del
+    backend (mitad hacia arriba, unidades vencidas o sin completar) y la marca «Provisional» bajo el número; con un campo inválido o
+    sin cambios queda el último valor guardado, y al guardar manda el del servidor.
   - Qué se edita lo decide el backend (`editable`, unidad vigente y no publicada); el lienzo fija U1 a U3 y deja editable lo demás.
   - «Por registrar» y «Plazo para publicar» salen de las evaluaciones y de la fecha límite de la unidad vigente.
   - El selector es `SelectorSeccion` de `secciones-alumnos`; la fórmula (6.1) es la segunda pestaña y no pierde su borrador al

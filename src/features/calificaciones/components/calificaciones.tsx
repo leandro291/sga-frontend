@@ -1,6 +1,10 @@
 import type { LinkProps } from '@tanstack/react-router'
 import { useId, useRef } from 'react'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+} from '@/components/banda-ventana'
 import { ChipEstado } from '@/components/chip-estado'
 import { PestanasRegistro } from '@/components/pestanas-registro'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
@@ -15,9 +19,6 @@ type Curso = components['schemas']['CursoCalificado']
 type Ruta = LinkProps['to']
 
 const UNIDADES = [1, 2, 3, 4]
-
-// Botón sobre la banda marino (solo escritorio).
-const BOTON_BANDA = `h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2`
 
 // En la hoja impresa el ancho es el de un papel (menos de `lg`): se imprime el diseño de escritorio.
 const SOLO_ESCRITORIO = 'max-lg:hidden max-lg:print:block'
@@ -111,15 +112,10 @@ export function Calificaciones({
       <div className="print:hidden">
         <BandaVentana
           carpeta="Gestión Educativa"
-          titulo={`Registro de Calificaciones · ${elegido.periodo}`}
+          titulo="Registro de Calificaciones"
+          contexto={elegido.periodo}
         >
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={BOTON_BANDA}
-          >
-            Imprimir
-          </button>
+          <BotonBanda onClick={() => window.print()}>Imprimir</BotonBanda>
         </BandaVentana>
         <BarraTitulo
           titulo="Registro de Calificaciones"

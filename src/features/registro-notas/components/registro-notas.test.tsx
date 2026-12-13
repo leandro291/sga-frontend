@@ -19,7 +19,7 @@ import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { components } from '@/lib/api/schema'
 import { server } from '@/testing/server'
-import { FORMULA, urlFormula } from '../testing/formula'
+import { CON_EXAMEN, FORMULA, urlFormula } from '../testing/formula'
 import {
   ACTA_CERRADA,
   CERRADAS,
@@ -141,7 +141,11 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
   )
   escribir(ALVARADO, '14,25')
   escribir(CASTILLO, '12')
-  expect(screen.getByText('Cambios sin guardar.')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+    ),
+  ).toBeInTheDocument()
   expect(screen.getByText('Notas completas.')).toBeInTheDocument()
   fireEvent.click(boton('Guardar notas'))
   // El campo ya muestra «14,25» desde que se escribe: se espera al envío, no al valor.
@@ -241,7 +245,11 @@ it('si el servidor rechaza, muestra su texto, relee y conserva lo escrito', asyn
   expect(await screen.findByRole('alert')).toHaveTextContent(CERRADA)
   await waitFor(() => expect(lecturas).toHaveBeenCalled())
   expect(campo(ALVARADO)).toHaveValue('14,25')
-  expect(screen.getByText('Cambios sin guardar.')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+    ),
+  ).toBeInTheDocument()
 })
 
 it('sin conexión, el aviso sale en español', async () => {
@@ -283,6 +291,56 @@ it('cambiar de pestaña no pierde lo escrito, y «Editar fórmula» abre la otra
 
   fireEvent.click(pestana('Notas por alumno'))
   expect(campo(ALVARADO)).toHaveValue('14,25')
+})
+
+it('guardar la fórmula con una evaluación nueva la muestra en la tabla de notas sin recargar', async () => {
+  await pintar()
+  const conExamen: Registro = {
+    ...NOTAS,
+    evaluaciones: [
+      ...NOTAS.evaluaciones,
+      {
+        codigo: 'EF',
+        nombre: 'Examen final',
+        unidad: 4,
+        peso: 10,
+        editable: true,
+      },
+    ],
+    alumnos: NOTAS.alumnos.map((a) => ({
+      ...a,
+      notas: { ...a.notas, EF: null },
+    })),
+  }
+  server.use(
+    http.put(urlFormula(2), () => HttpResponse.json(CON_EXAMEN)),
+    http.get(urlNotas(2), () => HttpResponse.json(conExamen)),
+  )
+  expect(screen.queryByText('Examen final', { selector: 'th' })).toBeNull()
+
+  fireEvent.click(boton('Editar fórmula'))
+  fireEvent.click(boton('Agregar'))
+  fireEvent.change(
+    screen.getByRole('textbox', {
+      name: 'Peso de Práctica calificada 1 · Unidad 4, en porcentaje',
+    }),
+    { target: { value: '15' } },
+  )
+  fireEvent.change(
+    screen.getByRole('textbox', {
+      name: 'Peso de Examen final, en porcentaje',
+    }),
+    { target: { value: '10' } },
+  )
+  fireEvent.click(boton('Guardar fórmula'))
+  await screen.findByText('Fórmula guardada.')
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Notas por alumno' }))
+  expect(
+    await screen.findByRole('textbox', {
+      name: `Examen final de ${ALVARADO}`,
+    }),
+  ).toBeEnabled()
 })
 
 it('las pestañas se mueven con las flechas', async () => {
@@ -572,4 +630,63 @@ it('el chip distingue «Acta cerrada» de «Cerrada» (vencida sin publicar) y n
   expect(screen.getAllByText('Cerrada').length).toBeGreaterThan(0)
   expect(screen.queryByText('Acta cerrada')).toBeNull()
   expect(screen.queryByRole('button', { name: /^Publicar/ })).toBeNull()
+})
+
+const promFinal = (alumno: string) =>
+  within(screen.getByText(alumno).closest('tr') as HTMLElement)
+    .getAllByRole('cell')
+    .at(-1) as HTMLElement
+const PROVISIONAL = 'Provisional'
+
+it('al escribir una nota válida, el PROM FINAL de la fila cambia al instante y se marca provisional', async () => {
+  await pintar()
+  expect(promFinal(CASTILLO)).toHaveTextContent(/^9 \(desaprobada\)$/)
+  escribir(CASTILLO, '12')
+  // (9 + 10 + 8 + 12) / 4 = 9,75 → 10
+  expect(promFinal(CASTILLO)).toHaveTextContent(
+    `10 (desaprobada)${PROVISIONAL} hasta guardar las notas`,
+  )
+  expect(promFinal(ALVARADO)).not.toHaveTextContent(PROVISIONAL)
+  expect(
+    screen.getByText(
+      'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+    ),
+  ).toBeInTheDocument()
+})
+
+it.each(['21', 'x'])(
+  'con «%s» la fila vuelve al PROM FINAL guardado, sin marca, y el campo marca el error',
+  async (texto) => {
+    await pintar()
+    escribir(CASTILLO, '12')
+    escribir(CASTILLO, texto)
+    expect(promFinal(CASTILLO)).toHaveTextContent(/^9 \(desaprobada\)$/)
+    expect(screen.getByText('De 0 a 20')).toBeInTheDocument()
+  },
+)
+
+it('tras guardar, el PROM FINAL es el del servidor y desaparece la marca', async () => {
+  await pintar()
+  const [alvarado, castillo] = GUARDADAS.alumnos
+  server.use(
+    http.put(urlNotas(2), () =>
+      HttpResponse.json({
+        ...GUARDADAS,
+        alumnos: [alvarado, { ...castillo, prom_final: 15 }],
+      }),
+    ),
+  )
+  escribir(CASTILLO, '12')
+  expect(promFinal(CASTILLO)).toHaveTextContent(PROVISIONAL)
+  fireEvent.click(boton('Guardar notas'))
+  expect(await screen.findByText('Notas guardadas.')).toBeInTheDocument()
+  expect(promFinal(CASTILLO)).toHaveTextContent(/^15$/)
+})
+
+it('volver a escribir el valor guardado quita la marca', async () => {
+  await pintar()
+  escribir(ALVARADO, '14')
+  expect(promFinal(ALVARADO)).toHaveTextContent(PROVISIONAL)
+  escribir(ALVARADO, '15')
+  expect(promFinal(ALVARADO)).toHaveTextContent(/^14$/)
 })

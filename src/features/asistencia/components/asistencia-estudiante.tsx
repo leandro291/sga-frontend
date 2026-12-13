@@ -1,5 +1,9 @@
 import type { LinkProps } from '@tanstack/react-router'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+} from '@/components/banda-ventana'
 import { Vacio } from '@/components/estados'
 import { IconoTono } from '@/components/icono-tono'
 import { PestanasRegistro } from '@/components/pestanas-registro'
@@ -9,10 +13,6 @@ import { ResumenAsistencia } from './resumen-asistencia'
 
 type Datos = components['schemas']['AsistenciaEstudiante']
 type Seccion = components['schemas']['SeccionAsistencia']
-
-// Botón sobre la banda marino (solo escritorio), como el de «Programación Horaria».
-const BOTON_BANDA =
-  'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
 
 const CELDA_HOJA = 'border border-borde px-2 py-1.5 text-right tabular-nums'
 
@@ -107,23 +107,17 @@ export function AsistenciaEstudiante({
   const actual =
     secciones.find((s) => s.curso_codigo === elegida) ?? secciones[0]
   const inhabilitados = secciones.filter((s) => s.inhabilitado)
-  const codigo = periodo ? ` · ${periodo.codigo}` : ''
 
   return (
     <>
       <div className="print:hidden">
         <BandaVentana
           carpeta="Gestión Educativa"
-          titulo={`Registro de Asistencia${codigo}`}
+          titulo="Registro de Asistencia"
+          contexto={periodo?.codigo}
         >
           {actual && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className={BOTON_BANDA}
-            >
-              Imprimir
-            </button>
+            <BotonBanda onClick={() => window.print()}>Imprimir</BotonBanda>
           )}
         </BandaVentana>
         <BarraTitulo

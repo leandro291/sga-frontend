@@ -1,8 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useRef } from 'react'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  clasesBotonBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
-import { useYo } from '@/features/auth/api/use-yo'
 import { useConstancia } from '@/features/constancias/api/use-constancia'
 import {
   AvisoConstancia,
@@ -19,12 +22,7 @@ import { Matricular } from '@/features/matricula/components/matricular'
 import { ValidacionMatricula } from '@/features/matricula/components/validacion-matricula'
 import { cn } from '@/lib/utils'
 
-// Botón sobre la franja marino (escritorio y celular): borde y texto claros, foco claro.
-const BOTON_MARINO =
-  'justify-center rounded-lg border border-sobre-marino-tenue px-4.5 text-fondo hover:bg-fondo/10 hover:text-fondo focus-visible:outline-fondo'
-
 function PaginaMatricula() {
-  const { data: yo } = useYo()
   const { data, error, isPending, refetch } = useMatricula()
   const guardar = useGuardarBorrador()
   const constancia = useConstancia()
@@ -42,7 +40,6 @@ function PaginaMatricula() {
       />
     )
 
-  const titulo = `Matrícula · ${data.periodo}`
   const estado =
     data.estado === 'completado'
       ? ({ tono: 'exito', texto: 'Completada' } as const)
@@ -56,7 +53,7 @@ function PaginaMatricula() {
         constancia={constancia}
         periodo={data.periodo}
         numero={numero}
-        className={cn(BOTON_MARINO, clase)}
+        className={cn(clasesBotonBanda('contorno'), clase)}
       />
     ) : null
   return (
@@ -72,18 +69,18 @@ function PaginaMatricula() {
         <>
           <BandaVentana
             carpeta="Gestión Educativa"
-            titulo={`${titulo} - ${yo?.apellido_paterno} ${yo?.apellido_materno}`}
+            titulo="Matrícula"
+            contexto={data.periodo}
             estado={estado}
           >
             {banda}
             {imprimir()}
           </BandaVentana>
-          <BarraTitulo titulo={titulo} estado={estado} />
-          {numero && (
-            <div className="bg-marino px-4 pb-3 lg:hidden">
-              {imprimir('w-full')}
-            </div>
-          )}
+          <BarraTitulo
+            titulo={`Matrícula · ${data.periodo}`}
+            estado={estado}
+            pie={imprimir('h-11 w-full')}
+          />
           <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
             <CabeceraMatricula matricula={data} />
             <ValidacionMatricula matricula={data} paneles={paneles} />

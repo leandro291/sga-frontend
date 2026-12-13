@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
+import { BotonBanda } from '@/components/banda-ventana'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { ENTRADA_CONFIRMACION } from '@/utils/estilos'
@@ -58,32 +59,23 @@ export function Matricular({
     completar.mutate({}, { onSuccess: enfocar })
   }
 
-  const boton = (
-    clase: string,
-    listo: string,
-    pendiente: string,
-    idBoton: string,
-  ) => (
-    <button
-      type="button"
-      aria-describedby={falta ? `${idBoton}-falta` : undefined}
-      aria-disabled={ocupado || undefined}
-      onClick={alPulsar}
-      className={cn(BASE, clase, faltan.length ? pendiente : listo)}
-    >
-      Matricular
-    </button>
-  )
+  // «Matricular» en la banda (`BotonBanda`) y en la barra del celular: mismas reglas, otro estilo.
+  const comunes = (idBoton: string) => ({
+    'aria-describedby': falta ? `${idBoton}-falta` : undefined,
+    'aria-disabled': ocupado || undefined,
+    'aria-busy': ocupado || undefined,
+    onClick: alPulsar,
+  })
 
   const banda = completada ? null : (
     <>
       <EstadoGuardado guardar={guardar} sobreMarino />
-      {boton(
-        'h-10 px-4.5 focus-visible:outline-fondo',
-        'border-resalte bg-resalte text-marino',
-        'border-sobre-marino-tenue text-fondo',
-        `${id}-b`,
-      )}
+      <BotonBanda
+        variante={faltan.length ? 'contorno' : 'resalte'}
+        {...comunes(`${id}-b`)}
+      >
+        Matricular
+      </BotonBanda>
       {falta && (
         <p id={`${id}-b-falta`} className="sr-only">
           {falta}
@@ -107,12 +99,19 @@ export function Matricular({
         </span>
       </div>
       <EstadoGuardado guardar={guardar} />
-      {boton(
-        'h-12 w-full focus-visible:outline-accion',
-        'border-accion bg-accion text-superficie',
-        'border-borde-campo bg-superficie text-marino',
-        `${id}-m`,
-      )}
+      <button
+        type="button"
+        {...comunes(`${id}-m`)}
+        className={cn(
+          BASE,
+          'h-12 w-full focus-visible:outline-accion',
+          faltan.length
+            ? 'border-borde-campo bg-superficie text-marino'
+            : 'border-accion bg-accion text-superficie',
+        )}
+      >
+        Matricular
+      </button>
       {falta && (
         <p id={`${id}-m-falta`} className="text-center text-14 text-peligro">
           {falta}

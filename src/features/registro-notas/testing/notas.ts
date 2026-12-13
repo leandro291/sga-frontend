@@ -73,8 +73,9 @@ export const GUARDADAS: Registro = {
   unidades: NOTAS.unidades.map((u) => ({ ...u, notas_faltantes: 0 })),
   resumen: { alumnos: 2, registradas: 2, esperadas: 2 },
   alumnos: [
-    { ...ALVARADO, notas: { ...ALVARADO.notas, P1U4: 14.25 }, prom_final: 14 },
-    { ...CASTILLO, notas: { ...CASTILLO.notas, P1U4: 12 }, prom_final: 11 },
+    // (12 + 14 + 13 + 14,25) / 4 = 13,31 y (9 + 10 + 8 + 12) / 4 = 9,75, como los calcula el servidor.
+    { ...ALVARADO, notas: { ...ALVARADO.notas, P1U4: 14.25 }, prom_final: 13 },
+    { ...CASTILLO, notas: { ...CASTILLO.notas, P1U4: 12 }, prom_final: 10 },
   ],
 }
 
@@ -90,10 +91,10 @@ export const PUBLICADA: Registro = {
   resumen: { alumnos: 2, registradas: 0, esperadas: 0 },
 }
 
-/** Sin unidades abiertas: nada se edita. */
+/** Sin unidades abiertas: nada se edita. La U4 publicada cuenta 0 a Castillo: (9 + 10 + 8 + 0) / 4 = 6,75. */
 export const CERRADAS: Registro = {
   ...PUBLICADA,
-  alumnos: NOTAS.alumnos,
+  alumnos: [ALVARADO, { ...CASTILLO, prom_final: 7 }],
 }
 
 /** Vencida la U4 sin publicar: el acta ya está cerrada. */
@@ -101,6 +102,11 @@ export const ACTA_CERRADA: Registro = {
   ...CERRADAS,
   acta_cerrada: true,
   unidades: NOTAS.unidades.map((u) => ({ ...u, vencida: true })),
+  // La U4 vencida sin publicar cuenta 0: (12 + 14 + 13 + 0) / 4 = 9,75 y (9 + 10 + 8 + 0) / 4 = 6,75.
+  alumnos: [
+    { ...ALVARADO, prom_final: 10 },
+    { ...CASTILLO, prom_final: 7 },
+  ],
 }
 
 /** Venció una unidad sin publicarse y el acta sigue abierta. */
@@ -112,4 +118,46 @@ export const VENCIDA_SIN_PUBLICAR: Registro = {
     publicada: u.numero < 3,
     publicada_en: u.numero < 3 ? u.publicada_en : null,
   })),
+  // U3 y U4 vencidas sin publicar cuentan 0: (12 + 14) / 4 = 6,5 y (9 + 10) / 4 = 4,75.
+  alumnos: [
+    { ...ALVARADO, prom_final: 7 },
+    { ...CASTILLO, prom_final: 5 },
+  ],
+}
+
+type UnidadDePrueba = {
+  vencida?: boolean
+  publicada?: boolean
+  /** Peso y nota de cada evaluación de la unidad (`null` = sin nota). */
+  evaluaciones: [peso: number, nota: number | null][]
+}
+
+/** Un `Registro` sin alumnos y las notas de uno, armados con las unidades dadas; los códigos son `U1E1`, `U1E2`… */
+export function registroDe(unidades: UnidadDePrueba[]) {
+  const notas: Record<string, number | null> = {}
+  const evaluaciones = unidades.flatMap((u, i) =>
+    u.evaluaciones.map(([peso, nota], j) => {
+      const codigo = `U${i + 1}E${j + 1}`
+      notas[codigo] = nota
+      return {
+        codigo,
+        nombre: codigo,
+        unidad: i + 1,
+        peso,
+        editable: false,
+      }
+    }),
+  )
+  const registro: Registro = {
+    ...NOTAS,
+    evaluaciones,
+    unidades: unidades.map((u, i) => ({
+      ...NOTAS.unidades[0],
+      numero: i + 1,
+      vencida: u.vencida ?? false,
+      publicada: u.publicada ?? false,
+    })),
+    alumnos: [],
+  }
+  return { registro, notas }
 }
