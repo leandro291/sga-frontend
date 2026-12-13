@@ -52,7 +52,7 @@ function columnasDe(rutas: RutasDocente): ColumnaTabla<Seccion>[] {
       id: 'curso',
       header: 'Curso',
       cell: ({ row: { original: s } }) => (
-        <span className="flex flex-col gap-0.5 py-4 tabular-nums">
+        <span className="flex min-w-64 flex-col gap-0.5 whitespace-normal py-4 tabular-nums">
           <span className="font-semibold">
             <span className="text-marino-2">{s.curso_codigo}</span> ·{' '}
             {s.curso_nombre}
