@@ -1,7 +1,7 @@
 # chore: prepara el front para publicarlo en Vercel
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/58
 - **Spec:** 2026-12-13-despliegue.md
 
 ## Qué cambió
