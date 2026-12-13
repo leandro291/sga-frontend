@@ -75,7 +75,7 @@ hay que volver a medir.
 
 ## Tamaños en escritorio
 
-- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-26` en el resumen de «Deudas y pagos» y `text-28` y `text-44` en la portada.
+- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-26` en el resumen de «Deudas y pagos», `text-28` en la portada y en la orden de pago (monto y código) y `text-44` en la portada.
 - **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
   números pares de píxeles.
 - **Escala de `--spacing`:** el número de la clase multiplica 4 px: `h-11` = 44 px, `p-2.5` = 10 px. Tailwind v4

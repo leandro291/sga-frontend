@@ -16,6 +16,18 @@
 - Se aparta del lienzo: sin las pestañas «Ventanilla / Banca», sus pasos ni el código de barras; «Pagar» no está dibujado y
   ocupa el pie del diálogo (en el celular, «Copiar código» queda dentro de la caja del código).
 
+- Correcciones de la revisión: «Pagar» no manda dos peticiones con clics del mismo instante (`useRef`, se libera con
+  error o con `pageshow` persistido); `?pago=ok` sin deuda desde la primera lectura no muestra aviso; el fondo del
+  diálogo solo cierra si el pulsar y el soltar empezaron en él (no al soltar un arrastre de selección); un 409 al
+  pagar relee la deuda (`usePagar` pasa a `useMutation` + `fetchClient`, porque `$api` no da el código HTTP; el error
+  lleva el `detail` de mensaje y el código en `cause`, y `mutate` recibe el id de la deuda).
+- Estilo de la orden alineado con el lienzo: `letter-spacing` del código (.02em celular, .06em escritorio), rejilla
+  1.25fr/1fr en celular, `wrap-anywhere` en el monto, chip en negrita en celular y semibold en escritorio, botón de
+  cerrar de 52 px de alto en escritorio. `DESIGN-SYSTEM.md` ya cuenta el `text-28` de la orden.
+- Sin alinear (no hay clase del sistema o se aparta a propósito): monto de 32 px y título de 21 px en escritorio (la
+  escala no trae `text-32` ni `text-21`; se queda `text-28` y `text-20`), alto fijo del chip (24/22 px) y el código sin
+  `nowrap` en celular (con `wrap-anywhere` un código largo no se sale de la hoja).
+
 ## Por qué
 Cierra la 3.6 y la 10.1 (RF-35): el estudiante paga en línea y la deuda se actualiza sola.
 
