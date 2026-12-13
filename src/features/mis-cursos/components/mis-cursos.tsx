@@ -33,6 +33,11 @@ const aMaterial = (curso: Curso) => ({
   search: { curso: curso.codigo },
 })
 
+const aAsistencia = (curso: Curso) => ({
+  to: '/asistencia' as const,
+  search: { curso: curso.codigo },
+})
+
 const enlaceExterno = (href: string) => ({
   href,
   target: '_blank',
@@ -57,7 +62,7 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
           </span>
         )
         // `Tabla` no parte líneas: nombre y docente sí, para que quepa en 1440 px.
-        // El material es solo del periodo en curso.
+        // El material y la asistencia son solo del periodo en curso.
         if (periodo.estado !== 'en_curso')
           return <span className="whitespace-normal font-medium">{nombre}</span>
         return (
@@ -68,13 +73,22 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
             >
               {nombre}
             </Link>
-            <Link
-              {...aMaterial(curso)}
-              aria-label={`Sílabo y material de ${curso.nombre}`}
-              className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-13 text-accion hover:text-marino-2 ${FOCO}`}
-            >
-              Sílabo y material
-            </Link>
+            <span className="flex flex-wrap gap-x-4">
+              <Link
+                {...aAsistencia(curso)}
+                aria-label={`Asistencia de ${curso.nombre}`}
+                className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-13 text-accion hover:text-marino-2 ${FOCO}`}
+              >
+                Asistencia
+              </Link>
+              <Link
+                {...aMaterial(curso)}
+                aria-label={`Sílabo y material de ${curso.nombre}`}
+                className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-13 text-accion hover:text-marino-2 ${FOCO}`}
+              >
+                Sílabo y material
+              </Link>
+            </span>
           </span>
         )
       },
@@ -274,6 +288,15 @@ export function MisCursos({
               >
                 Entrar al aula virtual
               </a>
+            )}
+            {esActual && (
+              <Link
+                {...aAsistencia(c)}
+                aria-label={`Asistencia de ${c.nombre}`}
+                className={`flex min-h-11 items-center justify-center rounded-md border border-borde-campo font-semibold text-15 text-accion hover:bg-accion-suave ${FOCO}`}
+              >
+                Asistencia
+              </Link>
             )}
             {esActual && (
               <Link

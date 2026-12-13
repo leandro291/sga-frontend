@@ -90,6 +90,7 @@ const V = {
     titulo: 'Registro de Asistencia',
     icono: ASISTENCIA,
     ayuda: 'Tu asistencia por semana en cada sección.',
+    ruta: '/asistencia',
   },
   plan: {
     id: 'plan',
