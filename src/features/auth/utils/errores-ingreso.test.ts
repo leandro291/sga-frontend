@@ -21,6 +21,8 @@ it.each([
   ['form_password_matches_identifier', /igual a tu código/],
   ['form_password_length_too_short', 'La contraseña es demasiado corta.'],
   ['form_password_not_strong_enough', /no es lo bastante segura/],
+  ['form_password_no_uppercase', /mayúsculas/],
+  ['form_password_no_special_char', /símbolos/],
   ['not_allowed_access', 'Tu cuenta no tiene acceso.'],
   ['uno_desconocido', 'No se pudo ingresar. Inténtalo de nuevo.'],
 ])('%s → %s', (code, frase) => {

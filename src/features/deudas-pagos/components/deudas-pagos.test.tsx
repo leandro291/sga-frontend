@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
@@ -12,11 +12,13 @@ const deuda = (valor: boolean) =>
   http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: valor }))
 
 function montar() {
+  const cliente = new QueryClient()
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={cliente}>
       <DeudasPagos />
     </QueryClientProvider>,
   )
+  return cliente
 }
 
 // Escritorio y celular están en el DOM: se prueba el de escritorio (las tablas).
@@ -105,4 +107,21 @@ it('si falla, avisa y «Reintentar» vuelve a pedir la deuda', async () => {
   server.use(deuda(false))
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(await resumen()).toBeInTheDocument()
+})
+
+it('si falla una relectura, conserva las tablas en pantalla', async () => {
+  server.use(deuda(true))
+  const cliente = montar()
+  await resumen()
+  server.use(http.get(URL_DEUDA, () => HttpResponse.json({}, { status: 500 })))
+  await cliente.refetchQueries()
+  await vi.waitFor(() =>
+    expect(cliente.getQueryState(['deuda', 'user_1'])?.status).toBe('error'),
+  )
+  // React Query avisa a la pantalla en la vuelta siguiente del reloj.
+  await act(() => new Promise((listo) => setTimeout(listo, 20)))
+  expect(screen.getByRole('region', { name: 'Resumen' })).toBeInTheDocument()
+  expect(
+    screen.queryByText('No se pudieron cargar tus deudas y pagos.'),
+  ).not.toBeInTheDocument()
 })
