@@ -184,7 +184,7 @@ no arranca y Zod la nombra en la consola. Cambiar una variable pide reconstruir.
 
 ## 9. Ramas, commits y CI
 
-- `main` = producción, `develop` = desarrollo (por defecto). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`.
+- `main` = producción y rama por defecto; `develop` = integración, protegida (PR con CI verde y rama al día). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`; a `main` solo `develop`.
 - Commits con Conventional Commits en español: `feat: agrega horario del estudiante`.
 - CI: el workflow está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y en cada PR corre `lint`, `typecheck` y `test`.
   No construye la imagen Docker: se prueba a mano con `docker build` (§7).
@@ -200,3 +200,34 @@ no arranca y Zod la nombra en la consola. Cambiar una variable pide reconstruir.
 
   Para la app completa en 5174, suma `http://localhost:5174` a `CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES` del `.env` del
   backend. Al terminar: `git worktree remove ../worktrees/<tema>/front` (desde `sga-frontend/`).
+
+## 10. Despliegue
+
+El front en línea es `sga-intranet` en **Vercel** y habla con la API `sga-api` en Render. Es el paso C de «Despliegue»
+del [SETUP del backend](https://github.com/leandro291/sga-backend/blob/develop/docs/SETUP.md), que trae el orden
+completo (Render va antes), Stripe, las cuentas y la verificación.
+
+1. `vercel.json` ya está en `main` (el código pasa de `develop` a `main` por PR con merge commit).
+2. Vercel › Add New › Project › `sga-frontend`, nombre `sga-intranet`, preset Vite. Vercel deriva la URL del nombre:
+   `https://sga-intranet.vercel.app` (con un sufijo si está ocupado).
+3. Variables de **Production**:
+
+   | Variable | Valor |
+   |---|---|
+   | `VITE_API_URL` | la URL de Render (`https://….onrender.com`), sin `/` final |
+   | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_test_…` (la misma aplicación de Clerk que en local) |
+   | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, para usar el pnpm de `packageManager` |
+
+4. Settings › Build and Deployment › Node.js **24.x** y volver a desplegar.
+5. Confirmar la URL final (Settings › Domains). El backend ya trae la prevista (`https://sga-intranet.vercel.app`, sin `/`
+   final) en `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS`, `PAGOS_URL_RETORNO` (+ `/deudas`) y `VERIFICAR_URL_BASE`
+   (+ `/verificar`), puestas en el paso B. Si la URL final es otra, corregir esas cuatro variables en Render y redesplegar.
+6. Comprobar: el log dice Node 24 y pnpm 12; abrir `/horario` directo y recargar no da 404.
+
+Cambiar una `VITE_*` exige redesplegar (se incrusta al construir). **Volver atrás:** redesplegar la versión anterior.
+
+**Solo `main`, sin previews.** `vercel.json` desactiva los despliegues de las demás ramas: la API acepta una lista exacta
+de orígenes (`CORS_ORIGINS` y `CLERK_AUTHORIZED_PARTIES`) y cada preview tiene otra URL, así que no podría hablar con
+ella. El mismo archivo devuelve `index.html` en las rutas de la SPA (el `nginx.conf` solo sirve a la imagen Docker).
+
+La imagen Docker (§7) sigue siendo opcional: Vercel no la usa.
