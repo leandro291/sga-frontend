@@ -5,7 +5,7 @@ import { esMX } from '@clerk/localizations'
 
 const foco =
   'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 focus-visible:outline-solid'
-const control = `h-12 lg:h-13 rounded-md text-16 shadow-none ${foco}`
+const control = `h-12 rounded-md text-16 shadow-none ${foco}`
 const enlace = `font-semibold text-15 text-accion ${foco}`
 
 export const APARIENCIA_CLERK = {
@@ -28,10 +28,10 @@ export const APARIENCIA_CLERK = {
   },
   elements: {
     rootBox: 'flex w-full justify-center',
-    cardBox: 'w-full max-w-105 rounded-xl border border-borde shadow-none',
-    card: 'gap-4 rounded-none border-0 px-4 py-6 shadow-none lg:gap-6 lg:p-11',
+    cardBox: 'w-full max-w-100 rounded-xl shadow-2xl',
+    card: 'gap-4 rounded-none border-0 px-5 py-6 shadow-none lg:px-9 lg:py-8',
     header: 'text-left',
-    headerTitle: 'font-bold text-18 text-marino lg:text-28',
+    headerTitle: 'font-bold text-22 text-marino lg:text-28',
     socialButtonsBlockButton: `${control} border border-borde-campo`,
     formFieldLabel: 'font-semibold text-15',
     // Clerk le pone un alto máximo de 36 px.

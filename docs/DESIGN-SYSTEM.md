@@ -148,4 +148,5 @@ hay que volver a medir.
 - En el código propio, clases de función: `bg-accion`, `text-marino`.
 - Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
 - La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
-- Nunca hexadecimales sueltos.
+- Nunca hexadecimales sueltos. Única excepción: el rojo de la bandera del Perú (`#d91023`) en
+  `features/auth/components/fondo-fortaleza.tsx`.
