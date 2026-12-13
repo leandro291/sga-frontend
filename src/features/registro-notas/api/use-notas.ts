@@ -8,7 +8,7 @@ const RUTA_EXCEL = '/api/v1/secciones/{seccion_id}/notas/excel'
 const RUTA_PUBLICAR =
   '/api/v1/secciones/{seccion_id}/unidades/{numero}/publicar'
 
-function useClaveNotas(id: number) {
+export function useClaveNotas(id: number) {
   const { userId } = useAuth()
   return ['notas', userId, id]
 }
