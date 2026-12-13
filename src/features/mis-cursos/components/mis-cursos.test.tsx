@@ -41,6 +41,9 @@ const tarjeta = (curso: string) => screen.getByRole('article', { name: curso })
 it('pinta los datos de cada curso, con horario, aula y grupo', async () => {
   await pintar()
   expect(
+    screen.getByRole('heading', { name: 'Mis cursos · 2' }),
+  ).toBeInTheDocument()
+  expect(
     screen.getByText('2 cursos · 31 ago – 19 dic 2026'),
   ).toBeInTheDocument()
   const web = fila('ISEE503')
@@ -96,6 +99,9 @@ it('un periodo pasado se marca como tal y permite volver al actual', async () =>
   await pintar()
   fireEvent.change(selector(), { target: { value: '2026A' } })
   expect(screen.getByText('Periodo pasado')).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { name: 'Mis cursos · 1' }),
+  ).toBeInTheDocument()
   expect(fila('ISEE402')).toHaveTextContent('Finalizado')
   expect(fila('ISEE402')).toHaveTextContent('(P) Sáb 09:40 a 11:20 · Aula 108')
   expect(screen.queryByText('Programación Web II')).not.toBeInTheDocument()
