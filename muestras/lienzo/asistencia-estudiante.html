@@ -1,0 +1,81 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), copia local del 6 dic 2026
+  (.superpowers/sdd/2026-12-03-rediseno-visual-sga/project/); el artifact oficial no se pudo abrir con las
+  herramientas del agente al construir la 8.2: cotejar cuando se pueda.
+  Archivos: project/Asistencia.dc.html (escritorio: banda, «Mis secciones · semana N de 16» y «Asistencia por semana»)
+  y project/NotasMovil.dc.html (celular, pestaña Asistencia: leyenda y una tarjeta por curso); del script, las filas,
+  la rejilla y los textos de cada celda.
+  Referencia para src/features/asistencia/components/{asistencia-estudiante,resumen-asistencia,rejilla-semanas}.tsx;
+  no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-12-asistencia-estudiante-front.md, aprobado el 12 dic):
+  - El % es el del servidor (100 − faltas/programadas, regla 8), no (A+T)/registradas; «Sesiones» = programadas.
+  - Botón «Imprimir» (window.print() con hoja propia), no «Exportar a PDF» con visor simulado.
+  - Sin «Actualizado hoy, 10:05» (el front no lee su reloj) ni enlace «Calificaciones» (pendiente); queda «Sílabo y material».
+  - Letra mínima de 13 px: «Ahora» y las letras de la cuadrícula usan 13 px (el lienzo trae 11 y 12 px).
+  - Celular: línea «A · T · F · J» en la tarjeta, ‹ › para ver otras semanas (el lienzo fija 9 a 14) y sin pestañas
+    Calificaciones / Asistencia (Notas será su propia ruta). Ventana de 8 semanas en escritorio y 6 en celular.
+  - Cabecera de semana sin fecha del lunes: cada bloque cae en un día distinto y el front no calcula fechas; la fecha va
+    en el aria-label y el title de cada celda.
+  - La fila elegida se marca en el botón del curso (aria-current y fondo dorado), no en toda la fila: la base `Tabla` no
+    da atributos por fila. El curso elegido va en la URL (?curso=).
+  - Un curso inhabilitado lleva chip «Inhabilitado» (tabla y tarjeta) y un bloque fijo sobre la tabla; no hay en el lienzo.
+  - La banda sale con `BandaVentana` y el título «Registro de Asistencia · 2026B» como en las demás ventanas; la
+    cabecera del celular es la de `BarraTitulo`, no la del lienzo.
+-->
+
+<!-- Escritorio: banda y secciones -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Registro de Asistencia · 2026B</h1></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="a-pdf" aria-haspopup="dialog" onClick="{{abrirPdf}}" style="height:40px;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);font:inherit;font-size:15px;font-weight:600">Exportar a PDF</button></div>
+</div>
+
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:28px">
+<section aria-labelledby="a-sec" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="a-sec" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mis secciones · semana 14 de 16</h2><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Actualizado hoy, 10:05</span></div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:1000px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:var(--c-texto-2, #535C77);border-bottom:1px solid var(--c-borde, #E0E4EE)"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Curso</th><th scope="col" style="padding:12px 14px;font-weight:600">Sección</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Sesiones</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Asistió</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Tardanza</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Falta</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Justificada</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600;text-align:right">Asistencia</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><tr aria-current="{{r.cur}}" style="border-top:1px solid var(--c-atenuado, #EEF0F7);background:{{r.bg}}">
+<td style="padding:6px 14px 6px 22px"><button type="button" onClick="{{r.pick}}" style="min-height:44px;padding:0;border:0;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--c-texto, #12182E);text-align:left"><span style="font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{r.id}}</span> · {{r.n}}</button></td>
+<td style="padding:0 14px;font-variant-numeric:tabular-nums">{{r.sec}}</td>
+<td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{r.tot}}</td>
+<td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{r.A}}</td>
+<td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{r.T}}</td>
+<td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums;font-weight:{{r.fFw}};color:{{r.fFg}}">{{r.F}}</td>
+<td style="padding:0 14px;text-align:right;font-variant-numeric:tabular-nums">{{r.J}}</td>
+<td style="padding:0 22px 0 14px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">{{r.pct}}</td>
+</tr></sc-for></tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="a-det" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;gap:6px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<h2 id="a-det" style="margin:0;height:52px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px;border-bottom:3px solid var(--c-resalte, #F2B705);font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Asistencia por semana · {{d.id}} {{d.n}}</h2>
+<nav aria-label="Este curso en otras ventanas" style="margin-left:auto;display:flex;align-items:center"><a href="Calificaciones.dc.html" onClick="{{d.ir}}" style="display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap">Calificaciones<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a href="MaterialCurso.dc.html" onClick="{{d.ir}}" style="display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap">Sílabo y material<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></nav>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:16px 22px;border-bottom:1px solid var(--c-atenuado, #EEF0F7)">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="Semanas anteriores" disabled="{{prevDis}}" onClick="{{prev}}" style="width:36px;height:40px;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><span role="status" style="min-width:170px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{rango}}</span><button type="button" aria-label="Semanas siguientes" disabled="{{nextDis}}" onClick="{{next}}" style="width:36px;height:40px;border:1px solid var(--c-borde-campo, #C2C8DA);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<span style="flex:1"></span>
+<div aria-label="Leyenda" style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--c-texto-2, #535C77)"><span><b style="color:var(--c-exito, #1D6B45)">A</b> Asistió</span><span><b style="color:var(--c-aviso, #8A5300)">T</b> Tardanza</span><span><b style="color:var(--c-peligro, #B3261E)">F</b> Falta</span><span><b style="color:var(--c-marino-2, #2442A8)">J</b> Justificada</span><span>· Sin registrar</span></div>
+</div>
+<div style="padding:22px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<div style="flex:999 1 640px;min-width:0;overflow-x:auto">
+<table style="width:100%;min-width:640px;border-collapse:separate;border-spacing:4px;font-size:15px">
+<thead><tr><th scope="col" style="width:150px;padding:0 8px;text-align:left;font-weight:600;color:var(--c-texto-2, #535C77)">Sesión</th><sc-for list="{{weeks}}" as="w" hint-placeholder-count="8"><th scope="col" style="padding:6px 0 8px;font-weight:{{w.fw}};color:{{w.fg}};border-bottom:3px solid {{w.bd}}"><span style="display:flex;flex-direction:column;align-items:center;gap:1px"><span style="font-size:15px">Sem {{w.n}}</span><span style="font-size:12px;font-weight:500;color:var(--c-texto-2, #535C77)">{{w.f}}</span></span></th></sc-for></tr></thead>
+<tbody><sc-for list="{{grid}}" as="g" hint-placeholder-count="2"><tr><th scope="row" style="padding:0 8px;text-align:left;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap">{{g.s}}</th><sc-for list="{{g.c}}" as="c" hint-placeholder-count="8"><td style="padding:0"><span title="{{c.t}}" aria-label="{{c.t}}" style="height:42px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:{{c.fs}};font-weight:700;background:{{c.bg}};color:{{c.fg}};border:{{c.bd}}">{{c.l}}</span></td></sc-for></tr></sc-for></tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+
+<!-- Celular: pestaña Asistencia -->
+<sc-if value="{{isAsis}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 2px;font-size:13px;color:var(--c-texto-2, #535C77)"><span><b style="color:var(--c-exito, #1D6B45)">A</b> Asistió</span><span><b style="color:var(--c-aviso, #8A5300)">T</b> Tardanza</span><span><b style="color:var(--c-peligro, #B3261E)">F</b> Falta</span><span><b style="color:var(--c-marino-2, #2442A8)">J</b> Justificada</span><span>Semanas 9 a 14</span></div>
+<sc-for list="{{asis}}" as="c" hint-placeholder-count="5"><article style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{c.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-weight:600;color:var(--c-marino-2, #2442A8)">{{c.id}}</span> · {{c.pct}} de asistencia</span></span><span style="flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;background:{{c.fBg}};color:{{c.fFg}}">{{c.fT}}</span></div>
+<sc-for list="{{c.ses}}" as="s" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:96px repeat(6, minmax(0, 1fr));gap:4px;align-items:center"><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{s.s}}</span><sc-for list="{{s.c}}" as="m" hint-placeholder-count="6"><span aria-label="{{m.t}}" style="height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:{{m.fs}};font-weight:700;background:{{m.bg}};color:{{m.fg}};border:{{m.bd}}">{{m.l}}</span></sc-for></div></sc-for>
+</article></sc-for>
+</sc-if>

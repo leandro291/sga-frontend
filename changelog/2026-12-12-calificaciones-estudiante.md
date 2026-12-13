@@ -12,8 +12,8 @@
 - Solo se ve lo que el backend entrega publicado: una unidad sin publicar sale «—» con texto para lectores de pantalla
   («pendiente», «sin publicar»); el promedio sin las 4 unidades resueltas, «—». Notas bajo 11 en rojo y con «desaprobatoria»
   para lectores. El front no calcula notas ni promedios.
-- Celular: `PestanasRegistro` (`components/`), «Calificaciones» y «Asistencia» como enlaces entre rutas; «Asistencia» queda
-  atenuada y sin enlace hasta que la 8.2 ponga `ruta` a su ventana. `Tabla` acepta `destacada` para marcar la fila elegida.
+- Celular: `PestanasRegistro` (`components/`), «Calificaciones» y «Asistencia» como enlaces entre rutas; «Asistencia» abre
+  `/asistencia` (8.2), igual que el enlace «Asistencia» del detalle. `Tabla` acepta `destacada` para marcar la fila elegida.
 - «Registro de Calificaciones» del menú, y la alerta «Notas publicadas», abren la ruta (`catalogo.ts`; `rutaDe` busca en los
   dos roles). «Mis Cursos» suma «Notas» por curso en todos los periodos, tabla y tarjeta.
 - Feature nueva `calificaciones` (`useCalificaciones`, `Calificaciones`, `DetalleCurso`). `schema.d.ts` regenerado con el
@@ -27,4 +27,4 @@ Tarjeta 8.1 (RF-24): el alumno ve U1 a U4 y su promedio, solo con notas publicad
 ## Riesgo
 Necesita `GET /api/v1/estudiante/calificaciones` del backend (misma tarjeta). Sin dependencias nuevas. El lienzo oficial no
 pudo abrirse: se usó la copia local del 6 dic. Falta la revisión a mano con Clerk. `catalogo.ts`, `router.test.tsx`,
-`mis-cursos.tsx` y `ARCHITECTURE.md` los toca también la 8.2: puede haber conflictos de rebase triviales.
+`mis-cursos.tsx` y `ARCHITECTURE.md` los toca también la 8.2, ya integrada en esta rama.

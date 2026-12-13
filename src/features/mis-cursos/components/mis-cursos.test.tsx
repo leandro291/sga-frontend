@@ -138,12 +138,28 @@ it('cada curso del periodo en curso enlaza a su sílabo y material', async () =>
   ).toHaveAttribute('href', '/material?curso=ISEE503')
 })
 
+it('cada curso del periodo en curso enlaza a su asistencia', async () => {
+  await pintar()
+  for (const [codigo, nombre] of [
+    ['ISEE503', 'Programación Web II'],
+    ['ISEE504', 'Sistemas Digitales'],
+  ])
+    for (const contenedor of [fila(codigo), tarjeta(nombre)])
+      expect(
+        within(contenedor).getByRole('link', {
+          name: `Asistencia de ${nombre}`,
+        }),
+      ).toHaveAttribute('href', `/asistencia?curso=${codigo}`)
+})
+
 it('en un periodo pasado ningún curso enlaza al material', async () => {
   await pintar()
   fireEvent.change(selector(), { target: { value: '2026A' } })
   expect(fila('ISEE402')).toBeInTheDocument()
   expect(
-    screen.queryByRole('link', { name: /ISEE402|Sílabo y material/ }),
+    screen.queryByRole('link', {
+      name: /ISEE402|Sílabo y material|Asistencia/,
+    }),
   ).not.toBeInTheDocument()
 })
 

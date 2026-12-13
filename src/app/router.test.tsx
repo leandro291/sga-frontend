@@ -15,6 +15,10 @@ import {
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  ASISTENCIA,
+  URL_ASISTENCIA,
+} from '@/features/asistencia/testing/asistencia'
+import {
   CALIFICACIONES,
   URL_CALIFICACIONES,
 } from '@/features/calificaciones/testing/calificaciones'
@@ -1064,18 +1068,90 @@ it('asistencia: con su pestaña activa; «?seccion=» abre esa sección y, si es
   expect(pulsada(/03S/)).toHaveAttribute('aria-pressed', 'true')
 })
 
-it('asistencia: el estudiante no pide nada de «/secciones/*»', async () => {
+const asistenciaEstudiante = http.get(URL_ASISTENCIA, () =>
+  HttpResponse.json(ASISTENCIA),
+)
+const cursoDe = (nombre: RegExp | string) =>
+  screen.findByRole('heading', { level: 2, name: nombre })
+
+it('asistencia del estudiante: abre el primer curso con su pestaña activa; elegir otro cambia la URL sin sumar historial', async () => {
+  server.use(yo, asistenciaEstudiante)
+  const router = crear('/asistencia', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  expect(
+    await cursoDe('Asistencia por semana · ISEE503 Programación Web II'),
+  ).toBeInTheDocument()
+  esActual('Registro de Asistencia')
+  const entradas = router.history.length
+
+  const resumen = screen.getByRole('region', {
+    name: 'Mis secciones · semana 14 de 16',
+  })
+  fireEvent.click(within(resumen).getByRole('button', { name: /ISEE504/ }))
+  expect(
+    await cursoDe('Asistencia por semana · ISEE504 Sistemas Digitales'),
+  ).toBeInTheDocument()
+  expect(router.state.location.search).toEqual({ curso: 'ISEE504' })
+  expect(router.history.length).toBe(entradas)
+})
+
+it.each([
+  ['ISEE504', 'ISEE504 Sistemas Digitales'],
+  ['NADA999', 'ISEE503 Programación Web II'],
+])('asistencia del estudiante: ?curso=%s abre «%s»', async (codigo, titulo) => {
+  server.use(yo, asistenciaEstudiante)
+  pintar(`/asistencia?curso=${codigo}`)
+  expect(await cursoDe(`Asistencia por semana · ${titulo}`)).toBeInTheDocument()
+})
+
+it('asistencia del estudiante: no pide nada del docente; si falla avisa y, al reintentar sin cursos, lo dice', async () => {
   const pedido = vi.fn()
   server.use(
     yo,
-    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 403 })),
+    http.get(URL_SECCIONES, () => {
+      pedido()
+      return HttpResponse.json({}, { status: 403 })
+    }),
     http.get('http://localhost:8000/api/v1/secciones/*', () => {
       pedido()
       return HttpResponse.json({}, { status: 403 })
     }),
+    http.get(URL_ASISTENCIA, () => HttpResponse.json({}, { status: 500 })),
   )
-  pintar('/asistencia?seccion=2')
-  await screen.findByText('No se pudieron cargar tus secciones.')
+  pintar('/asistencia')
+  expect(
+    await screen.findByText('No se pudo cargar tu asistencia.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_ASISTENCIA, () =>
+      HttpResponse.json({ ...ASISTENCIA, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes cursos matriculados en este periodo.'),
+  ).toBeInTheDocument()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('asistencia del docente: no pide la asistencia del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    docente,
+    secciones,
+    ...sesiones,
+    http.get(URL_ASISTENCIA, () => {
+      pedido()
+      return HttpResponse.json({}, { status: 403 })
+    }),
+  )
+  pintar('/asistencia')
+  await screen.findByRole('table')
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -1136,6 +1212,9 @@ it('calificaciones: abre el periodo en curso con su pestaña activa; elegir curs
   expect(
     within(registro).getByRole('link', { name: 'Calificaciones' }),
   ).toHaveAttribute('aria-current', 'page')
+  expect(
+    within(registro).getByRole('link', { name: 'Asistencia' }),
+  ).toHaveAttribute('href', '/asistencia')
   const entradas = router.history.length
 
   fireEvent.click(
