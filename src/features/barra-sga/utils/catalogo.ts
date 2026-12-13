@@ -1,7 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
 import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
-import { normalizar } from '@/utils/texto'
 
 export type Persona = components['schemas']['Yo']
 export type Rol = 'estudiante' | 'docente'
@@ -204,11 +203,6 @@ export const ETIQUETA_ROL: Record<Rol, string> = {
   docente: 'Docente',
 }
 
-export const EJEMPLO_BUSCADOR: Record<Rol, string> = {
-  estudiante: 'Ir a una ventana: Matrícula, Calificaciones…',
-  docente: 'Ir a una ventana: Notas, Asistencia…',
-}
-
 // El backend ya filtra los roles; el front solo oculta menús (SYSTEM-DESIGN §9).
 export function rolDe(roles: string[]): Rol | null {
   if (roles.includes('docente')) return 'docente'
@@ -221,17 +215,6 @@ export const nombreCompleto = (p: Persona) =>
   `${p.nombres} ${p.apellido_paterno} ${p.apellido_materno}`
 export const iniciales = (p: Persona) =>
   `${p.nombres[0] ?? ''}${p.apellido_paterno[0] ?? ''}`.toUpperCase()
-
-export function filtrar(carpetas: Carpeta[], consulta: string): Carpeta[] {
-  const q = normalizar(consulta.trim())
-  if (!q) return carpetas
-  return carpetas
-    .map((c) => ({
-      ...c,
-      ventanas: c.ventanas.filter((v) => normalizar(v.titulo).includes(q)),
-    }))
-    .filter((c) => c.ventanas.length > 0)
-}
 
 export function ventanaDeRuta(carpetas: Carpeta[], ruta: string) {
   return [INICIO, ...carpetas.flatMap((c) => c.ventanas)].find(

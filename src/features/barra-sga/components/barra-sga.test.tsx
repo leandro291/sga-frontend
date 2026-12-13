@@ -13,7 +13,7 @@ import {
   within,
 } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import type { Persona } from '../utils/catalogo'
+import { CARPETAS, INICIO, type Persona, type Rol } from '../utils/catalogo'
 import { BarraSGA } from './barra-sga'
 
 const ALEJANDRA: Persona = {
@@ -95,23 +95,26 @@ it('menú: enlaces a las ventanas', async () => {
   ).toHaveAttribute('aria-current', 'page')
 })
 
-it('filtro del menú', async () => {
-  await montar()
-  const menu = abrirMenu()
-  const filtro = within(menu).getByRole('searchbox', {
-    name: 'Ir a una ventana',
-  })
-
-  fireEvent.change(filtro, { target: { value: 'calificacion' } })
-  expect(within(menu).getByRole('heading', { level: 2 })).toHaveTextContent(
-    'Ventanas que coinciden con «calificacion»',
-  )
-  expect(within(menu).getByText('Registro de Calificaciones')).toBeVisible()
-  expect(within(menu).queryByText('Registro de Asistencia')).toBeNull()
-
-  fireEvent.change(filtro, { target: { value: 'xyz' } })
-  expect(within(menu).getByText('No hay ventanas con «xyz».')).toBeVisible()
-})
+it.each<Rol>(['estudiante', 'docente'])(
+  'sin buscador, el %s llega a todas sus ventanas desde los dos menús',
+  async (rol) => {
+    await montar([rol])
+    const ventanas = [INICIO, ...CARPETAS[rol].flatMap((c) => c.ventanas)]
+    for (const boton of ['Aplicación', 'Menú Aplicación']) {
+      fireEvent.click(screen.getByRole('button', { name: boton }))
+      const menu = screen.getByRole('dialog', { name: 'Menú Aplicación' })
+      for (const v of ventanas)
+        expect(
+          within(menu).getByRole('link', { name: v.titulo }),
+        ).toHaveAttribute('href', v.ruta)
+      menu.removeAttribute('open')
+    }
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Ir a una ventana' }),
+    ).toBeNull()
+  },
+)
 
 it('alertas fijas', async () => {
   await montar(['docente'])
@@ -181,15 +184,6 @@ it('cabecera del celular: el logo lleva al inicio', async () => {
   expect(enlace).toHaveAttribute('href', '/')
   expect(enlace).toHaveClass('h-11')
   expect(enlace.querySelector('svg')).toHaveClass('w-26', 'lg:w-30')
-})
-
-it('Ctrl K', async () => {
-  await montar()
-  const menu = document.getElementById('sga-menu')
-  fireEvent.keyDown(document.body, { key: 'K', ctrlKey: true, shiftKey: true })
-  expect(menu).not.toHaveAttribute('open')
-  fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
-  expect(menu).toHaveAttribute('open')
 })
 
 it('panel con Cerrar primero', async () => {

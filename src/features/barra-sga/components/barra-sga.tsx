@@ -1,12 +1,11 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LogoSga } from '@/components/logo-sga'
 import { cn } from '@/lib/utils'
 import { useDialogo } from '../hooks/use-dialogo'
 import {
   ALERTAS,
   CARPETAS,
-  EJEMPLO_BUSCADOR,
   ETIQUETA_ROL,
   INICIO,
   iniciales,
@@ -68,37 +67,6 @@ export function BarraSGA({
   const panelAlertas = useDialogo()
   const panelAyuda = useDialogo()
   const panelPerfil = useDialogo()
-  const filtro = useRef<HTMLInputElement>(null)
-
-  const abrirMenu = useCallback(() => {
-    menu.abrir()
-    filtro.current?.focus()
-  }, [menu.abrir])
-
-  // Ctrl K reemplaza el atajo del navegador, como dibuja el lienzo.
-  useEffect(() => {
-    const alTeclear = (e: KeyboardEvent) => {
-      // Solo Ctrl K o Cmd K, sin repetir y fuera de campos (el filtro incluido).
-      if (
-        e.key?.toLowerCase() !== 'k' ||
-        e.altKey ||
-        e.shiftKey ||
-        e.ctrlKey === e.metaKey ||
-        e.repeat
-      )
-        return
-      if (
-        e.target instanceof Element &&
-        e.target.closest('input, textarea, select, [contenteditable]')
-      )
-        return
-      e.preventDefault()
-      abrirMenu()
-    }
-    document.addEventListener('keydown', alTeclear)
-    return () => document.removeEventListener('keydown', alTeclear)
-  }, [abrirMenu])
-
   return (
     <>
       <header className="relative print:hidden">
@@ -123,7 +91,7 @@ export function BarraSGA({
               type="button"
               aria-expanded={menu.abierto}
               aria-controls="sga-menu"
-              onClick={abrirMenu}
+              onClick={menu.abrir}
               className={cn(
                 foco,
                 'flex h-11 items-center gap-2.5 rounded-md border border-borde bg-superficie px-5.5 font-semibold text-15 text-marino aria-expanded:border-accion aria-expanded:bg-accion-suave',
@@ -132,27 +100,6 @@ export function BarraSGA({
               <Icono d={TRAZOS.aplicacion} />
               Aplicación
               <Icono d={TRAZOS.abajo} tamano={12} grosor={2.5} />
-            </button>
-
-            <button
-              type="button"
-              aria-label="Ir a una ventana"
-              aria-keyshortcuts="Control+K"
-              aria-expanded={menu.abierto}
-              aria-controls="sga-menu"
-              onClick={abrirMenu}
-              className={cn(
-                foco,
-                'ml-2 flex h-11 min-w-0 max-w-95 shrink grow basis-60 items-center gap-2.5 rounded-md border border-borde bg-fondo px-4.5 text-texto-2',
-              )}
-            >
-              <Icono d={TRAZOS.buscar} tamano={16} />
-              <span className="min-w-0 flex-1 truncate text-left text-15">
-                {rol ? EJEMPLO_BUSCADOR[rol] : 'Ir a una ventana'}
-              </span>
-              <kbd className="rounded-sm border border-borde bg-superficie px-2.5 py-0.5 font-sans text-12">
-                Ctrl K
-              </kbd>
             </button>
 
             <span className="flex-1" />
@@ -252,8 +199,6 @@ export function BarraSGA({
         dialogo={menu}
         carpetas={carpetas}
         columnas={rol === 'docente' ? 3 : 2}
-        filtro={filtro}
-        ejemplo={rol ? EJEMPLO_BUSCADOR[rol] : 'Ir a una ventana'}
       />
       <MenuMovil
         dialogo={menuMovil}

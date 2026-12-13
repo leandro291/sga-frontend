@@ -1,4 +1,4 @@
-import { type PointerEvent, useCallback, useRef, useState } from 'react'
+import { type PointerEvent, useRef, useState } from 'react'
 
 // Safari no tiene `closedby`: presionar y soltar fuera del cuadro lo cierra.
 const sinClosedBy =
@@ -24,13 +24,12 @@ export function useDialogo() {
   const presionFuera = useRef(false)
   const [abierto, setAbierto] = useState(false)
 
-  // Estables: la barra registra `abrir` en el atajo Ctrl K.
-  const abrir = useCallback(() => {
+  const abrir = () => {
     if (ref.current?.open) return
     ref.current?.showModal()
     setAbierto(true)
-  }, [])
-  const cerrar = useCallback(() => ref.current?.close(), [])
+  }
+  const cerrar = () => ref.current?.close()
 
   return {
     abierto,

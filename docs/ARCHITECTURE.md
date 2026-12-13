@@ -85,7 +85,7 @@ Nombres de features en español y archivos en kebab-case.
 
 Existen `salud`, `auth`, `barra-sga`, `matricula`, `espacio-estudiante`, `espacio-docente`, `constancias`, `deudas-pagos`, `mis-cursos`, `horarios`, `material-clase`, `secciones-alumnos`, `registro-notas`, `merito`, `registro-asistencia`, `asistencia`, `calificaciones` y `plan-academico`; el resto es la propuesta inicial y puede cambiar. Anuncios y notificaciones no tendrán módulo
 del backend: su contenido es fijo, de ejemplo (decisión en el SYSTEM-DESIGN).
-Las ventanas de cada rol (menú, buscador, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
+Las ventanas de cada rol (menú, pestañas, alertas y ayuda) salen de `barra-sga/utils/catalogo.ts`: cada
 pantalla nueva solo añade su `ruta`; sin ella, la ventana se ve atenuada y sin enlace.
 
 ## Dónde va cada pieza
