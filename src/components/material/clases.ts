@@ -17,25 +17,22 @@ export const PANEL =
 /**
  * Columna del archivo o del enlace. El texto nativo del input de archivo
  * («Seleccionar archivo Ningún archivo seleccionado») se corta por el medio si
- * no cabe; `basis-104` (416 px) le da el ancho: si la fila no alcanza, pasa a la
+ * no cabe; `w-104` (416 px) le da el ancho: si la fila no alcanza, pasa a la
  * siguiente en vez de apretarse.
  */
-export const COLUMNA_ARCHIVO = 'min-w-0 grow basis-104'
+export const COLUMNA_ARCHIVO = 'w-104 min-w-0 grow'
 
 /**
  * Columna del archivo o del enlace junto a los botones: si no caben en la fila,
- * pasan a la de abajo juntos y los botones no se quedan solos. `basis-164`
- * (656 px) = los 416 px del campo + 16 px de hueco + los botones (≈ 214 px).
+ * pasan a la de abajo juntos y los botones no se quedan solos.
  */
-export const FILA_ARCHIVO =
-  'flex min-w-0 grow basis-164 flex-wrap items-start gap-4'
+export const FILA_ARCHIVO = 'flex min-w-0 grow flex-wrap items-start gap-4'
 
 /**
- * Botones del panel. En escritorio un tramo vacío del alto de una etiqueta
- * (`before:h-lh`) los baja a la línea de los controles.
+ * Botones del panel. En escritorio el relleno de arriba (alto de una etiqueta,
+ * `1lh`, más sus 8 px de separación) los baja a la línea de los controles.
  */
-export const ACCIONES =
-  'flex gap-3 text-15 lg:flex-wrap lg:gap-y-2 lg:before:h-lh lg:before:basis-full'
+export const ACCIONES = 'flex gap-3 text-15 lg:pt-[calc(1lh+--spacing(2))]'
 
 /** Campo de texto; el borde cambia con el error. */
 export const campo = (error: string) =>
