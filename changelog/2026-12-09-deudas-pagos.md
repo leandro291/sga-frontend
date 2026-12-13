@@ -32,4 +32,5 @@ para ver el caso con deuda, el `UPDATE` reversible está en el SETUP del backend
 ## Riesgo
 Bajo. Depende de `GET /api/v1/estudiante/deuda` del back de la misma rama: sin esa ruta, `/deudas` muestra «No se pudieron
 cargar tus deudas y pagos.». Montos y fechas son de ejemplo; el derecho de matrícula es una sola constante del front
-(`DERECHO_MATRICULA`) hasta la fase 10. La alerta «Pago pendiente» sigue siendo texto fijo.
+(`DERECHO_MATRICULA`) hasta la fase 10. La alerta «Pago pendiente» sigue siendo texto fijo, pero sale solo con deuda (la barra la recibe
+de `app/routes/_auth.tsx`, que usa `useDeuda` para el estudiante). Sin conexión, «Verificar pago» dice que no pudo verificar.

@@ -40,3 +40,25 @@ it('sin datos muestra el vacío', () => {
   expect(screen.getByText('Ningún alumno coincide.')).toBeInTheDocument()
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
+
+it('marca la fila destacada con aria-current', () => {
+  render(
+    <Tabla
+      columnas={columnas}
+      datos={[
+        { codigo: '1', nombre: 'Uno' },
+        { codigo: '2', nombre: 'Dos' },
+      ]}
+      titulo="Lista de alumnos"
+      vacio={null}
+      destacada={(a) => a.codigo === '2'}
+    />,
+  )
+  expect(screen.getByRole('row', { name: /Dos/ })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  expect(screen.getByRole('row', { name: /Uno/ })).not.toHaveAttribute(
+    'aria-current',
+  )
+})

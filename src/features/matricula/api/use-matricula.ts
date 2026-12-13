@@ -62,7 +62,10 @@ export function useReleerMatricula() {
     await queryClient.refetchQueries({ queryKey })
     const estado =
       queryClient.getQueryState<components['schemas']['Matricula']>(queryKey)
-    return estado?.status === 'success' ? estado.data : undefined
+    // Sin conexión la consulta queda en pausa: lo que hay en la caché es viejo.
+    return estado?.status === 'success' && estado.fetchStatus !== 'paused'
+      ? estado.data
+      : undefined
   }
   return { releer, ocupado }
 }

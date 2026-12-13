@@ -1,10 +1,12 @@
+import { Link } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
+import { Anuncios } from '@/components/anuncios'
+import { ClasesDeHoy, PIE_ENLACE } from '@/components/clases-de-hoy'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import { textoDia } from '@/utils/fecha'
 import { useInicio } from '../api/use-inicio'
+import { ANUNCIOS } from '../utils/contenido'
 import { AccesosDirectos } from './accesos-directos'
-import { Anuncios } from './anuncios'
-import { ClasesDeHoy } from './clases-de-hoy'
 import { MiMatricula } from './mi-matricula'
 import { UltimoTramite } from './ultimo-tramite'
 
@@ -38,7 +40,7 @@ export function EspacioEstudiante({
       {data && (
         <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-start lg:gap-8">
           <div className="flex min-w-0 flex-col gap-8 max-lg:contents lg:flex-[2_1_35rem]">
-            <Anuncios className="max-lg:order-2" />
+            <Anuncios diapositivas={ANUNCIOS} className="max-lg:order-2" />
             <AccesosDirectos className="max-lg:order-5" />
           </div>
           <div className="flex min-w-0 flex-col gap-8 max-lg:contents lg:flex-[1_1_20rem]">
@@ -46,6 +48,11 @@ export function EspacioEstudiante({
               fecha={data.fecha}
               hora={data.hora}
               clases={data.clases}
+              pie={
+                <Link to="/horario" className={PIE_ENLACE}>
+                  Ver programación horaria
+                </Link>
+              }
               className="max-lg:order-1"
             />
             <MiMatricula

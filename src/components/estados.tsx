@@ -3,10 +3,11 @@
 const boton = (texto: string) =>
   `h-11 flex-none rounded-md border border-borde-campo bg-superficie px-4 font-semibold ${texto} text-texto focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2`
 
+// Fuera de una tarjeta, `Cargando` reserva alto para que la página no se encoja.
 // Dentro de una tarjeta que ya trae su relleno (`enTarjeta`): sin relleno propio y
 // con letra de 16 px. No se usa `cn`: un `text-16` le quita el color al `text-NN`.
 const aire = (enTarjeta?: boolean) =>
-  enTarjeta ? 'text-16' : 'px-5.5 py-7 text-15'
+  enTarjeta ? 'text-16' : 'min-h-[60dvh] px-5.5 py-7 text-15'
 
 export function Cargando({ enTarjeta }: { enTarjeta?: boolean }) {
   return (

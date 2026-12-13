@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LogoSga } from '@/components/logo-sga'
 import { cn } from '@/lib/utils'
 import { useDialogo } from '../hooks/use-dialogo'
 import {
@@ -28,13 +29,18 @@ const botonClaro =
 export function BarraSGA({
   persona,
   alCerrarSesion,
+  conDeuda = false,
 }: {
   persona: Persona
   alCerrarSesion: () => void
+  /** Con deuda pendiente sale la alerta que lleva a «Deudas y pagos». */
+  conDeuda?: boolean
 }) {
   const rol = rolDe(persona.roles)
   const carpetas = rol ? CARPETAS[rol] : []
-  const alertas = rol ? ALERTAS[rol] : []
+  const alertas = (rol ? ALERTAS[rol] : []).filter(
+    (a) => conDeuda || a.ventana.id !== 'deudas',
+  )
   const rolTexto = rol ? ETIQUETA_ROL[rol] : ''
   const ini = iniciales(persona)
   const nombre = nombreCorto(persona)
@@ -95,7 +101,7 @@ export function BarraSGA({
 
   return (
     <>
-      <header className="relative">
+      <header className="relative print:hidden">
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-marino focus:px-4 focus:py-2.5 focus:font-semibold focus:text-15 focus:text-fondo focus:outline-2 focus:outline-resalte focus:outline-offset-2"
@@ -113,21 +119,7 @@ export function BarraSGA({
                 'mr-1.5 flex items-center gap-2.5 pr-3.5 text-marino',
               )}
             >
-              <span aria-hidden="true" className="grid grid-cols-3 gap-0.5">
-                {[...'mmmmmrccc'].map((t, i) => (
-                  <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: cuadrícula fija.
-                    key={i}
-                    className={cn(
-                      'size-1.5 rounded-xs',
-                      t === 'm' && 'bg-marino',
-                      t === 'r' && 'bg-resalte',
-                      t === 'c' && 'border border-borde-campo',
-                    )}
-                  />
-                ))}
-              </span>
-              <span className="font-bold text-20 tracking-tight">SGA</span>
+              <LogoSga />
             </Link>
 
             <button

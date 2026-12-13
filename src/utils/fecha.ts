@@ -64,3 +64,9 @@ export function fechaCorta(iso: string) {
   const { dia, mes, anio } = partes(iso)
   return `${String(dia).padStart(2, '0')} ${mes.slice(0, 3)} ${anio}`
 }
+
+/** El día y el mes abreviado: `{ dia: 18, mes: 'dic' }`. */
+export function diaYMes(iso: string) {
+  const { dia, mes } = partes(iso)
+  return { dia, mes: mes.slice(0, 3) }
+}

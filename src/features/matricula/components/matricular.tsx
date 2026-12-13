@@ -3,6 +3,7 @@ import { type ReactNode, useId, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
+import { ENTRADA_CONFIRMACION } from '@/utils/estilos'
 import { useCompletar, type useGuardarBorrador } from '../api/use-matricula'
 import { detalleDe } from '../utils/formato'
 import { pendientes, unir } from '../utils/validacion'
@@ -128,7 +129,7 @@ export function Matricular({
         ref={dialogo}
         aria-labelledby={`${id}-t`}
         aria-describedby={`${id}-d`}
-        className="m-0 max-h-[92dvh] w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 max-lg:mt-auto lg:m-auto lg:w-120 lg:max-w-[calc(100%-4rem)] lg:rounded-xl"
+        className={`m-0 max-h-[92dvh] w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 max-lg:mt-auto lg:m-auto lg:w-120 lg:max-w-[calc(100%-4rem)] lg:rounded-xl ${ENTRADA_CONFIRMACION}`}
       >
         <div className="px-4 pt-5 lg:px-7 lg:pt-7">
           <h1

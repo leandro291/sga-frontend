@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { Anuncios } from './anuncios'
+import { Anuncios } from '@/components/anuncios'
+import { ANUNCIOS } from '../utils/contenido'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -9,7 +10,7 @@ afterEach(() => {
 })
 
 it('anuncios: gira a los 6 s y vuelve a la primera', () => {
-  render(<Anuncios />)
+  render(<Anuncios diapositivas={ANUNCIOS} />)
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Nuevo control/)
   act(() => vi.advanceTimersByTime(6000))
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Matrícula 2027A/)
@@ -20,7 +21,7 @@ it('anuncios: gira a los 6 s y vuelve a la primera', () => {
 })
 
 it('anuncios: pausar detiene el giro y cambia el nombre del botón', () => {
-  render(<Anuncios />)
+  render(<Anuncios diapositivas={ANUNCIOS} />)
   fireEvent.click(screen.getByRole('button', { name: 'Pausar anuncios' }))
   expect(
     screen.getByRole('button', { name: 'Reanudar anuncios' }),
@@ -30,7 +31,7 @@ it('anuncios: pausar detiene el giro y cambia el nombre del botón', () => {
 })
 
 it('anuncios: anterior, siguiente y los puntos; el actual lleva aria-current', () => {
-  render(<Anuncios />)
+  render(<Anuncios diapositivas={ANUNCIOS} />)
   fireEvent.click(screen.getByRole('button', { name: 'Anuncio anterior' }))
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Cierre del semestre/)
   fireEvent.click(screen.getByRole('button', { name: 'Anuncio siguiente' }))
@@ -49,7 +50,7 @@ it('anuncios: con prefers-reduced-motion arranca en pausa', () => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query.includes('reduce'),
   }))
-  render(<Anuncios />)
+  render(<Anuncios diapositivas={ANUNCIOS} />)
   expect(
     screen.getByRole('button', { name: 'Reanudar anuncios' }),
   ).toBeInTheDocument()

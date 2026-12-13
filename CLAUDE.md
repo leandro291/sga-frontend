@@ -16,7 +16,9 @@ Flujo `shared → features → app`, alias `@/` → `src/`; Biome lo hace cumpli
 - `.env` está ignorado; solo se versiona `.env.example`. `VITE_CLERK_PUBLISHABLE_KEY` es obligatoria (Zod la exige).
 - Una variable `VITE_*` nueva también va como `ARG` en el `Dockerfile`: se incrusta al construir y la imagen no lee `.env`.
 - `useYo` llama a `/api/v1/yo` con `fetchClient` (no `$api.useQuery`) para tener el código HTTP: 401 y 403 traen el mismo `{detail}`.
+- `/calificaciones` es del estudiante (`features/calificaciones`, `useCalificaciones`; referencia `muestras/lienzo/calificaciones.html`); `/notas` es del docente.
 - Clases: las de función del tema (`bg-accion`); las de shadcn solo en `components/ui` y `@layer base` (`docs/DESIGN-SYSTEM.md`).
+- `/plan` (Plan Académico): `resumen.cursos_total` y `cursos_aprobados` cuentan solo cursos obligatorios (26 de 61 en el seed; el lienzo cuenta los 66 en «Todos»); la vista móvil y la de escritorio van las dos en el DOM y la hoja de impresión sale con `print:block`.
 
 ## Documentos
 

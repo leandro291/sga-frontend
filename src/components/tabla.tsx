@@ -5,6 +5,7 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
 // Tabla base sin funciones extra (orden, filtros y selección, cuando una pantalla los pida).
 const caracteristicas = tableFeatures({})
@@ -16,17 +17,19 @@ export type ColumnaTabla<T extends RowData> = ColumnDef<
 
 const celda = 'px-3.5 first:pl-5.5 last:pr-5.5'
 
-/** `titulo` nombra la región desplazable; `vacio` se muestra si no hay datos. */
+/** `titulo` nombra la región desplazable; `vacio` se muestra si no hay datos; `destacada` marca la fila elegida. */
 export function Tabla<T extends RowData>({
   columnas,
   datos,
   titulo,
   vacio,
+  destacada,
 }: {
   columnas: ColumnaTabla<T>[]
   datos: T[]
   titulo: string
   vacio: ReactNode
+  destacada?: (dato: T) => boolean
 }) {
   const table = useTable({
     features: caracteristicas,
@@ -65,15 +68,25 @@ export function Tabla<T extends RowData>({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((fila) => (
-            <tr key={fila.id} className="h-13 border-atenuado border-t">
-              {fila.getAllCells().map((c) => (
-                <td key={c.id} className={celda}>
-                  <table.FlexRender cell={c} />
-                </td>
-              ))}
-            </tr>
-          ))}
+          {table.getRowModel().rows.map((fila) => {
+            const elegida = destacada?.(fila.original)
+            return (
+              <tr
+                key={fila.id}
+                aria-current={elegida || undefined}
+                className={cn(
+                  'h-13 border-atenuado border-t',
+                  elegida && 'bg-dorado-suave',
+                )}
+              >
+                {fila.getAllCells().map((c) => (
+                  <td key={c.id} className={celda}>
+                    <table.FlexRender cell={c} />
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </section>

@@ -1,0 +1,41 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivo: project/Main.dc.html, sección «Mis clases de hoy» (#w-hoy), y project/InicioMovil.dc.html (#im-hoy), copiadas de
+  muestras/lienzo/espacio-estudiante.html; del script, las clases de ejemplo.
+  Referencia para src/components/clases-de-hoy.tsx; no se sirve ni se compila.
+  Se aparta a propósito: el pie recibe la prop `pie`; la portada del estudiante pone «Ver programación horaria» y la del docente
+  «Tomar asistencia de la clase de ahora» (spec 2026-12-10-portada-docente-front.md; el lienzo del docente está por confirmar).
+-->
+
+<!-- Escritorio -->
+<section aria-labelledby="w-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 30px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="w-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Mis clases de hoy</h2><span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Jue 3 dic · 11:20</span></div>
+<ol style="list-style:none;margin:0;padding:8px 30px">
+<sc-for list="{{clases}}" as="c" hint-placeholder-count="4">
+<li style="display:grid;grid-template-columns:52px minmax(0, 1fr);gap:14px;padding:18px 0;border-top:{{c.bt}}">
+<span style="display:flex;flex-direction:column;font-size:15px;font-weight:600;color:{{c.fg}};font-variant-numeric:tabular-nums">{{c.ini}}<span style="font-weight:400;color:var(--c-texto-2, #535C77)">{{c.fin}}</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:{{c.fg}}"><sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--c-resalte, #F2B705);box-shadow:0 0 0 2px var(--c-marino, #131E43)"></span></sc-if>{{c.curso}}</span>
+<span style="font-size:13px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{c.det}}</span>
+<sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 14px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43)">Ahora · termina a las 13:00</span></sc-if>
+</span>
+</li>
+</sc-for>
+</ol>
+<a href="Horario.dc.html" style="display:flex;align-items:center;min-height:52px;padding:0 30px;border-top:1px solid var(--c-borde, #E0E4EE);font-size:15px;font-weight:600;text-decoration:none">Ver programación horaria</a>
+</section>
+
+<!-- Celular -->
+<section aria-labelledby="im-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mis clases de hoy</h2></div>
+<sc-for list="{{clases}}" as="c" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:50px minmax(0, 1fr);gap:12px;padding:12px 16px;border-top:{{c.bt}};background:{{c.bg}}"><span style="display:flex;flex-direction:column;font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:700;color:{{c.fg}}">{{c.ini}}</span>{{c.fin}}</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="display:flex;align-items:center;gap:8px"><span style="font-size:15px;font-weight:600;color:{{c.fg}}">{{c.curso}}</span><sc-if value="{{c.ahora}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:var(--c-resalte, #F2B705);color:var(--c-marino, #131E43);font-size:13px;font-weight:700">Ahora</span></sc-if></span><span style="font-size:14px;color:var(--c-texto-2, #535C77)">{{c.det}}</span></span></div></sc-for>
+<a href="HorarioMovil.dc.html" style="display:flex;align-items:center;min-height:56px;padding:0 16px;border-top:1px solid var(--c-atenuado, #EEF0F7);font-size:15px;font-weight:600;text-decoration:none">Ver Programación Horaria</a>
+</section>
+
+<!-- Clases de ejemplo (script) -->
+    const clases = [
+      { ini: '08:00', fin: '09:40', curso: 'Sistemas Digitales', det: '(T) Teoría · Aula 302 · terminada', fg: 'var(--c-texto-2, #535C77)', ahora: false },
+      { ini: '09:40', fin: '13:00', curso: 'Sistemas Digitales', det: '(P) Práctica · Aula 302 · 02S', fg: 'var(--c-texto, #12182E)', ahora: true },
+      { ini: '13:50', fin: '15:30', curso: 'Base de Datos III', det: '(T) Teoría · Aula 205 · 01S', fg: 'var(--c-texto, #12182E)', ahora: false },
+      { ini: '15:30', fin: '18:50', curso: 'Base de Datos III', det: '(L) Laboratorio · Lab. de Cómputo 3 · 90G', fg: 'var(--c-texto, #12182E)', ahora: false }
+    ].map((c, i) => ({ ...c, bt: i ? '1px solid var(--c-atenuado, #EEF0F7)' : '0' }));

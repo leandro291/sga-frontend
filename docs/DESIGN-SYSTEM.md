@@ -65,7 +65,13 @@ código propio no los usa.
 ## Fuente
 
 Atkinson Hyperlegible Next, pesos 400 a 800, desde Google Fonts con `preconnect` (`index.html`). `--font-sans` la
-declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos incluidos.
+declara. Sirve para toda la interfaz, títulos incluidos.
+
+Mientras llega (o si no llega), se usa una **fuente de respaldo** definida en `src/index.css` sobre fuentes del
+equipo (`local()`): Arial / Liberation Sans y, aparte, Roboto. Solo ajusta `size-adjust`; después cae a `system-ui`.
+Con el texto de prueba en español, el ancho difiere menos de 2 % en los pesos 400 a 700; el 800 queda fuera (llega a
+4 %). Las cifras dependen del texto: con otro pueden ser mayores y sumar una línea. Si cambia la fuente de la marca,
+hay que volver a medir.
 
 ## Tamaños en escritorio
 
@@ -86,6 +92,23 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 - **Barra SGA:** fila superior de 58 px (`min-h-14.5`) y pestañas de 46 px (`h-11.5`) en escritorio; cabecera de
   56 px (`h-14`) en el celular, con controles de 44 px.
 
+## En el celular y con el dedo
+
+- **Campos a 16 px en táctil:** regla fuera de capas en `src/index.css` (`@media (pointer: coarse)`), que gana a
+  `text-15`; con menos, iOS hace zoom al tocar. Cubre todo `input`, `select` y `textarea`: no hace falta ninguna clase.
+- **Al presionar:** solo en táctil (`pointer: coarse`), los `button` bajan a `scale: 0.97` (160 ms), también por regla
+  global; no los desactivados, los `aria-disabled="true"`, los `role="tab"` ni con «reducir movimiento». Con ratón no:
+  el botón encogido puede salirse del puntero y perder el clic. Las marcas de asistencia, que son etiquetas, lo repiten
+  con clases (`pointer-coarse:`). Los enlaces no.
+- **Entrada de ventanas:** solo al abrir y solo con `motion-safe`; cierran al instante. `ENTRADA_HOJA` (sube desde
+  abajo, 300 ms) y `ENTRADA_CONFIRMACION` (hoja en el celular, fundido y zoom de 200 ms en escritorio), en
+  `src/utils/estilos.ts`. El visor de PDF solo hace fundido. No se animan tablas, pestañas ni rutas.
+- **Carga:** `Cargando` fuera de una tarjeta ocupa `min-h-[60dvh]` (excepción a la regla de valores sueltos) para
+  que la página no se encoja al cambiar de sección o sesión.
+- **Tablas:** `Tabla` no parte líneas; la celda de un nombre (curso, docente) sí, con `whitespace-normal` y un ancho
+  mínimo (`min-w-64` curso, `min-w-40` persona). Prueba con `muestras/nombres-largos.html`.
+- El `meta theme-color` de `index.html` es `marino`.
+
 ## Reglas de contenido
 
 - Nota aprobatoria `nota-aprobada` (#0b5ed7) y desaprobatoria `peligro` (#b3261e), sin rótulos visibles pero con
@@ -97,6 +120,9 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 - Accesibilidad: contraste AA en los pares de texto; objetivos táctiles de 44 px (el mínimo AA de WCAG 2.2 es
   24 px; el proyecto fija 44); todo se maneja con teclado; foco visible con `:focus-visible` (si se quita el
   contorno nativo, el reemplazo tiene contraste 3:1 y `outline-offset`).
+  Única excepción de tamaño: los botones de la rejilla de sesiones de «Registro de Asistencia», 28 × 32 px como en
+  el lienzo. Solo salen en escritorio, superan el mínimo AA (24 px) y las flechas anterior y siguiente, de 44 px de
+  alto, llegan a las mismas sesiones.
 
 ## Con Tailwind v4 y shadcn
 
@@ -123,4 +149,5 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
 - En el código propio, clases de función: `bg-accion`, `text-marino`.
 - Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
 - La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
-- Nunca hexadecimales sueltos.
+- Nunca hexadecimales sueltos. Única excepción: el rojo de la bandera del Perú (`#d91023`) en
+  `features/auth/components/fondo-fortaleza.tsx`.

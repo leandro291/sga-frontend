@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { useRef } from 'react'
@@ -101,4 +102,17 @@ it('error al releer: avisa y deja el panel con los datos', async () => {
     await panel.findByText('No se pudo verificar. Inténtalo de nuevo.'),
   ).toBeInTheDocument()
   expect(panel.getByText('S/ 120.00 pendiente')).toBeInTheDocument()
+})
+
+it('sin conexión no dice que el pago no aparece: no pudo consultarlo', async () => {
+  const panel = await montar()
+  onlineManager.setOnline(false)
+  try {
+    fireEvent.click(panel.getByRole('button', { name: 'Verificar pago' }))
+    expect(
+      await panel.findByText('No se pudo verificar. Inténtalo de nuevo.'),
+    ).toBeInTheDocument()
+  } finally {
+    onlineManager.setOnline(true)
+  }
 })

@@ -156,6 +156,7 @@ montar(
         datos={alumnos}
         titulo={titulo}
         vacio={<Vacio mensaje="Ningún alumno coincide." />}
+        destacada={(a) => a.n === 2}
       />
     </section>
     <section className={tarjeta}>

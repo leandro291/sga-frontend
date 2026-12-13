@@ -1,4 +1,3 @@
-import { esMX } from '@clerk/localizations'
 import { ClerkProvider } from '@clerk/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -13,7 +12,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <ClerkProvider
       publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}
       afterSignOutUrl="/ingresar"
-      localization={esMX}
     >
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </ClerkProvider>

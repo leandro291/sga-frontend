@@ -1,0 +1,81 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk, versión 1796907534-72d5, leído el 10 dic).
+  - project/DocNotas.dc.html: la banda (solo carpeta y título), el grupo «Sección», el panel de la pestaña «Fórmula de
+    calificación» y, de su script, solo las reglas de la fórmula (al final).
+  - project/SelectorSeccionMovil.dc.html: los chips «Sección» del celular.
+  Referencia para src/features/registro-notas/components/formula-calificacion.tsx y src/app/routes/_auth/notas.tsx;
+  no se sirve ni se compila.
+
+  Se aparta a propósito del lienzo (spec 2026-12-10-formula-calificacion.md, aprobado el 10 dic):
+  - Sin pestañas: «Fórmula de calificación» es el título del bloque (la 6.2 lo convierte en pestañas).
+  - Sin «Notas por alumno», la franja «Fórmula», los datos de cabecera, el mensaje de notas, el chip «Borrador»,
+    «Publicar» ni «Exportar a Excel» (6.2 y 6.3).
+  - El selector es `SelectorSeccion` de `secciones-alumnos` (también muestra los días y la tarjeta mide 84 px, no 76).
+  - Bloqueo por unidad (el lienzo solo bloquea todo): en una unidad publicada o vencida el peso va desactivado, no hay
+    «Quitar» y sale la nota «Las unidades publicadas o vencidas no se pueden cambiar.».
+  - «Volver a la fórmula original» se desactiva si una unidad cerrada tiene algo distinto de 4 × 25 %.
+  - Si el servidor rechaza el guardado, se muestra su texto bajo el mensaje de estado y el borrador se conserva.
+  - La sección elegida no se recuerda (el lienzo usa `localStorage` solo para la demo).
+  - Celular: el lienzo no dibuja la fórmula; es la misma pantalla con la tabla compacta (el código va sobre el nombre,
+    sin su columna) y «Volver», título y periodo en la barra marino.
+  - Controles de 44 px («Quitar» mide 36 en el lienzo).
+-->
+
+<!-- ===== Banda (DocNotas.dc.html) ===== -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Registro de Notas · {{secTit}}</h1></div>
+</div>
+
+<!-- ===== Selector de sección, escritorio (DocNotas.dc.html) ===== -->
+<div role="group" aria-label="Sección" style="display:flex;gap:16px;overflow-x:auto;padding:28px 32px 0">
+<sc-for list="{{secs}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:1 0 220px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 22px;border:{{k.bd}};border-radius:10px;background:{{k.bg}};font:inherit;color:var(--c-texto, #12182E);text-align:left">
+<span style="font-size:15px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{k.id}} · {{k.sec}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{k.n}}</span><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{k.al}} alumnos</span>
+</button></sc-for>
+</div>
+
+<!-- ===== Selector de sección, celular (SelectorSeccionMovil.dc.html) ===== -->
+<div role="group" aria-label="Sección" style="width:390px;flex:none;box-sizing:border-box;display:flex;gap:8px;overflow-x:auto;padding:8px 16px;background:var(--c-superficie, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><sc-for list="{{items}}" as="k" hint-placeholder-count="3"><button type="button" aria-pressed="{{k.cur}}" onClick="{{k.pick}}" style="flex:none;min-width:88px;min-height:48px;display:flex;flex-direction:column;justify-content:center;padding:4px 12px;border:1px solid {{k.bd}};border-radius:8px;background:{{k.bg}};font:inherit;color:{{k.fg}};text-align:left"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{k.sec}}</span><span style="font-size:14px;color:{{k.fg2}};font-variant-numeric:tabular-nums">{{k.id}}</span></button></sc-for></div>
+
+<!-- ===== Panel «Fórmula de calificación» (DocNotas.dc.html) ===== -->
+<div style="flex:1;box-sizing:border-box;padding:28px 32px 48px;display:flex;flex-direction:column;gap:22px">
+<section aria-label="Registro de notas" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div role="tablist" aria-label="Detalle del registro" style="display:flex;gap:6px;padding:0 16px;border-bottom:1px solid var(--c-borde, #E0E4EE)">
+<button type="button" role="tab" id="dn-tf" aria-selected="{{tF.sel}}" onClick="{{tF.pick}}" style="height:52px;padding:0 16px;border:0;border-bottom:3px solid {{tF.bd}};background:transparent;color:{{tF.fg}};font:inherit;font-size:15px;font-weight:600">Fórmula de calificación</button>
+</div>
+<div role="tabpanel" aria-labelledby="dn-tf" style="padding:22px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+<thead><tr style="background:var(--c-accion-suave, #E9EEFF);color:var(--c-marino, #131E43);text-align:left"><th scope="col" style="padding:12px 16px;font-weight:600;font-size:15px">Código</th><th scope="col" style="padding:12px 16px;font-weight:600;font-size:15px">Evaluación</th><th scope="col" style="padding:12px 16px;font-weight:600;font-size:15px;text-align:right">Peso</th><th scope="col" style="padding:12px 16px;font-weight:600;font-size:15px"><span class="sr">Acciones</span></th></tr></thead>
+<tbody><sc-for list="{{pesos}}" as="w" hint-placeholder-count="4"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7)"><td style="padding:0 16px;font-weight:600;color:var(--c-marino-2, #2442A8);font-variant-numeric:tabular-nums">{{w.c}}</td><td style="padding:0 16px">{{w.t}}<sc-if value="{{w.nueva}}" hint-placeholder-val="{{ false }}"><span style="margin-left:10px;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;background:var(--c-dorado-suave, #FBF2DC);color:var(--c-dorado-texto, #7A5A10)">Nueva</span></sc-if></td><td style="padding:8px 16px;text-align:right"><span style="display:inline-flex;align-items:center;gap:8px"><input inputmode="numeric" maxlength="3" value="{{w.v}}" onChange="{{w.set}}" disabled="{{fLock}}" aria-label="{{w.al}}" aria-invalid="{{w.inv}}" style="width:64px;height:40px;box-sizing:border-box;border:{{w.bd}};border-radius:6px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600;text-align:right;padding:0 14px;font-variant-numeric:tabular-nums;color:var(--c-texto, #12182E)"><span aria-hidden="true" style="color:var(--c-texto-2, #535C77)">%</span></span></td><td style="padding:0 16px;text-align:right"><sc-if value="{{w.rm}}" hint-placeholder-val="{{ false }}"><button type="button" disabled="{{fLock}}" onClick="{{w.quitar}}" aria-label="{{w.ql}}" style="height:36px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--c-peligro, #B3261E);font:inherit;font-size:15px;font-weight:600">Quitar</button></sc-if></td></tr></sc-for></tbody>
+<tfoot><tr style="border-top:2px solid var(--c-borde, #E0E4EE)"><th scope="row" colspan="2" style="padding:14px 16px;text-align:left;font-weight:600">Suma</th><td style="padding:14px 16px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:{{wSumFg}}">{{wSum}} %</td><td></td></tr></tfoot>
+</table>
+<sc-if value="{{hayLibres}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:16px;border:1px dashed var(--c-borde-campo, #858EA8);border-radius:8px">
+<label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--c-texto-2, #535C77)">Agregar evaluación<select value="{{nt}}" onChange="{{pickNt}}" style="height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;color:var(--c-texto, #12182E)"><sc-for list="{{opts}}" as="o" hint-placeholder-count="4"><option value="{{o.c}}">{{o.t}}</option></sc-for></select></label>
+<button type="button" onClick="{{agregar}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid var(--c-accion, #2F5BE0);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-marino-2, #2442A8);font:inherit;font-size:15px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agregar</button>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--c-borde, #E0E4EE);border-radius:8px;background:var(--c-fondo, #F6F7FB)"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">Vista previa</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">PROM FINAL = {{fPrev}}</span></div>
+<p role="status" style="margin:0;font-size:15px;font-weight:500;color:{{fMsgFg}}">{{fMsg}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" disabled="{{fDis}}" onClick="{{guardarF}}" style="height:44px;padding:0 22px;border:0;border-radius:8px;background:{{gfBg}};color:{{gfFg}};font:inherit;font-size:15px;font-weight:600">Guardar fórmula</button><button type="button" disabled="{{fLock}}" onClick="{{origenF}}" style="height:44px;padding:0 22px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Volver a la fórmula original</button></div>
+</div>
+</div>
+</section>
+</div>
+
+<!-- ===== Reglas de pantalla (script de DocNotas.dc.html) =====
+CAT = { P1U1: 'Práctica calificada 1 · Unidad 1', … P1U4, EP: 'Examen parcial', EF: 'Examen final',
+        IF: 'Investigación formativa', RS: 'Responsabilidad social' }
+BASE = ['P1U1','P1U2','P1U3','P1U4']   // sin «Quitar»
+Vista previa: pesos iguales → '(P1U1 + P1U2 + P1U3 + P1U4) / 4'; si no → '0.15 × P1U1 + …'; inválida → 'completa los pesos'.
+Peso válido: /^\d{1,3}$/ y 1 a 100. Suma: '—' si algún peso no vale. En verde si es 100; si no, en rojo.
+Mensaje y color:
+  bloqueada → 'Notas publicadas: fórmula bloqueada.' (texto-2)
+  peso vacío o inválido → 'Falta el peso (1 a 100) de: <nombres>.' (peligro)
+  suma ≠ 100 → 'Los pesos suman N %; deben sumar 100 %.' (peligro)
+  recién guardada → 'Fórmula guardada.' (exito)
+  con cambios → 'Cambios sin guardar.' (dorado-texto)
+  si no → 'Fórmula vigente.' (texto-2)
+«Guardar fórmula»: activo solo si no está bloqueada, es válida y hay cambios. Apagado: fondo atenuado, texto texto-2.
+«Nueva»: la evaluación no está en la fórmula guardada. «Volver a la fórmula original»: 4 × 25 sin guardar.
+-->

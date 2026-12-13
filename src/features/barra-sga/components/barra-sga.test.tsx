@@ -26,12 +26,17 @@ const ALEJANDRA: Persona = {
 }
 
 // Router de memoria propio: una feature no importa el routeTree de app.
-async function montar(roles = ['estudiante'], alCerrarSesion = vi.fn()) {
+async function montar(
+  roles = ['estudiante'],
+  alCerrarSesion = vi.fn(),
+  conDeuda = true,
+) {
   const raiz = createRootRoute({
     component: () => (
       <BarraSGA
         persona={{ ...ALEJANDRA, roles }}
         alCerrarSesion={alCerrarSesion}
+        conDeuda={conDeuda}
       />
     ),
   })
@@ -69,7 +74,7 @@ it('menú por rol', async () => {
   expect(within(menu).queryByText('Matrícula y pagos')).toBeNull()
 })
 
-it('ventana sin pantalla', async () => {
+it('menú: enlaces a las ventanas', async () => {
   await montar()
   const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
   expect(within(pestanas).getByRole('link')).toHaveTextContent(
@@ -78,8 +83,6 @@ it('ventana sin pantalla', async () => {
   expect(within(pestanas).queryByRole('button')).toBeNull()
 
   const menu = abrirMenu()
-  expect(within(menu).getByText('Mis Cursos')).toBeVisible()
-  expect(within(menu).queryByRole('link', { name: 'Mis Cursos' })).toBeNull()
   expect(within(menu).getByRole('link', { name: 'Matrícula' })).toHaveAttribute(
     'href',
     '/matricula',
@@ -132,6 +135,14 @@ it('alertas fijas', async () => {
   expect(
     screen.getAllByRole('button', { name: 'Alertas, 0 sin leer' }),
   ).toHaveLength(2)
+})
+
+it('sin deuda no hay alerta de pago pendiente', async () => {
+  await montar(['estudiante'], vi.fn(), false)
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Alertas, 1 sin leer' })[0],
+  )
+  expect(screen.queryByRole('link', { name: /Pago pendiente/ })).toBeNull()
 })
 
 it('perfil y salida', async () => {

@@ -1,6 +1,7 @@
 import type { LinkProps } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
 import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
+import { normalizar } from '@/utils/texto'
 
 export type Persona = components['schemas']['Yo']
 export type Rol = 'estudiante' | 'docente'
@@ -64,36 +65,42 @@ const V = {
     icono:
       'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z',
     ayuda: 'Tus cursos del periodo con horario, aula y docente.',
+    ruta: '/cursos',
   },
   horario: {
     id: 'horario',
     titulo: 'Programación Horaria',
     icono: HORARIO,
     ayuda: 'Tus clases de la semana. Elige una clase para ver su detalle.',
+    ruta: '/horario',
   },
   material: {
     id: 'material',
     titulo: 'Sílabo y material',
     icono: HOJA,
     ayuda: 'El sílabo y el material de cada semana que publica tu docente.',
+    ruta: '/material',
   },
   notas: {
     id: 'notas',
     titulo: 'Registro de Calificaciones',
     icono: 'M2 9l10-5 10 5-10 5zM6 11.5V16c3.5 2.5 8.5 2.5 12 0v-4.5M22 9v5',
     ayuda: 'Tus notas por unidad y la fórmula del promedio final.',
+    ruta: '/calificaciones',
   },
   asistencia: {
     id: 'asistencia',
     titulo: 'Registro de Asistencia',
     icono: ASISTENCIA,
     ayuda: 'Tu asistencia por semana en cada sección.',
+    ruta: '/asistencia',
   },
   plan: {
     id: 'plan',
     titulo: 'Plan Académico',
     icono: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
     ayuda: 'Tu avance en el plan de estudios, ciclo por ciclo.',
+    ruta: '/plan',
   },
   merito: {
     id: 'merito',
@@ -102,6 +109,7 @@ const V = {
       'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4',
     ayuda:
       'Tu puesto en el orden de mérito de cada periodo. Si quedaste en el podio, puedes descargar tu reconocimiento.',
+    ruta: '/merito',
   },
   dsecs: {
     id: 'dsecs',
@@ -110,6 +118,7 @@ const V = {
       'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M17 14.5a6 6 0 0 1 5 6.5',
     ayuda:
       'Tus secciones del periodo con la lista de alumnos, su asistencia y su promedio parcial.',
+    ruta: '/secciones',
   },
   dhor: {
     id: 'dhor',
@@ -117,6 +126,7 @@ const V = {
     icono: HORARIO,
     ayuda:
       'Tus clases de la semana. Elige una clase para ver su detalle y abrir su registro.',
+    ruta: '/horario',
   },
   dnotas: {
     id: 'dnotas',
@@ -124,17 +134,20 @@ const V = {
     icono: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
     ayuda:
       'Registra y publica las notas de tus secciones. La fórmula define el promedio final.',
+    ruta: '/notas',
   },
   dasis: {
     id: 'dasis',
     titulo: 'Registro de Asistencia',
     icono: ASISTENCIA,
     ayuda: 'Marca la asistencia de la sesión y guárdala al terminar.',
+    ruta: '/asistencia',
   },
   dmat: {
     id: 'dmat',
     titulo: 'Material de clase',
     icono: HOJA,
+    ruta: '/material-clase',
     ayuda: 'Sube y ordena el material de cada semana de tus secciones.',
   },
 } satisfies Record<string, Ventana>
@@ -152,6 +165,13 @@ export const CARPETAS: Record<Rol, Carpeta[]> = {
     { titulo: 'Clase', ventanas: [V.dasis, V.dmat] },
   ],
 }
+
+/** La ruta de una ventana (`id` es único entre los dos roles), si ya tiene pantalla. */
+export const rutaDe = (id: string) =>
+  Object.values(CARPETAS)
+    .flat()
+    .flatMap((c) => c.ventanas)
+    .find((v) => v.id === id)?.ruta
 
 // Texto fijo (RF-44 simplificado): no reaccionan a datos reales.
 export const ALERTAS: Record<Rol, Alerta[]> = {
@@ -201,12 +221,6 @@ export const nombreCompleto = (p: Persona) =>
   `${p.nombres} ${p.apellido_paterno} ${p.apellido_materno}`
 export const iniciales = (p: Persona) =>
   `${p.nombres[0] ?? ''}${p.apellido_paterno[0] ?? ''}`.toUpperCase()
-
-const normalizar = (texto: string) =>
-  texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
 
 export function filtrar(carpetas: Carpeta[], consulta: string): Carpeta[] {
   const q = normalizar(consulta.trim())

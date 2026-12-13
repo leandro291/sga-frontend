@@ -4,6 +4,187 @@
  */
 
 export interface paths {
+    "/api/v1/docente/secciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Secciones Docente
+         * @description «Secciones y alumnos», el selector: sus secciones del periodo en curso.
+         */
+        get: operations["secciones_docente_api_v1_docente_secciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/alumnos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alumnos De Seccion
+         * @description Los alumnos de una sección suya con la nota de cada unidad, el promedio, las
+         *     faltas y el % de asistencia, más el resumen de la sección.
+         */
+        get: operations["alumnos_de_seccion_api_v1_secciones__seccion_id__alumnos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/formula": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Formula
+         * @description La fórmula del promedio final de una sección suya, qué filas están bloqueadas
+         *     y qué evaluaciones se pueden agregar.
+         */
+        get: operations["ver_formula_api_v1_secciones__seccion_id__formula_get"];
+        /**
+         * Guardar Formula
+         * @description Reemplaza la fórmula de una sección suya con la lista completa; nombre y unidad
+         *     de cada evaluación los pone el backend.
+         */
+        put: operations["guardar_formula_api_v1_secciones__seccion_id__formula_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/notas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Notas
+         * @description Las notas de cada alumno de una sección suya por evaluación, su promedio final y
+         *     qué evaluaciones se pueden editar.
+         */
+        get: operations["ver_notas_api_v1_secciones__seccion_id__notas_get"];
+        /**
+         * Guardar Notas
+         * @description Guarda las celdas cambiadas (`nota` vacía = borrar) de una sección suya. Todo o
+         *     nada: con una celda inválida o bloqueada no se guarda ninguna.
+         */
+        put: operations["guardar_notas_api_v1_secciones__seccion_id__notas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/notas/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notas Excel
+         * @description Las notas de una sección suya, en Excel.
+         */
+        get: operations["notas_excel_api_v1_secciones__seccion_id__notas_excel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/unidades/{numero}/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publicar Unidad
+         * @description Publica la unidad vigente de una sección suya: sus notas pasan a verlas los
+         *     alumnos y la unidad se bloquea; las notas que falten quedan en blanco y cuentan 0.
+         *     No se puede deshacer desde la app.
+         */
+        post: operations["publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/sesiones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Sesiones
+         * @description Las sesiones (clases de cada semana) de una sección suya, con su estado.
+         */
+        get: operations["ver_sesiones_api_v1_secciones__seccion_id__sesiones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/sesiones/{horario_id}/{semana}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver Sesion
+         * @description Una sesión de una sección suya con sus alumnos, la marca de cada uno y sus
+         *     faltas del curso.
+         */
+        get: operations["ver_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__get"];
+        /**
+         * Guardar Sesion
+         * @description Guarda o corrige la asistencia de una sesión ya empezada: una marca por cada
+         *     alumno. Todo o nada: con una marca inválida no se guarda ninguna.
+         */
+        put: operations["guardar_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -72,7 +253,7 @@ export interface paths {
         put?: never;
         /**
          * Subir Material
-         * @description El docente sube el sílabo (solo PDF) o un archivo de una semana de su sección.
+         * @description El docente sube el sílabo (solo PDF; reemplaza al anterior) o un archivo.
          */
         post: operations["subir_material_api_v1_secciones__seccion_id__material_post"];
         delete?: never;
@@ -185,10 +366,324 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/cursos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cursos Estudiante
+         * @description «Mis Cursos»: los cursos del periodo actual y de los pasados.
+         */
+        get: operations["cursos_estudiante_api_v1_estudiante_cursos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/calificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calificaciones Estudiante
+         * @description «Registro de Calificaciones»: la nota publicada de cada unidad y el promedio.
+         */
+        get: operations["calificaciones_estudiante_api_v1_estudiante_calificaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/merito": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Merito Estudiante
+         * @description «Orden de Mérito»: su puesto y promedio ponderado por periodo, y el acumulado.
+         */
+        get: operations["merito_estudiante_api_v1_estudiante_merito_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/plan-academico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan Academico Estudiante
+         * @description «Plan Académico»: su plan ciclo por ciclo con el estado de cada curso.
+         */
+        get: operations["plan_academico_estudiante_api_v1_estudiante_plan_academico_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/merito/{periodo}/reconocimiento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reconocimiento Estudiante
+         * @description El reconocimiento al mérito de ese periodo (código), en PDF; solo el podio.
+         */
+        get: operations["reconocimiento_estudiante_api_v1_estudiante_merito__periodo__reconocimiento_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Estudiante
+         * @description «Sílabo y material»: los cursos que lleva en el periodo en curso.
+         */
+        get: operations["material_estudiante_api_v1_estudiante_material_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/asistencia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Asistencia Estudiante
+         * @description «Registro de asistencia»: totales, % y marca por clase de los cursos que lleva
+         *     en el periodo en curso.
+         */
+        get: operations["asistencia_estudiante_api_v1_estudiante_asistencia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/horario/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Horario Excel
+         * @description El horario del periodo en curso, en Excel.
+         */
+        get: operations["horario_excel_api_v1_estudiante_horario_excel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docente/inicio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inicio Docente
+         * @description La portada: sus secciones, sus clases de hoy y el calendario académico.
+         */
+        get: operations["inicio_docente_api_v1_docente_inicio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/docente/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Docente
+         * @description «Material de clase»: sus secciones del periodo en curso, con sílabo y semanas.
+         */
+        get: operations["material_docente_api_v1_docente_material_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/secciones/{seccion_id}/material/enlaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agregar Enlace
+         * @description El docente agrega un enlace o una grabación a una semana de su sección.
+         */
+        post: operations["agregar_enlace_api_v1_secciones__seccion_id__material_enlaces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quitar Material
+         * @description El docente quita un material suyo (el sílabo no: se reemplaza).
+         */
+        delete: operations["quitar_material_api_v1_material__material_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Renombrar Material
+         * @description El docente cambia el título de un material suyo.
+         */
+        patch: operations["renombrar_material_api_v1_material__material_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlumnoDeNotas */
+        AlumnoDeNotas: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Notas */
+            notas: {
+                [key: string]: number | null;
+            };
+            /** Prom Final */
+            prom_final: number | null;
+        };
+        /** AlumnoDeSeccion */
+        AlumnoDeSeccion: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadNota"][];
+            /** Promedio */
+            promedio: number | null;
+            /** Faltas */
+            faltas: number;
+            /** Asistencia */
+            asistencia: number;
+        };
+        /**
+         * AlumnoDeSesion
+         * @description Un alumno de la sesión con su marca (`None` = sin marca); faltas, programadas
+         *     e inhabilitado son del curso, no de la sesión.
+         */
+        AlumnoDeSesion: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Estado */
+            estado: ("A" | "T" | "F" | "J") | null;
+            /** Faltas */
+            faltas: number;
+            /** Programadas */
+            programadas: number;
+            /** Inhabilitado */
+            inhabilitado: boolean;
+        };
+        /** AlumnosDeSeccion */
+        AlumnosDeSeccion: {
+            resumen: components["schemas"]["ResumenSeccion"];
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeSeccion"][];
+        };
+        /**
+         * AsistenciaEstudiante
+         * @description `periodo` es `None` si no hay periodo en curso; `semana_actual` va de 1 a 16 o
+         *     es `None` fuera de ellas. Las secciones van por código de curso.
+         */
+        AsistenciaEstudiante: {
+            periodo: components["schemas"]["PeriodoAsistencia"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionAsistencia"][];
+        };
         /** Bloque */
         Bloque: {
             /**
@@ -208,6 +703,88 @@ export interface components {
              * Format: time
              */
             fin: string;
+        };
+        /**
+         * BloqueCursado
+         * @description Un bloque del horario con su aula; `grupo` es `null` si es de toda la sección.
+         */
+        BloqueCursado: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /** Grupo */
+            grupo: string | null;
+        };
+        /** BloqueDeAlumno */
+        BloqueDeAlumno: {
+            /** Horario Id */
+            horario_id: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDeAlumno"][];
+        };
+        /**
+         * BloqueDelDocente
+         * @description Un bloque de horario con su aula y, si es de un grupo, su código (`90G`).
+         */
+        BloqueDelDocente: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /** Grupo */
+            grupo: string | null;
         };
         /** Body_subir_material_api_v1_secciones__seccion_id__material_post */
         Body_subir_material_api_v1_secciones__seccion_id__material_post: {
@@ -233,6 +810,33 @@ export interface components {
         Borrador: {
             /** Secciones */
             secciones: components["schemas"]["Eleccion"][];
+        };
+        /**
+         * CalificacionesEstudiante
+         * @description «Registro de Calificaciones»: sus periodos ya empezados, del más nuevo al más
+         *     viejo.
+         */
+        CalificacionesEstudiante: {
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoCalificado"][];
+        };
+        /**
+         * CicloPlan
+         * @description `por_llevar` = habilitados + pendientes.
+         */
+        CicloPlan: {
+            /** Ciclo */
+            ciclo: number;
+            /** Cursos */
+            cursos: number;
+            /** Creditos */
+            creditos: number;
+            /** Aprobados */
+            aprobados: number;
+            /** Cursando */
+            cursando: number;
+            /** Por Llevar */
+            por_llevar: number;
         };
         /**
          * ClaseDeHoy
@@ -291,6 +895,54 @@ export interface components {
             inicio: string;
         };
         /**
+         * CursoCalificado
+         * @description Un curso con sus 4 unidades, su fórmula y su `promedio` final (entero), que solo
+         *     sale con todas las unidades resueltas.
+         */
+        CursoCalificado: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Docente */
+            docente: string;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadCalificada"][];
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionCalificada"][];
+            /** Promedio */
+            promedio: number | null;
+        };
+        /**
+         * CursoCursado
+         * @description Un curso matriculado; `horario` va por día y hora.
+         */
+        CursoCursado: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Docente */
+            docente: string;
+            /** Enlace Clase */
+            enlace_clase: string | null;
+            /** Horario */
+            horario: components["schemas"]["BloqueCursado"][];
+        };
+        /** CursoEquivalente */
+        CursoEquivalente: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Creditos */
+            creditos: number;
+        };
+        /**
          * CursoMatricula
          * @description Un curso que el estudiante puede matricular, con sus secciones del periodo.
          */
@@ -315,6 +967,66 @@ export interface components {
             secciones: components["schemas"]["SeccionDisponible"][];
         };
         /**
+         * CursoPlan
+         * @description `nota` solo si está aprobado; `periodo`, si está aprobado o cursando.
+         */
+        CursoPlan: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Ciclo */
+            ciclo: number;
+            /** Creditos */
+            creditos: number;
+            /**
+             * Condicion
+             * @enum {string}
+             */
+            condicion: "obligatorio" | "electivo";
+            /** Horas Teoria */
+            horas_teoria: number;
+            /** Horas Practica */
+            horas_practica: number;
+            /** Horas Laboratorio */
+            horas_laboratorio: number;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "aprobado" | "cursando" | "habilitado" | "pendiente";
+            /** Nota */
+            nota: number | null;
+            /** Periodo */
+            periodo: string | null;
+            /** Requisitos */
+            requisitos: string[];
+            /** Correquisitos */
+            correquisitos: string[];
+        };
+        /**
+         * CursosEstudiante
+         * @description «Mis Cursos»: el periodo actual y los pasados, del más nuevo al más viejo.
+         */
+        CursosEstudiante: {
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoCursado"][];
+        };
+        /** DatosPlan */
+        DatosPlan: {
+            /** Nombre */
+            nombre: string;
+            /** Resolucion */
+            resolucion: string;
+            /** Vigente Desde */
+            vigente_desde: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "vigente" | "cerrado";
+        };
+        /**
          * DeudaEstudiante
          * @description Si el estudiante tiene deuda pendiente (dato fijo del seed, sin monto).
          */
@@ -331,6 +1043,146 @@ export interface components {
             seccion: number;
             /** Grupo */
             grupo: number | null;
+        };
+        /** EnlaceAgregado */
+        EnlaceAgregado: {
+            /** Id */
+            id: number;
+            /** Seccion Id */
+            seccion_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "enlace" | "grabacion";
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+        };
+        /** Equivalencias */
+        Equivalencias: {
+            /** Plan */
+            plan: string;
+            /** Filas */
+            filas: components["schemas"]["FilaEquivalencia"][];
+        };
+        /** EstudiantePlan */
+        EstudiantePlan: {
+            /** Codigo */
+            codigo: string;
+            /** Ingreso */
+            ingreso: string;
+            /** Sede */
+            sede: string;
+            /** Ciclo Actual */
+            ciclo_actual: number | null;
+        };
+        /**
+         * EvaluacionCalificada
+         * @description Una evaluación de la fórmula del curso; los pesos suman 100.
+         */
+        EvaluacionCalificada: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
+        };
+        /** EvaluacionDeFormula */
+        EvaluacionDeFormula: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
+            /** Obligatoria */
+            obligatoria: boolean;
+            /** Bloqueada */
+            bloqueada: boolean;
+        };
+        /** EvaluacionDeNotas */
+        EvaluacionDeNotas: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
+            /** Editable */
+            editable: boolean;
+        };
+        /** EvaluacionDisponible */
+        EvaluacionDisponible: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+        };
+        /**
+         * EventoDeCalendario
+         * @description Un evento del calendario académico; `estado` sale de `hoy()`.
+         */
+        EventoDeCalendario: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "pasado" | "en_curso" | "proximo";
+        };
+        /**
+         * FilaEquivalencia
+         * @description Un curso del plan; sin equivalente, `equivalente` y `tipo` son `None`.
+         */
+        FilaEquivalencia: {
+            /** Codigo */
+            codigo: string;
+            equivalente: components["schemas"]["CursoEquivalente"] | null;
+            /** Tipo */
+            tipo: ("directa" | "contenido") | null;
+        };
+        /** Formula */
+        Formula: {
+            /** Bloqueada */
+            bloqueada: boolean;
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionDeFormula"][];
+            /** Disponibles */
+            disponibles: components["schemas"]["EvaluacionDisponible"][];
+        };
+        /** FormulaNueva */
+        FormulaNueva: {
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["PesoNuevo"][];
         };
         /** GrupoDisponible */
         GrupoDisponible: {
@@ -349,6 +1201,31 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * InicioDocente
+         * @description Lo que pinta la portada del docente. Sin periodo en curso, `periodo` es `null` y
+         *     las tres listas van vacías.
+         */
+        InicioDocente: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Hora
+             * Format: time
+             */
+            hora: string;
+            /** Periodo */
+            periodo: string | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDelDocente"][];
+            /** Clases */
+            clases: components["schemas"]["ClaseDeHoy"][];
+            /** Calendario */
+            calendario: components["schemas"]["EventoDeCalendario"][];
         };
         /**
          * InicioEstudiante
@@ -375,6 +1252,75 @@ export interface components {
             /** Deuda Pendiente */
             deuda_pendiente: boolean;
             siguiente: components["schemas"]["SiguienteMatricula"] | null;
+        };
+        /** MarcaNueva */
+        MarcaNueva: {
+            /** Detalle Id */
+            detalle_id: number;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "A" | "T" | "F" | "J";
+        };
+        /** MarcasNuevas */
+        MarcasNuevas: {
+            /** Marcas */
+            marcas: components["schemas"]["MarcaNueva"][];
+        };
+        /**
+         * MaterialDocente
+         * @description «Material de clase»: las secciones del docente en el periodo en curso.
+         */
+        MaterialDocente: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Docente */
+            docente: string;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionMaterial"][];
+        };
+        /**
+         * MaterialEstudiante
+         * @description «Sílabo y material»: las secciones del estudiante en el periodo en curso.
+         */
+        MaterialEstudiante: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionEstudiante"][];
+        };
+        /** MaterialRenombrado */
+        MaterialRenombrado: {
+            /** Id */
+            id: number;
+            /** Titulo */
+            titulo: string;
+        };
+        /** MaterialSemana */
+        MaterialSemana: {
+            /** Id */
+            id: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "archivo" | "enlace" | "grabacion";
+            /** Titulo */
+            titulo: string;
+            /** Formato */
+            formato: string | null;
+            /** Bytes */
+            bytes: number | null;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+            /** Url */
+            url: string;
         };
         /**
          * MaterialSubido
@@ -457,12 +1403,244 @@ export interface components {
             /** Plan */
             plan: string;
         };
+        /**
+         * Merito
+         * @description Su lugar entre quienes cursaron el mismo ciclo en un periodo: `puesto` de
+         *     `total`, su `promedio` ponderado (2 decimales) y si otro comparte ese promedio.
+         */
+        Merito: {
+            /** Puesto */
+            puesto: number;
+            /** Total */
+            total: number;
+            /** Promedio */
+            promedio: number;
+            /** Ciclo */
+            ciclo: number;
+            /** Empate */
+            empate: boolean;
+        };
+        /** NotaNueva */
+        NotaNueva: {
+            /** Detalle Id */
+            detalle_id: number;
+            /** Codigo */
+            codigo: string;
+            /** Nota */
+            nota: number | string | null;
+        };
+        /** NotasNuevas */
+        NotasNuevas: {
+            /** Notas */
+            notas: components["schemas"]["NotaNueva"][];
+        };
+        /**
+         * NuevoEnlace
+         * @description Entrada de un enlace o una grabación; el título y la dirección los valida el
+         *     servicio, con los textos de la interfaz.
+         */
+        NuevoEnlace: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "enlace" | "grabacion";
+            /** Semana */
+            semana: number;
+            /** Titulo */
+            titulo: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * OrdenDeMerito
+         * @description «Orden de Mérito»: del periodo más nuevo al más viejo.
+         */
+        OrdenDeMerito: {
+            /** Promedio Acumulado */
+            promedio_acumulado: number | null;
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoMerito"][];
+        };
+        /** PeriodoAsistencia */
+        PeriodoAsistencia: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+        };
+        /** PeriodoCalificado */
+        PeriodoCalificado: {
+            /** Periodo */
+            periodo: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "finalizado";
+            /** Cursos */
+            cursos: components["schemas"]["CursoCalificado"][];
+        };
+        /**
+         * PeriodoCursado
+         * @description Un periodo ya empezado con matrícula completada; `estado` sale de `hoy()`.
+         */
+        PeriodoCursado: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "finalizado";
+            /** Cursos */
+            cursos: components["schemas"]["CursoCursado"][];
+        };
+        /** PeriodoDocente */
+        PeriodoDocente: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+        };
+        /**
+         * PeriodoMerito
+         * @description Un periodo del alumno; `merito` es `None` mientras está en curso.
+         */
+        PeriodoMerito: {
+            /** Periodo */
+            periodo: string;
+            /** Ciclo */
+            ciclo: number;
+            merito: components["schemas"]["Merito"] | null;
+        };
+        /** PesoNuevo */
+        PesoNuevo: {
+            /** Codigo */
+            codigo: string;
+            /** Peso */
+            peso: number;
+        };
+        /**
+         * PlanAcademico
+         * @description «Plan Académico»: el plan del alumno, calculado en el servidor.
+         */
+        PlanAcademico: {
+            estudiante: components["schemas"]["EstudiantePlan"];
+            plan: components["schemas"]["DatosPlan"];
+            /** Planes */
+            planes: components["schemas"]["PlanDeLaCarrera"][];
+            resumen: components["schemas"]["ResumenPlan"];
+            /** Ciclos */
+            ciclos: components["schemas"]["CicloPlan"][];
+            /** Cursos */
+            cursos: components["schemas"]["CursoPlan"][];
+            equivalencias: components["schemas"]["Equivalencias"] | null;
+        };
+        /** PlanDeLaCarrera */
+        PlanDeLaCarrera: {
+            /** Nombre */
+            nombre: string;
+            /** Resolucion */
+            resolucion: string;
+            /** Vigente Desde */
+            vigente_desde: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "vigente" | "cerrado";
+            /** Cursos */
+            cursos: number;
+            /** Propio */
+            propio: boolean;
+        };
+        /** RegistroDeNotas */
+        RegistroDeNotas: {
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionDeNotas"][];
+            /** Acta Cerrada */
+            acta_cerrada: boolean;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDeNotas"][];
+            resumen: components["schemas"]["ResumenDeNotas"];
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeNotas"][];
+        };
         /** RequisitoCurso */
         RequisitoCurso: {
             /** Codigo */
             codigo: string;
             /** Aprobado */
             aprobado: boolean;
+        };
+        /** ResumenDeNotas */
+        ResumenDeNotas: {
+            /** Alumnos */
+            alumnos: number;
+            /** Registradas */
+            registradas: number;
+            /** Esperadas */
+            esperadas: number;
+        };
+        /**
+         * ResumenPlan
+         * @description Créditos y cursos obligatorios; los electivos van aparte.
+         */
+        ResumenPlan: {
+            /** Cursos Total */
+            cursos_total: number;
+            /** Cursos Aprobados */
+            cursos_aprobados: number;
+            /** Creditos Total */
+            creditos_total: number;
+            /** Creditos Aprobados */
+            creditos_aprobados: number;
+            /** Creditos Electivos Requeridos */
+            creditos_electivos_requeridos: number;
+            /** Creditos Electivos Aprobados */
+            creditos_electivos_aprobados: number;
+            /** Promedio Ponderado */
+            promedio_ponderado: number | null;
+        };
+        /** ResumenSeccion */
+        ResumenSeccion: {
+            /** Alumnos */
+            alumnos: number;
+            /** Asistencia Promedio */
+            asistencia_promedio: number;
+            /** Promedio Parcial */
+            promedio_parcial: number | null;
+            /** Clases Registradas */
+            clases_registradas: number;
+            /** Clases Programadas */
+            clases_programadas: number;
         };
         /** Salud */
         Salud: {
@@ -476,6 +1654,49 @@ export interface components {
              * @enum {string}
              */
             base_datos: "ok" | "error";
+        };
+        /**
+         * SeccionAsistencia
+         * @description Un curso del alumno: sus totales, el % y la inhabilitación de la regla 8 y su
+         *     marca en cada clase. Los bloques son los de la sección y los de su grupo.
+         */
+        SeccionAsistencia: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Programadas */
+            programadas: number;
+            totales: components["schemas"]["Totales"];
+            /** Porcentaje */
+            porcentaje: number;
+            /** Inhabilitado */
+            inhabilitado: boolean;
+            /** Bloques */
+            bloques: components["schemas"]["BloqueDeAlumno"][];
+        };
+        /**
+         * SeccionDelDocente
+         * @description Una sección que dicta el docente; `bloques` son los horarios de la sección y de
+         *     sus grupos, por día e inicio; `enlace_clase` es su aula virtual.
+         */
+        SeccionDelDocente: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Enlace Clase */
+            enlace_clase: string | null;
+            /** Bloques */
+            bloques: components["schemas"]["BloqueDelDocente"][];
         };
         /**
          * SeccionDisponible
@@ -496,6 +1717,201 @@ export interface components {
             grupos: components["schemas"]["GrupoDisponible"][];
         };
         /**
+         * SeccionDocente
+         * @description Una sección del selector; `dias` va de 1 (lunes) a 7.
+         */
+        SeccionDocente: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Alumnos */
+            alumnos: number;
+            /** Dias */
+            dias: number[];
+        };
+        /**
+         * SeccionEstudiante
+         * @description Una sección matriculada: cada curso tiene su docente.
+         */
+        SeccionEstudiante: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            silabo: components["schemas"]["SilaboDocente"] | null;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDocente"][];
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDocente"][];
+            /** Docente */
+            docente: string;
+        };
+        /** SeccionMaterial */
+        SeccionMaterial: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            silabo: components["schemas"]["SilaboDocente"] | null;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadDocente"][];
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDocente"][];
+        };
+        /**
+         * SeccionesDocente
+         * @description «Secciones y alumnos», el selector: las secciones del periodo en curso.
+         */
+        SeccionesDocente: {
+            periodo: components["schemas"]["PeriodoDocente"] | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionDocente"][];
+        };
+        /**
+         * SemanaDeAlumno
+         * @description Una clase del bloque en una semana: su marca (`None` = futura o sin registrar)
+         *     y `ahora` si ya empezó y no terminó.
+         */
+        SemanaDeAlumno: {
+            /** Semana */
+            semana: number;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Marca */
+            marca: ("A" | "T" | "F" | "J") | null;
+            /** Ahora */
+            ahora: boolean;
+        };
+        /**
+         * SemanaDocente
+         * @description Una semana de clases: `desde` es el lunes y `hasta`, el sábado.
+         */
+        SemanaDocente: {
+            /** Numero */
+            numero: number;
+            /**
+             * Desde
+             * Format: date
+             */
+            desde: string;
+            /**
+             * Hasta
+             * Format: date
+             */
+            hasta: string;
+            /** Tema */
+            tema: string | null;
+            /** Material */
+            material: components["schemas"]["MaterialSemana"][];
+        };
+        /**
+         * Sesion
+         * @description Una clase de un bloque en una semana: `programada` aún no empieza, `pendiente`
+         *     ya empezó sin marcas, `registrada` tiene alguna marca; `ahora` = en curso.
+         */
+        Sesion: {
+            /** Horario Id */
+            horario_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "programada" | "pendiente" | "registrada";
+            /** Ahora */
+            ahora: boolean;
+        };
+        /** SesionDetalle */
+        SesionDetalle: {
+            /** Horario Id */
+            horario_id: number;
+            /** Semana */
+            semana: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "programada" | "pendiente" | "registrada";
+            /** Ahora */
+            ahora: boolean;
+            /** Registrada En */
+            registrada_en: string | null;
+            /** Marcados */
+            marcados: number;
+            /** Alumnos */
+            alumnos: components["schemas"]["AlumnoDeSesion"][];
+        };
+        /** SesionesDeSeccion */
+        SesionesDeSeccion: {
+            /** Sesiones */
+            sesiones: components["schemas"]["Sesion"][];
+        };
+        /**
          * SiguienteMatricula
          * @description El periodo que se matricula, con su plazo; `estado` es `null` si no empezó.
          */
@@ -514,6 +1930,94 @@ export interface components {
             plazo_fin: string;
             /** Estado */
             estado: ("borrador" | "completado") | null;
+        };
+        /** SilaboDocente */
+        SilaboDocente: {
+            /** Id */
+            id: number;
+            /** Formato */
+            formato: string;
+            /** Bytes */
+            bytes: number;
+            /**
+             * Publicado En
+             * Format: date-time
+             */
+            publicado_en: string;
+            /** Url */
+            url: string;
+        };
+        /** TituloNuevo */
+        TituloNuevo: {
+            /** Titulo */
+            titulo: string;
+        };
+        /**
+         * Totales
+         * @description Las marcas guardadas del alumno, no las programadas.
+         */
+        Totales: {
+            /** A */
+            A: number;
+            /** T */
+            T: number;
+            /** F */
+            F: number;
+            /** J */
+            J: number;
+        };
+        /**
+         * UnidadCalificada
+         * @description Una unidad del alumno. `nota` (0 a 20) solo sale si la unidad está `publicada`;
+         *     `sin_publicar` es una unidad vencida que el docente no publicó (cuenta 0) y
+         *     `pendiente`, la que aún no toca o está vigente. `limite` es su `fin_unidad`.
+         */
+        UnidadCalificada: {
+            /** Numero */
+            numero: number;
+            /** Nota */
+            nota: number | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "publicada" | "sin_publicar" | "pendiente";
+            /** Limite */
+            limite: string | null;
+            /** Publicada El */
+            publicada_el: string | null;
+        };
+        /** UnidadDeNotas */
+        UnidadDeNotas: {
+            /** Numero */
+            numero: number;
+            /** Limite */
+            limite: string | null;
+            /** Publicada */
+            publicada: boolean;
+            /** Publicada En */
+            publicada_en: string | null;
+            /** Vencida */
+            vencida: boolean;
+            /** Notas Faltantes */
+            notas_faltantes: number;
+        };
+        /** UnidadDocente */
+        UnidadDocente: {
+            /** Numero */
+            numero: number;
+            /** Nombre */
+            nombre: string;
+        };
+        /**
+         * UnidadNota
+         * @description La nota de una unidad (0 a 20), o `None` si no hay.
+         */
+        UnidadNota: {
+            /** Numero */
+            numero: number;
+            /** Nota */
+            nota: number | null;
         };
         /**
          * Validacion
@@ -579,6 +2083,515 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    secciones_docente_api_v1_docente_secciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeccionesDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    alumnos_de_seccion_api_v1_secciones__seccion_id__alumnos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlumnosDeSeccion"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_formula_api_v1_secciones__seccion_id__formula_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Formula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_formula_api_v1_secciones__seccion_id__formula_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaNueva"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Formula"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Toca una unidad cerrada o quita una con notas. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Los pesos no suman 100, o un peso o código no vale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_notas_api_v1_secciones__seccion_id__notas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_notas_api_v1_secciones__seccion_id__notas_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotasNuevas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Una celda no es de la unidad vigente o está publicada. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Una nota, evaluación o alumno no vale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notas_excel_api_v1_secciones__seccion_id__notas_excel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El Excel de las notas de la sección. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                numero: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroDeNotas"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es la unidad vigente, ya está publicada o venció, no tiene evaluaciones o la sección no tiene alumnos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id o el número de unidad no valen. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_sesiones_api_v1_secciones__seccion_id__sesiones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionesDeSeccion"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección no existe o no es suya. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no es un entero entre 1 y 2^63 - 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ver_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                horario_id: number;
+                semana: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDetalle"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección o la sesión no existen o no son suyas. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El id no vale o la semana no es de 1 a 16. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    guardar_sesion_api_v1_secciones__seccion_id__sesiones__horario_id___semana__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+                horario_id: number;
+                semana: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcasNuevas"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionDetalle"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o la sección o la sesión no existen o no son suyas. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La sesión no empezó o no es del periodo en curso. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Falta, sobra o se repite un alumno, o una marca no vale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     salud_api_v1_salud_get: {
         parameters: {
             query?: never;
@@ -704,7 +2717,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Ya hay un material con ese título o un sílabo. */
+            /** @description Ya hay un material con ese título en esa semana. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -999,6 +3012,520 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    cursos_estudiante_api_v1_estudiante_cursos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursosEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    calificaciones_estudiante_api_v1_estudiante_calificaciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalificacionesEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merito_estudiante_api_v1_estudiante_merito_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdenDeMerito"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    plan_academico_estudiante_api_v1_estudiante_plan_academico_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanAcademico"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reconocimiento_estudiante_api_v1_estudiante_merito__periodo__reconocimiento_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                periodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El PDF del reconocimiento al mérito, sin QR. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No figuras entre los tres primeros puestos de ese periodo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    material_estudiante_api_v1_estudiante_material_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    asistencia_estudiante_api_v1_estudiante_asistencia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AsistenciaEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    horario_excel_api_v1_estudiante_horario_excel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El Excel del horario del periodo en curso. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No tienes clases en este periodo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inicio_docente_api_v1_docente_inicio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InicioDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    material_docente_api_v1_docente_material_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDocente"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agregar_enlace_api_v1_secciones__seccion_id__material_enlaces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seccion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuevoEnlace"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnlaceAgregado"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya hay un material con ese título en esa semana. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Título vacío o dirección que no empieza con https://. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    quitar_material_api_v1_material__material_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Es el sílabo: no se quita, se reemplaza. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    renombrar_material_api_v1_material__material_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TituloNuevo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRenombrado"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es docente, o el material no existe o no es suyo. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ya hay un material con ese título en esa semana. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Título vacío, o es el sílabo (no se renombra). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
