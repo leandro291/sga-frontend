@@ -1,7 +1,7 @@
 # fix: Plan Académico sin la barra de filtros
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/46
 - **Spec:** build normal
 
 ## Qué cambió

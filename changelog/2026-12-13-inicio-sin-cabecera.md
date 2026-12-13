@@ -1,7 +1,7 @@
 # fix: quita el título visible del inicio del estudiante y la línea de resumen de «Mis Cursos»
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/46
 - **Spec:** build normal
 
 ## Qué cambió
