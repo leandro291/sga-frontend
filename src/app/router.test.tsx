@@ -22,6 +22,7 @@ import {
   CALIFICACIONES,
   URL_CALIFICACIONES,
 } from '@/features/calificaciones/testing/calificaciones'
+import { DEUDA } from '@/features/deudas-pagos/testing/deuda'
 import {
   INICIO as INICIO_DOCENTE,
   URL_INICIO as URL_INICIO_DOCENTE,
@@ -1414,7 +1415,7 @@ const DOCENTE_DEUDA = http.get('http://localhost:8000/api/v1/yo', () =>
 it('deudas: abre con la banda, el resumen y la barra la marca activa', async () => {
   server.use(
     yo,
-    http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: true })),
+    http.get(URL_DEUDA, () => HttpResponse.json(DEUDA)),
   )
   pintar('/deudas')
   expect(

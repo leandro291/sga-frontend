@@ -3,13 +3,13 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
-import { URL_DEUDA } from '../testing/deuda'
+import { DEUDA, SIN_DEUDA, URL_DEUDA } from '../testing/deuda'
 import { DeudasPagos } from './deudas-pagos'
 
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const deuda = (valor: boolean) =>
-  http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: valor }))
+  http.get(URL_DEUDA, () => HttpResponse.json(valor ? DEUDA : SIN_DEUDA))
 
 function montar() {
   const cliente = new QueryClient()
@@ -72,7 +72,36 @@ it('sin deuda: «No tienes deudas pendientes.», S/ 0.00 en verde y el pago de 2
   ).getAllByRole('row')
   expect(filas).toHaveLength(8)
   expect(filas[1]).toHaveTextContent('03 dic 2026')
-  expect(filas[1]).toHaveTextContent('R-0045-131207')
+  expect(filas[1]).toHaveTextContent('R-0045-200001')
+})
+
+it('las filas salen de la respuesta; un periodo nulo se muestra «—»', async () => {
+  server.use(
+    http.get(URL_DEUDA, () =>
+      HttpResponse.json({
+        ...DEUDA,
+        pendientes: [
+          {
+            ...DEUDA.pendientes[0],
+            concepto: 'Multa de biblioteca',
+            periodo: null,
+            monto_centimos: 750,
+          },
+        ],
+      }),
+    ),
+  )
+  montar()
+  const r = within(await resumen())
+  expect(r.getByText('S/ 7.50')).toBeInTheDocument()
+  const pend = within(
+    screen.getByRole('region', { name: 'Tabla de deudas pendientes' }),
+  )
+  expect(
+    pend.getByRole('cell', { name: 'Multa de biblioteca' }),
+  ).toBeInTheDocument()
+  expect(pend.getByRole('cell', { name: '—' })).toBeInTheDocument()
+  expect(screen.getByText('Carné universitario · —')).toBeInTheDocument()
 })
 
 it('celular: tarjeta por deuda y lista de pagos', async () => {

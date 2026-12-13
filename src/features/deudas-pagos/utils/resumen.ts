@@ -1,25 +1,28 @@
+import type { components } from '@/lib/api/schema'
 import { fechaCorta } from '@/utils/fecha'
 import { soles } from '@/utils/moneda'
-import { PAGO_MATRICULA, PAGOS, PENDIENTE } from './ejemplo'
 
-const suma = (montos: number[]) => montos.reduce((a, m) => a + m, 0)
+const suma = (filas: { monto_centimos: number }[]) =>
+  filas.reduce((a, f) => a + f.monto_centimos, 0)
 
 /**
- * Lo que muestra la ventana a partir del ejemplo fijo y de `deuda_pendiente` (la
- * única verdad del back): las filas de cada tabla y las tres cifras del resumen.
+ * Las cifras del resumen, a partir de la respuesta del back: llega con las deudas
+ * por vencimiento y los pagos del más reciente al más antiguo. «El año» es el del
+ * último pago (sin pagos, el de hoy).
  */
-export function resumen(deuda: boolean) {
-  const pendientes = deuda ? [PENDIENTE] : []
-  const pagos = deuda ? PAGOS : [PAGO_MATRICULA, ...PAGOS]
-  const total = suma(pendientes.map((d) => d.monto))
+export function resumen({
+  pendientes,
+  pagos,
+}: components['schemas']['DeudaEstudiante']) {
+  const total = suma(pendientes)
+  const anio = pagos[0]?.fecha.slice(0, 4) ?? String(new Date().getFullYear())
   return {
-    pendientes,
-    pagos,
-    total: soles(total),
+    total: soles(total / 100),
     hayDeuda: total > 0,
-    proximoVencimiento: pendientes[0] ? fechaCorta(pendientes[0].vence) : '—',
-    pagado2026: soles(
-      suma(pagos.filter((p) => p.fecha.startsWith('2026')).map((p) => p.monto)),
-    ),
+    proximoVencimiento: pendientes[0]
+      ? fechaCorta(pendientes[0].vence_el)
+      : '—',
+    anio,
+    pagado: soles(suma(pagos.filter((p) => p.fecha.startsWith(anio))) / 100),
   }
 }

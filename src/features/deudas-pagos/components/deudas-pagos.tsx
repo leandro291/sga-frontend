@@ -33,9 +33,8 @@ function Bloque({
 }
 
 /**
- * Contenido de «Deudas y pagos»: el resumen y las dos tablas. Si hay deuda lo
- * dice el back (`useDeuda`); los montos y fechas son el ejemplo fijo de `utils/`.
- * La banda y la barra de título las pone la ruta.
+ * Contenido de «Deudas y pagos»: el resumen y las dos tablas, con los datos del
+ * back (`useDeuda`). La banda y la barra de título las pone la ruta.
  */
 export function DeudasPagos() {
   const { data, isPending, refetch } = useDeuda()
@@ -48,15 +47,14 @@ export function DeudasPagos() {
         alReintentar={() => refetch()}
       />
     )
-  const r = resumen(data.deuda_pendiente)
   return (
     <div className="flex flex-col gap-6 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
-      <Resumen {...r} />
+      <Resumen {...resumen(data)} />
       <Bloque id="dp-pen" titulo="Deudas pendientes">
-        <TablaPendientes pendientes={r.pendientes} />
+        <TablaPendientes pendientes={data.pendientes} />
       </Bloque>
       <Bloque id="dp-pag" titulo="Pagos realizados">
-        <TablaPagos pagos={r.pagos} />
+        <TablaPagos pagos={data.pagos} />
       </Bloque>
     </div>
   )
