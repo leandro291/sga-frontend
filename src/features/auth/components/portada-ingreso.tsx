@@ -9,9 +9,7 @@ export function PortadaIngreso({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col bg-marino text-fondo">
       <main className="relative isolate flex flex-1 flex-col items-center lg:justify-center lg:bg-linear-to-b lg:from-10% lg:from-marino lg:to-marino-2 lg:py-6">
         <header className="flex flex-col items-center gap-2 px-6 pt-6 text-center lg:pt-0">
-          <div className="flex items-center gap-3 lg:gap-4">
-            <LogoSga sobreMarino />
-          </div>
+          <LogoSga sobreMarino />
           <h1 className="font-bold text-28 leading-tight tracking-tight lg:mt-2 lg:text-44">
             Sistema de Gestión Académica
           </h1>

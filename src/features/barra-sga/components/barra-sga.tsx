@@ -114,10 +114,7 @@ export function BarraSGA({
             <Link
               to="/"
               aria-label="SGA, ir al espacio de trabajo"
-              className={cn(
-                foco,
-                'mr-1.5 flex items-center gap-2.5 pr-3.5 text-marino',
-              )}
+              className={cn(foco, 'mr-1.5 flex items-center pr-3.5')}
             >
               <LogoSga />
             </Link>
@@ -146,7 +143,7 @@ export function BarraSGA({
               onClick={abrirMenu}
               className={cn(
                 foco,
-                'ml-2 flex h-11 max-w-95 shrink grow basis-60 items-center gap-2.5 rounded-md border border-borde bg-fondo px-4.5 text-texto-2',
+                'ml-2 flex h-11 min-w-0 max-w-95 shrink grow basis-60 items-center gap-2.5 rounded-md border border-borde bg-fondo px-4.5 text-texto-2',
               )}
             >
               <Icono d={TRAZOS.buscar} tamano={16} />
