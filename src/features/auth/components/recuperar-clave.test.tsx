@@ -87,6 +87,26 @@ it('mientras entra tras guardar, no vuelve a «Revisa tu correo»', async () => 
   ).toBeInTheDocument()
 })
 
+it('si `finalize` falla tras guardar, reintentar entra sin guardar otra vez', async () => {
+  signIn.finalize.mockImplementationOnce(async () => fallo('unexpected_error'))
+  // Clerk rechaza una segunda contraseña en un intento ya `complete`.
+  signIn.resetPasswordEmailCode.submitPassword
+    .mockImplementationOnce(pasaA('complete'))
+    .mockImplementation(async () => fallo('unexpected_error'))
+  render(<FormularioIngreso />)
+  await hastaLaClave()
+  guardar('Inventada-2026')
+  await screen.findByRole('alert')
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Guardar contraseña' }),
+    ).toBeInTheDocument(),
+  )
+  pulsar('Guardar contraseña')
+  await vi.waitFor(() => expect(ir).toHaveBeenCalledWith('/'))
+  expect(signIn.resetPasswordEmailCode.submitPassword).toHaveBeenCalledTimes(1)
+})
+
 it('si tras ingresar falla `finalize`, recuperar empieza pidiendo el código', async () => {
   signIn.finalize.mockImplementation(async () => fallo('unexpected_error'))
   render(<FormularioIngreso />)

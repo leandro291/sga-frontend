@@ -84,12 +84,14 @@ export function RecuperarClave({
     setAviso(problema)
     if (problema) return
     enviar(async () => {
-      await exigir(
-        signIn.resetPasswordEmailCode.submitPassword({
-          password,
-          signOutOfOtherSessions: true,
-        }),
-      )
+      // Reintento con la contraseña ya guardada: Clerk no admite guardarla otra vez.
+      if (signIn.status !== 'complete')
+        await exigir(
+          signIn.resetPasswordEmailCode.submitPassword({
+            password,
+            signOutOfOtherSessions: true,
+          }),
+        )
       return continuar()
     })
   }
