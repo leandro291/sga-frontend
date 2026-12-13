@@ -20,7 +20,7 @@ export function EspacioEstudiante({
   const { data, error, isPending, refetch } = useInicio()
   return (
     <div className="flex flex-col gap-4 p-4 pb-6 lg:gap-8 lg:p-8">
-      <h1 className="font-bold text-28 text-marino">Espacio de trabajo</h1>
+      <h1 className="sr-only">Espacio de trabajo</h1>
       {isPending && <Cargando />}
       {error && (
         <ErrorCarga
