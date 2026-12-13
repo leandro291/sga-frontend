@@ -406,6 +406,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/plan-academico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan Academico Estudiante
+         * @description «Plan Académico»: su plan ciclo por ciclo con el estado de cada curso.
+         */
+        get: operations["plan_academico_estudiante_api_v1_estudiante_plan_academico_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/merito/{periodo}/reconocimiento": {
         parameters: {
             query?: never;
@@ -781,6 +801,24 @@ export interface components {
             periodos: components["schemas"]["PeriodoCalificado"][];
         };
         /**
+         * CicloPlan
+         * @description `por_llevar` = habilitados + pendientes.
+         */
+        CicloPlan: {
+            /** Ciclo */
+            ciclo: number;
+            /** Cursos */
+            cursos: number;
+            /** Creditos */
+            creditos: number;
+            /** Aprobados */
+            aprobados: number;
+            /** Cursando */
+            cursando: number;
+            /** Por Llevar */
+            por_llevar: number;
+        };
+        /**
          * ClaseDeHoy
          * @description Una clase del día; `estado` lo calcula el back con la hora de `ahora()`.
          */
@@ -875,6 +913,15 @@ export interface components {
             /** Horario */
             horario: components["schemas"]["BloqueCursado"][];
         };
+        /** CursoEquivalente */
+        CursoEquivalente: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Creditos */
+            creditos: number;
+        };
         /**
          * CursoMatricula
          * @description Un curso que el estudiante puede matricular, con sus secciones del periodo.
@@ -900,12 +947,64 @@ export interface components {
             secciones: components["schemas"]["SeccionDisponible"][];
         };
         /**
+         * CursoPlan
+         * @description `nota` solo si está aprobado; `periodo`, si está aprobado o cursando.
+         */
+        CursoPlan: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Ciclo */
+            ciclo: number;
+            /** Creditos */
+            creditos: number;
+            /**
+             * Condicion
+             * @enum {string}
+             */
+            condicion: "obligatorio" | "electivo";
+            /** Horas Teoria */
+            horas_teoria: number;
+            /** Horas Practica */
+            horas_practica: number;
+            /** Horas Laboratorio */
+            horas_laboratorio: number;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "aprobado" | "cursando" | "habilitado" | "pendiente";
+            /** Nota */
+            nota: number | null;
+            /** Periodo */
+            periodo: string | null;
+            /** Requisitos */
+            requisitos: string[];
+            /** Correquisitos */
+            correquisitos: string[];
+        };
+        /**
          * CursosEstudiante
          * @description «Mis Cursos»: el periodo actual y los pasados, del más nuevo al más viejo.
          */
         CursosEstudiante: {
             /** Periodos */
             periodos: components["schemas"]["PeriodoCursado"][];
+        };
+        /** DatosPlan */
+        DatosPlan: {
+            /** Nombre */
+            nombre: string;
+            /** Resolucion */
+            resolucion: string;
+            /** Vigente Desde */
+            vigente_desde: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "vigente" | "cerrado";
         };
         /**
          * Eleccion
@@ -939,6 +1038,24 @@ export interface components {
              * Format: date-time
              */
             publicado_en: string;
+        };
+        /** Equivalencias */
+        Equivalencias: {
+            /** Plan */
+            plan: string;
+            /** Filas */
+            filas: components["schemas"]["FilaEquivalencia"][];
+        };
+        /** EstudiantePlan */
+        EstudiantePlan: {
+            /** Codigo */
+            codigo: string;
+            /** Ingreso */
+            ingreso: string;
+            /** Sede */
+            sede: string;
+            /** Ciclo Actual */
+            ciclo_actual: number | null;
         };
         /**
          * EvaluacionCalificada
@@ -1013,6 +1130,17 @@ export interface components {
              * @enum {string}
              */
             estado: "pasado" | "en_curso" | "proximo";
+        };
+        /**
+         * FilaEquivalencia
+         * @description Un curso del plan; sin equivalente, `equivalente` y `tipo` son `None`.
+         */
+        FilaEquivalencia: {
+            /** Codigo */
+            codigo: string;
+            equivalente: components["schemas"]["CursoEquivalente"] | null;
+            /** Tipo */
+            tipo: ("directa" | "contenido") | null;
         };
         /** Formula */
         Formula: {
@@ -1391,6 +1519,40 @@ export interface components {
             /** Peso */
             peso: number;
         };
+        /**
+         * PlanAcademico
+         * @description «Plan Académico»: el plan del alumno, calculado en el servidor.
+         */
+        PlanAcademico: {
+            estudiante: components["schemas"]["EstudiantePlan"];
+            plan: components["schemas"]["DatosPlan"];
+            /** Planes */
+            planes: components["schemas"]["PlanDeLaCarrera"][];
+            resumen: components["schemas"]["ResumenPlan"];
+            /** Ciclos */
+            ciclos: components["schemas"]["CicloPlan"][];
+            /** Cursos */
+            cursos: components["schemas"]["CursoPlan"][];
+            equivalencias: components["schemas"]["Equivalencias"] | null;
+        };
+        /** PlanDeLaCarrera */
+        PlanDeLaCarrera: {
+            /** Nombre */
+            nombre: string;
+            /** Resolucion */
+            resolucion: string;
+            /** Vigente Desde */
+            vigente_desde: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "vigente" | "cerrado";
+            /** Cursos */
+            cursos: number;
+            /** Propio */
+            propio: boolean;
+        };
         /** RegistroDeNotas */
         RegistroDeNotas: {
             /** Evaluaciones */
@@ -1418,6 +1580,26 @@ export interface components {
             registradas: number;
             /** Esperadas */
             esperadas: number;
+        };
+        /**
+         * ResumenPlan
+         * @description Créditos y cursos obligatorios; los electivos van aparte.
+         */
+        ResumenPlan: {
+            /** Cursos Total */
+            cursos_total: number;
+            /** Cursos Aprobados */
+            cursos_aprobados: number;
+            /** Creditos Total */
+            creditos_total: number;
+            /** Creditos Aprobados */
+            creditos_aprobados: number;
+            /** Creditos Electivos Requeridos */
+            creditos_electivos_requeridos: number;
+            /** Creditos Electivos Aprobados */
+            creditos_electivos_aprobados: number;
+            /** Promedio Ponderado */
+            promedio_ponderado: number | null;
         };
         /** ResumenSeccion */
         ResumenSeccion: {
@@ -2855,6 +3037,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrdenDeMerito"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    plan_academico_estudiante_api_v1_estudiante_plan_academico_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanAcademico"];
                 };
             };
             /** @description Inicia sesión para continuar. */

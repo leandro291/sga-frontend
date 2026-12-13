@@ -98,6 +98,7 @@ const V = {
     titulo: 'Plan Académico',
     icono: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
     ayuda: 'Tu avance en el plan de estudios, ciclo por ciclo.',
+    ruta: '/plan',
   },
   merito: {
     id: 'merito',
