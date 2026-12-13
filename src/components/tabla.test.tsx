@@ -62,3 +62,19 @@ it('marca la fila destacada con aria-current', () => {
     'aria-current',
   )
 })
+
+it('con `clicable` la fila es el ancla de la capa del botón y avisa con el hover', () => {
+  render(
+    <Tabla
+      columnas={columnas}
+      datos={[{ codigo: '1', nombre: 'Uno' }]}
+      titulo="Lista de alumnos"
+      vacio="Sin alumnos."
+      clicable
+    />,
+  )
+  expect(screen.getAllByRole('row')[1]).toHaveClass(
+    'relative',
+    'hover:bg-accion-suave',
+  )
+})

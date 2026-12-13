@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
@@ -256,6 +262,21 @@ it('un curso que pasaría de 22 créditos no se marca y dice por qué', () => {
   expect(motivo).toHaveClass('text-13')
   // Los marcados se pueden desmarcar y el que cabe no lleva motivo.
   expect(fila(tabla, 'ISEE601').getByRole('checkbox')).toBeEnabled()
+})
+
+it('la etiqueta del curso lleva manita solo si su casilla está activa', () => {
+  const nombre = (tabla: ReturnType<typeof montar>, codigo: string) =>
+    fila(tabla, codigo)
+      .getByRole('checkbox')
+      .closest('tr')
+      ?.querySelector('label')
+  expect(nombre(montar(conCreditos(18)), 'ISEE605')).toHaveClass(
+    'cursor-pointer',
+  )
+  cleanup()
+  expect(nombre(montar(conCreditos(19)), 'ISEE605')).not.toHaveClass(
+    'cursor-pointer',
+  )
 })
 
 it('con el total ya sobre el máximo se desmarca, pero no se marca', () => {

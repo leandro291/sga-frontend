@@ -1,5 +1,5 @@
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
-import { foco } from '@/utils/estilos'
+import { botonDeFila } from '@/utils/estilos'
 import { textoHora } from '@/utils/horario'
 import type { ClaseDocente } from './detalle-clase-docente'
 
@@ -16,7 +16,7 @@ function columnasDe(
         <button
           type="button"
           onClick={() => alElegir(c.id)}
-          className={`min-h-11 cursor-pointer whitespace-normal rounded-sm text-left font-medium ${foco}`}
+          className={`min-h-11 whitespace-normal rounded-sm text-left font-medium ${botonDeFila}`}
         >
           <span className="font-semibold text-marino-2 tabular-nums">
             {c.seccion.curso_codigo}
@@ -77,6 +77,7 @@ export function ListaClasesDocente({
       datos={clases}
       titulo="Lista de clases"
       vacio={null}
+      clicable
     />
   )
 }

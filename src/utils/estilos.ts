@@ -2,6 +2,13 @@
 export const foco =
   'focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2'
 
+/**
+ * Botón de una fila clicable de `Tabla` (con `clicable`): su capa `::after` cubre toda la fila y
+ * el foco se dibuja en ella, no en el texto. Cualquier otro control de la fila debe llevar `relative z-10`.
+ */
+export const botonDeFila =
+  'after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accion'
+
 // Entrada de las ventanas: se repite en cada apertura y al cerrar desaparecen al instante.
 
 /** Hoja que sube desde abajo. */

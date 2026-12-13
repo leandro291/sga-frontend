@@ -206,7 +206,10 @@ export function CursosHabilitados({
                   <td className="px-3.5 py-4">
                     <label
                       htmlFor={`${id}-${f.c.codigo}`}
-                      className="flex flex-col gap-0.5"
+                      className={cn(
+                        'flex flex-col gap-0.5',
+                        !f.desactivada && !guardando && 'cursor-pointer',
+                      )}
                     >
                       <span className="font-semibold">
                         <span className="text-marino-2 tabular-nums">

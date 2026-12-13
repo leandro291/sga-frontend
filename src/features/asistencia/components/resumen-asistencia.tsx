@@ -2,7 +2,7 @@ import { createContext, useContext, useId, useState } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import type { components } from '@/lib/api/schema'
-import { foco } from '@/utils/estilos'
+import { botonDeFila } from '@/utils/estilos'
 import { SEMANAS, ventanaInicial } from '../utils/semanas'
 import {
   LeyendaMarcas,
@@ -19,22 +19,17 @@ const numero = (texto: string) => (
   <span className="block text-right tabular-nums">{texto}</span>
 )
 
-// El curso elegido llega por contexto y no por las columnas: si cambiaran, la tabla
+// `alElegir` llega por contexto y no por las columnas: si cambiaran, la tabla
 // repintaría el botón y el foco se perdería al elegir.
-const Eleccion = createContext<{
-  elegida: string | undefined
-  alElegir: (codigo: string) => void
-}>({ elegida: undefined, alElegir: () => {} })
+const Eleccion = createContext<(codigo: string) => void>(() => {})
 
 function BotonCurso({ seccion: s }: { seccion: Seccion }) {
-  const { elegida, alElegir } = useContext(Eleccion)
-  const si = s.curso_codigo === elegida
+  const alElegir = useContext(Eleccion)
   return (
     <button
       type="button"
-      aria-current={si}
       onClick={() => alElegir(s.curso_codigo)}
-      className={`min-h-11 min-w-64 cursor-pointer whitespace-normal rounded-md px-2 py-1.5 text-left font-medium text-texto ${si ? 'bg-dorado-suave' : ''} ${foco}`}
+      className={`min-h-11 min-w-64 whitespace-normal rounded-md px-2 py-1.5 text-left font-medium text-texto ${botonDeFila}`}
     >
       <span className="font-semibold text-marino-2 tabular-nums">
         {s.curso_codigo}
@@ -190,12 +185,14 @@ export function ResumenAsistencia({
           Mis secciones
           {semanaActual && ` · semana ${semanaActual} de ${SEMANAS}`}
         </h2>
-        <Eleccion value={{ elegida, alElegir }}>
+        <Eleccion value={alElegir}>
           <Tabla
             columnas={COLUMNAS}
             datos={secciones}
             titulo="Mis secciones"
             vacio={null}
+            destacada={(s) => s.curso_codigo === elegida}
+            clicable
           />
         </Eleccion>
       </section>
