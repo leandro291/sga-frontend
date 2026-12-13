@@ -15,6 +15,14 @@ import {
 import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  ASISTENCIA,
+  URL_ASISTENCIA,
+} from '@/features/asistencia/testing/asistencia'
+import {
+  CALIFICACIONES,
+  URL_CALIFICACIONES,
+} from '@/features/calificaciones/testing/calificaciones'
+import {
   INICIO as INICIO_DOCENTE,
   URL_INICIO as URL_INICIO_DOCENTE,
 } from '@/features/espacio-docente/testing/inicio'
@@ -1061,18 +1069,90 @@ it('asistencia: con su pestaña activa; «?seccion=» abre esa sección y, si es
   expect(pulsada(/03S/)).toHaveAttribute('aria-pressed', 'true')
 })
 
-it('asistencia: el estudiante no pide nada de «/secciones/*»', async () => {
+const asistenciaEstudiante = http.get(URL_ASISTENCIA, () =>
+  HttpResponse.json(ASISTENCIA),
+)
+const cursoDe = (nombre: RegExp | string) =>
+  screen.findByRole('heading', { level: 2, name: nombre })
+
+it('asistencia del estudiante: abre el primer curso con su pestaña activa; elegir otro cambia la URL sin sumar historial', async () => {
+  server.use(yo, asistenciaEstudiante)
+  const router = crear('/asistencia', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  expect(
+    await cursoDe('Asistencia por semana · ISEE503 Programación Web II'),
+  ).toBeInTheDocument()
+  esActual('Registro de Asistencia')
+  const entradas = router.history.length
+
+  const resumen = screen.getByRole('region', {
+    name: 'Mis secciones · semana 14 de 16',
+  })
+  fireEvent.click(within(resumen).getByRole('button', { name: /ISEE504/ }))
+  expect(
+    await cursoDe('Asistencia por semana · ISEE504 Sistemas Digitales'),
+  ).toBeInTheDocument()
+  expect(router.state.location.search).toEqual({ curso: 'ISEE504' })
+  expect(router.history.length).toBe(entradas)
+})
+
+it.each([
+  ['ISEE504', 'ISEE504 Sistemas Digitales'],
+  ['NADA999', 'ISEE503 Programación Web II'],
+])('asistencia del estudiante: ?curso=%s abre «%s»', async (codigo, titulo) => {
+  server.use(yo, asistenciaEstudiante)
+  pintar(`/asistencia?curso=${codigo}`)
+  expect(await cursoDe(`Asistencia por semana · ${titulo}`)).toBeInTheDocument()
+})
+
+it('asistencia del estudiante: no pide nada del docente; si falla avisa y, al reintentar sin cursos, lo dice', async () => {
   const pedido = vi.fn()
   server.use(
     yo,
-    http.get(URL_SECCIONES, () => HttpResponse.json({}, { status: 403 })),
+    http.get(URL_SECCIONES, () => {
+      pedido()
+      return HttpResponse.json({}, { status: 403 })
+    }),
     http.get('http://localhost:8000/api/v1/secciones/*', () => {
       pedido()
       return HttpResponse.json({}, { status: 403 })
     }),
+    http.get(URL_ASISTENCIA, () => HttpResponse.json({}, { status: 500 })),
   )
-  pintar('/asistencia?seccion=2')
-  await screen.findByText('No se pudieron cargar tus secciones.')
+  pintar('/asistencia')
+  expect(
+    await screen.findByText('No se pudo cargar tu asistencia.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_ASISTENCIA, () =>
+      HttpResponse.json({ ...ASISTENCIA, secciones: [] }),
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes cursos matriculados en este periodo.'),
+  ).toBeInTheDocument()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('asistencia del docente: no pide la asistencia del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    docente,
+    secciones,
+    ...sesiones,
+    http.get(URL_ASISTENCIA, () => {
+      pedido()
+      return HttpResponse.json({}, { status: 403 })
+    }),
+  )
+  pintar('/asistencia')
+  await screen.findByRole('table')
   expect(pedido).not.toHaveBeenCalled()
 })
 
@@ -1168,5 +1248,119 @@ it('plan: si falla avisa y, al reintentar, muestra el plan', async () => {
       level: 1,
       name: 'Plan Académico · Plan de estudios 2023',
     }),
+  ).toBeInTheDocument()
+})
+
+const calificaciones = http.get(URL_CALIFICACIONES, () =>
+  HttpResponse.json(CALIFICACIONES),
+)
+
+it('calificaciones sin sesión redirige a ingresar', async () => {
+  expect(await destino('/calificaciones', false)).toBe('/ingresar')
+})
+
+it('calificaciones: abre el periodo en curso con su pestaña activa; elegir curso o periodo cambia la URL sin sumar historial', async () => {
+  server.use(yo, calificaciones)
+  const router = crear('/calificaciones', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'Calificaciones · ISEE503 Programación Web II',
+    }),
+  ).toBeInTheDocument()
+  const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
+  const enlace = within(pestanas).getByRole('link', {
+    name: 'Registro de Calificaciones',
+  })
+  expect(enlace).toHaveAttribute('aria-current', 'page')
+  expect(enlace).toHaveAttribute('href', '/calificaciones')
+  // Pestañas del celular: `rutaDe('notas')` resuelve la ruta del estudiante y, aun con
+  // `?curso=` en la URL (abajo), la pestaña activa sigue marcada.
+  const registro = screen.getByRole('navigation', {
+    name: 'Calificaciones y asistencia',
+  })
+  expect(
+    within(registro).getByRole('link', { name: 'Calificaciones' }),
+  ).toHaveAttribute('aria-current', 'page')
+  expect(
+    within(registro).getByRole('link', { name: 'Asistencia' }),
+  ).toHaveAttribute('href', '/asistencia')
+  const entradas = router.history.length
+
+  fireEvent.click(
+    screen.getByRole('button', { name: /ISEE504 · Sistemas Digitales/ }),
+  )
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'Calificaciones · ISEE504 Sistemas Digitales',
+    }),
+  ).toBeInTheDocument()
+  expect(router.state.location.search).toEqual({
+    periodo: '2026B',
+    curso: 'ISEE504',
+  })
+  expect(
+    within(registro).getByRole('link', { name: 'Calificaciones' }),
+  ).toHaveAttribute('aria-current', 'page')
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Periodo' }), {
+    target: { value: '2026A' },
+  })
+  expect(
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'Calificaciones · ISEE402 Base de Datos II',
+    }),
+  ).toBeInTheDocument()
+  expect(router.state.location.search).toEqual({ periodo: '2026A' })
+  expect(router.history.length).toBe(entradas)
+})
+
+it.each([
+  ['?periodo=2026A&curso=ISEE402', 'Calificaciones · ISEE402 Base de Datos II'],
+  [
+    '?periodo=2026B&curso=ISEE504',
+    'Calificaciones · ISEE504 Sistemas Digitales',
+  ],
+  // Un curso o periodo que no lleva cae al primero.
+  [
+    '?periodo=2026B&curso=NADA999',
+    'Calificaciones · ISEE503 Programación Web II',
+  ],
+  ['?periodo=1999A', 'Calificaciones · ISEE503 Programación Web II'],
+])('calificaciones: %s abre «%s»', async (busqueda, titulo) => {
+  server.use(yo, calificaciones)
+  pintar(`/calificaciones${busqueda}`)
+  expect(
+    await screen.findByRole('heading', { level: 2, name: titulo }),
+  ).toBeInTheDocument()
+})
+
+it('calificaciones: si falla avisa y, al reintentar sin periodos, lo dice', async () => {
+  server.use(
+    yo,
+    http.get(URL_CALIFICACIONES, () => HttpResponse.json({}, { status: 500 })),
+  )
+  pintar('/calificaciones')
+  expect(
+    await screen.findByText('No se pudieron cargar tus calificaciones.'),
+  ).toBeInTheDocument()
+
+  server.use(
+    http.get(URL_CALIFICACIONES, () => HttpResponse.json({ periodos: [] })),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+  expect(
+    await screen.findByText('No tienes cursos con calificaciones.'),
+  ).toBeInTheDocument()
+  // Sin periodos también hay banda y «Volver» en el celular.
+  expect(
+    screen.getByRole('link', { name: 'Volver al espacio de trabajo' }),
   ).toBeInTheDocument()
 })

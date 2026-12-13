@@ -366,6 +366,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/calificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calificaciones Estudiante
+         * @description «Registro de Calificaciones»: la nota publicada de cada unidad y el promedio.
+         */
+        get: operations["calificaciones_estudiante_api_v1_estudiante_calificaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/merito": {
         parameters: {
             query?: never;
@@ -438,6 +458,27 @@ export interface paths {
          * @description «Sílabo y material»: los cursos que lleva en el periodo en curso.
          */
         get: operations["material_estudiante_api_v1_estudiante_material_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/asistencia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Asistencia Estudiante
+         * @description «Registro de asistencia»: totales, % y marca por clase de los cursos que lleva
+         *     en el periodo en curso.
+         */
+        get: operations["asistencia_estudiante_api_v1_estudiante_asistencia_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -611,6 +652,18 @@ export interface components {
             /** Alumnos */
             alumnos: components["schemas"]["AlumnoDeSeccion"][];
         };
+        /**
+         * AsistenciaEstudiante
+         * @description `periodo` es `None` si no hay periodo en curso; `semana_actual` va de 1 a 16 o
+         *     es `None` fuera de ellas. Las secciones van por código de curso.
+         */
+        AsistenciaEstudiante: {
+            periodo: components["schemas"]["PeriodoAsistencia"] | null;
+            /** Semana Actual */
+            semana_actual: number | null;
+            /** Secciones */
+            secciones: components["schemas"]["SeccionAsistencia"][];
+        };
         /** Bloque */
         Bloque: {
             /**
@@ -657,6 +710,34 @@ export interface components {
             aula: string;
             /** Grupo */
             grupo: string | null;
+        };
+        /** BloqueDeAlumno */
+        BloqueDeAlumno: {
+            /** Horario Id */
+            horario_id: number;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "T" | "P" | "L";
+            /** Grupo */
+            grupo: string | null;
+            /** Dia */
+            dia: number;
+            /**
+             * Inicio
+             * Format: time
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: time
+             */
+            fin: string;
+            /** Aula */
+            aula: string;
+            /** Semanas */
+            semanas: components["schemas"]["SemanaDeAlumno"][];
         };
         /**
          * BloqueDelDocente
@@ -709,6 +790,15 @@ export interface components {
         Borrador: {
             /** Secciones */
             secciones: components["schemas"]["Eleccion"][];
+        };
+        /**
+         * CalificacionesEstudiante
+         * @description «Registro de Calificaciones»: sus periodos ya empezados, del más nuevo al más
+         *     viejo.
+         */
+        CalificacionesEstudiante: {
+            /** Periodos */
+            periodos: components["schemas"]["PeriodoCalificado"][];
         };
         /**
          * CicloPlan
@@ -783,6 +873,27 @@ export interface components {
              * Format: time
              */
             inicio: string;
+        };
+        /**
+         * CursoCalificado
+         * @description Un curso con sus 4 unidades, su fórmula y su `promedio` final (entero), que solo
+         *     sale con todas las unidades resueltas.
+         */
+        CursoCalificado: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Docente */
+            docente: string;
+            /** Unidades */
+            unidades: components["schemas"]["UnidadCalificada"][];
+            /** Evaluaciones */
+            evaluaciones: components["schemas"]["EvaluacionCalificada"][];
+            /** Promedio */
+            promedio: number | null;
         };
         /**
          * CursoCursado
@@ -945,6 +1056,20 @@ export interface components {
             sede: string;
             /** Ciclo Actual */
             ciclo_actual: number | null;
+        };
+        /**
+         * EvaluacionCalificada
+         * @description Una evaluación de la fórmula del curso; los pesos suman 100.
+         */
+        EvaluacionCalificada: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Unidad */
+            unidad: number;
+            /** Peso */
+            peso: number;
         };
         /** EvaluacionDeFormula */
         EvaluacionDeFormula: {
@@ -1309,6 +1434,33 @@ export interface components {
             /** Periodos */
             periodos: components["schemas"]["PeriodoMerito"][];
         };
+        /** PeriodoAsistencia */
+        PeriodoAsistencia: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+        };
+        /** PeriodoCalificado */
+        PeriodoCalificado: {
+            /** Periodo */
+            periodo: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "en_curso" | "finalizado";
+            /** Cursos */
+            cursos: components["schemas"]["CursoCalificado"][];
+        };
         /**
          * PeriodoCursado
          * @description Un periodo ya empezado con matrícula completada; `estado` sale de `hoy()`.
@@ -1476,6 +1628,30 @@ export interface components {
             base_datos: "ok" | "error";
         };
         /**
+         * SeccionAsistencia
+         * @description Un curso del alumno: sus totales, el % y la inhabilitación de la regla 8 y su
+         *     marca en cada clase. Los bloques son los de la sección y los de su grupo.
+         */
+        SeccionAsistencia: {
+            /** Id */
+            id: number;
+            /** Curso Codigo */
+            curso_codigo: string;
+            /** Curso Nombre */
+            curso_nombre: string;
+            /** Seccion */
+            seccion: string;
+            /** Programadas */
+            programadas: number;
+            totales: components["schemas"]["Totales"];
+            /** Porcentaje */
+            porcentaje: number;
+            /** Inhabilitado */
+            inhabilitado: boolean;
+            /** Bloques */
+            bloques: components["schemas"]["BloqueDeAlumno"][];
+        };
+        /**
          * SeccionDelDocente
          * @description Una sección que dicta el docente; `bloques` son los horarios de la sección y de
          *     sus grupos, por día e inicio; `enlace_clase` es su aula virtual.
@@ -1575,6 +1751,24 @@ export interface components {
             periodo: components["schemas"]["PeriodoDocente"] | null;
             /** Secciones */
             secciones: components["schemas"]["SeccionDocente"][];
+        };
+        /**
+         * SemanaDeAlumno
+         * @description Una clase del bloque en una semana: su marca (`None` = futura o sin registrar)
+         *     y `ahora` si ya empezó y no terminó.
+         */
+        SemanaDeAlumno: {
+            /** Semana */
+            semana: number;
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Marca */
+            marca: ("A" | "T" | "F" | "J") | null;
+            /** Ahora */
+            ahora: boolean;
         };
         /**
          * SemanaDocente
@@ -1729,6 +1923,41 @@ export interface components {
         TituloNuevo: {
             /** Titulo */
             titulo: string;
+        };
+        /**
+         * Totales
+         * @description Las marcas guardadas del alumno, no las programadas.
+         */
+        Totales: {
+            /** A */
+            A: number;
+            /** T */
+            T: number;
+            /** F */
+            F: number;
+            /** J */
+            J: number;
+        };
+        /**
+         * UnidadCalificada
+         * @description Una unidad del alumno. `nota` (0 a 20) solo sale si la unidad está `publicada`;
+         *     `sin_publicar` es una unidad vencida que el docente no publicó (cuenta 0) y
+         *     `pendiente`, la que aún no toca o está vigente. `limite` es su `fin_unidad`.
+         */
+        UnidadCalificada: {
+            /** Numero */
+            numero: number;
+            /** Nota */
+            nota: number | null;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "publicada" | "sin_publicar" | "pendiente";
+            /** Limite */
+            limite: string | null;
+            /** Publicada El */
+            publicada_el: string | null;
         };
         /** UnidadDeNotas */
         UnidadDeNotas: {
@@ -2758,6 +2987,40 @@ export interface operations {
             };
         };
     };
+    calificaciones_estudiante_api_v1_estudiante_calificaciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalificacionesEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     merito_estudiante_api_v1_estudiante_merito_get: {
         parameters: {
             query?: never;
@@ -2894,6 +3157,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaterialEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    asistencia_estudiante_api_v1_estudiante_asistencia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AsistenciaEstudiante"];
                 };
             };
             /** @description Inicia sesión para continuar. */

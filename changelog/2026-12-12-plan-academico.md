@@ -38,7 +38,6 @@ Tarjeta 9.1 (RF-06 a RF-09, RF-28 y RF-29): el alumno ve su avance en el plan y 
 - El tipo de hora lectiva del detalle («Teórico-Práctico», etc.) lo deriva `tipoDeHoras` de las horas semanales T/P/L; el servidor no manda el tipo.
 
 ## Riesgo
-Bajo: solo lectura. Necesita `GET /api/v1/estudiante/plan-academico` del backend (misma tarjeta). Pueden chocar `catalogo.ts`,
-`router.test.tsx`, `ARCHITECTURE.md`, `CLAUDE.md`, `routeTree.gen.ts` y `schema.d.ts` con las ramas de 8.1 y 8.2 (los generados se
-regeneran tras rebasar). Falta la revisión a mano con una sesión real de Clerk y el seed (1440, 1024 y 390 px, solo teclado, vista
+Bajo: solo lectura. Necesita `GET /api/v1/estudiante/plan-academico` del backend (misma tarjeta).
+Falta la revisión a mano con una sesión real de Clerk y el seed (1440, 1024 y 390 px, solo teclado, vista
 previa de impresión); `HojaCurso` repite el `<dialog>` de `HojaClase` (`horarios`).
