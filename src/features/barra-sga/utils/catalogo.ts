@@ -84,6 +84,7 @@ const V = {
     titulo: 'Registro de Calificaciones',
     icono: 'M2 9l10-5 10 5-10 5zM6 11.5V16c3.5 2.5 8.5 2.5 12 0v-4.5M22 9v5',
     ayuda: 'Tus notas por unidad y la fórmula del promedio final.',
+    ruta: '/calificaciones',
   },
   asistencia: {
     id: 'asistencia',
@@ -162,9 +163,12 @@ export const CARPETAS: Record<Rol, Carpeta[]> = {
   ],
 }
 
-/** La ruta de una ventana del docente, si ya tiene pantalla. */
+/** La ruta de una ventana (`id` es único entre los dos roles), si ya tiene pantalla. */
 export const rutaDe = (id: string) =>
-  CARPETAS.docente.flatMap((c) => c.ventanas).find((v) => v.id === id)?.ruta
+  Object.values(CARPETAS)
+    .flat()
+    .flatMap((c) => c.ventanas)
+    .find((v) => v.id === id)?.ruta
 
 // Texto fijo (RF-44 simplificado): no reaccionan a datos reales.
 export const ALERTAS: Record<Rol, Alerta[]> = {

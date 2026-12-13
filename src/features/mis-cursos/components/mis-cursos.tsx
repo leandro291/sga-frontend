@@ -33,6 +33,11 @@ const aMaterial = (curso: Curso) => ({
   search: { curso: curso.codigo },
 })
 
+const aNotas = (periodo: Periodo, curso: Curso) => ({
+  to: '/calificaciones' as const,
+  search: { periodo: periodo.codigo, curso: curso.codigo },
+})
+
 const aAsistencia = (curso: Curso) => ({
   to: '/asistencia' as const,
   search: { curso: curso.codigo },
@@ -62,9 +67,24 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
           </span>
         )
         // `Tabla` no parte líneas: nombre y docente sí, para que quepa en 1440 px.
-        // El material y la asistencia son solo del periodo en curso.
+        // Las notas son de todos los periodos; el material y la asistencia, solo del
+        // periodo en curso.
+        const notas = (
+          <Link
+            {...aNotas(periodo, curso)}
+            aria-label={`Notas de ${curso.nombre}`}
+            className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-13 text-accion hover:text-marino-2 ${FOCO}`}
+          >
+            Notas
+          </Link>
+        )
         if (periodo.estado !== 'en_curso')
-          return <span className="whitespace-normal font-medium">{nombre}</span>
+          return (
+            <span className="flex flex-col items-start whitespace-normal py-1 font-medium">
+              {nombre}
+              {notas}
+            </span>
+          )
         return (
           <span className="flex flex-col items-start whitespace-normal py-1 font-medium">
             <Link
@@ -88,6 +108,7 @@ function columnasDe(periodo: Periodo): ColumnaTabla<Curso>[] {
               >
                 Sílabo y material
               </Link>
+              {notas}
             </span>
           </span>
         )
@@ -307,6 +328,13 @@ export function MisCursos({
                 Sílabo y material
               </Link>
             )}
+            <Link
+              {...aNotas(elegido, c)}
+              aria-label={`Notas de ${c.nombre}`}
+              className={`flex min-h-11 items-center justify-center rounded-md border border-borde-campo font-semibold text-15 text-accion hover:bg-accion-suave ${FOCO}`}
+            >
+              Notas
+            </Link>
           </article>
         ))}
       </div>

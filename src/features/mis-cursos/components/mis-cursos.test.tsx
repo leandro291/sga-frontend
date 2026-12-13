@@ -162,3 +162,23 @@ it('en un periodo pasado ningún curso enlaza al material', async () => {
     }),
   ).not.toBeInTheDocument()
 })
+
+it('enlaza a las notas de cada curso, en el periodo actual y en uno pasado', async () => {
+  await pintar()
+  for (const [codigo, nombre] of [
+    ['ISEE503', 'Programación Web II'],
+    ['ISEE504', 'Sistemas Digitales'],
+  ])
+    for (const contenedor of [fila(codigo), tarjeta(nombre)])
+      expect(
+        within(contenedor).getByRole('link', { name: `Notas de ${nombre}` }),
+      ).toHaveAttribute('href', `/calificaciones?periodo=2026B&curso=${codigo}`)
+
+  fireEvent.change(selector(), { target: { value: '2026A' } })
+  for (const contenedor of [fila('ISEE402'), tarjeta('Base de Datos II')])
+    expect(
+      within(contenedor).getByRole('link', {
+        name: 'Notas de Base de Datos II',
+      }),
+    ).toHaveAttribute('href', '/calificaciones?periodo=2026A&curso=ISEE402')
+})
