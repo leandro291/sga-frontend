@@ -24,6 +24,7 @@ import { Route as AuthMeritoRouteImport } from './routes/_auth/merito'
 import { Route as AuthNotasRouteImport } from './routes/_auth/notas'
 import { Route as AuthPlanRouteImport } from './routes/_auth/plan'
 import { Route as AuthSeccionesRouteImport } from './routes/_auth/secciones'
+import { Route as IngresarVueltaRouteImport } from './routes/ingresar_.vuelta'
 import { Route as VerificarCodigoRouteImport } from './routes/verificar.$codigo'
 
 const AuthRoute = AuthRouteImport.update({
@@ -100,6 +101,11 @@ const AuthSeccionesRoute = AuthSeccionesRouteImport.update({
   path: '/secciones',
   getParentRoute: () => AuthRoute,
 } as any)
+const IngresarVueltaRoute = IngresarVueltaRouteImport.update({
+  id: '/ingresar_/vuelta',
+  path: '/ingresar/vuelta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerificarCodigoRoute = VerificarCodigoRouteImport.update({
   id: '/verificar/$codigo',
   path: '/verificar/$codigo',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/notas': typeof AuthNotasRoute
   '/plan': typeof AuthPlanRoute
   '/secciones': typeof AuthSeccionesRoute
+  '/ingresar/vuelta': typeof IngresarVueltaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/notas': typeof AuthNotasRoute
   '/plan': typeof AuthPlanRoute
   '/secciones': typeof AuthSeccionesRoute
+  '/ingresar/vuelta': typeof IngresarVueltaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
   '/': typeof AuthIndexRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_auth/notas': typeof AuthNotasRoute
   '/_auth/plan': typeof AuthPlanRoute
   '/_auth/secciones': typeof AuthSeccionesRoute
+  '/ingresar_/vuelta': typeof IngresarVueltaRoute
   '/verificar/$codigo': typeof VerificarCodigoRoute
   '/_auth/': typeof AuthIndexRoute
 }
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/notas'
     | '/plan'
     | '/secciones'
+    | '/ingresar/vuelta'
     | '/verificar/$codigo'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/notas'
     | '/plan'
     | '/secciones'
+    | '/ingresar/vuelta'
     | '/verificar/$codigo'
     | '/'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_auth/notas'
     | '/_auth/plan'
     | '/_auth/secciones'
+    | '/ingresar_/vuelta'
     | '/verificar/$codigo'
     | '/_auth/'
   fileRoutesById: FileRoutesById
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   IngresarRoute: typeof IngresarRoute
   SaludRoute: typeof SaludRoute
+  IngresarVueltaRoute: typeof IngresarVueltaRoute
   VerificarCodigoRoute: typeof VerificarCodigoRoute
 }
 
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSeccionesRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/ingresar_/vuelta': {
+      id: '/ingresar_/vuelta'
+      path: '/ingresar/vuelta'
+      fullPath: '/ingresar/vuelta'
+      preLoaderRoute: typeof IngresarVueltaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verificar/$codigo': {
       id: '/verificar/$codigo'
       path: '/verificar/$codigo'
@@ -374,6 +394,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   IngresarRoute: IngresarRoute,
   SaludRoute: SaludRoute,
+  IngresarVueltaRoute: IngresarVueltaRoute,
   VerificarCodigoRoute: VerificarCodigoRoute,
 }
 export const routeTree = rootRouteImport

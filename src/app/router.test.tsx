@@ -66,7 +66,6 @@ import { server } from '@/testing/server'
 import { routeTree } from './routeTree.gen'
 
 vi.mock('@clerk/react', () => ({
-  SignIn: () => null,
   useAuth: () => ({ userId: 'user_1' }),
   useClerk: () => ({ signOut: vi.fn() }),
 }))

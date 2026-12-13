@@ -41,7 +41,7 @@ Lo pendiente se instala cuando la primera feature lo necesite (YAGNI).
 | `@fullcalendar/react` (+ plugins) | calendario de horarios | **descartado**: el horario es una grilla propia de Tailwind (`src/components/horario-semanal.tsx`) |
 | `lucide-react` | iconos | **pendiente** |
 | `zustand` | estado global del cliente (solo preferencias de interfaz) | **pendiente** |
-| `@clerk/react` + `@clerk/localizations` | inicio de sesión y sesión; `<SignIn />` en español (`esMX`) | instalado |
+| `@clerk/react` | inicio de sesión y sesión; el formulario de `/ingresar` es propio (`useSignIn`) | instalado |
 | `vitest` + `jsdom` + `@testing-library/react` + `@testing-library/user-event` + `@testing-library/jest-dom` (dev) | pruebas unitarias y de componentes | instalado, salvo `user-event` (**pendiente**) |
 | `msw` (dev) | simular la API en pruebas | instalado |
 | `@playwright/test` (dev) | pruebas de extremo a extremo | **pendiente** |
@@ -129,8 +129,12 @@ VITE_CLERK_PUBLISHABLE_KEY=
 1. Dashboard de Clerk (instancia de desarrollo) → **API keys**: copiar la **Publishable key** (`pk_test_…`) en `.env` como
    `VITE_CLERK_PUBLISHABLE_KEY` (si no hay `.env`, `cp .env.example .env`). La Secret key nunca va al front.
 2. **User & authentication**: modo Invite-only; username activo para iniciar sesión, opcional y que admita solo números;
-   contraseña y código por correo activos. **SSO connections → Google**, activo. Paso a paso en el SETUP del backend, que
+   contraseña y código por correo activos (recuperar la contraseña y verificar un equipo nuevo usan el código).
+   **SSO connections → Google**, activo. Paso a paso en el SETUP del backend, que
    además pone a las cuentas de demo su código y contraseña.
+   **Toda cuenta necesita usuario y contraseña**: sin contraseña no se puede entrar con el código ni ponerse una desde
+   «¿Olvidaste tu contraseña?». `app.seed.clerk` se la pone a las de demo; a una creada a mano en el Dashboard hay que
+   ponerle las dos, y la invitación (tarjeta 1.2) tendrá que exigir contraseña.
 3. El backend necesita `CLERK_AUTHORIZED_PARTIES=http://localhost:5173` (ver el SETUP del backend).
 
 Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router).
