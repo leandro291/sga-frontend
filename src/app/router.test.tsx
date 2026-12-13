@@ -1140,6 +1140,28 @@ it('asistencia del estudiante: no pide nada del docente; si falla avisa y, al re
   expect(pedido).not.toHaveBeenCalled()
 })
 
+it('asistencia del estudiante: la pestaña «Asistencia» está activa y «Calificaciones» lleva a `/calificaciones`', async () => {
+  server.use(yo, asistenciaEstudiante, calificaciones)
+  const router = crear('/asistencia?curso=ISEE504', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  const registro = await screen.findByRole('navigation', {
+    name: 'Calificaciones y asistencia',
+  })
+  expect(
+    within(registro).getByRole('link', { name: 'Asistencia' }),
+  ).toHaveAttribute('aria-current', 'page')
+  fireEvent.click(
+    within(registro).getByRole('link', { name: 'Calificaciones' }),
+  )
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe('/calificaciones'),
+  )
+})
+
 it('asistencia del docente: no pide la asistencia del estudiante', async () => {
   const pedido = vi.fn()
   server.use(
@@ -1154,6 +1176,9 @@ it('asistencia del docente: no pide la asistencia del estudiante', async () => {
   pintar('/asistencia')
   await screen.findByRole('table')
   expect(pedido).not.toHaveBeenCalled()
+  expect(
+    screen.queryByRole('navigation', { name: 'Calificaciones y asistencia' }),
+  ).not.toBeInTheDocument()
 })
 
 it('asistencia: si fallan las secciones avisa y, al reintentar sin ellas, lo dice', async () => {

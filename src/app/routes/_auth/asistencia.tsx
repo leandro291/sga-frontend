@@ -4,7 +4,11 @@ import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useAsistenciaEstudiante } from '@/features/asistencia/api/use-asistencia'
 import { AsistenciaEstudiante } from '@/features/asistencia/components/asistencia-estudiante'
 import { useYo } from '@/features/auth/api/use-yo'
-import { nombreCompleto, rolDe } from '@/features/barra-sga/utils/catalogo'
+import {
+  nombreCompleto,
+  rolDe,
+  rutaDe,
+} from '@/features/barra-sga/utils/catalogo'
 import { RegistroAsistencia } from '@/features/registro-asistencia/components/registro-asistencia'
 import { useSecciones } from '@/features/secciones-alumnos/api/use-secciones'
 import { SelectorSeccion } from '@/features/secciones-alumnos/components/selector-seccion'
@@ -69,6 +73,8 @@ function PaginaEstudiante() {
       alElegir={(codigo) =>
         navigate({ search: { curso: codigo }, replace: true })
       }
+      rutaCalificaciones={rutaDe('notas')}
+      rutaAsistencia={rutaDe('asistencia')}
     />
   )
 }
