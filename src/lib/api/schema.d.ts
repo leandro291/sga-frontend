@@ -333,6 +333,8 @@ export interface paths {
         /**
          * Ver Matricula
          * @description La matrícula del próximo periodo: cursos que puede matricular y sus secciones.
+         *     Mientras su matrícula en curso sigue abierta, esa misma, solo lectura, con
+         *     `habilita_desde`.
          */
         get: operations["ver_matricula_api_v1_matricula_get"];
         /**
@@ -1490,7 +1492,8 @@ export interface components {
         /**
          * Matricula
          * @description La matrícula del estudiante en el periodo que se matricula; `numero` y `estado`
-         *     son `null` hasta que guarda por primera vez.
+         *     son `null` hasta que guarda por primera vez. Con `habilita_desde` está congelada: es
+         *     su matrícula completada del periodo en curso, solo lectura, hasta esa fecha.
          */
         Matricula: {
             /** Periodo */
@@ -1520,6 +1523,8 @@ export interface components {
             estado: ("borrador" | "completado") | null;
             /** Cursos */
             cursos: components["schemas"]["CursoMatricula"][];
+            /** Habilita Desde */
+            habilita_desde: string | null;
         };
         /**
          * MatriculaActual
@@ -3127,7 +3132,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description La matrícula ya está completada, una sección o un grupo ya no tiene cupo, u otra matrícula se guardó a la vez. */
+            /** @description Su matrícula del periodo en curso sigue abierta (congelada), la matrícula ya está completada, una sección o un grupo ya no tiene cupo, u otra matrícula se guardó a la vez. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3182,7 +3187,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description La matrícula ya está completada. */
+            /** @description La matrícula ya está completada o su matrícula del periodo en curso sigue abierta (congelada). */
             409: {
                 headers: {
                     [name: string]: unknown;
