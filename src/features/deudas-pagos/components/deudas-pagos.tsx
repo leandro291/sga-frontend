@@ -2,6 +2,7 @@ import { useAuth } from '@clerk/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Cargando, ErrorCarga } from '@/components/estados'
+import { Globo } from '@/components/globo'
 import { useDeuda } from '../api/use-deuda'
 import { resumen } from '../utils/resumen'
 import { Resumen } from './resumen'
@@ -43,7 +44,8 @@ export type Regreso = 'ok' | 'cancelado'
  *
  * `pago` solo decide el mensaje: si está pagado lo dice `deuda_pendiente`. Con
  * `ok` se relee hasta que no quede deuda, 30 s como máximo. Si el webhook llegó
- * antes de la primera lectura, esa ya viene sin deuda y dice «Pago registrado».
+ * antes de la primera lectura, esa ya viene sin deuda y sale el globo «Pago
+ * realizado con éxito».
  */
 export function DeudasPagos({ pago }: { pago?: Regreso }) {
   const [agotado, setAgotado] = useState(false)
@@ -77,18 +79,17 @@ export function DeudasPagos({ pago }: { pago?: Regreso }) {
     )
   return (
     <div className="flex flex-col gap-6 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
-      {pago && (
+      {confirmado && <Globo mensaje="Pago realizado con éxito" />}
+      {pago && !confirmado && (
         <p
           role="status"
-          className={`rounded-lg px-4 py-3 font-semibold text-15 ${confirmado ? 'bg-exito-suave text-exito' : 'bg-accion-suave text-marino-2'}`}
+          className="rounded-lg bg-accion-suave px-4 py-3 font-semibold text-15 text-marino-2"
         >
           {pago === 'cancelado'
             ? 'No se completó el pago.'
-            : confirmado
-              ? 'Pago registrado.'
-              : agotado
-                ? 'Todavía no vemos tu pago. Actualiza en unos minutos.'
-                : 'Confirmando tu pago…'}
+            : agotado
+              ? 'Todavía no vemos tu pago. Actualiza en unos minutos.'
+              : 'Confirmando tu pago…'}
         </p>
       )}
       <Resumen {...resumen(data)} />
