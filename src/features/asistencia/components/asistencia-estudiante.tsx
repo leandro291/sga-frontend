@@ -1,6 +1,8 @@
+import type { LinkProps } from '@tanstack/react-router'
 import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
 import { Vacio } from '@/components/estados'
 import { IconoTono } from '@/components/icono-tono'
+import { PestanasRegistro } from '@/components/pestanas-registro'
 import type { components } from '@/lib/api/schema'
 import { DetalleSemanas } from './rejilla-semanas'
 import { ResumenAsistencia } from './resumen-asistencia'
@@ -87,6 +89,8 @@ export function AsistenciaEstudiante({
   alumno,
   elegida,
   alElegir,
+  rutaCalificaciones,
+  rutaAsistencia,
 }: {
   datos: Datos
   /** Nombre completo, para la hoja impresa. */
@@ -94,6 +98,9 @@ export function AsistenciaEstudiante({
   /** `curso_codigo` pedido en la URL; sin él o desconocido, el primero. */
   elegida: string | undefined
   alElegir: (codigo: string) => void
+  /** Las rutas de las pestañas del celular; una ausente queda atenuada. */
+  rutaCalificaciones?: LinkProps['to']
+  rutaAsistencia?: LinkProps['to']
 }) {
   const { periodo, semana_actual: semana, secciones } = datos
   // Hay una sección por curso.
@@ -123,6 +130,12 @@ export function AsistenciaEstudiante({
           titulo="Registro de Asistencia"
           derecha={periodo?.codigo}
         />
+        {actual && (
+          <PestanasRegistro
+            calificaciones={rutaCalificaciones}
+            asistencia={rutaAsistencia}
+          />
+        )}
         {actual ? (
           <div className="flex flex-col lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
             {/* Un estado, no un mensaje: no se cierra. */}
