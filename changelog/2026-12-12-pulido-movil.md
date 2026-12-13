@@ -1,7 +1,7 @@
 # feat: pulido en el celular
 
 - **Fecha:** 2026-12-12
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/41
 - **Spec:** `docs/specs/2026-12-12-pulido-movil-front.md`
 
 ## Qué cambió
