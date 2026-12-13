@@ -26,12 +26,17 @@ const ALEJANDRA: Persona = {
 }
 
 // Router de memoria propio: una feature no importa el routeTree de app.
-async function montar(roles = ['estudiante'], alCerrarSesion = vi.fn()) {
+async function montar(
+  roles = ['estudiante'],
+  alCerrarSesion = vi.fn(),
+  conDeuda = true,
+) {
   const raiz = createRootRoute({
     component: () => (
       <BarraSGA
         persona={{ ...ALEJANDRA, roles }}
         alCerrarSesion={alCerrarSesion}
+        conDeuda={conDeuda}
       />
     ),
   })
@@ -69,7 +74,7 @@ it('menú por rol', async () => {
   expect(within(menu).queryByText('Matrícula y pagos')).toBeNull()
 })
 
-it('ventana sin pantalla', async () => {
+it('menú: enlaces a las ventanas', async () => {
   await montar()
   const pestanas = screen.getByRole('navigation', { name: 'Ventanas abiertas' })
   expect(within(pestanas).getByRole('link')).toHaveTextContent(
@@ -78,14 +83,13 @@ it('ventana sin pantalla', async () => {
   expect(within(pestanas).queryByRole('button')).toBeNull()
 
   const menu = abrirMenu()
-  expect(within(menu).getByText('Deudas y pagos')).toBeVisible()
-  expect(
-    within(menu).queryByRole('link', { name: 'Deudas y pagos' }),
-  ).toBeNull()
   expect(within(menu).getByRole('link', { name: 'Matrícula' })).toHaveAttribute(
     'href',
     '/matricula',
   )
+  expect(
+    within(menu).getByRole('link', { name: 'Deudas y pagos' }),
+  ).toHaveAttribute('href', '/deudas')
   expect(
     within(menu).getByRole('link', { name: 'Espacio de trabajo' }),
   ).toHaveAttribute('aria-current', 'page')
@@ -122,12 +126,23 @@ it('alertas fijas', async () => {
   )
   const panel = screen.getByRole('dialog', { name: 'Alertas' })
   expect(within(panel).getAllByRole('listitem')).toHaveLength(2)
+  expect(
+    within(panel).getByRole('link', { name: /Pago pendiente/ }),
+  ).toHaveAttribute('href', '/deudas')
   fireEvent.click(
     within(panel).getByRole('button', { name: 'Marcar como leídas' }),
   )
   expect(
     screen.getAllByRole('button', { name: 'Alertas, 0 sin leer' }),
   ).toHaveLength(2)
+})
+
+it('sin deuda no hay alerta de pago pendiente', async () => {
+  await montar(['estudiante'], vi.fn(), false)
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Alertas, 1 sin leer' })[0],
+  )
+  expect(screen.queryByRole('link', { name: /Pago pendiente/ })).toBeNull()
 })
 
 it('perfil y salida', async () => {

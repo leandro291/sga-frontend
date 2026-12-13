@@ -59,6 +59,12 @@ export function textoDiaCorto(iso: string) {
   return `${semana[0].toUpperCase()}${semana.slice(1, 3)} ${dia} ${mes.slice(0, 3)}`
 }
 
+/** «26 mar 2027», «02 dic 2026». */
+export function fechaCorta(iso: string) {
+  const { dia, mes, anio } = partes(iso)
+  return `${String(dia).padStart(2, '0')} ${mes.slice(0, 3)} ${anio}`
+}
+
 /** El día y el mes abreviado: `{ dia: 18, mes: 'dic' }`. */
 export function diaYMes(iso: string) {
   const { dia, mes } = partes(iso)

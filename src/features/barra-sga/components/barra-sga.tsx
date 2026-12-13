@@ -29,13 +29,18 @@ const botonClaro =
 export function BarraSGA({
   persona,
   alCerrarSesion,
+  conDeuda = false,
 }: {
   persona: Persona
   alCerrarSesion: () => void
+  /** Con deuda pendiente sale la alerta que lleva a «Deudas y pagos». */
+  conDeuda?: boolean
 }) {
   const rol = rolDe(persona.roles)
   const carpetas = rol ? CARPETAS[rol] : []
-  const alertas = rol ? ALERTAS[rol] : []
+  const alertas = (rol ? ALERTAS[rol] : []).filter(
+    (a) => conDeuda || a.ventana.id !== 'deudas',
+  )
   const rolTexto = rol ? ETIQUETA_ROL[rol] : ''
   const ini = iniciales(persona)
   const nombre = nombreCorto(persona)

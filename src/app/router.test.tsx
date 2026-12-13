@@ -13,7 +13,7 @@ import {
   within,
 } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   ASISTENCIA,
   URL_ASISTENCIA,
@@ -126,6 +126,16 @@ const yo = http.get('http://localhost:8000/api/v1/yo', () =>
 )
 
 const inicio = http.get(URL_INICIO, () => HttpResponse.json(INICIO))
+
+// La barra pregunta la deuda del estudiante en toda pantalla; cada prueba puede
+// cambiar la respuesta con su propio `server.use`.
+beforeEach(() => {
+  server.use(
+    http.get('http://localhost:8000/api/v1/estudiante/deuda', () =>
+      HttpResponse.json({ deuda_pendiente: true }),
+    ),
+  )
+})
 
 function pintar(ruta: string) {
   render(
@@ -1388,3 +1398,97 @@ it('calificaciones: si falla avisa y, al reintentar sin periodos, lo dice', asyn
     screen.getByRole('link', { name: 'Volver al espacio de trabajo' }),
   ).toBeInTheDocument()
 })
+
+const URL_DEUDA = 'http://localhost:8000/api/v1/estudiante/deuda'
+const DOCENTE_DEUDA = http.get('http://localhost:8000/api/v1/yo', () =>
+  HttpResponse.json({
+    persona_id: 2,
+    nombres: 'Mario',
+    apellido_paterno: 'Villanueva',
+    apellido_materno: 'Salas',
+    correo: 'mario.villanueva@unac.edu.pe',
+    roles: ['docente'],
+  }),
+)
+
+it('deudas: abre con la banda, el resumen y la barra la marca activa', async () => {
+  server.use(
+    yo,
+    http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: true })),
+  )
+  pintar('/deudas')
+  expect(
+    await screen.findByRole('region', { name: 'Resumen' }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', {
+      level: 1,
+      name: 'Deudas y pagos · Quispe Rojas',
+    }),
+  ).toBeInTheDocument()
+  // La banda (escritorio) y la barra de título (celular) traen su enlace.
+  const volver = screen.getAllByRole('link', { name: 'Volver a Matrícula' })
+  expect(volver).toHaveLength(2)
+  for (const enlace of volver)
+    expect(enlace).toHaveAttribute('href', '/matricula')
+  expect(
+    within(
+      screen.getByRole('navigation', { name: 'Ventanas abiertas' }),
+    ).getByRole('link', { name: 'Deudas y pagos' }),
+  ).toHaveAttribute('aria-current', 'page')
+})
+
+it('deudas: el docente no pide la API del estudiante', async () => {
+  const pedido = vi.fn()
+  server.use(
+    DOCENTE_DEUDA,
+    http.get(URL_DEUDA, () => {
+      pedido()
+      return HttpResponse.json({ deuda_pendiente: true })
+    }),
+  )
+  pintar('/deudas')
+  expect(
+    await screen.findByText('Esta ventana es solo para estudiantes.'),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Deudas y pagos' }),
+  ).toBeInTheDocument()
+  expect(pedido).not.toHaveBeenCalled()
+})
+
+it('matrícula: si «Verificar pago» falla, la página conserva sus datos y lo avisa', async () => {
+  server.use(yo, matriculaCon('borrador'))
+  pintar('/matricula')
+  const [boton] = await screen.findAllByRole('button', {
+    name: 'Verificar pago',
+  })
+  server.use(
+    http.get(URL_MATRICULA, () => HttpResponse.json({}, { status: 500 })),
+  )
+  fireEvent.click(boton)
+  // Escritorio y celular: el mismo mensaje en cada panel.
+  expect(
+    await screen.findAllByText('No se pudo verificar. Inténtalo de nuevo.'),
+  ).toHaveLength(2)
+  expect(screen.queryByText('No se pudo cargar la matrícula.')).toBeNull()
+  expect(screen.getAllByText(/Matrícula · 2027A/).length).toBeGreaterThan(0)
+})
+
+it.each([
+  [false, 'Alertas, 1 sin leer'],
+  [true, 'Alertas, 2 sin leer'],
+])(
+  'la alerta «Pago pendiente» sale solo con deuda (%s)',
+  async (deuda, name) => {
+    server.use(
+      yo,
+      inicio,
+      http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: deuda })),
+    )
+    pintar('/')
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name })).toHaveLength(2),
+    )
+  },
+)

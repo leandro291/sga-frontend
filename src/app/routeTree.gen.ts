@@ -16,6 +16,7 @@ import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthAsistenciaRouteImport } from './routes/_auth/asistencia'
 import { Route as AuthCalificacionesRouteImport } from './routes/_auth/calificaciones'
 import { Route as AuthCursosRouteImport } from './routes/_auth/cursos'
+import { Route as AuthDeudasRouteImport } from './routes/_auth/deudas'
 import { Route as AuthHorarioRouteImport } from './routes/_auth/horario'
 import { Route as AuthMaterialRouteImport } from './routes/_auth/material'
 import { Route as AuthMaterialClaseRouteImport } from './routes/_auth/material-clase'
@@ -59,6 +60,11 @@ const AuthCalificacionesRoute = AuthCalificacionesRouteImport.update({
 const AuthCursosRoute = AuthCursosRouteImport.update({
   id: '/cursos',
   path: '/cursos',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthDeudasRoute = AuthDeudasRouteImport.update({
+  id: '/deudas',
+  path: '/deudas',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthHorarioRoute = AuthHorarioRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/asistencia': typeof AuthAsistenciaRoute
   '/calificaciones': typeof AuthCalificacionesRoute
   '/cursos': typeof AuthCursosRoute
+  '/deudas': typeof AuthDeudasRoute
   '/horario': typeof AuthHorarioRoute
   '/material': typeof AuthMaterialRoute
   '/material-clase': typeof AuthMaterialClaseRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/asistencia': typeof AuthAsistenciaRoute
   '/calificaciones': typeof AuthCalificacionesRoute
   '/cursos': typeof AuthCursosRoute
+  '/deudas': typeof AuthDeudasRoute
   '/horario': typeof AuthHorarioRoute
   '/material': typeof AuthMaterialRoute
   '/material-clase': typeof AuthMaterialClaseRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_auth/asistencia': typeof AuthAsistenciaRoute
   '/_auth/calificaciones': typeof AuthCalificacionesRoute
   '/_auth/cursos': typeof AuthCursosRoute
+  '/_auth/deudas': typeof AuthDeudasRoute
   '/_auth/horario': typeof AuthHorarioRoute
   '/_auth/material': typeof AuthMaterialRoute
   '/_auth/material-clase': typeof AuthMaterialClaseRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/asistencia'
     | '/calificaciones'
     | '/cursos'
+    | '/deudas'
     | '/horario'
     | '/material'
     | '/material-clase'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/asistencia'
     | '/calificaciones'
     | '/cursos'
+    | '/deudas'
     | '/horario'
     | '/material'
     | '/material-clase'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/_auth/asistencia'
     | '/_auth/calificaciones'
     | '/_auth/cursos'
+    | '/_auth/deudas'
     | '/_auth/horario'
     | '/_auth/material'
     | '/_auth/material-clase'
@@ -283,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/cursos'
       fullPath: '/cursos'
       preLoaderRoute: typeof AuthCursosRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/deudas': {
+      id: '/_auth/deudas'
+      path: '/deudas'
+      fullPath: '/deudas'
+      preLoaderRoute: typeof AuthDeudasRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/horario': {
@@ -362,6 +381,7 @@ interface AuthRouteChildren {
   AuthAsistenciaRoute: typeof AuthAsistenciaRoute
   AuthCalificacionesRoute: typeof AuthCalificacionesRoute
   AuthCursosRoute: typeof AuthCursosRoute
+  AuthDeudasRoute: typeof AuthDeudasRoute
   AuthHorarioRoute: typeof AuthHorarioRoute
   AuthMaterialRoute: typeof AuthMaterialRoute
   AuthMaterialClaseRoute: typeof AuthMaterialClaseRoute
@@ -377,6 +397,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthAsistenciaRoute: AuthAsistenciaRoute,
   AuthCalificacionesRoute: AuthCalificacionesRoute,
   AuthCursosRoute: AuthCursosRoute,
+  AuthDeudasRoute: AuthDeudasRoute,
   AuthHorarioRoute: AuthHorarioRoute,
   AuthMaterialRoute: AuthMaterialRoute,
   AuthMaterialClaseRoute: AuthMaterialClaseRoute,

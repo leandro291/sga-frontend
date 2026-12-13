@@ -37,7 +37,11 @@
     aria-describedby). En escritorio va en la columna «Curso» bajo los requisitos; en el celular, bajo la tarjeta, alineado
     con el texto. Los marcados siempre se desmarcan. El lienzo no lo tiene.
   - La primera línea del panel es «Requisitos» («ISEE604 se lleva con ISEE605» o «Cumple»), no «Prerrequisitos»: la lista
-    solo trae cursos matriculables. Sin «Ver deudas y pagos» ni «Verificar pago» (3.5).
+    solo trae cursos matriculables. Con la deuda pendiente (3.5), bajo el valor de «Deudas» van el enlace «Ver deudas y pagos»
+    (a `/deudas`) y el botón «Verificar pago» (en el celular, de 44 px), como en Matricula.dc.html y MatriculaMovil.dc.html
+    (que este fragmento no trae). Se aparta del lienzo en que «Verificar pago» no paga: vuelve a leer la matrícula y dice
+    en una región `role="status"` «Todavía no vemos tu pago. Puede tardar 24 horas.», «Pago verificado.» o «No se pudo
+    verificar. Inténtalo de nuevo.». El aviso «No se pudo matricular» lleva el mismo enlace cuando falta la deuda.
   - El chip «Cruce de horario» (tono aviso) va en la columna «Curso», bajo los requisitos, y en el celular bajo el código;
     la columna «Situación» ya no existe. La fila cruzada va en aviso-suave con la franja marina.
   - Junto al botón hay un aviso de guardado («Guardando…», «✓ Cambios guardados», «No se pudo guardar») en una región

@@ -1,0 +1,94 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796616865-0dfb.
+  Archivos: project/DeudasPagos.dc.html (escritorio) y project/DeudasPagosMovil.dc.html (celular).
+  Secciones: la banda («Gestión Educativa» · «Deudas y pagos · {apellidos}» · «Volver a Matrícula»), «Resumen»
+  (section[aria-label]), «Deudas pendientes» (#dp-pen) y «Pagos realizados» (#dp-pag) del escritorio; «Resumen»,
+  «Deudas pendientes» (#dpm-pen) y «Pagos realizados» (#dpm-pag) del celular; del script, los datos de ejemplo.
+  Referencia para src/features/deudas-pagos/components/ (deudas-pagos, resumen, tabla-pendientes, tabla-pagos) y
+  src/app/routes/_auth/deudas.tsx (banda y barra de título); no se sirve ni se compila.
+  Se aparta a propósito del lienzo (spec 2026-12-09-deudas-pagos.md, tarjeta 3.5):
+  - Sin «Ver código de pago» ni el diálogo de la orden de pago (tarjeta 3.6): la tabla de pendientes no lleva la
+    columna del botón y la tarjeta del celular no lleva el botón. Quitado de este fragmento el diálogo (OrdenPago).
+  - El lienzo decide «pagado» con sessionStorage; la app lee `deuda_pendiente` de `GET /api/v1/estudiante/deuda`
+    (el back solo guarda si hay deuda) y los montos, conceptos y fechas son constantes del front (`utils/ejemplo.ts`).
+  - Con `deuda_pendiente` falso la página muestra «No tienes deudas pendientes.» y suma arriba el pago del 03 dic 2026.
+  - Cargando y error («Reintentar») no existen en el lienzo: usan `Cargando` y `ErrorCarga` de components/estados.tsx.
+-->
+
+<!-- Escritorio: banda de la ventana -->
+<div data-tone="dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:10px 32px;background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span style="font-size:13px;color:var(--c-sobre-marino-tenue, #AEB8DE)">Gestión Educativa</span><h1 style="margin:0;font-size:19px;font-weight:600">Deudas y pagos · Quispe Huamán</h1></div>
+<a href="Matricula.dc.html" style="height:40px;display:flex;align-items:center;padding:0 18px;border:1px solid var(--c-sobre-marino-tenue, #AEB8DE);border-radius:8px;color:var(--c-fondo, #F6F7FB);font-size:15px;font-weight:600;text-decoration:none">Volver a Matrícula</a>
+</div>
+
+<!-- Escritorio: resumen -->
+<section aria-label="Resumen" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr))">
+<sc-for list="{{res}}" as="r" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;padding:18px 28px;border-left:{{r.bl}}"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{r.l}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:{{r.fg}}">{{r.v}}</span></div></sc-for>
+</section>
+
+<!-- Escritorio: deudas pendientes (#dp-pen); en el lienzo la última columna lleva el botón «Ver código de pago» (3.6) -->
+<section aria-labelledby="dp-pen" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dp-pen" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Deudas pendientes</h2></div>
+<sc-if value="{{hayPen}}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:900px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:var(--c-texto-2, #535C77);border-bottom:1px solid var(--c-borde, #E0E4EE)"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Concepto</th><th scope="col" style="padding:12px 14px;font-weight:600">Periodo</th><th scope="col" style="padding:12px 14px;font-weight:600">Emisión</th><th scope="col" style="padding:12px 14px;font-weight:600">Vence</th><th scope="col" style="padding:12px 14px;font-weight:600;text-align:right">Monto</th><th scope="col" style="padding:12px 22px 12px 14px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Pago</span></th></tr></thead>
+<tbody><sc-for list="{{pen}}" as="d" hint-placeholder-count="1">
+<tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);height:60px">
+<td style="padding:0 14px 0 22px;font-weight:600">{{d.c}}</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">{{d.p}}</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">{{d.e}}</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">{{d.v}}</td>
+<td style="padding:0 14px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-peligro, #B3261E)">{{d.m}}</td>
+<td style="padding:0 22px 0 14px;text-align:right"><button type="button" id="{{d.bid}}" aria-haspopup="dialog" onClick="{{d.ver}}" style="height:40px;padding:0 18px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Ver código de pago</button></td>
+</tr>
+</sc-for></tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{sinPen}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:32px 22px;font-size:15px;color:var(--c-texto-2, #535C77)">No tienes deudas pendientes.</p></sc-if>
+</section>
+
+<!-- Escritorio: pagos realizados (#dp-pag) -->
+<section aria-labelledby="dp-pag" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
+<div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dp-pag" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Pagos realizados</h2></div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:900px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:var(--c-texto-2, #535C77);border-bottom:1px solid var(--c-borde, #E0E4EE)"><th scope="col" style="padding:12px 14px 12px 22px;font-weight:600">Fecha</th><th scope="col" style="padding:12px 14px;font-weight:600">Concepto</th><th scope="col" style="padding:12px 14px;font-weight:600">Periodo</th><th scope="col" style="padding:12px 14px;font-weight:600">Recibo</th><th scope="col" style="padding:12px 22px 12px 14px;font-weight:600;text-align:right">Monto</th></tr></thead>
+<tbody><sc-for list="{{pag}}" as="g" hint-placeholder-count="6"><tr style="border-top:1px solid var(--c-atenuado, #EEF0F7);height:52px">
+<td style="padding:0 14px 0 22px;font-variant-numeric:tabular-nums">{{g.f}}</td><td style="padding:0 14px">{{g.c}}</td><td style="padding:0 14px;font-variant-numeric:tabular-nums">{{g.p}}</td><td style="padding:0 14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{g.r}}</td><td style="padding:0 22px 0 14px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">{{g.m}}</td>
+</tr></sc-for></tbody>
+</table>
+</div>
+</section>
+
+<!-- Celular: cabecera (CabeceraMovil con titulo="Deudas y pagos" y volver a Matrícula) -->
+<dc-import name="CabeceraMovil" rol="estudiante" titulo="Deudas y pagos" volver="MatriculaMovil.dc.html" volver-etiqueta="Volver a Matrícula" hint-size="390px,112px"></dc-import>
+
+<!-- Celular: resumen -->
+<section aria-label="Resumen" style="flex:none;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Total pendiente</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;color:{{totFg}}">{{tot}}</span></span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums;text-align:right">Próximo vencimiento<br><b style="color:var(--c-texto, #12182E)">{{prox}}</b></span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--c-atenuado, #EEF0F7);font-size:15px"><span style="color:var(--c-texto-2, #535C77)">Pagado en 2026</span><b style="font-variant-numeric:tabular-nums">{{pag26}}</b></div>
+</section>
+
+<!-- Celular: deudas pendientes (#dpm-pen); la tarjeta del lienzo lleva «Ver código de pago» (3.6) -->
+<section aria-labelledby="dpm-pen" style="flex:none;display:flex;flex-direction:column;gap:12px">
+<h2 id="dpm-pen" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Deudas pendientes</h2>
+<sc-for list="{{pen}}" as="d" hint-placeholder-count="1"><div style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:15px;font-weight:600">{{d.c}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{d.p}} · emitida {{d.e}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">Vence {{d.v}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-peligro, #B3261E)">{{d.m}}</span></div>
+<button type="button" id="{{d.bid}}" aria-haspopup="dialog" onClick="{{d.ver}}" style="height:48px;border:0;border-radius:8px;background:var(--c-accion, #2F5BE0);color:var(--c-superficie, #FFFFFF);font:inherit;font-size:15px;font-weight:600">Ver código de pago</button>
+</div></sc-for>
+<sc-if value="{{sinPen}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px 16px;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;font-size:14px;color:var(--c-texto-2, #535C77)">No tienes deudas pendientes.</p></sc-if>
+</section>
+
+<!-- Celular: pagos realizados (#dpm-pag) -->
+<section aria-labelledby="dpm-pag" style="flex:none;display:flex;flex-direction:column;gap:12px">
+<h2 id="dpm-pag" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Pagos realizados</h2>
+<ul style="list-style:none;margin:0;padding:0;background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden"><sc-for list="{{pag}}" as="g" hint-placeholder-count="6"><li style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:8px 16px;border-top:{{g.bt}}"><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:15px;font-weight:500">{{g.c}} · {{g.p}}</span><span style="font-size:14px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{g.f}} · {{g.r}}</span></span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{g.m}}</span></li></sc-for></ul>
+</section>
+
+<!-- Script del lienzo (escritorio): datos de ejemplo -->
+<!--
+const PEN0 = [['Derecho de matrícula', '2027A', '02 dic 2026', '26 mar 2027', 120, '2415210318-27A-0001', '2027-03-26']];
+const HOY = Date.UTC(2026, 11, 3), diasA = iso => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - HOY) / 864e5);
+const PAG0 = [['14 set 2026', 'Constancia de notas', '2026A', 'R-0045-118930', 10], ['12 ago 2026', 'Derecho de matrícula', '2026B', 'R-0045-118204', 120], ['20 mar 2026', 'Carné universitario', '2026', 'R-0045-104477', 15],
+  ['18 mar 2026', 'Derecho de matrícula', '2026A', 'R-0045-104120', 120], ['14 ago 2025', 'Derecho de matrícula', '2025B', 'R-0045-091532', 120], ['17 mar 2025', 'Derecho de matrícula', '2025A', 'R-0045-083318', 120]];
+const sol = n => 'S/ ' + n.toFixed(2);
+-->
