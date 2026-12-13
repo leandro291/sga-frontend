@@ -41,6 +41,9 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | | `peligro-suave` | `#fce9e7` | fondo de error |
 | Notas | `nota-aprobada` | `#0b5ed7` | nota aprobatoria |
 
+El logo (`components/logo-sga.tsx`, «Baluarte» con «SGA UNAC») usa los colores de la universidad, solo de marca y sin token:
+`#0064ae`, `#108dcd` y `#ffca00`; sobre marino, `fondo` y el mismo amarillo.
+
 ### Letra (`--text-*`) y espacio
 
 | Token | Valor | Equivale a |
