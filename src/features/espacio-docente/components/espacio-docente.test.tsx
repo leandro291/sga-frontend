@@ -21,7 +21,7 @@ it('portada del docente: título y los bloques de cada ancho', async () => {
   await screen.findByRole('region', { name: 'Tu clase de ahora' })
   expect(
     screen.getByRole('heading', { level: 1, name: 'Espacio de trabajo' }),
-  ).toBeInTheDocument()
+  ).toHaveClass('sr-only')
   for (const bloque of [
     'Tu clase de ahora',
     'Anuncios académicos',

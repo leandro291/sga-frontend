@@ -174,7 +174,7 @@ para la revisión.
   `useClerk().signOut`) + `<main id="contenido">`. Se juntan en la ruta porque una feature no importa de otra.
   `__root` no pinta `<main>`: `/ingresar`, `/salud`, `/verificar/$codigo` y los avisos de `PuertaAcceso` llevan el suyo.
 - `/` según el rol (`routes/_auth/index.tsx`, con `useYo` y `rolDe`): el estudiante ve `EspacioEstudiante`, el docente
-  `EspacioDocente` y los demás solo el título «Espacio de trabajo»; cada uno pide solo su endpoint (el otro daría `403`).
+  `EspacioDocente` y los demás solo el `h1` `sr-only` «Espacio de trabajo»; cada uno pide solo su endpoint (el otro daría `403`).
   Nombre, rol y «Cerrar sesión» están en la barra.
 - `/horario` también según el rol (`routes/_auth/horario.tsx`): el docente ve `HorarioDocente` (`useInicioDocente` + `useSecciones`) y
   el resto, `HorarioEstudiante` (`useCursos` + `useInicio`); `PuertaAcceso` ya cargó `useYo`, así que ningún rol pide el endpoint del otro.

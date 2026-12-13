@@ -11,6 +11,8 @@
 - «Registro de Notas»: sin los filtros «Todos / Con notas pendientes / Por revisar» y sin el aviso «Faltan notas por
   registrar (…). Plazo: …».
 - Sin el buscador «Ir a una ventana» (barra y menú «Aplicación») ni el atajo Ctrl K, en las dos vistas.
+- El título «Espacio de trabajo» ya no se ve tampoco en el inicio del docente ni en el de otros roles; queda como
+  `h1` para lectores de pantalla, como en el del estudiante.
 
 ## Por qué
 Pedido del director: la app se veía demasiado grande y esos controles sobraban.
