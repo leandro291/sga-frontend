@@ -114,10 +114,7 @@ export function BarraSGA({
             <Link
               to="/"
               aria-label="SGA UNAC, ir al espacio de trabajo"
-              className={cn(
-                foco,
-                'mr-1.5 flex items-center gap-2.5 pr-3.5 text-marino',
-              )}
+              className={cn(foco, 'mr-1.5 flex items-center pr-3.5')}
             >
               <LogoSga />
             </Link>
