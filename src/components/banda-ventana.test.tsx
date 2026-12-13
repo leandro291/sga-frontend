@@ -8,10 +8,12 @@ import {
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { expect, it, vi } from 'vitest'
+import { cn } from '@/lib/utils'
 import {
   BandaVentana,
   BarraTitulo,
   BotonBanda,
+  clasesBotonBanda,
   EnlaceBanda,
 } from './banda-ventana'
 
@@ -66,6 +68,59 @@ it('la banda con y sin botones tiene las mismas clases de alto', async () => {
     expect(banda).toHaveClass('min-h-15', 'py-2.5')
   }
   expect(screen.getByRole('button', { name: 'Imprimir' })).toHaveClass('h-10')
+})
+
+// jsdom no mide: se comparan las clases que impiden que la banda se parta (60 px con título largo y dos botones).
+it('la banda no se parte: título recortado, grupos sin salto de línea', async () => {
+  const titulo = 'Registro de Notas · PW-402 Programación Web II A'
+  await montar(
+    <BandaVentana
+      carpeta="Gestión Educativa"
+      titulo="Registro de Notas"
+      contexto="PW-402 Programación Web II A"
+    >
+      <BotonBanda>Publicar notas</BotonBanda>
+    </BandaVentana>,
+  )
+  const h1 = screen.getByRole('heading', { level: 1, name: titulo })
+  expect(h1).toHaveClass('min-w-0', 'truncate')
+  expect(h1).toHaveAttribute('title', titulo)
+  const izquierda = h1.parentElement
+  expect(izquierda).toHaveClass('min-w-0', 'flex-nowrap')
+  expect(izquierda?.parentElement).toHaveClass('flex-nowrap')
+  expect(izquierda?.parentElement).not.toHaveClass('flex-wrap')
+  const derecha = screen.getByRole('button', {
+    name: 'Publicar notas',
+  }).parentElement
+  expect(derecha).toHaveClass('flex-none', 'flex-nowrap')
+})
+
+it('solo el botón ocupado muestra el cursor de progreso', async () => {
+  await montar(
+    <BandaVentana carpeta="Gestión Educativa" titulo="Notas">
+      <BotonBanda aria-disabled>Publicar</BotonBanda>
+      <BotonBanda aria-disabled aria-busy>
+        Exportar
+      </BotonBanda>
+    </BandaVentana>,
+  )
+  const clases = clasesBotonBanda()
+  expect(clases).toContain('aria-busy:cursor-progress')
+  expect(clases).not.toContain('aria-disabled:cursor-progress')
+  expect(screen.getByRole('button', { name: 'Exportar' })).toHaveAttribute(
+    'aria-busy',
+    'true',
+  )
+  expect(screen.getByRole('button', { name: 'Publicar' })).not.toHaveAttribute(
+    'aria-busy',
+  )
+})
+
+// `cn` descartaba `text-15` junto a `text-fondo`: el botón quedaba en 16 px.
+it('mezclado con `text-fondo` el botón conserva su tamaño de texto', () => {
+  expect(cn(clasesBotonBanda('contorno'), 'text-fondo')).toContain(
+    'text-(length:--text-15)',
+  )
 })
 
 it('los botones de la banda no cambian de alto por variante ni por aria-disabled', async () => {

@@ -5,15 +5,18 @@ import { ChipEstado, type TonoEstado } from './chip-estado'
 // Banda (escritorio) y barra de título (celular) de una ventana; cada
 // pantalla las monta bajo la barra SGA. Se ocultan con clases en el corte `lg`.
 // Es la única fuente de la tira marino: la banda mide 60 px con o sin botones
-// (botón de 40 px) y las pantallas no escriben clases dentro de ella.
+// (botón de 40 px), no se parte en dos líneas (el título se recorta con «…») y las
+// pantallas no escriben clases dentro de ella.
 
 type Estado = { tono: TonoEstado; texto: string }
 type Variante = 'contorno' | 'resalte'
 
-// `text-[0.9375rem]` y no `text-15`: `cn` toma `text-15` por un color y lo descarta junto a `text-fondo`
+// `text-(length:--text-15)` y no `text-15`: `cn` toma `text-15` por un color y lo descarta junto a `text-fondo`
 // (`ImprimirConstancia` mezcla estas clases con las suyas), y el botón quedaba en 16 px.
+// Sin `cursor-pointer`: la regla global de `index.css` da la manita salvo a `aria-disabled` (queda la flecha);
+// solo el botón ocupado (`aria-busy`) muestra el cursor de progreso.
 const BASE_BOTON =
-  'flex h-10 min-h-0 cursor-pointer items-center justify-center rounded-lg border px-4.5 font-semibold text-[0.9375rem] focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress'
+  'flex h-10 min-h-0 items-center justify-center rounded-lg border px-4.5 font-semibold text-(length:--text-15) focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-busy:cursor-progress'
 const VARIANTES: Record<Variante, string> = {
   contorno:
     'border-sobre-marino-tenue text-fondo hover:bg-fondo/10 hover:text-fondo aria-disabled:text-sobre-marino-tenue',
@@ -28,7 +31,7 @@ export function clasesBotonBanda(variante: Variante = 'contorno') {
 const focoOscuro =
   'focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
 
-/** Botón de la banda. `resalte` es la acción principal; `aria-disabled` lo atenúa sin quitarle el foco. */
+/** Botón de la banda. `resalte` es la acción principal; `aria-disabled` lo atenúa sin quitarle el foco; `aria-busy` pone el cursor de progreso. */
 export function BotonBanda({
   variante,
   ...props
@@ -83,17 +86,22 @@ export function BandaVentana({
   estado?: Estado
   children?: ReactNode
 }) {
+  const completo = contexto ? `${titulo} · ${contexto}` : titulo
   return (
-    <div className="flex min-h-15 flex-wrap items-center justify-between gap-4 bg-marino px-8 py-2.5 text-fondo max-lg:hidden">
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="text-13 text-sobre-marino-tenue">{carpeta}</span>
-        <h1 className="font-semibold text-20">
-          {contexto ? `${titulo} · ${contexto}` : titulo}
+    <div className="flex min-h-15 flex-nowrap items-center justify-between gap-4 bg-marino px-8 py-2.5 text-fondo max-lg:hidden">
+      <div className="flex min-w-0 flex-nowrap items-center gap-4">
+        <span className="flex-none whitespace-nowrap text-13 text-sobre-marino-tenue">
+          {carpeta}
+        </span>
+        <h1 className="min-w-0 truncate font-semibold text-20" title={completo}>
+          {completo}
         </h1>
         {estado && <ChipEstado tono={estado.tono}>{estado.texto}</ChipEstado>}
       </div>
       {children && (
-        <div className="flex flex-wrap items-center gap-2.5">{children}</div>
+        <div className="flex flex-none flex-nowrap items-center gap-2.5">
+          {children}
+        </div>
       )}
     </div>
   )

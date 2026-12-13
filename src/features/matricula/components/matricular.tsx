@@ -63,6 +63,7 @@ export function Matricular({
   const comunes = (idBoton: string) => ({
     'aria-describedby': falta ? `${idBoton}-falta` : undefined,
     'aria-disabled': ocupado || undefined,
+    'aria-busy': ocupado || undefined,
     onClick: alPulsar,
   })
 

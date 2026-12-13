@@ -56,6 +56,7 @@ function HorarioEstudiante() {
           {/* aria-disabled y no `disabled`: el foco no se pierde mientras baja. */}
           <BotonBanda
             aria-disabled={excel.isPending}
+            aria-busy={excel.isPending}
             onClick={() => {
               if (!excel.isPending) excel.mutate(periodo.codigo)
             }}
