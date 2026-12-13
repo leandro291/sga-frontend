@@ -1,6 +1,16 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
-import { DEUDA } from '../testing/deuda'
+import { server } from '@/testing/server'
+import { DEUDA, urlPagar } from '../testing/deuda'
 import { TablaPendientes } from './tabla-pendientes'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -8,9 +18,11 @@ afterEach(() => vi.unstubAllGlobals())
 // Se abre como en la pantalla: desde la fila, para comprobar a dónde vuelve el foco.
 function abrir(dias = 113) {
   render(
-    <TablaPendientes
-      pendientes={[{ ...DEUDA.pendientes[0], dias_para_vencer: dias }]}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <TablaPendientes
+        pendientes={[{ ...DEUDA.pendientes[0], dias_para_vencer: dias }]}
+      />
+    </QueryClientProvider>,
   )
   const tabla = screen.getByRole('region', {
     name: 'Tabla de deudas pendientes',
@@ -74,4 +86,47 @@ it('cierra con su botón y el foco vuelve a quien la abrió', () => {
   )
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(boton).toHaveFocus()
+})
+
+it('«Pagar» queda ocupado mientras pide la URL y no la pide dos veces', async () => {
+  let pedidos = 0
+  server.use(
+    http.post(urlPagar(7), () => {
+      pedidos++
+      return new Promise<never>(() => {})
+    }),
+  )
+  const d = within(abrir().dialogo)
+  fireEvent.click(d.getByRole('button', { name: 'Pagar S/ 120.00' }))
+  const ocupado = await d.findByRole('button', { name: 'Abriendo el pago…' })
+  expect(ocupado).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(ocupado)
+  await waitFor(() => expect(pedidos).toBe(1))
+  await act(() => new Promise((listo) => setTimeout(listo, 20)))
+  expect(pedidos).toBe(1)
+})
+
+it.each([
+  [409, 'Tu pago se está confirmando.'],
+  [502, 'No se pudo conectar con Stripe. Inténtalo de nuevo.'],
+  [503, 'Los pagos en línea no están configurados.'],
+])('un %s muestra su `detail` y deja reintentar', async (status, detail) => {
+  server.use(
+    http.post(urlPagar(7), () => HttpResponse.json({ detail }, { status })),
+  )
+  const d = within(abrir().dialogo)
+  fireEvent.click(d.getByRole('button', { name: 'Pagar S/ 120.00' }))
+  expect(await d.findByRole('alert')).toHaveTextContent(detail)
+  expect(
+    d.getByRole('button', { name: 'Pagar S/ 120.00' }),
+  ).not.toHaveAttribute('aria-disabled')
+})
+
+it('sin respuesta del back, avisa igual', async () => {
+  server.use(http.post(urlPagar(7), () => HttpResponse.error()))
+  const d = within(abrir().dialogo)
+  fireEvent.click(d.getByRole('button', { name: 'Pagar S/ 120.00' }))
+  expect(await d.findByRole('alert')).toHaveTextContent(
+    'No se pudo iniciar el pago. Inténtalo de nuevo.',
+  )
 })

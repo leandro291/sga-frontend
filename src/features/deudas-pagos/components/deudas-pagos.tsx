@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { useAuth } from '@clerk/react'
+import { useQueryClient } from '@tanstack/react-query'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import { useDeuda } from '../api/use-deuda'
 import { resumen } from '../utils/resumen'
@@ -32,12 +34,37 @@ function Bloque({
   )
 }
 
+/** Lo que dice la URL al volver de Stripe (`?pago=`). */
+export type Regreso = 'ok' | 'cancelado'
+
 /**
  * Contenido de «Deudas y pagos»: el resumen y las dos tablas, con los datos del
  * back (`useDeuda`). La banda y la barra de título las pone la ruta.
+ *
+ * `pago` solo decide el mensaje: si está pagado lo dice `deuda_pendiente`. Con
+ * `ok` se relee hasta que no quede deuda, 30 s como máximo.
  */
-export function DeudasPagos() {
-  const { data, isPending, refetch } = useDeuda()
+export function DeudasPagos({ pago }: { pago?: Regreso }) {
+  const [agotado, setAgotado] = useState(false)
+  const { data, isPending, refetch } = useDeuda({
+    sondear: pago === 'ok' && !agotado,
+  })
+  const confirmado = pago === 'ok' && data?.deuda_pendiente === false
+  const queryClient = useQueryClient()
+  const { userId } = useAuth()
+
+  useEffect(() => {
+    if (pago !== 'ok') return
+    const reloj = setTimeout(() => setAgotado(true), 30_000)
+    return () => clearTimeout(reloj)
+  }, [pago])
+
+  // La matrícula guardada en caché todavía dice que debe.
+  useEffect(() => {
+    if (confirmado)
+      queryClient.invalidateQueries({ queryKey: ['matricula', userId] })
+  }, [confirmado, queryClient, userId])
+
   if (isPending) return <Cargando />
   // Si falla una relectura, lo ya leído se queda en pantalla.
   if (!data)
@@ -49,6 +76,20 @@ export function DeudasPagos() {
     )
   return (
     <div className="flex flex-col gap-6 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
+      {pago && (
+        <p
+          role="status"
+          className={`rounded-lg px-4 py-3 font-semibold text-15 ${confirmado ? 'bg-exito-suave text-exito' : 'bg-accion-suave text-marino-2'}`}
+        >
+          {pago === 'cancelado'
+            ? 'No se completó el pago.'
+            : confirmado
+              ? 'Pago registrado.'
+              : agotado
+                ? 'Todavía no vemos tu pago. Actualiza en unos minutos.'
+                : 'Confirmando tu pago…'}
+        </p>
+      )}
       <Resumen {...resumen(data)} />
       <Bloque id="dp-pen" titulo="Deudas pendientes">
         <TablaPendientes pendientes={data.pendientes} />

@@ -1,21 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
 import { DEUDA, SIN_DEUDA, URL_DEUDA } from '../testing/deuda'
-import { DeudasPagos } from './deudas-pagos'
+import { DeudasPagos, type Regreso } from './deudas-pagos'
 
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const deuda = (valor: boolean) =>
   http.get(URL_DEUDA, () => HttpResponse.json(valor ? DEUDA : SIN_DEUDA))
 
-function montar() {
-  const cliente = new QueryClient()
+afterEach(() => vi.useRealTimers())
+
+function montar(pago?: Regreso, cliente = new QueryClient()) {
   render(
     <QueryClientProvider client={cliente}>
-      <DeudasPagos />
+      <DeudasPagos pago={pago} />
     </QueryClientProvider>,
   )
   return cliente
@@ -155,4 +156,73 @@ it('si falla una relectura, conserva las tablas en pantalla', async () => {
   expect(
     screen.queryByText('No se pudieron cargar tus deudas y pagos.'),
   ).not.toBeInTheDocument()
+})
+
+// Cuenta las lecturas y responde con deuda hasta que se diga lo contrario.
+function contarLecturas() {
+  const estado = { lecturas: 0, deuda: true }
+  server.use(
+    http.get(URL_DEUDA, () => {
+      estado.lecturas++
+      return HttpResponse.json(estado.deuda ? DEUDA : SIN_DEUDA)
+    }),
+  )
+  return estado
+}
+
+const pasan = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+it('al volver con `ok`: «Confirmando…», y al quedar sin deuda deja de releer', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  const cliente = new QueryClient()
+  cliente.setQueryData(['matricula', 'user_1'], {})
+  montar('ok', cliente)
+  await resumen()
+  expect(screen.getByRole('status')).toHaveTextContent('Confirmando tu pago…')
+  expect(cliente.getQueryState(['matricula', 'user_1'])?.isInvalidated).toBe(
+    false,
+  )
+
+  back.deuda = false
+  await pasan(2000)
+  await vi.waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Pago registrado.'),
+  )
+  expect(cliente.getQueryState(['matricula', 'user_1'])?.isInvalidated).toBe(
+    true,
+  )
+  const hechas = back.lecturas
+  await pasan(10_000)
+  expect(back.lecturas).toBe(hechas)
+})
+
+it('al volver con `ok` y sin aviso de Stripe: a los 30 s lo dice y deja de releer', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  montar('ok')
+  await resumen()
+  await pasan(29_000)
+  expect(screen.getByRole('status')).toHaveTextContent('Confirmando tu pago…')
+  expect(back.lecturas).toBeGreaterThan(10)
+
+  await pasan(1500)
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Todavía no vemos tu pago. Actualiza en unos minutos.',
+  )
+  const hechas = back.lecturas
+  await pasan(10_000)
+  expect(back.lecturas).toBe(hechas)
+})
+
+it('al volver con `cancelado`: lo dice y no relee', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  montar('cancelado')
+  await resumen()
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'No se completó el pago.',
+  )
+  await pasan(10_000)
+  expect(back.lecturas).toBe(1)
 })

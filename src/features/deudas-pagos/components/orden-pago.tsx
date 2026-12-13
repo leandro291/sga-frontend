@@ -3,6 +3,7 @@ import type { components } from '@/lib/api/schema'
 import { ENTRADA_CONFIRMACION, foco } from '@/utils/estilos'
 import { fechaCorta } from '@/utils/fecha'
 import { soles } from '@/utils/moneda'
+import { usePagar } from '../api/use-pagar'
 
 const ICONO = {
   cerrar: 'M6 6l12 12M18 6L6 18',
@@ -53,10 +54,25 @@ export function OrdenPago({
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const [copia, setCopia] = useState<'ok' | 'no'>()
+  const pagar = usePagar()
+  // Con la URL ya en la mano el navegador aún tarda en irse: sigue ocupado.
+  const ocupado = pagar.isPending || pagar.isSuccess
+  const detalle = (pagar.error as { detail?: unknown } | null)?.detail
+  const monto = soles(deuda.monto_centimos / 100)
 
   useEffect(() => {
     dialogo.current?.showModal()
   }, [])
+
+  // Con «Atrás» desde Stripe el navegador puede devolver la página tal como
+  // estaba: libera el botón.
+  useEffect(() => {
+    const alVolver = (e: PageTransitionEvent) => {
+      if (e.persisted) pagar.reset()
+    }
+    window.addEventListener('pageshow', alVolver)
+    return () => window.removeEventListener('pageshow', alVolver)
+  }, [pagar.reset])
 
   async function copiar() {
     try {
@@ -105,7 +121,7 @@ export function OrdenPago({
         <div className={`${CELDA} gap-1`}>
           <dt className={ETIQUETA}>Monto a pagar</dt>
           <dd className="font-bold text-28 text-marino tabular-nums leading-tight">
-            {soles(deuda.monto_centimos / 100)}
+            {monto}
           </dd>
         </div>
         <div className={`${CELDA} gap-2 border-atenuado border-l`}>
@@ -149,6 +165,27 @@ export function OrdenPago({
             {copia === 'ok' && <span className="sr-only">Código copiado</span>}
           </p>
         </div>
+      </div>
+
+      <div className="sticky bottom-0 flex flex-col gap-2 border-borde border-t bg-superficie p-4 lg:px-7">
+        {pagar.isError && (
+          <p role="alert" className="text-center text-15 text-peligro">
+            {typeof detalle === 'string'
+              ? detalle
+              : 'No se pudo iniciar el pago. Inténtalo de nuevo.'}
+          </p>
+        )}
+        <button
+          type="button"
+          aria-disabled={ocupado || undefined}
+          onClick={() => {
+            if (!ocupado)
+              pagar.mutate({ params: { path: { deuda_id: deuda.id } } })
+          }}
+          className={`h-12 w-full rounded-lg bg-accion font-semibold text-15 text-superficie tabular-nums hover:bg-marino-2 aria-disabled:cursor-progress ${foco}`}
+        >
+          {ocupado ? 'Abriendo el pago…' : `Pagar ${monto}`}
+        </button>
       </div>
     </dialog>
   )

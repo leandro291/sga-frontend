@@ -3,6 +3,8 @@ import type { components } from '@/lib/api/schema'
 export type Deuda = components['schemas']['DeudaEstudiante']
 
 export const URL_DEUDA = 'http://localhost:8000/api/v1/estudiante/deuda'
+export const urlPagar = (id: number) =>
+  `http://localhost:8000/api/v1/estudiante/deudas/${id}/pagar`
 
 const pago = (
   fecha: string,

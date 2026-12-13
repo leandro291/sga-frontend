@@ -1439,6 +1439,20 @@ it('deudas: abre con la banda, el resumen y la barra la marca activa', async () 
   ).toHaveAttribute('aria-current', 'page')
 })
 
+it.each([
+  ['cancelado', 'No se completó el pago.'],
+  ['otra-cosa', null],
+])('deudas: `?pago=%s` al volver de Stripe', async (pago, mensaje) => {
+  server.use(
+    yo,
+    http.get(URL_DEUDA, () => HttpResponse.json(DEUDA)),
+  )
+  pintar(`/deudas?pago=${pago}`)
+  await screen.findByRole('region', { name: 'Resumen' })
+  if (mensaje) expect(screen.getByText(mensaje)).toBeInTheDocument()
+  else expect(screen.queryByText(/tu pago|el pago/)).not.toBeInTheDocument()
+})
+
 it('deudas: el docente no pide la API del estudiante', async () => {
   const pedido = vi.fn()
   server.use(
