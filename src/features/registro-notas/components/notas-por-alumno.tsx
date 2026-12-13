@@ -14,6 +14,7 @@ import {
   type Registro,
   textoNota,
 } from '../utils/notas'
+import { promediosPrevios } from '../utils/promedio'
 
 type Filtro = 'todos' | 'sin' | 'err'
 
@@ -27,15 +28,20 @@ export type Publicacion = {
   alPulsar: () => void
 }
 
-/** Una nota guardada, de solo lectura; el estado va también como texto para lectores de pantalla. */
+/**
+ * Una nota de solo lectura; el estado va también como texto para lectores de pantalla.
+ * `provisional`: la calculó este navegador mientras se escribe y aún no la confirma el servidor.
+ */
 function NotaFija({
   nota,
   negrita,
+  provisional,
 }: {
   nota: number | null
   negrita?: boolean
+  provisional?: boolean
 }) {
-  return (
+  const valor = (
     <span
       className={`${claseNota(nota)} ${negrita ? 'font-bold' : 'font-semibold'}`}
     >
@@ -44,6 +50,16 @@ function NotaFija({
       {nota !== null && nota < NOTA_MINIMA && (
         <span className="sr-only"> (desaprobada)</span>
       )}
+    </span>
+  )
+  if (!provisional) return valor
+  return (
+    <span className="inline-flex flex-col items-center gap-px">
+      {valor}
+      <span className="font-medium text-13 text-dorado-texto">
+        Provisional
+        <span className="sr-only"> hasta guardar las notas</span>
+      </span>
     </span>
   )
 }
@@ -86,6 +102,7 @@ export function NotasPorAlumno({
 
   const editables = registro.evaluaciones.filter((e) => e.editable)
   const { celdas, invalidos } = cambiosDe(registro, borrador)
+  const previos = promediosPrevios(registro, { celdas, invalidos })
   const pendientes = pendientesDe(registro, borrador)
   const quieta = guardar.isPending
   const puedeGuardar = !quieta && celdas.length > 0 && invalidos.size === 0
@@ -133,7 +150,10 @@ export function NotasPorAlumno({
   const [estado, colorEstado] = invalidos.size
     ? ['Corrige las notas fuera de rango para guardar.', 'text-peligro']
     : celdas.length
-      ? ['Cambios sin guardar.', 'text-dorado-texto']
+      ? [
+          'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
+          'text-dorado-texto',
+        ]
       : guardar.isSuccess
         ? ['Notas guardadas.', 'text-exito']
         : ['Sin cambios por guardar.', 'text-texto-2']
@@ -308,7 +328,15 @@ export function NotasPorAlumno({
                     )
                   })}
                   <td className="px-3.5 text-center tabular-nums">
-                    <NotaFija nota={a.prom_final} negrita />
+                    {previos.has(a.detalle_id) ? (
+                      <NotaFija
+                        nota={previos.get(a.detalle_id) ?? null}
+                        negrita
+                        provisional
+                      />
+                    ) : (
+                      <NotaFija nota={a.prom_final} negrita />
+                    )}
                   </td>
                 </tr>
               )
