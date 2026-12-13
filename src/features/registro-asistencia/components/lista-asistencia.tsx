@@ -14,7 +14,7 @@ type Filtro = 'todos' | 'sin'
 
 // 40 px en la tabla; en el celular, 44 px a lo ancho de la tarjeta.
 const RADIO =
-  'flex h-11 items-center justify-center rounded-md border border-borde-campo bg-superficie font-bold text-15 peer-checked:text-superficie peer-enabled:cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-accion peer-focus-visible:outline-offset-2 motion-safe:transition-[scale] motion-safe:duration-160 motion-safe:ease-out motion-safe:peer-enabled:active:scale-97 lg:h-10 lg:w-10'
+  'flex h-11 items-center justify-center rounded-md border border-borde-campo bg-superficie font-bold text-15 peer-checked:text-superficie peer-enabled:cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-accion peer-focus-visible:outline-offset-2 pointer-coarse:motion-safe:transition-[scale] pointer-coarse:motion-safe:duration-160 pointer-coarse:motion-safe:ease-out pointer-coarse:motion-safe:peer-enabled:active:scale-97 lg:h-10 lg:w-10'
 
 /** El `radiogroup` A/T/F/J de un alumno: radios nativos (flechas y espacio). */
 function Radios({

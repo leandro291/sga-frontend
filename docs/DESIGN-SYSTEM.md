@@ -67,9 +67,10 @@ Atkinson Hyperlegible Next, pesos 400 a 800, desde Google Fonts con `preconnect`
 declara. Sirve para toda la interfaz, títulos incluidos.
 
 Mientras llega (o si no llega), se usa una **fuente de respaldo** definida en `src/index.css` sobre fuentes del
-equipo (`local()`): Arial / Liberation Sans y, aparte, Roboto. Solo ajusta `size-adjust`, medido para que el ancho de
-un texto en español difiera menos de 2 % (el peso 800 llega a 4 %); después cae a `system-ui`. Si cambia la fuente de la marca, hay que
-volver a medir.
+equipo (`local()`): Arial / Liberation Sans y, aparte, Roboto. Solo ajusta `size-adjust`; después cae a `system-ui`.
+Con el texto de prueba en español, el ancho difiere menos de 2 % en los pesos 400 a 700; el 800 queda fuera (llega a
+4 %). Las cifras dependen del texto: con otro pueden ser mayores y sumar una línea. Si cambia la fuente de la marca,
+hay que volver a medir.
 
 ## Tamaños en escritorio
 
@@ -94,9 +95,10 @@ volver a medir.
 
 - **Campos a 16 px en táctil:** regla fuera de capas en `src/index.css` (`@media (pointer: coarse)`), que gana a
   `text-15`; con menos, iOS hace zoom al tocar. Cubre todo `input`, `select` y `textarea`: no hace falta ninguna clase.
-- **Al presionar:** los `button` bajan a `scale: 0.97` (160 ms), también por regla global; no los desactivados, los
-  `aria-disabled="true"`, los `role="tab"` ni con «reducir movimiento». Las marcas de asistencia, que son etiquetas,
-  lo repiten con clases. Los enlaces no.
+- **Al presionar:** solo en táctil (`pointer: coarse`), los `button` bajan a `scale: 0.97` (160 ms), también por regla
+  global; no los desactivados, los `aria-disabled="true"`, los `role="tab"` ni con «reducir movimiento». Con ratón no:
+  el botón encogido puede salirse del puntero y perder el clic. Las marcas de asistencia, que son etiquetas, lo repiten
+  con clases (`pointer-coarse:`). Los enlaces no.
 - **Entrada de ventanas:** solo al abrir y solo con `motion-safe`; cierran al instante. `ENTRADA_HOJA` (sube desde
   abajo, 300 ms) y `ENTRADA_CONFIRMACION` (hoja en el celular, fundido y zoom de 200 ms en escritorio), en
   `src/utils/estilos.ts`. El visor de PDF solo hace fundido. No se animan tablas, pestañas ni rutas.

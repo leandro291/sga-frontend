@@ -6,7 +6,7 @@
 
 ## Qué cambió
 - En pantallas táctiles, todo campo mide 16 px: tocar un campo ya no debería hacer zoom en iPhone.
-- Los botones y las marcas de asistencia se encogen un poco al presionarlos.
+- En pantallas táctiles, los botones y las marcas de asistencia se encogen un poco al presionarlos; con ratón, no.
 - Las hojas, confirmaciones y el visor de PDF entran con animación; con «reducir movimiento», sin ella.
 - Barra del navegador en marino (`theme-color`).
 - Fuente de respaldo ajustada para que el texto no salte al llegar la fuente.
@@ -15,8 +15,9 @@
   Muestra nueva: `muestras/nombres-largos.html`.
 
 ## Antes (medido en las muestras)
-- Sin Google Fonts, el respaldo (`system-ui`) era 4 a 5,5 % más ancho y en peso 700 pasaba de 5 a 6 líneas. Ahora: 1,2 %
-  como máximo y mismas líneas.
+- Sin Google Fonts, el respaldo (`system-ui`) era 4 a 5,5 % más ancho y en peso 700 pasaba de 5 a 6 líneas. Ahora, con
+  el mismo texto de prueba, difiere 1,2 % como máximo y mantiene las líneas en los pesos 400 a 700; el 800 queda fuera
+  (llega a 4 %). Con otros textos las cifras cambian y puede sumarse una línea.
 - A 1440 px se desplazaban de lado las tablas de Calificaciones (1586 px en 1374), Mis secciones del docente (1282 en
   862) y Asistencia (1506 en 1374). La de Secciones y alumnos ya cabía y no se tocó.
 
