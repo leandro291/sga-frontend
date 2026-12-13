@@ -137,6 +137,15 @@
   html {
     @apply font-sans;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled, [aria-disabled="true"], [role="tab"]) {
+      transition: scale 160ms ease-out;
+
+      &:active {
+        scale: 0.97;
+      }
+    }
+  }
 }
 
 /* Fuera de capas para ganar a `text-15`: con menos de 16 px, iOS hace zoom al tocar un campo. */
