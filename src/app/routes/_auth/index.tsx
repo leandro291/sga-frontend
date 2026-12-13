@@ -42,11 +42,7 @@ function Inicio() {
         }}
       />
     )
-  return (
-    <h1 className="px-7.5 py-6 font-bold text-22 text-marino">
-      Espacio de trabajo
-    </h1>
-  )
+  return <h1 className="sr-only">Espacio de trabajo</h1>
 }
 
 export const Route = createFileRoute('/_auth/')({ component: Inicio })

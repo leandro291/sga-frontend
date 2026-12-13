@@ -20,9 +20,7 @@ export function EspacioDocente({ rutas }: { rutas: RutasDocente }) {
   const { data, error, isPending, refetch } = useInicioDocente()
   return (
     <div className="flex flex-col gap-3.5 px-3 pt-4 pb-6 lg:gap-7 lg:px-9.5 lg:pt-8 lg:pb-12">
-      <h1 className="px-1 font-bold text-22 text-marino lg:px-0 lg:text-28">
-        Espacio de trabajo
-      </h1>
+      <h1 className="sr-only">Espacio de trabajo</h1>
       {isPending && <Cargando />}
       {error && (
         <ErrorCarga

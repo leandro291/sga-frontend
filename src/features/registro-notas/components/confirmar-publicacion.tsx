@@ -37,7 +37,7 @@ export function ConfirmarPublicacion({
       onClose={alCerrar}
       aria-labelledby={`${id}-t`}
       aria-describedby={`${id}-d`}
-      className={`m-0 max-h-[92dvh] w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 max-lg:mt-auto lg:m-auto lg:w-120 lg:max-w-[calc(100%-4rem)] lg:rounded-xl ${ENTRADA_CONFIRMACION}`}
+      className={`m-0 max-h-[92%] w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 max-lg:mt-auto lg:m-auto lg:w-120 lg:max-w-[calc(100%-4rem)] lg:rounded-xl ${ENTRADA_CONFIRMACION}`}
     >
       <div className="px-4 pt-5 lg:px-7 lg:pt-7">
         <h2 id={`${id}-t`} className="font-bold text-18 text-marino lg:text-20">

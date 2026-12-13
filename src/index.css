@@ -77,6 +77,8 @@
   --text-28: 1.75rem;
   --text-44: 2.75rem;
   --spacing: 0.25rem;
+  /* El alto de la ventana: `zoom` no ajusta `dvh`, así que se usa esto y no `min-h-dvh`. */
+  --spacing-pantalla: calc(100dvh / var(--escala, 1));
 }
 
 @theme inline {
@@ -188,6 +190,17 @@
         scale: 0.97;
       }
     }
+  }
+}
+
+/*
+ * Escritorio con ratón: todo al 80 %, como el zoom del navegador. Ni el celular ni las pantallas táctiles.
+ * Los puntos de corte no cambian.
+ */
+@media screen and (min-width: 64rem) and (pointer: fine) {
+  :root {
+    --escala: 0.8;
+    zoom: var(--escala);
   }
 }
 

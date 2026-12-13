@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { foco } from '@/utils/estilos'
-import { textoDia } from '@/utils/fecha'
 import { claseNota, NOTA_MINIMA } from '@/utils/notas'
 import { useGuardarNotas } from '../api/use-notas'
 import { textoFormula } from '../utils/formula'
@@ -10,13 +9,11 @@ import {
   clave,
   esNota,
   etiqueta,
-  pendientesDe,
+  faltanNotas,
   type Registro,
   textoNota,
 } from '../utils/notas'
 import { promediosPrevios } from '../utils/promedio'
-
-type Filtro = 'todos' | 'sin' | 'err'
 
 /** El botón «Publicar Unidad N» y, si no se puede, por qué. */
 export type Publicacion = {
@@ -98,29 +95,11 @@ export function NotasPorAlumno({
   useEffect(() => {
     if (publicada) avisoRef.current?.focus()
   }, [publicada])
-  const [filtro, setFiltro] = useState<Filtro>('todos')
-
   const editables = registro.evaluaciones.filter((e) => e.editable)
   const { celdas, invalidos } = cambiosDe(registro, borrador)
   const previos = promediosPrevios(registro, { celdas, invalidos })
-  const pendientes = pendientesDe(registro, borrador)
   const quieta = guardar.isPending
   const puedeGuardar = !quieta && celdas.length > 0 && invalidos.size === 0
-  const filas = registro.alumnos.filter((a) =>
-    filtro === 'sin'
-      ? pendientes.alumnos.has(a.detalle_id)
-      : filtro === 'err'
-        ? invalidos.has(a.detalle_id)
-        : true,
-  )
-
-  const plazo = registro.unidades.find(
-    (u) => u.numero === editables[0]?.unidad,
-  )?.limite
-  const faltan = editables
-    .filter((e) => pendientes.porCodigo.get(e.codigo))
-    .map((e) => `${etiqueta(e.codigo)}: ${pendientes.porCodigo.get(e.codigo)}`)
-    .join(' · ')
   const alumnosVen =
     registro.alumnos.length === 1
       ? 'Tu alumno ya las ve'
@@ -140,11 +119,8 @@ export function NotasPorAlumno({
             `Hay ${invalidos.size} ${invalidos.size > 1 ? 'alumnos con notas fuera' : 'alumno con una nota fuera'} de rango (0 a 20).`,
             'bg-peligro-suave text-peligro',
           ]
-        : pendientes.alumnos.size
-          ? [
-              `Faltan notas por registrar (${faltan}).${plazo ? ` Plazo: ${textoDia(plazo)}.` : ''}`,
-              'bg-accion-suave text-marino-2',
-            ]
+        : faltanNotas(registro, borrador)
+          ? ['', '']
           : ['Notas completas.', 'bg-dorado-suave text-dorado-texto']
 
   const [estado, colorEstado] = invalidos.size
@@ -157,12 +133,6 @@ export function NotasPorAlumno({
       : guardar.isSuccess
         ? ['Notas guardadas.', 'text-exito']
         : ['Sin cambios por guardar.', 'text-texto-2']
-
-  const chips: [Filtro, string, number][] = [
-    ['todos', 'Todos', registro.alumnos.length],
-    ['sin', 'Con notas pendientes', pendientes.alumnos.size],
-    ['err', 'Por revisar', invalidos.size],
-  ]
 
   return (
     <form
@@ -179,12 +149,17 @@ export function NotasPorAlumno({
         ref={avisoRef}
         tabIndex={-1}
         role="status"
-        className={`m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${foco} ${colorAviso}`}
+        // Vacío no ocupa sitio, pero sigue montado para que se anuncie al llenarse.
+        className={
+          aviso
+            ? `m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${foco} ${colorAviso}`
+            : 'sr-only'
+        }
       >
         {aviso}
       </p>
 
-      <div className="m-4 mb-0 flex flex-wrap items-center gap-x-4.5 gap-y-2.5 rounded-md bg-dorado-suave px-4.5 py-3.5 lg:mx-5.5">
+      <div className="m-4 flex flex-wrap items-center gap-x-4.5 gap-y-2.5 rounded-md bg-dorado-suave px-4.5 py-3.5 lg:mx-5.5">
         <span className="font-semibold text-13 text-dorado-texto uppercase tracking-wider">
           Fórmula
         </span>
@@ -206,25 +181,6 @@ export function NotasPorAlumno({
           {editables.length ? 'Editar fórmula' : 'Ver fórmula'}
         </button>
       </div>
-
-      <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-4 lg:px-5.5">
-        <legend className="sr-only">Filtrar alumnos</legend>
-        {chips.map(([valor, texto, n]) => (
-          <button
-            key={valor}
-            type="button"
-            aria-pressed={filtro === valor}
-            onClick={() => setFiltro(valor)}
-            className={`inline-flex h-11 items-center gap-2 rounded-2xl border px-4 font-semibold text-15 ${foco} ${
-              filtro === valor
-                ? 'border-marino bg-marino text-fondo'
-                : 'border-borde-campo bg-superficie text-texto'
-            }`}
-          >
-            {texto} <span className="font-medium tabular-nums">{n}</span>
-          </button>
-        ))}
-      </fieldset>
 
       <div className="overflow-x-auto border-atenuado border-t">
         <table className="w-full min-w-3xl border-collapse text-15">
@@ -263,7 +219,7 @@ export function NotasPorAlumno({
             </tr>
           </thead>
           <tbody>
-            {filas.map((a) => {
+            {registro.alumnos.map((a, i) => {
               const malo = invalidos.has(a.detalle_id)
               return (
                 <tr
@@ -271,7 +227,7 @@ export function NotasPorAlumno({
                   className={`border-atenuado border-t ${malo ? 'bg-peligro-suave' : ''}`}
                 >
                   <td className="py-2 pr-3.5 pl-4 text-texto-2 tabular-nums lg:pl-5.5">
-                    {registro.alumnos.indexOf(a) + 1}
+                    {i + 1}
                   </td>
                   <td className="px-3.5 tabular-nums">{a.codigo}</td>
                   <td className="px-3.5 font-medium">{a.nombre}</td>
@@ -344,13 +300,9 @@ export function NotasPorAlumno({
           </tbody>
         </table>
       </div>
-      {!filas.length && (
+      {!registro.alumnos.length && (
         <p className="border-atenuado border-t px-4 py-7 text-15 text-texto-2 lg:px-5.5">
-          {filtro === 'err'
-            ? 'No hay notas por revisar.'
-            : filtro === 'sin'
-              ? 'Todos los alumnos tienen sus notas completas.'
-              : 'Esta sección no tiene alumnos.'}
+          Esta sección no tiene alumnos.
         </p>
       )}
 

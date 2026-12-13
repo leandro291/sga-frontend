@@ -9,7 +9,7 @@ export const Route = createFileRoute('/verificar/$codigo')({
 function Verificar() {
   const { codigo } = Route.useParams()
   return (
-    <main className="grid min-h-dvh place-items-center bg-fondo p-4">
+    <main className="grid min-h-pantalla place-items-center bg-fondo p-4">
       <VerificacionDocumento codigo={codigo} />
     </main>
   )

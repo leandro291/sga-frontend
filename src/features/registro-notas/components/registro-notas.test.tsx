@@ -119,11 +119,9 @@ it('solo la unidad abierta se edita; el resto, los datos de la sección y el est
   expect(screen.getByText('18-12-2026')).toBeInTheDocument()
   expect(screen.getByText('Jorge Villanueva Ríos')).toBeInTheDocument()
   expect(screen.getByText('Selector de sección')).toBeInTheDocument()
-  expect(
-    screen.getByText(
-      'Faltan notas por registrar (Unidad 4: 1). Plazo: viernes 18 de diciembre.',
-    ),
-  ).toBeInTheDocument()
+  // Con notas sin registrar no hay aviso ni filtros de alumnos.
+  expect(screen.queryByText(/Faltan notas por registrar \(/)).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Filtrar alumnos' })).toBeNull()
   expect(panel().getByText('PROM FINAL =', { exact: false })).toHaveTextContent(
     'PROM FINAL = (P1U1 + P1U2 + P1U3 + P1U4) / 4',
   )
@@ -206,27 +204,6 @@ it.each(['21', '20,01', '14,255', 'x', '-1'])(
     expect(enviado).not.toHaveBeenCalled()
   },
 )
-
-it('los filtros separan a quien tiene notas pendientes o por revisar', async () => {
-  await pintar()
-  const nombres = () =>
-    screen.queryAllByRole('row').map((r) => r.textContent ?? '')
-  expect(boton('Todos 2')).toHaveAttribute('aria-pressed', 'true')
-  expect(boton('Con notas pendientes 1')).toBeInTheDocument()
-  expect(boton('Por revisar 0')).toBeInTheDocument()
-
-  fireEvent.click(boton('Con notas pendientes 1'))
-  expect(screen.queryByText(ALVARADO)).toBeNull()
-  expect(screen.getByText(CASTILLO)).toBeInTheDocument()
-  escribir(CASTILLO, '12')
-  expect(
-    screen.getByText('Todos los alumnos tienen sus notas completas.'),
-  ).toBeInTheDocument()
-
-  fireEvent.click(boton('Por revisar 0'))
-  expect(screen.getByText('No hay notas por revisar.')).toBeInTheDocument()
-  expect(nombres().some((t) => t.includes(ALVARADO))).toBe(false)
-})
 
 it('si el servidor rechaza, muestra su texto, relee y conserva lo escrito', async () => {
   await pintar()

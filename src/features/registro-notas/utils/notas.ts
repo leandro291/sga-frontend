@@ -56,19 +56,13 @@ export function cambiosDe(registro: Registro, borrador: Borrador) {
   return { celdas, invalidos }
 }
 
-/** Los alumnos que aún tienen vacía alguna evaluación editable, con lo escrito y lo guardado. */
-export function pendientesDe(registro: Registro, borrador: Borrador) {
+/** Si a alguien le falta la nota de una evaluación editable, contando lo escrito. */
+export function faltanNotas(registro: Registro, borrador: Borrador) {
   const editables = registro.evaluaciones.filter((e) => e.editable)
-  const porCodigo = new Map(editables.map((e) => [e.codigo, 0]))
-  const alumnos = new Set<number>()
-  for (const a of registro.alumnos)
-    for (const { codigo } of editables) {
+  return registro.alumnos.some((a) =>
+    editables.some(({ codigo }) => {
       const texto = borrador[clave(a.detalle_id, codigo)]
-      const vacia =
-        texto === undefined ? a.notas[codigo] == null : texto.trim() === ''
-      if (!vacia) continue
-      alumnos.add(a.detalle_id)
-      porCodigo.set(codigo, (porCodigo.get(codigo) ?? 0) + 1)
-    }
-  return { alumnos, porCodigo }
+      return texto === undefined ? a.notas[codigo] == null : !texto.trim()
+    }),
+  )
 }

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import type { Dialogo } from '../hooks/use-dialogo'
 import { foco, Icono, TRAZOS } from './base'
 
-// Celular (< lg): sin pestañas, buscador ni ayuda (decisión 9).
+// Celular (< lg): sin pestañas ni ayuda (decisión 9).
 export function CabeceraMovil({
   menu,
   alertas,
