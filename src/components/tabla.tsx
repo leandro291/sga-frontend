@@ -17,19 +17,24 @@ export type ColumnaTabla<T extends RowData> = ColumnDef<
 
 const celda = 'px-3.5 first:pl-5.5 last:pr-5.5'
 
-/** `titulo` nombra la región desplazable; `vacio` se muestra si no hay datos; `destacada` marca la fila elegida. */
+/**
+ * `titulo` nombra la región desplazable; `vacio` se muestra si no hay datos; `destacada` marca la fila elegida;
+ * `clicable` es para filas con un botón estirado (`botonDeFila`): la fila hace de ancla de su capa y avisa con el hover.
+ */
 export function Tabla<T extends RowData>({
   columnas,
   datos,
   titulo,
   vacio,
   destacada,
+  clicable,
 }: {
   columnas: ColumnaTabla<T>[]
   datos: T[]
   titulo: string
   vacio: ReactNode
   destacada?: (dato: T) => boolean
+  clicable?: boolean
 }) {
   const table = useTable({
     features: caracteristicas,
@@ -76,7 +81,10 @@ export function Tabla<T extends RowData>({
                 aria-current={elegida || undefined}
                 className={cn(
                   'h-13 border-atenuado border-t',
-                  elegida && 'bg-dorado-suave',
+                  clicable && 'relative',
+                  elegida
+                    ? 'bg-dorado-suave'
+                    : clicable && 'hover:bg-accion-suave',
                 )}
               >
                 {fila.getAllCells().map((c) => (

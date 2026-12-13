@@ -5,7 +5,7 @@ import { ChipEstado } from '@/components/chip-estado'
 import { PestanasRegistro } from '@/components/pestanas-registro'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import type { components } from '@/lib/api/schema'
-import { foco } from '@/utils/estilos'
+import { botonDeFila, foco } from '@/utils/estilos'
 import { celdaPromedio, celdaUnidad } from '../utils/formato'
 import { DetalleCurso } from './detalle-curso'
 import { ValorNota } from './valor-nota'
@@ -32,7 +32,7 @@ function columnasDe(alElegir: (codigo: string) => void): ColumnaTabla<Curso>[] {
         <button
           type="button"
           onClick={() => alElegir(row.original.codigo)}
-          className={`min-h-11 min-w-64 whitespace-normal rounded-sm py-1.5 text-left font-medium text-15 print:min-h-0 ${foco}`}
+          className={`min-h-11 min-w-64 whitespace-normal rounded-sm py-1.5 text-left font-medium text-15 print:min-h-0 ${botonDeFila}`}
         >
           <span className="font-semibold text-marino-2 tabular-nums">
             {row.original.codigo}
@@ -193,6 +193,7 @@ export function Calificaciones({
               titulo={titulo}
               vacio={null}
               destacada={(c) => c.codigo === curso.codigo}
+              clicable
             />
           </div>
 

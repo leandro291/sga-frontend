@@ -43,12 +43,12 @@ it('la tabla trae sesiones, A, T, F, J y el % del servidor; elegir una fila camb
   expect(celdas('ISEE504').at(-1)).toBe('59 %')
 
   const boton = (curso: string) => within(fila(curso)).getByRole('button')
-  const marca = (curso: string) => boton(curso).getAttribute('aria-current')
-  expect([marca('ISEE503'), marca('ISEE504')]).toEqual(['true', 'false'])
+  const marca = (curso: string) => fila(curso).getAttribute('aria-current')
+  expect([marca('ISEE503'), marca('ISEE504')]).toEqual(['true', null])
   const digitales = boton('ISEE504')
   digitales.focus()
   fireEvent.click(digitales)
-  expect([marca('ISEE503'), marca('ISEE504')]).toEqual(['false', 'true'])
+  expect([marca('ISEE503'), marca('ISEE504')]).toEqual([null, 'true'])
   // Es el mismo botón: el foco no se pierde al elegir.
   expect(digitales).toHaveFocus()
 })

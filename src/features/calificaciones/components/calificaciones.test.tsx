@@ -156,6 +156,23 @@ it('elige periodo y curso: cambia la tabla y el detalle', async () => {
   expect(selector).toHaveFocus()
 })
 
+it('el botón del curso se estira sobre toda la fila y conserva su nombre accesible', async () => {
+  await pintar()
+  const f = fila('ISEE504')
+  // Un solo botón por fila: no hay otro control que la capa estirada pueda tapar.
+  const boton = within(f).getByRole('button', {
+    name: 'ISEE504 · Sistemas Digitales',
+  })
+  expect(within(f).getAllByRole('button')).toHaveLength(1)
+  // jsdom no hace pruebas de impacto: el clic real en otra celda y el foco se vieron en Chromium.
+  expect(boton).toHaveAttribute('type', 'button')
+  expect(boton).toHaveClass('after:absolute', 'after:inset-0')
+  expect(f).toHaveClass('relative', 'hover:bg-accion-suave')
+  // La fila elegida no cambia al pasar el ratón: sigue marcada.
+  expect(fila('ISEE503')).toHaveClass('bg-dorado-suave')
+  expect(fila('ISEE503')).not.toHaveClass('hover:bg-accion-suave')
+})
+
 it('imprime', async () => {
   const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {})
   await pintar()

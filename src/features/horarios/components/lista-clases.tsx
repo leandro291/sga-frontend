@@ -1,4 +1,5 @@
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
+import { botonDeFila } from '@/utils/estilos'
 import { textoHora } from '@/utils/horario'
 import type { Clase } from './detalle-clase'
 
@@ -24,7 +25,7 @@ function columnasDe(alElegir?: (id: string) => void): ColumnaTabla<Clase>[] {
           <button
             type="button"
             onClick={() => alElegir(id)}
-            className="min-h-11 cursor-pointer whitespace-normal rounded-sm text-left font-medium focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2"
+            className={`min-h-11 whitespace-normal rounded-sm text-left font-medium ${botonDeFila}`}
           >
             {texto}
           </button>
@@ -79,6 +80,7 @@ export function ListaClases({
       datos={clases}
       titulo="Lista de clases"
       vacio={null}
+      clicable={!!alElegir}
     />
   )
 }
