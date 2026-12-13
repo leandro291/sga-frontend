@@ -1,7 +1,7 @@
 # feat: el ingreso se ve sobre la fortaleza del Callao
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/42
 - **Spec:** build normal
 
 ## Qué cambió
