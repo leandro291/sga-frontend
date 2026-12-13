@@ -8,7 +8,7 @@ const avisos: Record<number, { mensaje: string; boton: string }> = {
   401: { mensaje: 'Tu sesión no es válida.', boton: 'Ingresar de nuevo' },
   403: {
     mensaje:
-      'Tu cuenta aún no tiene un rol asignado. Pide a quien administra el SGA que te lo asigne y vuelve a ingresar.',
+      'No pudimos darte acceso al SGA con esta cuenta. Pide a quien administra el SGA que revise tu rol y tu correo institucional, y vuelve a ingresar.',
     boton: 'Cerrar sesión',
   },
 }

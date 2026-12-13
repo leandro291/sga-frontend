@@ -48,11 +48,11 @@ it('200 pinta la página', async () => {
   expect(await screen.findByText('Contenido')).toBeInTheDocument()
 })
 
-it('403 muestra que falta el rol', async () => {
+it('403 avisa que no hay acceso con esta cuenta', async () => {
   responderYo(403)
   montar()
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Tu cuenta aún no tiene un rol asignado. Pide a quien administra el SGA que te lo asigne y vuelve a ingresar.',
+    'No pudimos darte acceso al SGA con esta cuenta. Pide a quien administra el SGA que revise tu rol y tu correo institucional, y vuelve a ingresar.',
   )
   signOut.mockClear()
   fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
