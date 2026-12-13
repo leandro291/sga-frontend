@@ -15,6 +15,7 @@ import {
   useGuardarBorrador,
   useMatricula,
 } from '@/features/matricula/api/use-matricula'
+import { AvisoCongelada } from '@/features/matricula/components/aviso-congelada'
 import { CabeceraMatricula } from '@/features/matricula/components/cabecera-matricula'
 import { CursosHabilitados } from '@/features/matricula/components/cursos-habilitados'
 import { HorarioResultante } from '@/features/matricula/components/horario-resultante'
@@ -82,6 +83,7 @@ function PaginaMatricula() {
             pie={imprimir('h-11 w-full')}
           />
           <div className="flex flex-col gap-4 p-4 lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">
+            <AvisoCongelada matricula={data} />
             <CabeceraMatricula matricula={data} />
             <ValidacionMatricula matricula={data} paneles={paneles} />
             <CursosHabilitados matricula={data} guardar={guardar} />
