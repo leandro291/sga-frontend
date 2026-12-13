@@ -1,6 +1,12 @@
 import { useId, useState } from 'react'
 import { CampoArchivo } from '@/components/campo-archivo'
-import { BOTON, BOTON_PRINCIPAL, PANEL } from './clases'
+import {
+  ACCIONES,
+  BOTON,
+  BOTON_PRINCIPAL,
+  COLUMNA_ARCHIVO,
+  PANEL,
+} from './clases'
 import type { Edicion } from './edicion'
 import { type Fallar, leerFallo } from './formato'
 
@@ -41,7 +47,7 @@ export function FormularioSilabo({
 
   return (
     <form onSubmit={publicar} aria-label="Sílabo" className={PANEL}>
-      <div className="min-w-0 grow basis-55">
+      <div className={COLUMNA_ARCHIVO}>
         <CampoArchivo
           id={`${id}-silabo`}
           etiqueta="Archivo PDF del sílabo"
@@ -53,7 +59,7 @@ export function FormularioSilabo({
           }}
         />
       </div>
-      <div className="flex gap-3">
+      <div className={ACCIONES}>
         <button
           type="submit"
           disabled={!archivo || enviando}
