@@ -21,7 +21,6 @@ const CHIP = 'inline-flex h-6 items-center rounded-sm px-2 font-bold text-13'
 export function SemanaMaterial({
   seccionId,
   semana,
-  visibles,
   estado,
   edicion,
   formularioAbierto,
@@ -30,8 +29,6 @@ export function SemanaMaterial({
 }: {
   seccionId: number
   semana: Semana
-  /** El material que pasa los filtros. */
-  visibles: Semana['material']
   estado: keyof typeof PUNTOS
   edicion?: Edicion
   formularioAbierto: boolean
@@ -108,9 +105,9 @@ export function SemanaMaterial({
           )}
         </div>
 
-        {visibles.length > 0 ? (
+        {semana.material.length > 0 ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14.5rem),1fr))] gap-4">
-            {visibles.map((m) => (
+            {semana.material.map((m) => (
               <TarjetaMaterial
                 key={m.id}
                 material={m}

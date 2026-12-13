@@ -2,22 +2,13 @@ import { useId, useRef, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
 import type { components } from '@/lib/api/schema'
 import { foco as focoVisible } from '@/utils/estilos'
-import { BOTON } from './clases'
 import type { Edicion } from './edicion'
-import { cuantos, fechaPublicado, normalizar } from './formato'
+import { cuantos, fechaPublicado } from './formato'
 import { FormularioSilabo } from './formulario-silabo'
 import { Icono } from './icono'
 import { SemanaMaterial } from './semana-material'
 
 type Seccion = components['schemas']['SeccionMaterial']
-type Tipo = components['schemas']['MaterialSemana']['tipo']
-
-const FILTROS: { tipo: Tipo | null; texto: string }[] = [
-  { tipo: null, texto: 'Todo' },
-  { tipo: 'archivo', texto: 'Archivos' },
-  { tipo: 'enlace', texto: 'Enlaces' },
-  { tipo: 'grabacion', texto: 'Grabaciones' },
-]
 
 const UNIDAD = {
   completada: {
@@ -43,9 +34,9 @@ const unidadDe = (semana: number) => Math.ceil(semana / 4)
 const BOTON_SILABO = `flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border bg-superficie px-4 font-semibold text-15 max-lg:grow ${focoVisible}`
 
 /**
- * El curso de una sección y su material en 16 semanas: cabecera,
- * filtros y unidades plegables. Sin `edicion` es de solo lectura.
- * El estado (filtros, unidades abiertas) es de la sección: móntalo con `key`.
+ * El curso de una sección y su material en 16 semanas: cabecera
+ * y unidades plegables. Sin `edicion` es de solo lectura.
+ * El estado (unidades abiertas) es de la sección: móntalo con `key`.
  */
 export function MaterialSemanas({
   seccion,
@@ -59,8 +50,6 @@ export function MaterialSemanas({
   edicion?: Edicion
 }) {
   const id = useId()
-  const [tipo, setTipo] = useState<Tipo | null>(null)
-  const [busqueda, setBusqueda] = useState('')
   const [abiertas, setAbiertas] = useState(() => [unidadDe(semanaActual ?? 1)])
   const [formulario, setFormulario] = useState<number>()
   const [subiendoSilabo, setSubiendoSilabo] = useState(false)
@@ -82,11 +71,6 @@ export function MaterialSemanas({
         : 'proxima'
 
   const todos = seccion.semanas.flatMap((s) => s.material)
-  const q = normalizar(busqueda)
-  const filtrando = tipo !== null || q !== ''
-  const coincide = (m: (typeof todos)[number]) =>
-    (!tipo || m.tipo === tipo) && normalizar(m.titulo).includes(q)
-  const resultados = todos.filter(coincide).length
   const { silabo } = seccion
 
   const campos = [
@@ -110,11 +94,6 @@ export function MaterialSemanas({
   const cerrarSilabo = () => {
     setSubiendoSilabo(false)
     botonSilabo.current?.focus()
-  }
-
-  const quitarFiltros = () => {
-    setTipo(null)
-    setBusqueda('')
   }
 
   return (
@@ -201,78 +180,12 @@ export function MaterialSemanas({
         </dl>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 lg:gap-x-6 lg:gap-y-4">
-        {/* biome-ignore lint/a11y/useSemanticElements: grupo de botones, no un formulario */}
-        <div
-          role="group"
-          aria-label="Tipo de material"
-          className="flex flex-wrap gap-2"
-        >
-          {FILTROS.map((f) => (
-            <button
-              key={f.texto}
-              type="button"
-              aria-pressed={tipo === f.tipo}
-              onClick={() => setTipo(f.tipo)}
-              className={`flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-15 ${focoVisible} ${tipo === f.tipo ? 'border-marino bg-marino text-fondo' : 'border-borde-campo bg-superficie text-texto'}`}
-            >
-              {f.texto}
-              <span className="font-medium tabular-nums">
-                {f.tipo
-                  ? todos.filter((m) => m.tipo === f.tipo).length
-                  : todos.length}
-              </span>
-            </button>
-          ))}
-        </div>
-        <label className="flex h-12 grow basis-50 items-center gap-3 rounded-md border border-borde-campo bg-superficie px-4 text-texto-2 focus-within:outline-2 focus-within:outline-accion focus-within:outline-offset-2 lg:max-w-80">
-          <Icono
-            d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"
-            size={16}
-          />
-          <input
-            type="search"
-            aria-label="Buscar material"
-            placeholder="Buscar material"
-            maxLength={60}
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-15 text-texto outline-none"
-          />
-        </label>
-        {filtrando && (
-          <>
-            <span role="status" className="text-15 text-texto-2 tabular-nums">
-              {resultados === 1 ? '1 resultado' : `${resultados} resultados`}
-            </span>
-            <button
-              type="button"
-              onClick={quitarFiltros}
-              className={`h-11 ${BOTON}`}
-            >
-              Quitar filtros
-            </button>
-          </>
-        )}
-      </div>
-
-      {filtrando && resultados === 0 && (
-        <p className="rounded-lg border border-borde-campo border-dashed bg-superficie p-6 text-15 text-texto-2">
-          Ningún material coincide con la búsqueda.
-        </p>
-      )}
-
       {seccion.unidades.map((u) => {
         const fin = u.numero * 4
-        const semanas = seccion.semanas
-          .filter((s) => unidadDe(s.numero) === u.numero)
-          .map((s) => ({
-            semana: s,
-            visibles: filtrando ? s.material.filter(coincide) : s.material,
-          }))
-          .filter((s) => !filtrando || s.visibles.length > 0)
-        if (semanas.length === 0) return null
-        const abierta = filtrando || abiertas.includes(u.numero)
+        const semanas = seccion.semanas.filter(
+          (s) => unidadDe(s.numero) === u.numero,
+        )
+        const abierta = abiertas.includes(u.numero)
         const estado = UNIDAD[estadoUnidad(u.numero)]
         const titulo = `${id}-unidad-${u.numero}`
         const panel = `${id}-panel-${u.numero}`
@@ -289,7 +202,7 @@ export function MaterialSemanas({
                 aria-controls={abierta ? panel : undefined}
                 onClick={() =>
                   setAbiertas(
-                    abiertas.includes(u.numero)
+                    abierta
                       ? abiertas.filter((n) => n !== u.numero)
                       : [...abiertas, u.numero],
                   )
@@ -313,7 +226,7 @@ export function MaterialSemanas({
                 </span>
                 <span className="text-14 text-texto-2 tabular-nums">
                   Semanas {fin - 3} a {fin} ·{' '}
-                  {cuantos(semanas.reduce((n, s) => n + s.visibles.length, 0))}
+                  {cuantos(semanas.reduce((n, s) => n + s.material.length, 0))}
                 </span>
                 <span
                   aria-hidden="true"
@@ -325,12 +238,11 @@ export function MaterialSemanas({
             </h3>
             {abierta && (
               <ol id={panel}>
-                {semanas.map(({ semana, visibles }) => (
+                {semanas.map((semana) => (
                   <SemanaMaterial
                     key={semana.numero}
                     seccionId={seccion.id}
                     semana={semana}
-                    visibles={visibles}
                     estado={estadoSemana(semana.numero)}
                     edicion={edicion}
                     formularioAbierto={formulario === semana.numero}

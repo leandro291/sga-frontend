@@ -14,6 +14,7 @@
   - Tope de 10 MB (Cloudinary Free); el lienzo dice 50 MB.
   - «Semana actual», «Próxima» y «Completada» salen de `semana_actual` del back, no del reloj.
   - Sin la tira de semanas bajo la cabecera (U1 a U4, S1 a S16; decisión del director, 2026-12-13).
+  - Sin la fila de filtros («Todo», «Archivos», «Enlaces», «Grabaciones») ni el buscador (decisión del director, 2026-12-13).
 -->
 
 <!-- Selector de sección, escritorio (DocMaterial) -->
@@ -49,13 +50,6 @@ const items = (this.props.secs || demo).map(k => { const on = k.cur === 'true' |
 </dl>
 </section>
 
-
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:{{k.fgap}}">
-<div role="group" aria-label="Tipo de material" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.pr}}" onClick="{{f.pick}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font:inherit;font-size:15px;font-weight:600">{{f.t}}<span style="font-weight:500;font-variant-numeric:tabular-nums">{{f.n}}</span></button></sc-for></div>
-<label style="flex:1 1 200px;max-width:{{k.smax}};display:flex;align-items:center;gap:12px;height:48px;box-sizing:border-box;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto-2, #535C77)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar material" placeholder="Buscar material" value="{{q}}" onChange="{{onQ}}" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--c-texto, #12182E)"></label>
-<sc-if value="{{filtrando}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:15px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{resTxt}}</span><button type="button" onClick="{{quitarF}}" style="height:44px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Quitar filtros</button></sc-if>
-</div>
-<sc-if value="{{sinRes}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border:1px dashed var(--c-borde-campo, #858EA8);border-radius:10px;background:var(--c-superficie, #FFFFFF);font-size:15px;color:var(--c-texto-2, #535C77)">Ningún material coincide con la búsqueda.</p></sc-if>
 
 <sc-for list="{{unidades}}" as="u" hint-placeholder-count="4">
 <sc-if value="{{u.show}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="{{u.hid}}" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:12px;overflow:hidden">

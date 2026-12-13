@@ -32,8 +32,8 @@ export const megas = (bytes: number) =>
 export const cuantos = (n: number) =>
   n === 1 ? '1 material' : `${n} materiales`
 
-/** Sin mayúsculas, tildes ni espacios de más, para buscar y comparar títulos. */
-export const normalizar = (texto: string) =>
+/** Sin mayúsculas, tildes ni espacios de más, para comparar títulos. */
+const normalizar = (texto: string) =>
   texto
     .trim()
     .toLowerCase()
