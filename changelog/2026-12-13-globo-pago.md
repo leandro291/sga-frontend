@@ -1,7 +1,7 @@
 # feat: globo «Pago realizado con éxito» al volver de Stripe
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/49
 - **Spec:** build normal
 
 ## Qué cambió
