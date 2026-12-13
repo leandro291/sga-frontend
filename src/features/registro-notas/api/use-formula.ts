@@ -2,6 +2,7 @@ import { useAuth } from '@clerk/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchClient } from '@/lib/api/client'
 import type { components } from '@/lib/api/schema'
+import { useClaveNotas } from './use-notas'
 
 type Peso = components['schemas']['PesoNuevo']
 
@@ -34,6 +35,7 @@ export function useFormula(id: number) {
 export function useGuardarFormula(id: number) {
   const queryClient = useQueryClient()
   const queryKey = useClaveFormula(id)
+  const claveNotas = useClaveNotas(id)
   return useMutation({
     mutationFn: async (evaluaciones: Peso[]) => {
       const { data, error, response } = await fetchClient.PUT(RUTA, {
@@ -49,7 +51,11 @@ export function useGuardarFormula(id: number) {
         { cause: response.status },
       )
     },
-    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+    // Las columnas de la tabla de notas salen de la fórmula: se relee la tabla.
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKey, data)
+      queryClient.invalidateQueries({ queryKey: claveNotas })
+    },
     // Pudo cerrarse una unidad mientras se editaba: se relee antes de mostrar el error.
     onError: () => queryClient.invalidateQueries({ queryKey }),
   })

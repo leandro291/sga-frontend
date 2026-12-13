@@ -19,7 +19,7 @@ import { HttpResponse, http } from 'msw'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { components } from '@/lib/api/schema'
 import { server } from '@/testing/server'
-import { FORMULA, urlFormula } from '../testing/formula'
+import { CON_EXAMEN, FORMULA, urlFormula } from '../testing/formula'
 import {
   ACTA_CERRADA,
   CERRADAS,
@@ -291,6 +291,56 @@ it('cambiar de pestaña no pierde lo escrito, y «Editar fórmula» abre la otra
 
   fireEvent.click(pestana('Notas por alumno'))
   expect(campo(ALVARADO)).toHaveValue('14,25')
+})
+
+it('guardar la fórmula con una evaluación nueva la muestra en la tabla de notas sin recargar', async () => {
+  await pintar()
+  const conExamen: Registro = {
+    ...NOTAS,
+    evaluaciones: [
+      ...NOTAS.evaluaciones,
+      {
+        codigo: 'EF',
+        nombre: 'Examen final',
+        unidad: 4,
+        peso: 10,
+        editable: true,
+      },
+    ],
+    alumnos: NOTAS.alumnos.map((a) => ({
+      ...a,
+      notas: { ...a.notas, EF: null },
+    })),
+  }
+  server.use(
+    http.put(urlFormula(2), () => HttpResponse.json(CON_EXAMEN)),
+    http.get(urlNotas(2), () => HttpResponse.json(conExamen)),
+  )
+  expect(screen.queryByText('Examen final', { selector: 'th' })).toBeNull()
+
+  fireEvent.click(boton('Editar fórmula'))
+  fireEvent.click(boton('Agregar'))
+  fireEvent.change(
+    screen.getByRole('textbox', {
+      name: 'Peso de Práctica calificada 1 · Unidad 4, en porcentaje',
+    }),
+    { target: { value: '15' } },
+  )
+  fireEvent.change(
+    screen.getByRole('textbox', {
+      name: 'Peso de Examen final, en porcentaje',
+    }),
+    { target: { value: '10' } },
+  )
+  fireEvent.click(boton('Guardar fórmula'))
+  await screen.findByText('Fórmula guardada.')
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Notas por alumno' }))
+  expect(
+    await screen.findByRole('textbox', {
+      name: `Examen final de ${ALVARADO}`,
+    }),
+  ).toBeEnabled()
 })
 
 it('las pestañas se mueven con las flechas', async () => {
