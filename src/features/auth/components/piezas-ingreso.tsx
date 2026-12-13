@@ -111,7 +111,7 @@ export function useFoco(cuando: unknown) {
     const caja = ref.current
     const campo =
       caja?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
-      caja?.querySelector('input')
+      caja?.querySelector<HTMLElement>('input:not([hidden])')
     campo?.focus()
   }, [cuando])
   return ref

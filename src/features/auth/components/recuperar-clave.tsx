@@ -41,9 +41,11 @@ export function RecuperarClave({
   const [enviado, setEnviado] = useState<'real' | 'ficticio'>()
   const [aviso, setAviso] = useState('')
   const idError = useId()
-  // `complete`: ya se guardó la contraseña y falta que `finalize` entre.
+  // `complete` al recuperar: ya se guardó la contraseña y falta que `finalize`
+  // entre. Sin `enviado`, viene de un ingreso normal cuyo `finalize` falló.
   const paso =
-    signIn.status === 'needs_new_password' || signIn.status === 'complete'
+    signIn.status === 'needs_new_password' ||
+    (signIn.status === 'complete' && enviado === 'real')
       ? 'clave'
       : 'cuenta'
   const ref = useFoco(!enviando && paso)

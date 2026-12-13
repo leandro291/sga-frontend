@@ -51,6 +51,11 @@ it('recorrido completo: código, contraseña nueva, cierra las otras sesiones y 
   })
   render(<FormularioIngreso />)
   await hastaLaClave()
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByLabelText('Contraseña nueva'),
+    ),
+  )
   expect(document.querySelector('input[autocomplete="username"]')).toHaveValue(
     '0000000000',
   )
@@ -79,6 +84,19 @@ it('mientras entra tras guardar, no vuelve a «Revisa tu correo»', async () => 
   await vi.waitFor(() => expect(signIn.finalize).toHaveBeenCalled())
   expect(
     screen.getByRole('heading', { name: 'Contraseña nueva' }),
+  ).toBeInTheDocument()
+})
+
+it('si tras ingresar falla `finalize`, recuperar empieza pidiendo el código', async () => {
+  signIn.finalize.mockImplementation(async () => fallo('unexpected_error'))
+  render(<FormularioIngreso />)
+  escribir('Código de estudiante o docente', '0000000000')
+  escribir('Contraseña', 'Inventada-2026')
+  pulsar('Ingresar')
+  await screen.findByRole('alert')
+  pulsar('¿Olvidaste tu contraseña?')
+  expect(
+    screen.getByRole('heading', { name: 'Restablecer contraseña' }),
   ).toBeInTheDocument()
 })
 
