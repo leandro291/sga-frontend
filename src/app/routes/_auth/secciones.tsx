@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useId, useState } from 'react'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  TextoBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useAlumnos } from '@/features/secciones-alumnos/api/use-alumnos'
 import { useSecciones } from '@/features/secciones-alumnos/api/use-secciones'
@@ -34,11 +38,12 @@ function PaginaSecciones() {
     <>
       <BandaVentana
         carpeta="Carga académica"
-        titulo={`Secciones y alumnos · ${periodo.codigo}`}
+        titulo="Secciones y alumnos"
+        contexto={periodo.codigo}
       >
-        <span className="text-15 text-sobre-marino-tenue">
+        <TextoBanda>
           {secciones.length} secciones · {total} alumnos
-        </span>
+        </TextoBanda>
       </BandaVentana>
       <BarraTitulo titulo="Secciones y alumnos" derecha={periodo.codigo} />
       <div className="lg:flex lg:flex-col lg:gap-7 lg:px-8 lg:pt-7 lg:pb-12">

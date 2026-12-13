@@ -1,6 +1,11 @@
 import { type ReactNode, useId, useState } from 'react'
 import { Aviso, Avisos } from '@/components/aviso'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+  TextoBanda,
+} from '@/components/banda-ventana'
 import type { TonoEstado } from '@/components/chip-estado'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import type { components } from '@/lib/api/schema'
@@ -18,10 +23,6 @@ import { NotasPorAlumno, type Publicacion } from './notas-por-alumno'
 
 type Seccion = components['schemas']['SeccionDocente']
 type Pestana = 'notas' | 'formula'
-
-// Botón sobre la banda marino (solo escritorio), como el de «Programación Horaria».
-const BOTON_BANDA =
-  'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress aria-disabled:text-sobre-marino-tenue'
 
 const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
 const SIN_ALUMNOS = 'No hay alumnos en esta sección.'
@@ -141,46 +142,37 @@ export function RegistroNotas({
     <>
       <BandaVentana
         carpeta="Gestión Educativa"
-        titulo={`Registro de Notas · ${titulo}`}
+        titulo="Registro de Notas"
+        contexto={titulo}
         estado={estado}
       >
         {publicacion?.motivo && (
-          <span
-            id={`${id}-motivo-banda`}
-            className="text-15 text-sobre-marino-tenue"
-          >
+          <TextoBanda id={`${id}-motivo-banda`}>
             {publicacion.motivo}
-          </span>
+          </TextoBanda>
         )}
         {publicacion && (
-          <button
-            type="button"
+          <BotonBanda
+            variante={publicacion.puede ? 'resalte' : 'contorno'}
             aria-disabled={!publicacion.puede}
             aria-describedby={
               publicacion.motivo ? `${id}-motivo-banda` : undefined
             }
             onClick={publicacion.alPulsar}
-            className={
-              publicacion.puede
-                ? 'h-11 cursor-pointer rounded-lg border border-resalte bg-resalte px-4.5 font-semibold text-15 text-marino focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
-                : BOTON_BANDA
-            }
           >
             {publicacion.texto}
-          </button>
+          </BotonBanda>
         )}
         {registro && (
           // aria-disabled y no `disabled`: el foco no se pierde mientras baja.
-          <button
-            type="button"
+          <BotonBanda
             aria-disabled={excel.isPending}
             onClick={() => {
               if (!excel.isPending) bajarExcel()
             }}
-            className={BOTON_BANDA}
           >
             Exportar a Excel
-          </button>
+          </BotonBanda>
         )}
       </BandaVentana>
       <BarraTitulo

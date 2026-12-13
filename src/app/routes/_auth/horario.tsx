@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Aviso, Avisos } from '@/components/aviso'
-import { BandaVentana, BarraTitulo } from '@/components/banda-ventana'
+import {
+  BandaVentana,
+  BarraTitulo,
+  BotonBanda,
+  TextoBanda,
+} from '@/components/banda-ventana'
 import { Cargando, ErrorCarga, Vacio } from '@/components/estados'
 import { useYo } from '@/features/auth/api/use-yo'
 import {
@@ -15,10 +20,6 @@ import { ProgramacionDocente } from '@/features/horarios/components/programacion
 import { ProgramacionHoraria } from '@/features/horarios/components/programacion-horaria'
 import { useCursos } from '@/features/mis-cursos/api/use-cursos'
 import { useSecciones } from '@/features/secciones-alumnos/api/use-secciones'
-
-// Botón sobre la banda marino (solo escritorio).
-const BOTON_BANDA =
-  'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress aria-disabled:text-sobre-marino-tenue'
 
 // Los cursos salen de «Mis Cursos»; la fecha y la hora para «Ahora», de la portada.
 function HorarioEstudiante() {
@@ -48,26 +49,19 @@ function HorarioEstudiante() {
       <div className="print:hidden">
         <BandaVentana
           carpeta="Gestión Educativa"
-          titulo={`Programación Horaria · ${periodo.codigo}`}
+          titulo="Programación Horaria"
+          contexto={periodo.codigo}
         >
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={BOTON_BANDA}
-          >
-            Imprimir
-          </button>
+          <BotonBanda onClick={() => window.print()}>Imprimir</BotonBanda>
           {/* aria-disabled y no `disabled`: el foco no se pierde mientras baja. */}
-          <button
-            type="button"
+          <BotonBanda
             aria-disabled={excel.isPending}
             onClick={() => {
               if (!excel.isPending) excel.mutate(periodo.codigo)
             }}
-            className={BOTON_BANDA}
           >
             Exportar a Excel
-          </button>
+          </BotonBanda>
         </BandaVentana>
         <BarraTitulo titulo="Programación Horaria" derecha={periodo.codigo} />
         <Avisos>
@@ -119,13 +113,14 @@ function HorarioDocente() {
     <>
       <BandaVentana
         carpeta="Carga académica"
-        titulo={`Programación Horaria · ${periodo}`}
+        titulo="Programación Horaria"
+        contexto={periodo}
       >
-        <span className="text-15 text-sobre-marino-tenue">
+        <TextoBanda>
           {inicio.data.secciones.length}{' '}
           {inicio.data.secciones.length === 1 ? 'sección' : 'secciones'}
           {total !== undefined && ` · ${total} alumnos`}
-        </span>
+        </TextoBanda>
       </BandaVentana>
       <BarraTitulo titulo="Programación Horaria" derecha={periodo} />
       <ProgramacionDocente

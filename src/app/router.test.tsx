@@ -1491,7 +1491,7 @@ it('deudas: abre con la banda, el resumen y la barra la marca activa', async () 
   expect(
     screen.getByRole('heading', {
       level: 1,
-      name: 'Deudas y pagos · Quispe Rojas',
+      name: 'Deudas y pagos',
     }),
   ).toBeInTheDocument()
   // La banda (escritorio) y la barra de título (celular) traen su enlace.

@@ -58,7 +58,10 @@ export function TextoBanda({
     <span id={id} className="text-15 text-sobre-marino-tenue">
       {children}
       {dato !== undefined && (
-        <b className="ml-2 text-17 text-fondo tabular-nums">{dato}</b>
+        <>
+          {' '}
+          <b className="ml-2 text-17 text-fondo tabular-nums">{dato}</b>
+        </>
       )}
     </span>
   )
