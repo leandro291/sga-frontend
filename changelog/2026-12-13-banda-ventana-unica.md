@@ -1,7 +1,7 @@
 # fix: banda de ventana única, igual en todas las pantallas
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/53
 - **Spec:** 2026-12-13-banda-ventana-unica.md
 
 ## Qué cambió
