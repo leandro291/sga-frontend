@@ -1,7 +1,7 @@
 # feat: aviso de la deuda de matrícula en el inicio del estudiante nuevo
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/62
 - **Spec:** 2026-12-13-alta-con-deuda-matricula.md
 
 ## Qué cambió
