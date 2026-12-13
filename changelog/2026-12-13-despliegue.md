@@ -6,7 +6,8 @@
 
 ## Qué cambió
 - `vercel.json`: todas las rutas devuelven `index.html` y solo `main` se despliega.
-- Documentos: `SETUP.md` (§10 «Despliegue») y `ARCHITECTURE.md`.
+- Documentos: `SETUP.md` (§10 «Despliegue», con la URL prevista del front y su confirmación; `main` como rama por defecto)
+  y `ARCHITECTURE.md`.
 
 ## Por qué
 El SGA se publica como demo en línea (Vercel, Render y Neon).

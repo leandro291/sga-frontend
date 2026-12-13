@@ -184,7 +184,7 @@ no arranca y Zod la nombra en la consola. Cambiar una variable pide reconstruir.
 
 ## 9. Ramas, commits y CI
 
-- `main` = producción, `develop` = desarrollo (por defecto). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`.
+- `main` = producción y rama por defecto; `develop` = integración, protegida (PR con CI verde y rama al día). Cada cambio en `feature/<tema>` desde `develop`, PR a `develop`; a `main` solo `develop`.
 - Commits con Conventional Commits en español: `feat: agrega horario del estudiante`.
 - CI: el workflow está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y en cada PR corre `lint`, `typecheck` y `test`.
   No construye la imagen Docker: se prueba a mano con `docker build` (§7).
@@ -208,7 +208,8 @@ del [SETUP del backend](https://github.com/leandro291/sga-backend/blob/develop/d
 completo (Render va antes), Stripe, las cuentas y la verificación.
 
 1. `vercel.json` ya está en `main` (el código pasa de `develop` a `main` por PR con merge commit).
-2. Vercel › Add New › Project › `sga-frontend`, nombre `sga-intranet`, preset Vite.
+2. Vercel › Add New › Project › `sga-frontend`, nombre `sga-intranet`, preset Vite. Vercel deriva la URL del nombre:
+   `https://sga-intranet.vercel.app` (con un sufijo si está ocupado).
 3. Variables de **Production**:
 
    | Variable | Valor |
@@ -218,8 +219,9 @@ completo (Render va antes), Stripe, las cuentas y la verificación.
    | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, para usar el pnpm de `packageManager` |
 
 4. Settings › Build and Deployment › Node.js **24.x** y volver a desplegar.
-5. La URL final (`https://….vercel.app`, sin `/` final) va en el backend, en `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS`,
-   `PAGOS_URL_RETORNO` (+ `/deudas`) y `VERIFICAR_URL_BASE` (+ `/verificar`); si cambió, redesplegar Render.
+5. Confirmar la URL final (Settings › Domains). El backend ya trae la prevista (`https://sga-intranet.vercel.app`, sin `/`
+   final) en `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS`, `PAGOS_URL_RETORNO` (+ `/deudas`) y `VERIFICAR_URL_BASE`
+   (+ `/verificar`), puestas en el paso B. Si la URL final es otra, corregir esas cuatro variables en Render y redesplegar.
 6. Comprobar: el log dice Node 24 y pnpm 12; abrir `/horario` directo y recargar no da 404.
 
 Cambiar una `VITE_*` exige redesplegar (se incrusta al construir). **Volver atrás:** redesplegar la versión anterior.
