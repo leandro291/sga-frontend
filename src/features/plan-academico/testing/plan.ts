@@ -202,6 +202,7 @@ export const PLAN: PlanAcademico = {
   },
   planes: [
     {
+      id: 1,
       nombre: 'Plan de estudios 2019',
       resolucion: 'Res. N.º 087-2019-CU',
       vigente_desde: '2019A',
@@ -210,6 +211,7 @@ export const PLAN: PlanAcademico = {
       propio: false,
     },
     {
+      id: 2,
       nombre: 'Plan de estudios 2023',
       resolucion: 'Res. N.º 012-2023-CU',
       vigente_desde: '2023A',
@@ -218,6 +220,7 @@ export const PLAN: PlanAcademico = {
       propio: true,
     },
     {
+      id: 3,
       nombre: 'Plan de estudios 2026',
       resolucion: 'Res. N.º 041-2026-CU',
       vigente_desde: '2026A',
@@ -319,4 +322,35 @@ export const PLAN: PlanAcademico = {
   ],
   cursos: CURSOS,
   equivalencias: { plan: 'Plan de estudios 2026', filas: FILAS },
+}
+
+export const URL_PLAN_2026 = 'http://localhost:8000/api/v1/estudiante/planes/3'
+
+// Un recorte del plan 2026: dos cursos, sin estados.
+export const PLAN_2026: components['schemas']['CursosDeUnPlan'] = {
+  ciclos: [1, 2].map((ciclo) => ({
+    ciclo,
+    cursos: 1,
+    creditos: 4,
+    aprobados: 0,
+    cursando: 0,
+    por_llevar: 0,
+  })),
+  cursos: (
+    [
+      ['MB-101', 'Matemática Básica', 1, []],
+      ['CA-201', 'Cálculo Diferencial', 2, ['MB-101']],
+    ] as const
+  ).map(([codigo, nombre, ciclo, requisitos]) => ({
+    codigo,
+    nombre,
+    ciclo,
+    creditos: 4,
+    condicion: 'obligatorio',
+    horas_teoria: 3,
+    horas_practica: 2,
+    horas_laboratorio: 0,
+    requisitos: [...requisitos],
+    correquisitos: [],
+  })),
 }

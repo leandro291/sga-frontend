@@ -3,7 +3,7 @@
 const MESES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')
 
 /** «5 sep», de una fecha `AAAA-MM-DD`. */
-export function fechaCorta(iso: string) {
+function fechaCorta(iso: string) {
   const [, mes, dia] = iso.split('-').map(Number)
   return `${dia} ${MESES[mes - 1]}`
 }
@@ -32,8 +32,8 @@ export const megas = (bytes: number) =>
 export const cuantos = (n: number) =>
   n === 1 ? '1 material' : `${n} materiales`
 
-/** Sin mayúsculas, tildes ni espacios de más, para buscar y comparar títulos. */
-export const normalizar = (texto: string) =>
+/** Sin mayúsculas, tildes ni espacios de más, para comparar títulos. */
+const normalizar = (texto: string) =>
   texto
     .trim()
     .toLowerCase()

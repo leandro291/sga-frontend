@@ -16,13 +16,7 @@ montar(
       />
     </section>
     <section className={tarjeta}>
-      <Vacio
-        mensaje="Ningún curso coincide con el filtro."
-        accion={{
-          texto: 'Quitar filtros',
-          alPulsar: () => window.alert('Quitar filtros'),
-        }}
-      />
+      <Vacio mensaje="No hay sesiones en esta sección." />
     </section>
   </main>,
 )

@@ -13,6 +13,7 @@ const BOTON_BANDA =
   'h-11 cursor-pointer rounded-lg border border-sobre-marino-tenue px-4.5 font-semibold text-15 text-fondo hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2'
 
 function PaginaPlan() {
+  const { plan: elegido } = Route.useSearch()
   const { data: yo } = useYo()
   const { data, error, isPending, refetch } = usePlanAcademico()
 
@@ -26,6 +27,9 @@ function PaginaPlan() {
     )
   if (data.cursos.length === 0)
     return <Vacio mensaje="Tu plan de estudios aún no tiene cursos." />
+
+  // Un `?plan=` que no está en la lista, o el propio, muestra el del alumno.
+  const otro = data.planes.find((p) => p.id === elegido && !p.propio)
 
   return (
     <>
@@ -49,7 +53,7 @@ function PaginaPlan() {
         </BandaVentana>
         <BarraTitulo titulo="Plan Académico" derecha={data.plan.nombre} />
         <div className="max-lg:hidden">
-          <PlanAcademico plan={data} />
+          <PlanAcademico plan={data} otro={otro} />
         </div>
         <PlanMovil plan={data} />
       </div>
@@ -59,5 +63,9 @@ function PaginaPlan() {
 }
 
 export const Route = createFileRoute('/_auth/plan')({
+  // El plan elegido va en la URL: se puede recargar, compartir y volver atrás.
+  validateSearch: (search: Record<string, unknown>): { plan?: number } => ({
+    plan: typeof search.plan === 'number' ? search.plan : undefined,
+  }),
   component: PaginaPlan,
 })

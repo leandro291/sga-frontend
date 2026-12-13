@@ -3,7 +3,9 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { ENTRADA_HOJA, foco } from '@/utils/estilos'
 import {
   type Curso,
+  type CursoVisto,
   cicloDetalle,
+  conEstado,
   horasPorSemana,
   lista,
   tipoDeHoras,
@@ -54,7 +56,7 @@ function ListaCursos({
   titulo: string
   codigos: string[]
   vacio: string
-  cursos: Curso[]
+  cursos: CursoVisto[]
   alElegir: (codigo: string) => void
   borde?: boolean
 }) {
@@ -80,7 +82,7 @@ function ListaCursos({
               </span>
               <span className="text-15">{c?.nombre}</span>
             </span>
-            {c && <EstadoCurso curso={c} />}
+            {c && conEstado(c) && <EstadoCurso curso={c} />}
           </button>
         )
       })}
@@ -92,6 +94,7 @@ function ListaCursos({
 /**
  * Datos del curso elegido: van en el panel (desde `xl`) y en la hoja (por debajo).
  * «Es requisito de» se arma invirtiendo `requisitos`; los botones cambian el curso.
+ * Un curso sin estado (otro plan) no lleva chip ni mensaje.
  */
 export function DetalleCurso({
   curso,
@@ -99,8 +102,8 @@ export function DetalleCurso({
   alElegir,
   idTitulo,
 }: {
-  curso: Curso
-  cursos: Curso[]
+  curso: CursoVisto
+  cursos: CursoVisto[]
   alElegir: (codigo: string) => void
   idTitulo?: string
 }) {
@@ -116,9 +119,11 @@ export function DetalleCurso({
         <h3 id={idTitulo} className="font-bold text-20 text-marino">
           {curso.nombre}
         </h3>
-        <span className="self-start">
-          <EstadoCurso curso={curso} />
-        </span>
+        {conEstado(curso) && (
+          <span className="self-start">
+            <EstadoCurso curso={curso} />
+          </span>
+        )}
       </div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4.5 gap-y-2.5 text-15">
         <dt className="text-texto-2">Ciclo</dt>
@@ -136,11 +141,13 @@ export function DetalleCurso({
         <dt className="text-texto-2">Horas por semana</dt>
         <dd className="font-medium tabular-nums">{horasPorSemana(curso)}</dd>
       </dl>
-      <p
-        className={`rounded-lg p-4 text-15 leading-normal ${CAJA[curso.estado]}`}
-      >
-        <Mensaje curso={curso} cursos={cursos} />
-      </p>
+      {conEstado(curso) && (
+        <p
+          className={`rounded-lg p-4 text-15 leading-normal ${CAJA[curso.estado]}`}
+        >
+          <Mensaje curso={curso} cursos={cursos.filter(conEstado)} />
+        </p>
+      )}
       <ListaCursos
         titulo="Requisitos"
         borde

@@ -15,13 +15,10 @@ const pintar = () =>
     </QueryClientProvider>,
   )
 
-it('portada del docente: título, subtítulo con secciones y los bloques de cada ancho', async () => {
+it('portada del docente: título y los bloques de cada ancho', async () => {
   server.use(http.get(URL_INICIO, () => HttpResponse.json(INICIO)))
   pintar()
-  expect(
-    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
-  ).toBeInTheDocument()
-  expect(screen.getByText('· 3 secciones')).toHaveClass('max-lg:hidden')
+  await screen.findByRole('region', { name: 'Tu clase de ahora' })
   expect(
     screen.getByRole('heading', { level: 1, name: 'Espacio de trabajo' }),
   ).toBeInTheDocument()

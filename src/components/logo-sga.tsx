@@ -1,45 +1,41 @@
 import { cn } from '@/lib/utils'
 
+// Trazados de `sga-horizontal.svg` del kit «Baluarte», con «SGA» ya en curvas: no se
+// teclean ni se recolocan. El negativo solo abre un poco más el hueco del patio. Colores de marca.
+const MURALLA =
+  'M98.9 63.2L88.9 49.4L128.0 11.0L167.1 49.4L157.1 63.2L188.3 85.8L198.3 72.0L246.9 97.4L222.4 146.4L206.3 141.2L194.4 177.8L210.5 183.1L201.5 237.1L147.3 229.0L147.3 212.0L108.7 212.0L108.7 229.0L54.5 237.1L45.5 183.1L61.6 177.8L49.7 141.2L33.6 146.4L9.1 97.4L57.7 72.0L67.7 85.8Z'
+const HUECO = 'M128.0 80.0L181.3 118.7L160.9 181.3L95.1 181.3L74.7 118.7Z'
+const HUECO_NEGATIVO =
+  'M128.0 78.0L183.2 118.1L162.1 182.9L93.9 182.9L72.8 118.1Z'
+const PATIO = 'M128.0 104.0L158.4 126.1L146.8 161.9L109.2 161.9L97.6 126.1Z'
+const SGA =
+  'M353.6 194.4Q339.4 194.4 327.9 190.5Q316.4 186.5 308.3 178.9Q300.2 171.3 296 160.5L323.1 150.7Q324.8 156.9 329.3 161.3Q333.7 165.7 340.2 168.1Q346.7 170.4 354.4 170.4Q361.2 170.4 367 168.8Q372.8 167.1 376.4 163.4Q380.1 159.6 380.1 153.5Q380.1 146.4 374.5 142.7Q368.8 138.9 356 136.2L339.2 132.8Q326.5 130.1 317.6 125.2Q308.7 120.3 304 112.8Q299.3 105.2 299.3 94.9Q299.3 85.2 303.6 77.6Q307.9 69.9 315.6 64.6Q323.2 59.2 333.3 56.4Q343.3 53.6 354.9 53.6Q365.7 53.6 375.8 56.6Q385.8 59.6 393.8 65.8Q401.9 72.1 406.1 82.3L379.2 92.1Q377.2 87.3 373.3 84.1Q369.4 80.9 364.2 79.2Q358.9 77.6 352.5 77.6Q345.8 77.6 340.4 79.3Q335.1 80.9 332 84.3Q329 87.7 329 92.5Q329 98.1 333.3 101.7Q337.6 105.3 345.7 107L364.2 110.8Q377.2 113.6 387.5 117.8Q397.8 122.1 403.8 129.8Q409.8 137.4 409.8 150.3Q409.8 164.5 401.9 174.3Q394 184.2 381.2 189.3Q368.5 194.4 353.6 194.4ZM481.6 194.4Q461.8 194.4 447.4 185.7Q433.1 177 425.4 161Q417.7 145.1 417.7 123.6Q417.7 102.1 426.3 86.4Q434.9 70.7 450.4 62.1Q465.9 53.6 486.2 53.6Q504.1 53.6 519.1 61Q534 68.4 541.3 83.1L514.4 92.9Q511.1 86.7 503.9 82.4Q496.8 78.1 485.7 78.1Q475.5 78.1 467.1 83.2Q458.7 88.3 453.9 98.4Q449 108.6 449 123.6Q449 138.4 453.6 148.7Q458.3 159 466.5 164.5Q474.8 169.9 485.8 169.9Q491.5 169.9 497.2 168.6Q502.9 167.3 507.6 164.4Q512.3 161.5 515.1 156.7Q517.9 151.8 517.9 144.6V140.6H485.7V116.3H547.5V192H528.2L523.6 176.6Q517.1 185.6 506.6 190Q496.1 194.4 481.6 194.4ZM554.3 192 605.8 56H638.6L690 192H657.7L649.1 166.7H595.2L586.6 192ZM603.2 142.5H640.9L622 87.3Z'
+
 /**
- * La cuadrícula y «SGA»; el contenedor pone la separación entre las dos.
+ * El logo horizontal del kit y su nombre para lectores de pantalla.
  * `sobreMarino` es el de la pantalla de ingreso: claro y más grande.
  */
 export function LogoSga({ sobreMarino = false }: { sobreMarino?: boolean }) {
   return (
     <>
-      <span
+      <svg
         aria-hidden="true"
+        viewBox="0 0 699 256"
         className={cn(
-          'grid grid-cols-3 gap-0.5',
-          sobreMarino && 'gap-1 lg:gap-0.75',
+          'flex-none',
+          sobreMarino
+            ? 'h-14 fill-fondo lg:h-16'
+            : 'w-26 fill-[#0064ae] lg:w-30',
         )}
       >
-        {[...'mmmmmrccc'].map((t, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: cuadrícula fija.
-            key={i}
-            className={cn(
-              'size-1.5 rounded-xs',
-              sobreMarino && 'size-2 lg:size-2.5',
-              t === 'm' && (sobreMarino ? 'bg-fondo' : 'bg-marino'),
-              t === 'r' && 'bg-resalte',
-              t === 'c' && 'border',
-              t === 'c' &&
-                (sobreMarino
-                  ? 'border-sobre-marino-tenue'
-                  : 'border-borde-campo'),
-            )}
-          />
-        ))}
-      </span>
-      <span
-        className={cn(
-          'font-bold text-20 tracking-tight',
-          sobreMarino && 'lg:text-28',
-        )}
-      >
-        SGA
-      </span>
+        <path
+          fillRule="evenodd"
+          d={MURALLA + (sobreMarino ? HUECO_NEGATIVO : HUECO)}
+        />
+        <path className="fill-[#ffca00]" d={PATIO} />
+        <path d={SGA} />
+      </svg>
+      <span className="sr-only">SGA</span>
     </>
   )
 }
