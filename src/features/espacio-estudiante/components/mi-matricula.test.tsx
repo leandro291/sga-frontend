@@ -114,3 +114,15 @@ it('mi matrícula: sin matrícula y con deuda, el aviso y el enlace a Deudas', a
     screen.getByRole('link', { name: 'Ir a Deudas y pagos' }),
   ).toHaveAttribute('href', '/deudas')
 })
+
+it('mi matrícula: con deuda y sin siguiente periodo, no nombra periodo', async () => {
+  await pintar({ matricula: null, deudaPendiente: true, siguiente: null })
+  expect(
+    screen.getByText(
+      'Tienes pendiente el derecho de matrícula (S/ 120.00). Págalo para matricularte.',
+    ),
+  ).toHaveClass('text-peligro')
+  expect(
+    screen.queryByRole('link', { name: /matrícula 2027A/ }),
+  ).not.toBeInTheDocument()
+})
