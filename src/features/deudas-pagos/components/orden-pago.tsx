@@ -55,9 +55,17 @@ export function OrdenPago({
   const dialogo = useRef<HTMLDialogElement>(null)
   const [copia, setCopia] = useState<'ok' | 'no'>()
   const pagar = usePagar()
+  // Clics del mismo instante pasan antes de que `isPending` cambie: esta marca no espera.
+  const enviando = useRef(false)
+  // Fondo del diálogo: solo cierra si el pulsar también empezó ahí (no al soltar un arrastre).
+  const pulsoEnFondo = useRef(false)
   // Con la URL ya en la mano el navegador aún tarda en irse: sigue ocupado.
   const ocupado = pagar.isPending || pagar.isSuccess
-  const detalle = (pagar.error as { detail?: unknown } | null)?.detail
+  // Con el código HTTP en `cause` el back respondió y `message` es su `detail`.
+  const mensaje =
+    typeof pagar.error?.cause === 'number'
+      ? pagar.error.message
+      : 'No se pudo iniciar el pago. Inténtalo de nuevo.'
   const monto = soles(deuda.monto_centimos / 100)
 
   useEffect(() => {
@@ -68,7 +76,9 @@ export function OrdenPago({
   // estaba: libera el botón.
   useEffect(() => {
     const alVolver = (e: PageTransitionEvent) => {
-      if (e.persisted) pagar.reset()
+      if (!e.persisted) return
+      enviando.current = false
+      pagar.reset()
     }
     window.addEventListener('pageshow', alVolver)
     return () => window.removeEventListener('pageshow', alVolver)
@@ -89,9 +99,13 @@ export function OrdenPago({
       ref={dialogo}
       aria-labelledby="op-tit"
       onClose={alCerrar}
-      // Toque en el fondo oscuro: solo ahí el destino es el propio diálogo.
+      // Fondo oscuro: solo ahí el destino es el propio diálogo.
+      onPointerDown={(e) => {
+        pulsoEnFondo.current = e.target === e.currentTarget
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close()
+        if (pulsoEnFondo.current && e.target === e.currentTarget)
+          e.currentTarget.close()
       }}
       className={`m-0 max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 max-lg:mt-auto lg:m-auto lg:w-130 lg:rounded-xl ${ENTRADA_CONFIRMACION}`}
     >
@@ -111,16 +125,16 @@ export function OrdenPago({
           type="button"
           aria-label="Cerrar orden de pago"
           onClick={() => dialogo.current?.close()}
-          className="flex size-11 flex-none items-center justify-center rounded-lg hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2"
+          className="flex size-11 flex-none items-center justify-center rounded-lg lg:h-13 hover:bg-fondo/10 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2"
         >
           <Icono d={ICONO.cerrar} clase="size-5" />
         </button>
       </div>
 
-      <dl className="grid grid-cols-2 border-atenuado border-b">
+      <dl className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] border-atenuado border-b lg:grid-cols-2">
         <div className={`${CELDA} gap-1`}>
           <dt className={ETIQUETA}>Monto a pagar</dt>
-          <dd className="font-bold text-28 text-marino tabular-nums leading-tight">
+          <dd className="wrap-anywhere font-bold text-28 text-marino tabular-nums leading-tight">
             {monto}
           </dd>
         </div>
@@ -131,7 +145,7 @@ export function OrdenPago({
               {fechaCorta(deuda.vence_el)}
             </span>
             <span
-              className={`rounded-md px-2.5 py-0.5 font-semibold text-13 tabular-nums ${deuda.dias_para_vencer <= 7 ? 'bg-peligro-suave text-peligro' : 'bg-accion-suave text-marino-2'}`}
+              className={`rounded-md px-2.5 py-0.5 font-bold text-13 tabular-nums lg:font-semibold ${deuda.dias_para_vencer <= 7 ? 'bg-peligro-suave text-peligro' : 'bg-accion-suave text-marino-2'}`}
             >
               {plazo(deuda.dias_para_vencer)}
             </span>
@@ -144,7 +158,7 @@ export function OrdenPago({
           <p className="font-semibold text-14 text-dorado-texto lg:text-13 lg:uppercase lg:tracking-wider">
             Código de pago
           </p>
-          <p className="select-all font-bold text-22 text-marino tabular-nums wrap-anywhere lg:text-28">
+          <p className="select-all font-bold text-22 text-marino tabular-nums wrap-anywhere tracking-[.02em] lg:text-28 lg:tracking-[.06em]">
             {deuda.codigo_pago}
           </p>
           <button
@@ -170,17 +184,20 @@ export function OrdenPago({
       <div className="sticky bottom-0 flex flex-col gap-2 border-borde border-t bg-superficie p-4 lg:px-7">
         {pagar.isError && (
           <p role="alert" className="text-center text-15 text-peligro">
-            {typeof detalle === 'string'
-              ? detalle
-              : 'No se pudo iniciar el pago. Inténtalo de nuevo.'}
+            {mensaje}
           </p>
         )}
         <button
           type="button"
           aria-disabled={ocupado || undefined}
           onClick={() => {
-            if (!ocupado)
-              pagar.mutate({ params: { path: { deuda_id: deuda.id } } })
+            if (enviando.current) return
+            enviando.current = true
+            pagar.mutate(deuda.id, {
+              onError: () => {
+                enviando.current = false
+              },
+            })
           }}
           className={`h-12 w-full rounded-lg bg-accion font-semibold text-15 text-superficie tabular-nums hover:bg-marino-2 aria-disabled:cursor-progress ${foco}`}
         >

@@ -13,6 +13,8 @@ import { server } from '@/testing/server'
 import { DEUDA, urlPagar } from '../testing/deuda'
 import { TablaPendientes } from './tabla-pendientes'
 
+vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
+
 afterEach(() => vi.unstubAllGlobals())
 
 // Se abre como en la pantalla: desde la fila, para comprobar a dónde vuelve el foco.
@@ -104,6 +106,66 @@ it('«Pagar» queda ocupado mientras pide la URL y no la pide dos veces', async 
   await waitFor(() => expect(pedidos).toBe(1))
   await act(() => new Promise((listo) => setTimeout(listo, 20)))
   expect(pedidos).toBe(1)
+})
+
+it('varios clics en el mismo instante piden la URL una sola vez', async () => {
+  let pedidos = 0
+  server.use(
+    http.post(urlPagar(7), () => {
+      pedidos++
+      return new Promise<never>(() => {})
+    }),
+  )
+  const boton = within(abrir().dialogo).getByRole('button', {
+    name: 'Pagar S/ 120.00',
+  })
+  fireEvent.click(boton)
+  fireEvent.click(boton)
+  fireEvent.click(boton)
+  await act(() => new Promise((listo) => setTimeout(listo, 50)))
+  expect(pedidos).toBe(1)
+})
+
+it('tras un error se puede volver a pagar; tras volver con «Atrás» también', async () => {
+  let pedidos = 0
+  server.use(
+    http.post(urlPagar(7), () => {
+      pedidos++
+      return pedidos === 1
+        ? HttpResponse.json({ detail: 'Falló.' }, { status: 502 })
+        : new Promise<never>(() => {})
+    }),
+  )
+  const d = within(abrir().dialogo)
+  const pagar = () =>
+    fireEvent.click(d.getByRole('button', { name: 'Pagar S/ 120.00' }))
+  pagar()
+  await d.findByRole('alert')
+  pagar()
+  await d.findByRole('button', { name: 'Abriendo el pago…' })
+  expect(pedidos).toBe(2)
+
+  // jsdom no trae PageTransitionEvent: basta un evento con `persisted`.
+  act(() => {
+    window.dispatchEvent(
+      Object.assign(new Event('pageshow'), { persisted: true }),
+    )
+  })
+  await d.findByRole('button', { name: 'Pagar S/ 120.00' })
+  pagar()
+  await waitFor(() => expect(pedidos).toBe(3))
+})
+
+it('el fondo cierra solo si el pulsar y el soltar empezaron ahí', () => {
+  const { dialogo } = abrir()
+  // Arrastre desde dentro (p. ej. al seleccionar el código) que acaba en el fondo.
+  fireEvent.pointerDown(within(dialogo).getByText('2415210318-27A-0001'))
+  fireEvent.click(dialogo)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  // Pulsar en el fondo y soltar ahí.
+  fireEvent.pointerDown(dialogo)
+  fireEvent.click(dialogo)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
 it.each([
