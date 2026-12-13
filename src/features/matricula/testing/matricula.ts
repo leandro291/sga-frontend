@@ -63,6 +63,7 @@ export const MATRICULA: Matricula = {
   deuda_pendiente: true,
   numero: '52-1068204',
   estado: 'borrador',
+  habilita_desde: null,
   max_creditos: 22,
   validacion: { creditos: 16, cruces: [], sin_cupo: [], correquisitos: [] },
   cursos: [
