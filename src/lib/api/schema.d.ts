@@ -2963,7 +2963,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Sin periodo en curso o sin códigos de estudiante libres este año: no se pudo crear el registro. */
+            /** @description Sin periodo de matrícula, sin concepto de matrícula o sin códigos de estudiante libres este año: no se pudo crear el registro. */
             503: {
                 headers: {
                     [name: string]: unknown;
