@@ -6,7 +6,7 @@ import { FondoFortaleza } from './fondo-fortaleza'
 // entre el título y el formulario. Desde `lg`: llena la pantalla, por detrás.
 export function PortadaIngreso({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-marino text-fondo">
+    <div className="flex min-h-pantalla flex-col bg-marino text-fondo">
       <main className="relative isolate flex flex-1 flex-col items-center lg:justify-center lg:bg-linear-to-b lg:from-10% lg:from-marino lg:to-marino-2 lg:py-6">
         <header className="flex flex-col items-center gap-2 px-6 pt-6 text-center lg:pt-0">
           <LogoSga sobreMarino />

@@ -64,7 +64,7 @@ export function VisorPDF({
       ref={ref}
       aria-labelledby={titulo}
       onClose={alCerrar}
-      className="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none flex-col overscroll-contain bg-texto/85 p-0 text-fondo backdrop:overflow-hidden backdrop:overscroll-contain open:flex motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+      className="inset-0 m-0 h-full max-h-none w-full max-w-none flex-col overscroll-contain bg-texto/85 p-0 text-fondo backdrop:overflow-hidden backdrop:overscroll-contain open:flex motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
     >
       <div className="flex h-15 flex-none items-center gap-4 bg-texto pr-2.5 pl-4 lg:pl-7">
         <IconoDocumento tamano={18} />

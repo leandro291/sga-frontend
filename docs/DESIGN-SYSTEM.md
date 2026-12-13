@@ -78,6 +78,12 @@ hay que volver a medir.
 
 ## Tamaños en escritorio
 
+- **Escala al 80 %:** en escritorio con ratón (`min-width: 64rem` y `pointer: fine`) `:root` lleva `zoom: 0.8`
+  (`--escala` en `src/index.css`): todo se ve como con el zoom del navegador al 80 %. Los tamaños de este documento son
+  los de diseño; en pantalla miden 0,8. Celular, táctil e impresión no cambian. Los puntos de corte tampoco.
+- **Alto de la ventana:** `zoom` no ajusta `vh`/`dvh`. Para llenar la pantalla usa `min-h-pantalla`
+  (`--spacing-pantalla`), y en un `<dialog>` o elemento fijo, porcentajes (`h-full`, `max-h-[92%]`). Un `dvh` suelto
+  solo vale en algo que no salga en escritorio (menú del celular).
 - **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-26` en el resumen de «Deudas y pagos», `text-28` en la portada del docente y en la orden de pago (monto y código) y `text-44` en el anuncio de las portadas.
 - **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
   números pares de píxeles.
@@ -130,7 +136,7 @@ Ninguna pantalla escribe clases dentro de ella (`banda-ventana.guardia.test.ts` 
   abajo, 300 ms) y `ENTRADA_CONFIRMACION` (hoja en el celular, fundido y zoom de 200 ms en escritorio), en
   `src/utils/estilos.ts`. El visor de PDF solo hace fundido. No se animan tablas, pestañas ni rutas.
 - **Globo (`Globo`):** aviso de éxito fijo arriba al centro (bajo la barra, como `Avisos`), 8 s y se cierra solo; se pausa con mouse encima o foco dentro; entrada con `motion-safe`. Reusa `Aviso`.
-- **Carga:** `Cargando` fuera de una tarjeta ocupa `min-h-[60dvh]` (excepción a la regla de valores sueltos) para
+- **Carga:** `Cargando` fuera de una tarjeta ocupa el 60 % de `--spacing-pantalla` (excepción a la regla de valores sueltos) para
   que la página no se encoja al cambiar de sección o sesión.
 - **Tablas:** `Tabla` no parte líneas; la celda de un nombre (curso, docente) sí, con `whitespace-normal` y un ancho
   mínimo (`min-w-64` curso, `min-w-40` persona). Prueba con `muestras/nombres-largos.html`.

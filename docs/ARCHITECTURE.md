@@ -245,7 +245,7 @@ para la revisión.
   comprueba (jsdom no los emula). Falta verlos en un navegador real, con una sesión de Clerk y un alumno que pueda
   matricularse (con el seed, Alejandra debe la matrícula 2027A: primero tiene que pagarla en `/deudas`).
 - Menores que la revisión de la 3.2 dejó a propósito:
-  - `matricular.tsx` usa `max-h-[92dvh]` y `lg:max-w-[calc(100%-4rem)]`, valores sueltos que `DESIGN-SYSTEM.md`
+  - `matricular.tsx` usa `max-h-[92%]` y `lg:max-w-[calc(100%-4rem)]`, valores sueltos que `DESIGN-SYSTEM.md`
     desaconseja; se dejaron tal cual.
   - En el diálogo del celular, el orden visual y el del foco son inversos a propósito: el foco abre en la acción segura,
     «Cancelar».

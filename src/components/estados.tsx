@@ -7,7 +7,9 @@ const boton = (texto: string) =>
 // Dentro de una tarjeta que ya trae su relleno (`enTarjeta`): sin relleno propio y
 // con letra de 16 px. No se usa `cn`: un `text-16` le quita el color al `text-NN`.
 const aire = (enTarjeta?: boolean) =>
-  enTarjeta ? 'text-16' : 'min-h-[60dvh] px-5.5 py-7 text-15'
+  enTarjeta
+    ? 'text-16'
+    : 'min-h-[calc(var(--spacing-pantalla)*0.6)] px-5.5 py-7 text-15'
 
 export function Cargando({ enTarjeta }: { enTarjeta?: boolean }) {
   return (
