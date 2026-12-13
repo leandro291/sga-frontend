@@ -14,6 +14,12 @@
 - Calificaciones, Mis secciones (docente) y Asistencia parten los nombres largos en vez de desplazar la tabla.
   Muestra nueva: `muestras/nombres-largos.html`.
 
+## Antes (medido en las muestras)
+- Sin Google Fonts, el respaldo (`system-ui`) era 4 a 5,5 % más ancho y en peso 700 pasaba de 5 a 6 líneas. Ahora: 1,2 %
+  como máximo y mismas líneas.
+- A 1440 px se desplazaban de lado las tablas de Calificaciones (1586 px en 1374), Mis secciones del docente (1282 en
+  862) y Asistencia (1506 en 1374). La de Secciones y alumnos ya cabía y no se tocó.
+
 ## Por qué
 La intranet debe sentirse bien en el teléfono.
 
