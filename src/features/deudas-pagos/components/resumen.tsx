@@ -4,18 +4,16 @@ const ETIQUETA = 'text-14 text-texto-2 lg:text-13'
 
 /**
  * Las tres cifras de la ventana. Escritorio: tres celdas en una fila; celular:
- * «Total pendiente» y «Próximo vencimiento» arriba y «Pagado en 2026» en una
+ * «Total pendiente» y «Próximo vencimiento» arriba y «Pagado en {año}» en una
  * línea debajo. El color nunca va solo: cada cifra lleva su rótulo.
  */
 export function Resumen({
   total,
   hayDeuda,
   proximoVencimiento,
-  pagado2026,
-}: Pick<
-  ReturnType<typeof resumen>,
-  'total' | 'hayDeuda' | 'proximoVencimiento' | 'pagado2026'
->) {
+  anio,
+  pagado,
+}: ReturnType<typeof resumen>) {
   return (
     <section
       aria-label="Resumen"
@@ -38,9 +36,9 @@ export function Resumen({
           </dd>
         </div>
         <div className="col-span-2 flex items-baseline justify-between gap-3 border-atenuado border-t pt-3 lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:gap-0.5 lg:border-t-0 lg:border-l lg:px-7 lg:py-4.5">
-          <dt className="text-15 text-texto-2 lg:text-13">Pagado en 2026</dt>
+          <dt className="text-15 text-texto-2 lg:text-13">Pagado en {anio}</dt>
           <dd className="font-bold text-15 tabular-nums lg:text-26 lg:leading-tight">
-            {pagado2026}
+            {pagado}
           </dd>
         </div>
       </dl>

@@ -1,30 +1,30 @@
 import { expect, it } from 'vitest'
+import { DEUDA, SIN_DEUDA } from '../testing/deuda'
 import { resumen } from './resumen'
 
-it('con deuda: S/ 120.00, vence el 26 mar 2027 y S/ 265.00 pagados', () => {
-  const r = resumen(true)
-  expect(r).toMatchObject({
+it('con deuda: total, vencimiento y pagado en el año salen de la respuesta', () => {
+  expect(resumen(DEUDA)).toEqual({
     total: 'S/ 120.00',
     hayDeuda: true,
     proximoVencimiento: '26 mar 2027',
-    pagado2026: 'S/ 265.00',
+    anio: '2026',
+    pagado: 'S/ 265.00',
   })
-  expect(r.pendientes).toHaveLength(1)
-  expect(r.pagos).toHaveLength(6)
 })
 
-it('sin deuda: S/ 0.00, «—», S/ 385.00 y el pago de 2027A arriba', () => {
-  const r = resumen(false)
-  expect(r).toMatchObject({
+it('sin deuda: S/ 0.00, «—» y el pago nuevo suma', () => {
+  expect(resumen(SIN_DEUDA)).toMatchObject({
     total: 'S/ 0.00',
     hayDeuda: false,
     proximoVencimiento: '—',
-    pagado2026: 'S/ 385.00',
+    pagado: 'S/ 385.00',
   })
-  expect(r.pendientes).toEqual([])
-  expect(r.pagos).toHaveLength(7)
-  expect(r.pagos[0]).toMatchObject({
-    periodo: '2027A',
-    recibo: 'R-0045-131207',
+})
+
+it('el año es el del último pago', () => {
+  const pagos = DEUDA.pagos.slice(4) // solo 2025
+  expect(resumen({ ...DEUDA, pagos })).toMatchObject({
+    anio: '2025',
+    pagado: 'S/ 240.00',
   })
 })

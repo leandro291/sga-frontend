@@ -1,21 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { server } from '@/testing/server'
-import { URL_DEUDA } from '../testing/deuda'
-import { DeudasPagos } from './deudas-pagos'
+import { DEUDA, SIN_DEUDA, URL_DEUDA } from '../testing/deuda'
+import { DeudasPagos, type Regreso } from './deudas-pagos'
 
 vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 const deuda = (valor: boolean) =>
-  http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: valor }))
+  http.get(URL_DEUDA, () => HttpResponse.json(valor ? DEUDA : SIN_DEUDA))
 
-function montar() {
-  const cliente = new QueryClient()
+afterEach(() => vi.useRealTimers())
+
+function montar(pago?: Regreso, cliente = new QueryClient()) {
   render(
     <QueryClientProvider client={cliente}>
-      <DeudasPagos />
+      <DeudasPagos pago={pago} />
     </QueryClientProvider>,
   )
   return cliente
@@ -36,7 +37,7 @@ it('con deuda: resumen, la fila pendiente y los 6 pagos', async () => {
   const pend = within(
     screen.getByRole('region', { name: 'Tabla de deudas pendientes' }),
   )
-  expect(pend.getAllByRole('columnheader')).toHaveLength(5)
+  expect(pend.getAllByRole('columnheader')).toHaveLength(6)
   for (const th of pend.getAllByRole('columnheader'))
     expect(th).toHaveAttribute('scope', 'col')
   expect(pend.getByRole('cell', { name: 'Derecho de matrícula' })).toBeVisible()
@@ -46,7 +47,9 @@ it('con deuda: resumen, la fila pendiente y los 6 pagos', async () => {
   expect(
     screen.queryByText('No tienes deudas pendientes.'),
   ).not.toBeInTheDocument()
-  expect(screen.queryByText('Ver código de pago')).not.toBeInTheDocument()
+  expect(
+    pend.getByRole('button', { name: 'Ver código de pago' }),
+  ).toBeInTheDocument()
 
   const pagos = within(
     screen.getByRole('region', { name: 'Tabla de pagos realizados' }),
@@ -72,7 +75,36 @@ it('sin deuda: «No tienes deudas pendientes.», S/ 0.00 en verde y el pago de 2
   ).getAllByRole('row')
   expect(filas).toHaveLength(8)
   expect(filas[1]).toHaveTextContent('03 dic 2026')
-  expect(filas[1]).toHaveTextContent('R-0045-131207')
+  expect(filas[1]).toHaveTextContent('R-0045-200001')
+})
+
+it('las filas salen de la respuesta; un periodo nulo se muestra «—»', async () => {
+  server.use(
+    http.get(URL_DEUDA, () =>
+      HttpResponse.json({
+        ...DEUDA,
+        pendientes: [
+          {
+            ...DEUDA.pendientes[0],
+            concepto: 'Multa de biblioteca',
+            periodo: null,
+            monto_centimos: 750,
+          },
+        ],
+      }),
+    ),
+  )
+  montar()
+  const r = within(await resumen())
+  expect(r.getByText('S/ 7.50')).toBeInTheDocument()
+  const pend = within(
+    screen.getByRole('region', { name: 'Tabla de deudas pendientes' }),
+  )
+  expect(
+    pend.getByRole('cell', { name: 'Multa de biblioteca' }),
+  ).toBeInTheDocument()
+  expect(pend.getByRole('cell', { name: '—' })).toBeInTheDocument()
+  expect(screen.getByText('Carné universitario · —')).toBeInTheDocument()
 })
 
 it('celular: tarjeta por deuda y lista de pagos', async () => {
@@ -124,4 +156,80 @@ it('si falla una relectura, conserva las tablas en pantalla', async () => {
   expect(
     screen.queryByText('No se pudieron cargar tus deudas y pagos.'),
   ).not.toBeInTheDocument()
+})
+
+// Cuenta las lecturas y responde con deuda hasta que se diga lo contrario.
+function contarLecturas() {
+  const estado = { lecturas: 0, deuda: true }
+  server.use(
+    http.get(URL_DEUDA, () => {
+      estado.lecturas++
+      return HttpResponse.json(estado.deuda ? DEUDA : SIN_DEUDA)
+    }),
+  )
+  return estado
+}
+
+const pasan = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+it('al volver con `ok`: «Confirmando…», y al quedar sin deuda deja de releer', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  const cliente = new QueryClient()
+  cliente.setQueryData(['matricula', 'user_1'], {})
+  montar('ok', cliente)
+  await resumen()
+  expect(screen.getByRole('status')).toHaveTextContent('Confirmando tu pago…')
+  expect(cliente.getQueryState(['matricula', 'user_1'])?.isInvalidated).toBe(
+    false,
+  )
+
+  back.deuda = false
+  await pasan(2000)
+  await vi.waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Pago registrado.'),
+  )
+  expect(cliente.getQueryState(['matricula', 'user_1'])?.isInvalidated).toBe(
+    true,
+  )
+  const hechas = back.lecturas
+  await pasan(10_000)
+  expect(back.lecturas).toBe(hechas)
+})
+
+it('con `ok` y la primera lectura ya sin deuda (el webhook llegó antes), dice «Pago registrado.»: `?pago=ok` solo cambia el mensaje, la verdad es deuda_pendiente', async () => {
+  server.use(deuda(false))
+  montar('ok')
+  await resumen()
+  expect(screen.getByRole('status')).toHaveTextContent('Pago registrado.')
+})
+
+it('al volver con `ok` y sin aviso de Stripe: a los 30 s lo dice y deja de releer', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  montar('ok')
+  await resumen()
+  await pasan(29_000)
+  expect(screen.getByRole('status')).toHaveTextContent('Confirmando tu pago…')
+  expect(back.lecturas).toBeGreaterThan(10)
+
+  await pasan(1500)
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Todavía no vemos tu pago. Actualiza en unos minutos.',
+  )
+  const hechas = back.lecturas
+  await pasan(10_000)
+  expect(back.lecturas).toBe(hechas)
+})
+
+it('al volver con `cancelado`: lo dice y no relee', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const back = contarLecturas()
+  montar('cancelado')
+  await resumen()
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'No se completó el pago.',
+  )
+  await pasan(10_000)
+  expect(back.lecturas).toBe(1)
 })

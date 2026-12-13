@@ -1,7 +1,9 @@
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
+import type { components } from '@/lib/api/schema'
 import { fechaCorta } from '@/utils/fecha'
 import { soles } from '@/utils/moneda'
-import type { Pago } from '../utils/ejemplo'
+
+type Pago = components['schemas']['PagoHecho']
 
 const columnas: ColumnaTabla<Pago>[] = [
   {
@@ -20,7 +22,7 @@ const columnas: ColumnaTabla<Pago>[] = [
     id: 'periodo',
     header: 'Periodo',
     cell: ({ row }) => (
-      <span className="tabular-nums">{row.original.periodo}</span>
+      <span className="tabular-nums">{row.original.periodo ?? '—'}</span>
     ),
   },
   {
@@ -35,7 +37,7 @@ const columnas: ColumnaTabla<Pago>[] = [
     header: () => <span className="block text-right">Monto</span>,
     cell: ({ row }) => (
       <span className="block text-right font-semibold tabular-nums">
-        {soles(row.original.monto)}
+        {soles(row.original.monto_centimos / 100)}
       </span>
     ),
   },
@@ -61,14 +63,14 @@ export function TablaPagos({ pagos }: { pagos: Pago[] }) {
           >
             <span className="flex min-w-0 flex-col gap-1">
               <span className="font-medium text-15">
-                {p.concepto} · {p.periodo}
+                {p.concepto} · {p.periodo ?? '—'}
               </span>
               <span className="text-14 text-texto-2 tabular-nums">
                 {fechaCorta(p.fecha)} · {p.recibo}
               </span>
             </span>
             <span className="font-semibold text-15 tabular-nums">
-              {soles(p.monto)}
+              {soles(p.monto_centimos / 100)}
             </span>
           </li>
         ))}

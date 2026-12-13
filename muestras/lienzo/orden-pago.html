@@ -1,0 +1,53 @@
+<!--
+  Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1797033847-903c.
+  Archivo: project/OrdenPago.dc.html (el diálogo), con el envoltorio de project/DeudasPagos.dc.html (#dp-dlg,
+  cuadro centrado de 520px) y project/DeudasPagosMovil.dc.html (#dpm-dlg, hoja desde abajo, `compacto`).
+  Secciones: cabecera «Orden de pago», «Monto a pagar» y «Vence» con su chip, «Código de pago» con «Copiar código»;
+  del script, las medidas de cada ancho (`k`), los textos del chip y de la copia.
+  Referencia para src/features/deudas-pagos/components/orden-pago.tsx; no se sirve ni se compila.
+  Se aparta a propósito del lienzo (spec 2026-12-13-pagos-stripe-front.md, decidido por el director):
+  - Sin las pestañas «Ventanilla / Banca», sus pasos ni el código de barras (con Stripe serían falsos). Quitados
+    de este fragmento.
+  - Añade «Pagar S/ …» (lleva a la página de Stripe) al pie del diálogo; el lienzo no lo dibuja. Por eso en el
+    celular «Copiar código» va dentro de la caja del código, como en escritorio, y el pie fijo es de «Pagar».
+-->
+
+<!-- Envoltorio: escritorio `width:min(520px, 100%); max-height:100%; border-radius:14px`;
+     celular `max-height:92%; border-radius:16px 16px 0 0`; fondo rgba(18,24,46,.5). -->
+<article aria-labelledby="op-tit" style="width:100%;box-sizing:border-box;background:var(--c-superficie, #FFFFFF);font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;color:var(--c-texto, #12182E)">
+
+<!-- Cabecera -->
+<div data-tone="dark" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:{{k.head}};background:var(--c-marino, #131E43);color:var(--c-fondo, #F6F7FB)">
+<div style="display:flex;flex-direction:column;gap:{{k.hgap}};min-width:0"><span style="{{k.eyebrow}}">Orden de pago</span><h2 id="op-tit" style="margin:0;font-size:{{k.h2}};font-weight:700;letter-spacing:-.01em">{{concepto}} · {{periodo}}</h2></div>
+<button type="button" aria-label="Cerrar orden de pago" onClick="{{cerrar}}" style="flex:none;width:44px;height:{{k.closeH}};border:0;border-radius:8px;background:transparent;color:var(--c-fondo, #F6F7FB);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<!-- Monto y vencimiento -->
+<div style="display:grid;grid-template-columns:{{k.cols}};border-bottom:1px solid var(--c-atenuado, #EEF0F7)">
+<div style="min-width:0;display:flex;flex-direction:column;gap:{{k.lgap}};padding:{{k.cell}}"><span style="font-size:{{k.lab}};color:var(--c-texto-2, #535C77)">Monto a pagar</span><span style="overflow-wrap:anywhere;font-size:{{k.monto}};line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-marino, #131E43)">{{monto}}</span></div>
+<div style="min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:{{k.cell}};border-left:1px solid var(--c-atenuado, #EEF0F7)"><span style="font-size:{{k.lab}};color:var(--c-texto-2, #535C77)">Vence</span><span style="font-size:{{k.vence}};font-weight:600;font-variant-numeric:tabular-nums">{{vence}}</span><span style="display:inline-flex;align-items:center;height:{{k.bdgH}};padding:0 {{k.bdgP}};border-radius:6px;font-size:13px;font-weight:{{k.bdgW}};font-variant-numeric:tabular-nums;background:{{dBg}};color:{{dFg}}">{{diasTxt}}</span></div>
+</div>
+
+<!-- Código de pago -->
+<div style="padding:{{k.codeOut}}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:{{k.codeGap}};padding:{{k.codeIn}};border:1.5px dashed var(--c-dorado, #D2A646);border-radius:12px;background:var(--c-dorado-suave, #FBF2DC)">
+<span style="{{k.codeLab}}">Código de pago</span>
+<span style="font-size:{{k.code}};font-weight:700;letter-spacing:{{k.codeLs}};font-variant-numeric:tabular-nums;color:var(--c-marino, #131E43);user-select:all;{{k.codeWrap}};text-align:center">{{codigo}}</span>
+<button type="button" onClick="{{copiar}}" style="height:44px;display:flex;align-items:center;gap:12px;padding:0 24px;border:1px solid {{cBd}};border-radius:8px;background:var(--c-superficie, #FFFFFF);color:{{cFg}};font:inherit;font-size:15px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cIco}}"></path></svg>{{cLbl}}</button>
+<span role="status" style="font-size:15px;color:var(--c-peligro, #B3261E)">{{cErr}}</span>
+</div>
+</div>
+
+</article>
+
+<!-- Script del lienzo: medidas por ancho (`co` = celular) y textos -->
+<!--
+const k = co ? { head: '16px 8px 16px 16px', hgap: '4px', h2: '18px', closeH: '44px', eyebrow: 'font-size:14px;font-weight:600;color:var(--c-sobre-marino-tenue, #AEB8DE)', cols: 'minmax(0, 1.25fr) minmax(0, 1fr)', cell: '16px', lgap: '4px', lab: '14px', monto: '28px', vence: '16px',
+  codeOut: '16px 16px 0', codeGap: '12px', codeIn: '16px', codeLab: 'font-size:14px;font-weight:600;color:var(--c-dorado-texto, #7A5A10)', code: '22px', codeLs: '.02em', codeWrap: 'white-space:nowrap', bdgH: '24px', bdgP: '8px', bdgW: 700 }
+  : { head: '24px 16px 24px 28px', hgap: '6px', h2: '21px', closeH: '52px', eyebrow: 'font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-resalte, #F2B705)', cols: 'repeat(2, minmax(0, 1fr))', cell: '22px 28px', lgap: '2px', lab: '13px', monto: '32px', vence: '17px',
+  codeOut: '24px 28px 6px', codeGap: '14px', codeIn: '22px', codeLab: 'font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-dorado-texto, #7A5A10)', code: '28px', codeLs: '.06em', codeWrap: 'overflow-wrap:anywhere', bdgH: '22px', bdgP: '10px', bdgW: 600 };
+diasTxt: vencida ? 'Vencida hace ' + -dias + (dias === -1 ? ' día' : ' días') : dias === 0 ? 'Vence hoy' : 'Faltan ' + dias + (dias === 1 ? ' día' : ' días'),
+dBg: vencida || urge ? 'var(--c-peligro-suave, #FCE9E7)' : 'var(--c-accion-suave, #E9EEFF)', dFg: vencida || urge ? 'var(--c-peligro, #B3261E)' : 'var(--c-marino-2, #2442A8)',  // urge = 0 <= dias <= 7
+cLbl: cp === 'ok' ? 'Código copiado' : 'Copiar código', cFg: cp === 'ok' ? 'var(--c-exito, #1D6B45)' : 'var(--c-marino, #131E43)', cBd: cp === 'ok' ? 'var(--c-exito, #1D6B45)' : 'var(--c-borde-campo, #858EA8)',
+cIco: cp === 'ok' ? 'M5 12.5l4.5 4.5L19 7.5' : 'M9 9h11v11H9zM5 15H4V4h11v1', cErr: cp === 'no' ? 'No se pudo copiar. Selecciona el código y cópialo.' : '',
+-->

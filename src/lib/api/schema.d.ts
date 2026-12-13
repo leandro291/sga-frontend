@@ -185,6 +185,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/deuda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deuda Estudiante
+         * @description «Deudas y pagos»: lo que debe y lo que pagó.
+         */
+        get: operations["deuda_estudiante_api_v1_estudiante_deuda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estudiante/deudas/{deuda_id}/pagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pagar
+         * @description La página de Stripe donde paga una deuda suya. Sin cuerpo: el monto lo pone
+         *     el servidor.
+         */
+        post: operations["pagar_api_v1_estudiante_deudas__deuda_id__pagar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pagos/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aviso De Stripe
+         * @description Lo llama Stripe, sin sesión: la firma sobre el cuerpo crudo es la credencial.
+         */
+        post: operations["aviso_de_stripe_api_v1_pagos_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud": {
         parameters: {
             query?: never;
@@ -318,26 +379,6 @@ export interface paths {
          * @description La portada: clases de hoy, matrícula en curso, deuda y la siguiente matrícula.
          */
         get: operations["inicio_estudiante_api_v1_estudiante_inicio_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/estudiante/deuda": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Deuda Estudiante
-         * @description Si el estudiante tiene deuda pendiente (la ventana «Deudas y pagos»).
-         */
-        get: operations["deuda_estudiante_api_v1_estudiante_deuda_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1088,11 +1129,40 @@ export interface components {
         };
         /**
          * DeudaEstudiante
-         * @description Si el estudiante tiene deuda pendiente (dato fijo del seed, sin monto).
+         * @description Lo que debe (por vencimiento) y lo que pagó (del más reciente al más antiguo).
          */
         DeudaEstudiante: {
             /** Deuda Pendiente */
             deuda_pendiente: boolean;
+            /** Pendientes */
+            pendientes: components["schemas"]["DeudaPendiente"][];
+            /** Pagos */
+            pagos: components["schemas"]["PagoHecho"][];
+        };
+        /** DeudaPendiente */
+        DeudaPendiente: {
+            /** Id */
+            id: number;
+            /** Concepto */
+            concepto: string;
+            /** Periodo */
+            periodo: string | null;
+            /**
+             * Emitida El
+             * Format: date
+             */
+            emitida_el: string;
+            /**
+             * Vence El
+             * Format: date
+             */
+            vence_el: string;
+            /** Dias Para Vencer */
+            dias_para_vencer: number;
+            /** Monto Centimos */
+            monto_centimos: number;
+            /** Codigo Pago */
+            codigo_pago: string;
         };
         /**
          * Eleccion
@@ -1126,6 +1196,11 @@ export interface components {
              * Format: date-time
              */
             publicado_en: string;
+        };
+        /** EnlaceDePago */
+        EnlaceDePago: {
+            /** Url */
+            url: string;
         };
         /** Equivalencias */
         Equivalencias: {
@@ -1521,6 +1596,22 @@ export interface components {
             promedio_acumulado: number | null;
             /** Periodos */
             periodos: components["schemas"]["PeriodoMerito"][];
+        };
+        /** PagoHecho */
+        PagoHecho: {
+            /**
+             * Fecha
+             * Format: date
+             */
+            fecha: string;
+            /** Concepto */
+            concepto: string;
+            /** Periodo */
+            periodo: string | null;
+            /** Recibo */
+            recibo: string;
+            /** Monto Centimos */
+            monto_centimos: number;
         };
         /** PeriodoAsistencia */
         PeriodoAsistencia: {
@@ -2654,6 +2745,156 @@ export interface operations {
             };
         };
     };
+    deuda_estudiante_api_v1_estudiante_deuda_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeudaEstudiante"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pagar_api_v1_estudiante_deudas__deuda_id__pagar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deuda_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnlaceDePago"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Esa deuda no existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Esta deuda ya está pagada. O: Tu pago se está confirmando. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No se pudo conectar con Stripe. Inténtalo de nuevo. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Los pagos en línea no están configurados. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    aviso_de_stripe_api_v1_pagos_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "stripe-signature"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Firma o cuerpo inválidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Los pagos en línea no están configurados. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     salud_api_v1_salud_get: {
         parameters: {
             query?: never;
@@ -2973,40 +3214,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InicioEstudiante"];
-                };
-            };
-            /** @description Inicia sesión para continuar. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No es estudiante. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deuda_estudiante_api_v1_estudiante_deuda_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeudaEstudiante"];
                 };
             };
             /** @description Inicia sesión para continuar. */

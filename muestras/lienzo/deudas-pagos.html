@@ -7,11 +7,10 @@
   Referencia para src/features/deudas-pagos/components/ (deudas-pagos, resumen, tabla-pendientes, tabla-pagos) y
   src/app/routes/_auth/deudas.tsx (banda y barra de título); no se sirve ni se compila.
   Se aparta a propósito del lienzo (spec 2026-12-09-deudas-pagos.md, tarjeta 3.5):
-  - Sin «Ver código de pago» ni el diálogo de la orden de pago (tarjeta 3.6): la tabla de pendientes no lleva la
-    columna del botón y la tarjeta del celular no lleva el botón. Quitado de este fragmento el diálogo (OrdenPago).
-  - El lienzo decide «pagado» con sessionStorage; la app lee `deuda_pendiente` de `GET /api/v1/estudiante/deuda`
-    (el back solo guarda si hay deuda) y los montos, conceptos y fechas son constantes del front (`utils/ejemplo.ts`).
-  - Con `deuda_pendiente` falso la página muestra «No tienes deudas pendientes.» y suma arriba el pago del 03 dic 2026.
+  - El diálogo de la orden de pago está aparte, en `orden-pago.html` (spec 2026-12-13-pagos-stripe-front.md).
+  - El lienzo decide «pagado» con sessionStorage y datos fijos; la app lee filas, montos y fechas de
+    `GET /api/v1/estudiante/deuda`. «Pagado en {año}» usa el año del último pago.
+  - Al volver de Stripe (`?pago=ok|cancelado`) sale un mensaje encima del resumen; el lienzo no lo dibuja.
   - Cargando y error («Reintentar») no existen en el lienzo: usan `Cargando` y `ErrorCarga` de components/estados.tsx.
 -->
 
@@ -26,7 +25,7 @@
 <sc-for list="{{res}}" as="r" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;padding:18px 28px;border-left:{{r.bl}}"><span style="font-size:13px;color:var(--c-texto-2, #535C77)">{{r.l}}</span><span style="font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:{{r.fg}}">{{r.v}}</span></div></sc-for>
 </section>
 
-<!-- Escritorio: deudas pendientes (#dp-pen); en el lienzo la última columna lleva el botón «Ver código de pago» (3.6) -->
+<!-- Escritorio: deudas pendientes (#dp-pen); la última columna lleva el botón «Ver código de pago» -->
 <section aria-labelledby="dp-pen" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
 <div style="display:flex;align-items:center;height:52px;padding:0 22px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="dp-pen" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:600;color:var(--c-marino, #131E43)">Deudas pendientes</h2></div>
 <sc-if value="{{hayPen}}" hint-placeholder-val="{{ true }}">
@@ -68,7 +67,7 @@
 <div style="display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--c-atenuado, #EEF0F7);font-size:15px"><span style="color:var(--c-texto-2, #535C77)">Pagado en 2026</span><b style="font-variant-numeric:tabular-nums">{{pag26}}</b></div>
 </section>
 
-<!-- Celular: deudas pendientes (#dpm-pen); la tarjeta del lienzo lleva «Ver código de pago» (3.6) -->
+<!-- Celular: deudas pendientes (#dpm-pen); la tarjeta lleva «Ver código de pago» -->
 <section aria-labelledby="dpm-pen" style="flex:none;display:flex;flex-direction:column;gap:12px">
 <h2 id="dpm-pen" style="margin:0;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Deudas pendientes</h2>
 <sc-for list="{{pen}}" as="d" hint-placeholder-count="1"><div style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;padding:16px 16px;display:flex;flex-direction:column;gap:12px">

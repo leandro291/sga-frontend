@@ -22,6 +22,7 @@ import {
   CALIFICACIONES,
   URL_CALIFICACIONES,
 } from '@/features/calificaciones/testing/calificaciones'
+import { DEUDA } from '@/features/deudas-pagos/testing/deuda'
 import {
   INICIO as INICIO_DOCENTE,
   URL_INICIO as URL_INICIO_DOCENTE,
@@ -1481,7 +1482,7 @@ const DOCENTE_DEUDA = http.get('http://localhost:8000/api/v1/yo', () =>
 it('deudas: abre con la banda, el resumen y la barra la marca activa', async () => {
   server.use(
     yo,
-    http.get(URL_DEUDA, () => HttpResponse.json({ deuda_pendiente: true })),
+    http.get(URL_DEUDA, () => HttpResponse.json(DEUDA)),
   )
   pintar('/deudas')
   expect(
@@ -1503,6 +1504,20 @@ it('deudas: abre con la banda, el resumen y la barra la marca activa', async () 
       screen.getByRole('navigation', { name: 'Ventanas abiertas' }),
     ).getByRole('link', { name: 'Deudas y pagos' }),
   ).toHaveAttribute('aria-current', 'page')
+})
+
+it.each([
+  ['cancelado', 'No se completó el pago.'],
+  ['otra-cosa', null],
+])('deudas: `?pago=%s` al volver de Stripe', async (pago, mensaje) => {
+  server.use(
+    yo,
+    http.get(URL_DEUDA, () => HttpResponse.json(DEUDA)),
+  )
+  pintar(`/deudas?pago=${pago}`)
+  await screen.findByRole('region', { name: 'Resumen' })
+  if (mensaje) expect(screen.getByText(mensaje)).toBeInTheDocument()
+  else expect(screen.queryByText(/tu pago|el pago/)).not.toBeInTheDocument()
 })
 
 it('deudas: el docente no pide la API del estudiante', async () => {
