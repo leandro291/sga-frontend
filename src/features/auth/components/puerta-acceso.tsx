@@ -6,7 +6,11 @@ import { CerrarSesion } from './cerrar-sesion'
 // no se cierra la sesión sola para que no pase en silencio.
 const avisos: Record<number, { mensaje: string; boton: string }> = {
   401: { mensaje: 'Tu sesión no es válida.', boton: 'Ingresar de nuevo' },
-  403: { mensaje: 'Tu cuenta no tiene acceso.', boton: 'Cerrar sesión' },
+  403: {
+    mensaje:
+      'No pudimos darte acceso al SGA con esta cuenta. Pide a quien administra el SGA que revise tu rol y tu correo institucional, y vuelve a ingresar.',
+    boton: 'Cerrar sesión',
+  },
 }
 
 export function PuertaAcceso({ children }: { children: ReactNode }) {

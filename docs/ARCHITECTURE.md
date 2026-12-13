@@ -171,7 +171,7 @@ para la revisión.
 - Token: `lib/api/client.ts` expone `registrarToken()`; un middleware `onRequest` de `openapi-fetch` pone
   `Authorization: Bearer <token>` cuando hay token. `$api` y `fetchClient` lo mandan en todas las llamadas.
 - `_auth` pinta `PuertaAcceso` (`features/auth`), que pide `GET /api/v1/yo` con `useYo` (`fetchClient`, clave
-  `['yo', userId]`, sin reintentos, el código HTTP en `error.cause`): 200 pinta la página; 403 «Tu cuenta no tiene acceso.»; 401 «Tu sesión no es
+  `['yo', userId]`, sin reintentos, el código HTTP en `error.cause`): 200 pinta la página; 403 «No pudimos darte acceso al SGA con esta cuenta. …» (el mismo `403` sale por sin rol, rol distinto, correo no verificado o ajeno al dominio, correo ya existente o `sub` ajeno: el texto no culpa a una sola causa); 401 «Tu sesión no es
   válida.» (con sesión de Clerk viva es un error de configuración, por eso no se cierra la sesión sola); otro error,
   «No se pudo conectar con la API.». Los botones llaman a `useClerk().signOut()` (`CerrarSesion`).
 - `_auth` arma la página: `PuertaAcceso` → `BarraSGA` (`<header>`; `persona` de `useYo` y `alCerrarSesion` con
