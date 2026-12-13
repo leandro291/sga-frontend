@@ -47,7 +47,12 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
-import { PLAN, URL_PLAN } from '@/features/plan-academico/testing/plan'
+import {
+  PLAN,
+  PLAN_2026,
+  URL_PLAN,
+  URL_PLAN_2026,
+} from '@/features/plan-academico/testing/plan'
 import {
   DETALLE_AHORA,
   SESIONES,
@@ -1279,6 +1284,62 @@ it('plan: si falla avisa y, al reintentar, muestra el plan', async () => {
       name: 'Plan Académico · Plan de estudios 2023',
     }),
   ).toBeInTheDocument()
+})
+
+it('plan: elegir una fila deja el plan en la URL, marca solo esa y «atrás» vuelve al tuyo', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () => HttpResponse.json(PLAN)),
+    http.get(URL_PLAN_2026, () => HttpResponse.json(PLAN_2026)),
+  )
+  const router = crear('/plan', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  const lista = await screen.findByRole('region', {
+    name: 'Lista de planes de estudio',
+  })
+  const marcada = () => within(lista).getByRole('row', { current: true })
+
+  // Enter sobre un enlace es un clic.
+  fireEvent.click(
+    within(lista).getByRole('link', { name: 'Plan de estudios 2026' }),
+  )
+  await screen.findByRole('tab', { name: 'Cursos del plan (2)' })
+  expect(router.state.location.search).toEqual({ plan: 3 })
+  expect(marcada()).toHaveTextContent('Plan de estudios 2026')
+  expect(within(lista).getAllByRole('link', { current: 'page' })).toHaveLength(
+    1,
+  )
+
+  router.history.back()
+  await screen.findByRole('tab', { name: /^Equivalencias/ })
+  expect(marcada()).toHaveTextContent('Tu plan')
+
+  // El resto de la fila hace lo mismo que el nombre.
+  fireEvent.click(within(lista).getByRole('cell', { name: '2026A' }))
+  await screen.findByRole('tab', { name: 'Cursos del plan (2)' })
+  fireEvent.click(screen.getByRole('link', { name: 'Volver a tu plan' }))
+  await screen.findByRole('tab', { name: /^Equivalencias/ })
+  expect(router.state.location.search).toEqual({})
+})
+
+it('plan: un «?plan=» que no existe muestra el tuyo', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () => HttpResponse.json(PLAN)),
+  )
+  pintar('/plan?plan=999')
+  expect(
+    await screen.findByRole('tab', { name: /^Equivalencias/ }),
+  ).toBeInTheDocument()
+  expect(
+    within(
+      screen.getByRole('region', { name: 'Lista de planes de estudio' }),
+    ).getByRole('row', { current: true }),
+  ).toHaveTextContent('Tu plan')
 })
 
 const calificaciones = http.get(URL_CALIFICACIONES, () =>

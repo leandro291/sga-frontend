@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -5,9 +6,11 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { PLAN, type PlanAcademico } from '../testing/plan'
 import { PlanAcademico as Plan } from './plan-academico'
+
+vi.mock('@clerk/react', () => ({ useAuth: () => ({ userId: 'user_1' }) }))
 
 // El detalle del curso lleva un enlace de TanStack Router: va dentro de un router.
 async function montar(plan: PlanAcademico) {
@@ -15,7 +18,11 @@ async function montar(plan: PlanAcademico) {
     routeTree: createRootRoute({ component: () => <Plan plan={plan} /> }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
-  render(<RouterProvider router={router} />)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
   await screen.findByRole('tablist')
 }
 const fila = (codigo: string) =>

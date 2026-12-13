@@ -1,6 +1,9 @@
+import { Link } from '@tanstack/react-router'
 import { type KeyboardEvent, useId, useState } from 'react'
+import { Cargando, ErrorCarga } from '@/components/estados'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
+import { useCursosDePlan } from '../api/use-cursos-de-plan'
 import { cicloCorto, planCorto, promedio } from '../utils/formato'
 import { CursosPorCiclo } from './cursos-por-ciclo'
 import { DetalleCurso, HojaCurso, PanelCurso } from './detalle-curso'
@@ -8,25 +11,48 @@ import { Equivalencias } from './equivalencias'
 import { PlanesDeEstudio } from './planes-de-estudio'
 
 type Plan = components['schemas']['PlanAcademico']
+type PlanDeLaCarrera = components['schemas']['PlanDeLaCarrera']
 type Pestana = 'cursos' | 'equivalencias'
 
 /**
  * Escritorio de «Plan Académico»: planes, datos del alumno y resumen, las pestañas
  * «Cursos del plan» y «Equivalencias» y el detalle del curso elegido (panel desde `xl`,
  * hoja por debajo). Todo lo que muestra llega del servidor; aquí no se calcula nada.
- * Debe tener al menos un curso.
+ * `plan` debe tener al menos un curso. Con `otro` (un plan que no es el del alumno) se
+ * ven sus cursos, sin estados, resumen ni equivalencias.
  */
-export function PlanAcademico({ plan }: { plan: Plan }) {
+export function PlanAcademico({
+  plan,
+  otro,
+}: {
+  plan: Plan
+  otro?: PlanDeLaCarrera
+}) {
   const id = useId()
-  const { estudiante, resumen, ciclos, cursos, equivalencias } = plan
+  const { estudiante, resumen } = plan
+  const consulta = useCursosDePlan(otro?.id)
+  const { ciclos, cursos } = otro
+    ? (consulta.data ?? { ciclos: [], cursos: [] })
+    : plan
+  const equivalencias = otro ? null : plan.equivalencias
+  const cicloActual = otro ? null : estudiante.ciclo_actual
+  const idVisto = otro?.id ?? plan.planes.find((p) => p.propio)?.id
   const [pestana, setPestana] = useState<Pestana>('cursos')
-  const [elegido, setElegido] = useState(
-    () =>
-      (cursos.find((c) => c.ciclo === estudiante.ciclo_actual) ?? cursos[0])
-        .codigo,
-  )
+  const [elegido, setElegido] = useState<string>()
   const [enHoja, setEnHoja] = useState(false)
-  const curso = cursos.find((c) => c.codigo === elegido) ?? cursos[0]
+  // Al cambiar de plan, todo vuelve a su punto de partida.
+  const [anterior, setAnterior] = useState(idVisto)
+  if (anterior !== idVisto) {
+    setAnterior(idVisto)
+    setPestana('cursos')
+    setElegido(undefined)
+    setEnHoja(false)
+  }
+  // Sin elección, el primero del ciclo actual; si no hay cursos, `undefined`.
+  const curso =
+    cursos.find((c) => c.codigo === elegido) ??
+    cursos.find((c) => c.ciclo === cicloActual) ??
+    cursos.at(0)
 
   function elegir(codigo: string) {
     setElegido(codigo)
@@ -93,81 +119,121 @@ export function PlanAcademico({ plan }: { plan: Plan }) {
   return (
     <div className="px-8 pt-7 pb-12 xl:flex xl:items-start xl:gap-7">
       <div className="flex min-w-0 flex-col gap-7 xl:flex-1">
-        <PlanesDeEstudio planes={plan.planes} />
+        <PlanesDeEstudio planes={plan.planes} elegido={idVisto} />
         <section
-          aria-label={`Cursos del ${planCorto(plan.plan.nombre)}`}
+          aria-label={`Cursos del ${planCorto(otro?.nombre ?? plan.plan.nombre)}`}
           className="overflow-hidden rounded-lg border border-borde bg-superficie"
         >
-          <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-8 gap-y-4 border-borde border-b px-5.5 py-4.5">
-            {datos.map(([etiqueta, valor]) => (
-              <div key={etiqueta} className="flex flex-col gap-0.5">
-                <dt className="text-13 text-texto-2">{etiqueta}</dt>
-                <dd className="font-medium text-15 tabular-nums">{valor}</dd>
-              </div>
-            ))}
-          </dl>
-          <div
-            role="tablist"
-            aria-label="Detalle del plan"
-            className="flex gap-1.5 border-borde border-b px-4"
-          >
-            {pestanas.map(([p, texto, n]) => (
-              <button
-                key={p}
-                id={`${id}-${p}`}
-                type="button"
-                role="tab"
-                aria-selected={pestana === p}
-                aria-controls={`${id}-panel-${p}`}
-                tabIndex={pestana === p ? 0 : -1}
-                onClick={() => setPestana(p)}
-                onKeyDown={teclado}
-                className={`h-13 border-0 border-b-3 bg-transparent px-4 font-semibold text-15 ${foco} ${
-                  pestana === p
-                    ? 'border-resalte text-marino'
-                    : 'border-transparent text-texto-2'
-                }`}
+          {otro ? (
+            <div className="flex flex-wrap items-center justify-between gap-4 border-borde border-b px-5.5 py-4.5">
+              <p className="text-15">
+                Estás viendo el {otro.nombre}. Tu avance está en tu plan.
+              </p>
+              <Link
+                to="/plan"
+                resetScroll={false}
+                className={`inline-flex h-11 items-center rounded-lg border border-borde-campo px-4 font-semibold text-15 ${foco}`}
               >
-                {texto} <span className="font-medium text-texto-2">({n})</span>
-              </button>
-            ))}
-          </div>
-          <div
-            role="tabpanel"
-            id={`${id}-panel-cursos`}
-            aria-labelledby={`${id}-cursos`}
-            hidden={pestana !== 'cursos'}
-          >
-            <CursosPorCiclo
-              ciclos={ciclos}
-              cursos={cursos}
-              cicloActual={estudiante.ciclo_actual}
-              elegido={elegido}
-              alElegir={elegir}
-            />
-          </div>
-          {equivalencias && (
-            <div
-              role="tabpanel"
-              id={`${id}-panel-equivalencias`}
-              aria-labelledby={`${id}-equivalencias`}
-              hidden={pestana !== 'equivalencias'}
-            >
-              <Equivalencias
-                equivalencias={equivalencias}
-                planOrigen={plan.plan.nombre}
-                cursos={cursos}
-              />
+                Volver a tu plan
+              </Link>
+            </div>
+          ) : (
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-8 gap-y-4 border-borde border-b px-5.5 py-4.5">
+              {datos.map(([etiqueta, valor]) => (
+                <div key={etiqueta} className="flex flex-col gap-0.5">
+                  <dt className="text-13 text-texto-2">{etiqueta}</dt>
+                  <dd className="font-medium text-15 tabular-nums">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {curso ? (
+            <>
+              <div
+                role="tablist"
+                aria-label="Detalle del plan"
+                className="flex gap-1.5 border-borde border-b px-4"
+              >
+                {pestanas.map(([p, texto, n]) => (
+                  <button
+                    key={p}
+                    id={`${id}-${p}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={pestana === p}
+                    aria-controls={`${id}-panel-${p}`}
+                    tabIndex={pestana === p ? 0 : -1}
+                    onClick={() => setPestana(p)}
+                    onKeyDown={teclado}
+                    className={`h-13 border-0 border-b-3 bg-transparent px-4 font-semibold text-15 ${foco} ${
+                      pestana === p
+                        ? 'border-resalte text-marino'
+                        : 'border-transparent text-texto-2'
+                    }`}
+                  >
+                    {texto}{' '}
+                    <span className="font-medium text-texto-2">({n})</span>
+                  </button>
+                ))}
+              </div>
+              <div
+                role="tabpanel"
+                id={`${id}-panel-cursos`}
+                aria-labelledby={`${id}-cursos`}
+                hidden={pestana !== 'cursos'}
+              >
+                <CursosPorCiclo
+                  key={idVisto}
+                  ciclos={ciclos}
+                  cursos={cursos}
+                  cicloActual={cicloActual}
+                  elegido={curso.codigo}
+                  alElegir={elegir}
+                />
+              </div>
+              {equivalencias && (
+                <div
+                  role="tabpanel"
+                  id={`${id}-panel-equivalencias`}
+                  aria-labelledby={`${id}-equivalencias`}
+                  hidden={pestana !== 'equivalencias'}
+                >
+                  <Equivalencias
+                    equivalencias={equivalencias}
+                    planOrigen={plan.plan.nombre}
+                    cursos={plan.cursos}
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            // Solo llega aquí otro plan: el propio siempre trae cursos.
+            <div className="px-5.5 py-4.5">
+              {consulta.isPending ? (
+                <Cargando enTarjeta />
+              ) : consulta.error ? (
+                <ErrorCarga
+                  enTarjeta
+                  mensaje="No se pudo cargar el plan."
+                  alReintentar={() => consulta.refetch()}
+                />
+              ) : (
+                <p className="text-15 text-texto-2">
+                  Este plan aún no tiene cursos.
+                </p>
+              )}
             </div>
           )}
         </section>
       </div>
 
-      <PanelCurso idTitulo={tituloPanel}>
-        <DetalleCurso curso={curso} cursos={cursos} alElegir={setElegido} />
-      </PanelCurso>
+      {curso && (
+        <PanelCurso idTitulo={tituloPanel}>
+          <DetalleCurso curso={curso} cursos={cursos} alElegir={setElegido} />
+        </PanelCurso>
+      )}
 
-      {enHoja && (
+      {enHoja && curso && (
         <HojaCurso idTitulo={tituloHoja} alCerrar={() => setEnHoja(false)}>
           <DetalleCurso
             curso={curso}

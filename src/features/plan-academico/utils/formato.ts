@@ -3,6 +3,11 @@ import type { components } from '@/lib/api/schema'
 export type Curso = components['schemas']['CursoPlan']
 export type CicloPlan = components['schemas']['CicloPlan']
 export type Estado = Curso['estado']
+/** Un curso del plan que se ve: en otro plan no trae estado, nota ni periodo. */
+export type CursoVisto = components['schemas']['CursoDeUnPlan'] &
+  Partial<Pick<Curso, 'estado' | 'nota' | 'periodo'>>
+
+export const conEstado = (c: CursoVisto): c is Curso => c.estado !== undefined
 
 const NOMBRES = [
   'Primero',
@@ -37,14 +42,14 @@ const plural = (n: number, uno: string, varios: string) =>
   `${n} ${n === 1 ? uno : varios}`
 
 /** El tipo de hora lectiva sale de las horas semanales del curso. */
-export function tipoDeHoras(c: Curso) {
+export function tipoDeHoras(c: CursoVisto) {
   if (c.horas_teoria > 0 && c.horas_laboratorio > 0)
     return 'Teórico-Laboratorio'
   if (c.horas_teoria > 0) return 'Teórico-Práctico'
   return 'Práctico'
 }
 
-export const horasPorSemana = (c: Curso) =>
+export const horasPorSemana = (c: CursoVisto) =>
   `Teoría ${c.horas_teoria} · Práctica ${c.horas_practica} · Laboratorio ${c.horas_laboratorio}`
 
 export const PALABRA_ESTADO: Record<Estado, string> = {

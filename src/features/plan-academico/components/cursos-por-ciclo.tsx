@@ -3,7 +3,9 @@ import { foco } from '@/utils/estilos'
 import {
   type CicloPlan,
   type Curso,
+  type CursoVisto,
   cicloTitulo,
+  conEstado,
   PALABRA_ESTADO,
   resumenCiclo,
   tipoDeHoras,
@@ -24,6 +26,7 @@ const td = 'px-3.5 py-3.5'
  * «Cursos del plan»: la tabla agrupada por ciclo. Los ciclos se pliegan (abre el actual)
  * y «Expandir/Contraer todos» los mueve a la vez.
  * El curso elegido lo decide quien lo monta (el detalle está fuera).
+ * Sin estados (otro plan) no hay columna «Estado».
  */
 export function CursosPorCiclo({
   ciclos,
@@ -33,7 +36,7 @@ export function CursosPorCiclo({
   alElegir,
 }: {
   ciclos: CicloPlan[]
-  cursos: Curso[]
+  cursos: CursoVisto[]
   cicloActual: number | null
   elegido: string
   alElegir: (codigo: string) => void
@@ -43,6 +46,7 @@ export function CursosPorCiclo({
   )
 
   const porCodigo = new Map(cursos.map((c) => [c.codigo, c]))
+  const hayEstados = cursos.some(conEstado)
   const todosAbiertos = ciclos.every((c) => abiertos.has(c.ciclo))
   function alternar(ciclo: number) {
     const nuevo = new Set(abiertos)
@@ -108,9 +112,11 @@ export function CursosPorCiclo({
               <th scope="col" className={th}>
                 Requisitos
               </th>
-              <th scope="col" className={`${th} pr-5.5`}>
-                Estado
-              </th>
+              {hayEstados && (
+                <th scope="col" className={`${th} pr-5.5`}>
+                  Estado
+                </th>
+              )}
             </tr>
           </thead>
           {ciclos.map((g) => {
@@ -118,7 +124,11 @@ export function CursosPorCiclo({
             return (
               <tbody key={g.ciclo}>
                 <tr className="border-borde border-t bg-fondo">
-                  <th scope="rowgroup" colSpan={9} className="p-0 text-left">
+                  <th
+                    scope="rowgroup"
+                    colSpan={hayEstados ? 9 : 8}
+                    className="p-0 text-left"
+                  >
                     <button
                       type="button"
                       aria-expanded={abierto}
@@ -197,25 +207,30 @@ export function CursosPorCiclo({
                         ))}
                         <td className="px-3.5 py-2">
                           <span className="flex flex-wrap gap-1.5">
-                            {c.requisitos.map((r) => (
-                              <button
-                                key={r}
-                                type="button"
-                                onClick={() => alElegir(r)}
-                                aria-label={`${r}, ${PALABRA_ESTADO[porCodigo.get(r)?.estado ?? 'pendiente'].toLowerCase()}. Ver detalle`}
-                                className={`h-11 rounded-sm border border-borde bg-superficie px-2 font-semibold text-13 tabular-nums ${TEXTO_ESTADO[porCodigo.get(r)?.estado ?? 'pendiente']} ${foco}`}
-                              >
-                                {r}
-                              </button>
-                            ))}
+                            {c.requisitos.map((r) => {
+                              const estado = porCodigo.get(r)?.estado
+                              return (
+                                <button
+                                  key={r}
+                                  type="button"
+                                  onClick={() => alElegir(r)}
+                                  aria-label={`${r}${estado ? `, ${PALABRA_ESTADO[estado].toLowerCase()}` : ''}. Ver detalle`}
+                                  className={`h-11 rounded-sm border border-borde bg-superficie px-2 font-semibold text-13 tabular-nums ${TEXTO_ESTADO[estado ?? 'pendiente']} ${foco}`}
+                                >
+                                  {r}
+                                </button>
+                              )
+                            })}
                             {c.requisitos.length === 0 && (
                               <span className="text-texto-2">—</span>
                             )}
                           </span>
                         </td>
-                        <td className={`${td} pr-5.5`}>
-                          <EstadoCurso curso={c} />
-                        </td>
+                        {conEstado(c) && (
+                          <td className={`${td} pr-5.5`}>
+                            <EstadoCurso curso={c} />
+                          </td>
+                        )}
                       </tr>
                     ))}
               </tbody>
