@@ -1,7 +1,7 @@
 # feat: PROM FINAL en vivo en Registro de Notas (frontend)
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/52
 - **Spec:** 2026-12-13-promedio-en-vivo-notas-front.md
 
 ## Qué cambió
