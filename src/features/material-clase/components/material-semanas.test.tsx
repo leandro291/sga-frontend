@@ -59,36 +59,11 @@ it('con el semestre pasado de la semana 16, las unidades salen completadas', () 
   expect(screen.getByText('Semestre terminado')).toBeInTheDocument()
 })
 
-it('los filtros y la búsqueda cambian la lista, con sus conteos', () => {
+it('a cualquier semana se llega desplegando su unidad', () => {
   pintar()
-  const filtros = screen.getByRole('group', { name: 'Tipo de material' })
-  expect(
-    within(filtros)
-      .getAllByRole('button')
-      .map((b) => b.textContent),
-  ).toEqual(['Todo3', 'Archivos1', 'Enlaces1', 'Grabaciones1'])
-
-  fireEvent.click(within(filtros).getByRole('button', { name: /Enlaces/ }))
-  expect(screen.getByText('1 resultado')).toBeInTheDocument()
-  expect(screen.getByText('Documentación de React')).toBeInTheDocument()
-  expect(screen.queryByText('Clase del 1 de setiembre')).not.toBeInTheDocument()
-  expect(screen.queryByRole('listitem', { name: 'Semana 2' })).toBeNull()
-
-  fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar material' }), {
-    target: { value: 'nada' },
-  })
-  expect(
-    screen.getByText('Ningún material coincide con la búsqueda.'),
-  ).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }))
-  expect(screen.getByText('Clase del 1 de setiembre')).toBeInTheDocument()
-})
-
-it('elegir una semana en la tira abre su unidad y la enfoca', () => {
-  pintar()
-  fireEvent.click(screen.getByRole('button', { name: /^Semana 7,/ }))
-  expect(unidad(/^Unidad 2/)).toHaveAttribute('aria-expanded', 'true')
-  expect(semana(7)).toHaveFocus()
+  expect(screen.queryByRole('listitem', { name: 'Semana 7' })).toBeNull()
+  fireEvent.click(unidad(/^Unidad 2/))
+  expect(semana(7)).toBeInTheDocument()
 })
 
 it('solo lectura: el sílabo se descarga y no hay con qué cambiarlo', () => {

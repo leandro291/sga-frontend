@@ -17,7 +17,7 @@
     y relleno. Abre `VisorPDF` (muestras/visor-pdf.html) con el PDF del back en vez del diálogo del lienzo; «Preparando…»
     mientras llega y, si falla, un aviso con el botón disponible. El botón lo recibe `MiMatricula` por la prop `imprimir`
     (lo arma `app/routes/_auth/index.tsx` con `ImprimirConstancia`, de la feature `constancias`).
-  - Sin carrera en el subtítulo: «Jueves 3 de diciembre · Periodo 2026B».
+  - Sin título visible ni subtítulo (director, 13 dic): el `h1` «Espacio de trabajo» es `sr-only`, sin ocupar espacio.
   - Deuda: una sola línea «Deudas: Al día / Pendiente» (con icono y texto); no «Deudas 2026B» ni «Deudas 2027A: S/ 120.00».
     El enlace «Preparar matrícula 2027A» pasa a «Ver matrícula 2027A» si ya la completó; en el celular lleva el plazo debajo.
   - Dorado y amarillo (`resalte`, `dorado-suave`) solo en «Ahora»: el punto y la etiqueta de la clase en curso y, en el
@@ -31,8 +31,7 @@
   - Espacios fuera de la escala 4·8·12·16·24·32 pasan al más cercano: 10 → 8, 14 → 12 o 16, 18 → 16, 22 → 24, 28 → 32,
     30 → 32, y 38, 46, 58 y 82 → 32 (también el relleno de la diapositiva). La letra de 13 px es el mínimo. Las cabeceras
     de las tarjetas son `min-h` (52 px en escritorio, 44 en el celular) para que un título largo baje de renglón.
-  - Los títulos usan `text-28` (escritorio y celular; el lienzo dibuja 26 px en el celular) y el anuncio, `text-44`
-    en escritorio y `text-22` en el celular (tokens nuevos de la 2.1).
+  - El anuncio usa `text-44` en escritorio y `text-22` en el celular (tokens nuevos de la 2.1).
   - «Ver programación horaria» (con la 4.2) va al pie de «Mis clases de hoy», también sin clases, con el mismo texto en
     escritorio y celular.
     Los accesos son enlaces a https://example.com/<servicio> con `target="_blank"`, `rel="noopener noreferrer"` y el
@@ -48,7 +47,7 @@
 <!-- ===== ESCRITORIO · Main.dc.html (main) ===== -->
 <main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:38px 46px 58px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
-<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:15px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B · Ingeniería de Sistemas</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 </div>
 
@@ -165,7 +164,7 @@
 
 <!-- ===== CELULAR · InicioMovil.dc.html (main) ===== -->
 <main style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-size:26px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1><span style="font-size:14px;color:var(--c-texto-2, #535C77)">Jueves 3 de diciembre · Periodo 2026B</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-size:26px;font-weight:700;color:var(--c-marino, #131E43)">Espacio de trabajo</h1></div>
 
 <section aria-labelledby="im-hoy" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:10px;overflow:hidden">
 <div style="display:flex;align-items:center;height:44px;padding:0 16px;background:var(--c-cabecera, #FFFFFF);border-bottom:1px solid var(--c-borde, #E0E4EE)"><h2 id="im-hoy" style="margin:0;font-family:'Atkinson Hyperlegible Next', system-ui, sans-serif;font-size:16px;font-weight:700;color:var(--c-marino, #131E43)">Mis clases de hoy</h2></div>

@@ -1,7 +1,6 @@
 import { Anuncios } from '@/components/anuncios'
 import { ClasesDeHoy } from '@/components/clases-de-hoy'
 import { Cargando, ErrorCarga } from '@/components/estados'
-import { textoDia } from '@/utils/fecha'
 import { useInicioDocente } from '../api/use-inicio-docente'
 import { ANUNCIOS } from '../utils/contenido'
 import { CalendarioAcademico } from './calendario-academico'
@@ -21,24 +20,9 @@ export function EspacioDocente({ rutas }: { rutas: RutasDocente }) {
   const { data, error, isPending, refetch } = useInicioDocente()
   return (
     <div className="flex flex-col gap-3.5 px-3 pt-4 pb-6 lg:gap-7 lg:px-9.5 lg:pt-8 lg:pb-12">
-      <div className="flex flex-col gap-0.5 px-1 lg:gap-1.5 lg:px-0">
-        <h1 className="font-bold text-22 text-marino lg:text-28">
-          Espacio de trabajo
-        </h1>
-        {data && (
-          <p className="text-14 text-texto-2 first-letter:uppercase lg:text-15">
-            {textoDia(data.fecha)}
-            {data.periodo && ` · Periodo ${data.periodo}`}
-            {data.periodo && (
-              <span className="max-lg:hidden">
-                {' '}
-                · {data.secciones.length}{' '}
-                {data.secciones.length === 1 ? 'sección' : 'secciones'}
-              </span>
-            )}
-          </p>
-        )}
-      </div>
+      <h1 className="px-1 font-bold text-22 text-marino lg:px-0 lg:text-28">
+        Espacio de trabajo
+      </h1>
       {isPending && <Cargando />}
       {error && (
         <ErrorCarga

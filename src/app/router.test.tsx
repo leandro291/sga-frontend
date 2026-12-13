@@ -47,7 +47,12 @@ import {
   FINALIZADO,
   URL_CURSOS,
 } from '@/features/mis-cursos/testing/cursos'
-import { PLAN, URL_PLAN } from '@/features/plan-academico/testing/plan'
+import {
+  PLAN,
+  PLAN_2026,
+  URL_PLAN,
+  URL_PLAN_2026,
+} from '@/features/plan-academico/testing/plan'
 import {
   DETALLE_AHORA,
   SESIONES,
@@ -159,9 +164,7 @@ it('pantalla dentro de la barra', async () => {
 it('inicio por rol: el estudiante ve su portada con los datos del back', async () => {
   server.use(yo, inicio)
   pintar('/')
-  expect(
-    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
-  ).toBeInTheDocument()
+  await screen.findByRole('region', { name: 'Mis clases de hoy' })
   for (const bloque of [
     'Mis clases de hoy',
     'Mi matrícula 2026B',
@@ -211,9 +214,7 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     }),
   )
   pintar('/')
-  expect(
-    await screen.findByText('jueves 3 de diciembre · Periodo 2026B'),
-  ).toBeInTheDocument()
+  await screen.findByRole('region', { name: 'Tu clase de ahora' })
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   for (const bloque of [
     'Tu clase de ahora',
@@ -1283,6 +1284,72 @@ it('plan: si falla avisa y, al reintentar, muestra el plan', async () => {
       name: 'Plan Académico · Plan de estudios 2023',
     }),
   ).toBeInTheDocument()
+})
+
+it('plan: elegir una fila deja el plan en la URL, marca solo esa y «atrás» vuelve al tuyo', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () => HttpResponse.json(PLAN)),
+    http.get(URL_PLAN_2026, () => HttpResponse.json(PLAN_2026)),
+  )
+  const router = crear('/plan', true)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  const lista = await screen.findByRole('region', {
+    name: 'Lista de planes de estudio',
+  })
+  const marcada = () => within(lista).getByRole('row', { current: true })
+
+  // Enter sobre un enlace es un clic.
+  fireEvent.click(
+    within(lista).getByRole('link', { name: 'Plan de estudios 2026' }),
+  )
+  await screen.findByRole('tab', { name: 'Cursos del plan (2)' })
+  expect(router.state.location.search).toEqual({ plan: 3 })
+  expect(marcada()).toHaveTextContent('Plan de estudios 2026')
+  expect(within(lista).getAllByRole('link', { current: 'page' })).toHaveLength(
+    1,
+  )
+
+  router.history.back()
+  await screen.findByRole('tab', { name: /^Equivalencias/ })
+  expect(marcada()).toHaveTextContent('Tu plan')
+
+  // El resto de la fila hace lo mismo que el nombre. Desde «Equivalencias», el
+  // otro plan abre en sus cursos.
+  fireEvent.click(screen.getByRole('tab', { name: /^Equivalencias/ }))
+  fireEvent.click(within(lista).getByRole('cell', { name: '2026A' }))
+  expect(
+    await screen.findByRole('tab', { name: 'Cursos del plan (2)' }),
+  ).toHaveAttribute('aria-selected', 'true')
+  expect(
+    screen.getByRole('tabpanel', { name: 'Cursos del plan (2)' }),
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: 'Volver a tu plan' }))
+  await screen.findByRole('tab', { name: /^Equivalencias/ })
+  expect(router.state.location.search).toEqual({})
+  expect(
+    screen.getByRole('region', { name: 'Cursos del plan 2023' }),
+  ).toHaveFocus()
+})
+
+it('plan: un «?plan=» que no existe muestra el tuyo', async () => {
+  server.use(
+    yo,
+    http.get(URL_PLAN, () => HttpResponse.json(PLAN)),
+  )
+  pintar('/plan?plan=999')
+  expect(
+    await screen.findByRole('tab', { name: /^Equivalencias/ }),
+  ).toBeInTheDocument()
+  expect(
+    within(
+      screen.getByRole('region', { name: 'Lista de planes de estudio' }),
+    ).getByRole('row', { current: true }),
+  ).toHaveTextContent('Tu plan')
 })
 
 const calificaciones = http.get(URL_CALIFICACIONES, () =>

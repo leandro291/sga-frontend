@@ -13,6 +13,8 @@
   - Quitar pide confirmación en un <dialog> (decisión del director; el lienzo no la trae).
   - Tope de 10 MB (Cloudinary Free); el lienzo dice 50 MB.
   - «Semana actual», «Próxima» y «Completada» salen de `semana_actual` del back, no del reloj.
+  - Sin la tira de semanas bajo la cabecera (U1 a U4, S1 a S16; decisión del director, 2026-12-13).
+  - Sin la fila de filtros («Todo», «Archivos», «Enlaces», «Grabaciones») ni el buscador (decisión del director, 2026-12-13).
 -->
 
 <!-- Selector de sección, escritorio (DocMaterial) -->
@@ -46,21 +48,8 @@ const items = (this.props.secs || demo).map(k => { const on = k.cur === 'true' |
 <dl style="margin:0;padding:{{k.dlp}};display:grid;grid-template-columns:{{k.dlc}};gap:{{k.dlg}}">
 <sc-for list="{{cab.campos}}" as="k" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><dt style="font-size:14px;color:var(--c-texto-2, #535C77)">{{k.l}}</dt><dd style="margin:0;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;color:{{k.fg}}">{{k.v}}</dd></div></sc-for>
 </dl>
-<div style="background:var(--c-fondo, #F6F7FB);border-top:1px solid var(--c-borde, #E0E4EE);padding:{{k.sp}};overflow-x:auto">
-<div style="min-width:{{k.minw}}">
-<sc-if value="{{k.labs}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="display:grid;grid-template-columns:{{gcols}};column-gap:2px"><sc-for list="{{labs}}" as="l" hint-placeholder-count="4"><span style="grid-column:{{l.col}};min-width:0;padding:10px 8px 8px;border-bottom:2px solid {{l.c}};font-size:14px;font-weight:600;color:var(--c-marino, #131E43);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-variant-numeric:tabular-nums;color:var(--c-texto-2, #535C77)">U{{l.n}}</span> {{l.t}}</span></sc-for></div></sc-if>
-<div role="group" aria-label="Ir a una semana" style="display:grid;grid-template-columns:{{k.gc}};gap:{{k.sgap}}"><sc-for list="{{segs}}" as="g" hint-placeholder-count="16"><button type="button" aria-label="{{g.al}}" aria-current="{{g.cur}}" onClick="{{g.pick}}" style="min-width:0;height:{{k.sh}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:0;border-top:3px solid {{g.top}};border-radius:{{k.sr}};background:{{g.bg}};color:{{g.fg}};font:inherit;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:{{g.fw}}">{{g.n}}</span><span style="font-size:14px;color:{{g.sfg}}">{{g.d}}</span></button></sc-for></div>
-</div>
-</div>
 </section>
 
-
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:{{k.fgap}}">
-<div role="group" aria-label="Tipo de material" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{filtros}}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{f.pr}}" onClick="{{f.pick}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font:inherit;font-size:15px;font-weight:600">{{f.t}}<span style="font-weight:500;font-variant-numeric:tabular-nums">{{f.n}}</span></button></sc-for></div>
-<label style="flex:1 1 200px;max-width:{{k.smax}};display:flex;align-items:center;gap:12px;height:48px;box-sizing:border-box;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto-2, #535C77)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><input type="search" aria-label="Buscar material" placeholder="Buscar material" value="{{q}}" onChange="{{onQ}}" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--c-texto, #12182E)"></label>
-<sc-if value="{{filtrando}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:15px;color:var(--c-texto-2, #535C77);font-variant-numeric:tabular-nums">{{resTxt}}</span><button type="button" onClick="{{quitarF}}" style="height:44px;padding:0 16px;border:1px solid var(--c-borde-campo, #858EA8);border-radius:8px;background:var(--c-superficie, #FFFFFF);color:var(--c-texto, #12182E);font:inherit;font-size:15px;font-weight:600">Quitar filtros</button></sc-if>
-</div>
-<sc-if value="{{sinRes}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border:1px dashed var(--c-borde-campo, #858EA8);border-radius:10px;background:var(--c-superficie, #FFFFFF);font-size:15px;color:var(--c-texto-2, #535C77)">Ningún material coincide con la búsqueda.</p></sc-if>
 
 <sc-for list="{{unidades}}" as="u" hint-placeholder-count="4">
 <sc-if value="{{u.show}}" hint-placeholder-val="{{ true }}"><section aria-labelledby="{{u.hid}}" style="background:var(--c-superficie, #FFFFFF);border:1px solid var(--c-borde, #E0E4EE);border-radius:12px;overflow:hidden">

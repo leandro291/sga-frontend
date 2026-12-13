@@ -14,13 +14,11 @@ const ESTADOS = {
     tono: 'en-curso',
     texto: 'En curso',
     opcion: 'Actual',
-    resumen: 'periodo en curso',
   },
   finalizado: {
     tono: 'exito',
     texto: 'Finalizado',
     opcion: 'Finalizado',
-    resumen: 'periodo terminado',
   },
 } as const
 
@@ -227,9 +225,6 @@ export function MisCursos({
             )}
           </div>
         </div>
-        <p className="flex h-11 items-center text-15 text-texto-2 max-lg:hidden">
-          {cuantos} · {estado.resumen}
-        </p>
       </div>
 
       <div className="max-lg:hidden">

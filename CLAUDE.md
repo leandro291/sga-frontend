@@ -19,6 +19,7 @@ Flujo `shared → features → app`, alias `@/` → `src/`; Biome lo hace cumpli
 - `/calificaciones` es del estudiante (`features/calificaciones`, `useCalificaciones`; referencia `muestras/lienzo/calificaciones.html`); `/notas` es del docente.
 - Clases: las de función del tema (`bg-accion`); las de shadcn solo en `components/ui` y `@layer base` (`docs/DESIGN-SYSTEM.md`).
 - `/plan` (Plan Académico): `resumen.cursos_total` y `cursos_aprobados` cuentan solo cursos obligatorios (26 de 61 en el seed; el lienzo cuenta los 66 en «Todos»); la vista móvil y la de escritorio van las dos en el DOM y la hoja de impresión sale con `print:block`.
+- `/plan?plan=<id>` muestra los cursos de otro plan de la carrera (`useCursosDePlan`, solo escritorio): llegan sin `estado` (tipo `CursoVisto`); un id propio o que no esté en `planes[]` muestra el del alumno.
 
 ## Documentos
 
