@@ -90,6 +90,7 @@ hay que volver a medir.
 - **Portada del estudiante** (`features/espacio-estudiante`): espacios solo de la escala 4·8·12·16·24·32 px y nada de
   letra bajo 13 px, aunque el lienzo traiga 14, 18, 22, 30 o 46 px. Dorado y amarillo (`resalte`, `dorado-suave`) solo en
   «Ahora»: el carrusel usa `marino`, `accion` y `marino-2`.
+- **Paneles de «Agregar material» y del sílabo** (`components/material/clases.ts`): cada columna es etiqueta + control de 48 px + línea de error siempre montada; el panel usa `items-start` y desde `sm` los botones llevan arriba un relleno del alto de una etiqueta más 8 px (`sm:pt-[calc(1lh+--spacing(2))]`) para quedar en la línea de los controles; su fila (`FILA_ARCHIVO`, también en el sílabo) va sin separación vertical desde `sm` para que, al bajar, el relleno no deje un hueco de más. El campo de archivo mide `h-12` y su columna `w-104` (416 px): con menos, el navegador corta el texto nativo por el medio; si la fila no alcanza, archivo y botones pasan juntos a la fila de abajo.
 - **Corte:** escritorio desde `lg` (64rem = 1024 px); debajo, celular. Las dos versiones de la barra están en el
   DOM y se ocultan con `max-lg:hidden` y `lg:hidden`.
 - **Barra SGA:** fila superior de 58 px (`min-h-14.5`) y pestañas de 46 px (`h-11.5`) en escritorio; cabecera de

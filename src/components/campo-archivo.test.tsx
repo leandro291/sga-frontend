@@ -77,3 +77,17 @@ it('acepta un archivo de 10 MB justos', () => {
     'false',
   )
 })
+
+it('la línea de error está siempre montada, vacía y anunciable', () => {
+  render(
+    <CampoArchivo
+      id="ms-file"
+      etiqueta="Archivo"
+      formatos={['PDF']}
+      alCambiar={vi.fn()}
+    />,
+  )
+  const linea = document.getElementById('ms-file-error')
+  expect(linea).toHaveAttribute('aria-live', 'polite')
+  expect(linea).toBeEmptyDOMElement()
+})

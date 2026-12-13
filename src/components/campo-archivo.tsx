@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { cn } from '@/lib/utils'
 
 // Igual que el CHECK de `material.bytes` en el backend: 10 MB.
 const MAX_BYTES = 10 * 1024 * 1024
@@ -62,12 +61,8 @@ export function CampoArchivo({
           setErrorLocal(err)
           alCambiar(archivo && !err ? archivo : null)
         }}
-        className={cn(
-          'rounded-md bg-superficie p-3 text-15 text-texto focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2',
-          mensaje
-            ? 'border-2 border-peligro'
-            : 'border border-borde-campo border-dashed',
-        )}
+        // Plantilla y no `cn`: `cn` quita `text-15` al ver `text-texto`.
+        className={`h-12 w-full min-w-0 rounded-md bg-superficie px-3 py-1.5 text-15 text-texto file:mr-3 file:rounded-md file:border-0 file:bg-atenuado file:px-3 file:py-1.5 file:font-semibold file:text-texto focus-visible:outline-2 focus-visible:outline-accion focus-visible:outline-offset-2 ${mensaje ? 'border-2 border-peligro' : 'border border-borde-campo border-dashed'}`}
       />
       {/* Siempre montado: el lector de pantalla anuncia el texto que cambia. */}
       <span
