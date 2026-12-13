@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Globo } from './globo'
 
@@ -12,6 +13,18 @@ it('aparece como status con su mensaje', () => {
   expect(screen.getByRole('status')).toHaveTextContent(
     'Pago realizado con éxito',
   )
+})
+
+it('monta la región status vacía antes de que entre el texto', () => {
+  const html = renderToString(<Globo mensaje="Listo" />)
+  expect(html).toMatch(/<div role="status"[^>]*><\/div>/)
+})
+
+it('con el dedo encima el reloj sigue corriendo', () => {
+  render(<Globo mensaje="Listo" />)
+  fireEvent.pointerEnter(screen.getByRole('status'), { pointerType: 'touch' })
+  pasan(8100)
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
 
 it('se cierra con el botón', () => {
@@ -30,10 +43,10 @@ it('se cierra solo a los 8 s', () => {
 
 it('con el mouse encima no se cierra y al salir cuenta de nuevo', () => {
   render(<Globo mensaje="Listo" />)
-  fireEvent.mouseEnter(screen.getByRole('status'))
+  fireEvent.pointerEnter(screen.getByRole('status'), { pointerType: 'mouse' })
   pasan(20_000)
   expect(screen.getByRole('status')).toBeInTheDocument()
-  fireEvent.mouseLeave(screen.getByRole('status'))
+  fireEvent.pointerLeave(screen.getByRole('status'), { pointerType: 'mouse' })
   pasan(7900)
   expect(screen.getByRole('status')).toBeInTheDocument()
   pasan(200)
