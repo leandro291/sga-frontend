@@ -2,14 +2,14 @@
   Fragmento del lienzo «SGA · Rediseño visual» (artifact 5JPcDB7L16bN4g3e6MgPbk), versión 1796907534-72d5.
   Archivos: project/Login.dc.html (escritorio, 1440 px: panel «Comunicados» y tarjeta «Ingresar» dentro de <main>) y
   project/LoginMovil.dc.html (celular, 390×844: cabecera marina, tarjeta «Ingresar» y comunicados), con los datos de sus
-  scripts. Referencia para features/auth (apariencia-clerk) y components/logo-sga; no se sirve ni se compila.
+  scripts. Referencia para features/auth (formulario-ingreso) y components/logo-sga; no se sirve ni se compila.
   Desde el 13 dic la disposición de la pantalla ya no es esta: manda la muestra de la fortaleza del Callao aprobada por
   el director (marca, título y formulario centrados sobre `fondo-fortaleza.tsx`, mesa de ayuda al pie, sin comunicados
   ni periodo académico). De aquí siguen valiendo la marca, el texto de la mesa de ayuda y los campos. En lo demás, donde
   el spec 2026-12-10-inicio-sesion.md y el lienzo chocan, manda el spec. El código se aparta además en esto:
-  - El formulario es el de Clerk: campos, ojo, errores, botón de Google y «¿Olvidaste tu contraseña?» son suyos. La tarjeta
-    toma colores, bordes, alturas y letra; el campo dice «Código de estudiante o docente», no «Correo institucional».
-    Clerk puede pedir la contraseña en un segundo paso y en desarrollo muestra «Development mode».
+  - El formulario es propio (spec 2026-12-13-ingreso-propio-front.md): código y contraseña a la vez, sin placeholder;
+    el campo dice «Código de estudiante o docente», no «Correo institucional». «¿Olvidaste tu contraseña?» va debajo de
+    la contraseña, y después del botón, «o» y «Continuar con Google» (sin icono). Los otros pasos: `acceso.html`.
   - La tarjeta «Ingresar» usa el radio del tema: 14 px (aquí 12), mide 400 px (aquí 420) y en escritorio tiene menos
     relleno y campos de 48 px (aquí 52), para que quepa con la cabecera centrada.
   - El título de la portada usa los tamaños del tema: 44 px en escritorio (aquí 42) y 28 px en el celular (aquí 26).
