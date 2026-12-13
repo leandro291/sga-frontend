@@ -32,7 +32,7 @@ function columnasDe(alElegir: (codigo: string) => void): ColumnaTabla<Curso>[] {
         <button
           type="button"
           onClick={() => alElegir(row.original.codigo)}
-          className={`min-h-11 rounded-sm text-left font-medium text-15 print:min-h-0 ${foco}`}
+          className={`min-h-11 min-w-64 whitespace-normal rounded-sm py-1.5 text-left font-medium text-15 print:min-h-0 ${foco}`}
         >
           <span className="font-semibold text-marino-2 tabular-nums">
             {row.original.codigo}
@@ -46,7 +46,9 @@ function columnasDe(alElegir: (codigo: string) => void): ColumnaTabla<Curso>[] {
       id: 'docente',
       header: 'Docente',
       cell: ({ row }) => (
-        <span className="text-texto-2">{row.original.docente}</span>
+        <span className="block min-w-40 whitespace-normal py-1.5 text-texto-2">
+          {row.original.docente}
+        </span>
       ),
     },
     ...UNIDADES.map(

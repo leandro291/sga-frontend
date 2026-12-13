@@ -34,7 +34,7 @@ function BotonCurso({ seccion: s }: { seccion: Seccion }) {
       type="button"
       aria-current={si}
       onClick={() => alElegir(s.curso_codigo)}
-      className={`min-h-11 cursor-pointer rounded-md px-2 text-left font-medium text-texto ${si ? 'bg-dorado-suave' : ''} ${foco}`}
+      className={`min-h-11 min-w-64 cursor-pointer whitespace-normal rounded-md px-2 py-1.5 text-left font-medium text-texto ${si ? 'bg-dorado-suave' : ''} ${foco}`}
     >
       <span className="font-semibold text-marino-2 tabular-nums">
         {s.curso_codigo}

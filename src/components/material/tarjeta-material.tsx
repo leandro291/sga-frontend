@@ -223,7 +223,7 @@ export function TarjetaMaterial({
           onClose={() => setConfirmando(false)}
           aria-labelledby={`${id}-titulo`}
           aria-describedby={`${id}-texto`}
-          className="m-auto w-100 max-w-11/12 overscroll-contain rounded-xl bg-superficie p-6 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50"
+          className="m-auto w-100 max-w-11/12 overscroll-contain rounded-xl bg-superficie p-6 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200"
         >
           {confirmando && (
             <>

@@ -9,10 +9,41 @@
 @source not "../changelog";
 @source not "../CLAUDE.md";
 
+/*
+ * Respaldo mientras llega la fuente (o si no llega): `size-adjust` iguala el ancho de un texto en español
+ * al de Atkinson, para que las líneas no salten. Arial y Liberation Sans miden igual; Roboto es el de Android.
+ */
+@font-face {
+  font-family: "Atkinson respaldo";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "Atkinson respaldo";
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 98%;
+}
+@font-face {
+  font-family: "Atkinson respaldo Roboto";
+  font-weight: 400 500;
+  src: local("Roboto");
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: "Atkinson respaldo Roboto";
+  font-weight: 600 800;
+  src: local("Roboto Bold");
+  size-adjust: 104%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-sans:
+    "Atkinson Hyperlegible Next", "Atkinson respaldo",
+    "Atkinson respaldo Roboto", system-ui, sans-serif;
   --color-marino: #131e43;
   --color-marino-2: #2442a8;
   --color-accion: #2f5be0;
@@ -136,5 +167,24 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Solo con el dedo: con ratón, el botón encogido se sale del puntero y se pierde el clic. */
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    button:not(:disabled, [aria-disabled="true"], [role="tab"]) {
+      transition: scale 160ms ease-out;
+
+      &:active {
+        scale: 0.97;
+      }
+    }
+  }
+}
+
+/* Fuera de capas para ganar a `text-15`: con menos de 16 px, iOS hace zoom al tocar un campo. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
   }
 }
