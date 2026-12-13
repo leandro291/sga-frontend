@@ -1,7 +1,7 @@
 # fix: app al 80 % en escritorio y limpieza de filtros, aviso y buscador
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/56
 - **Spec:** build normal
 
 ## Qué cambió
@@ -19,4 +19,4 @@ Pedido del director: la app se veía demasiado grande y esos controles sobraban.
 
 ## Riesgo
 `zoom` no cambia los puntos de corte ni `vh`/`dvh`: un `dvh` nuevo en escritorio dejaría hueco (usar
-`min-h-pantalla`). Solo se probó en Chrome.
+`min-h-pantalla`). En Safari anterior a 26.4 los paneles de la barra se cierran al hacer clic dentro.
