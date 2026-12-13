@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { TIPOS } from '@/components/horario-semanal'
 import type { components } from '@/lib/api/schema'
-import { foco } from '@/utils/estilos'
+import { ENTRADA_HOJA, foco } from '@/utils/estilos'
 import { textoAula, textoHora } from '@/utils/horario'
 
 type Curso = components['schemas']['CursoCursado']
@@ -137,7 +137,7 @@ export function HojaClase({
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close()
       }}
-      className="m-0 mt-auto max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50"
+      className={`m-0 mt-auto max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 ${ENTRADA_HOJA}`}
     >
       {/* Tirador: solo adorno, la hoja no se arrastra. */}
       <span

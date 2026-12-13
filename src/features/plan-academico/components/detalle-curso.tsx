@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useRef } from 'react'
-import { foco } from '@/utils/estilos'
+import { ENTRADA_HOJA, foco } from '@/utils/estilos'
 import {
   type Curso,
   cicloDetalle,
@@ -214,7 +214,7 @@ export function HojaCurso({
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close()
       }}
-      className="m-0 mt-auto max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50"
+      className={`m-0 mt-auto max-h-11/12 w-full max-w-none overscroll-contain rounded-t-2xl bg-superficie p-0 text-texto shadow-2xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-texto/50 ${ENTRADA_HOJA}`}
     >
       <span
         aria-hidden="true"
