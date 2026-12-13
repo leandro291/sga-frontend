@@ -1,7 +1,7 @@
 # feat: orden de pago y pago con Stripe (3.6 y 10.1, front)
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/48
 - **Spec:** 2026-12-13-pagos-stripe-front.md
 
 ## Qué cambió
