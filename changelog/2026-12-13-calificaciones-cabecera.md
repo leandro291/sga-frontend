@@ -1,7 +1,7 @@
 # fix: cabecera en una línea en Calificaciones y Mis Cursos
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/47
 - **Spec:** build normal
 
 ## Qué cambió
