@@ -117,7 +117,7 @@ hay que volver a medir.
 - Nota aprobatoria `nota-aprobada` (#0b5ed7) y desaprobatoria `peligro` (#b3261e), sin rótulos visibles pero con
   texto accesible (para lectores de pantalla). No hay token propio para la desaprobatoria: es `peligro`.
 - Sin textos explicativos pequeños: solo datos, etiquetas, acciones y errores breves.
-- Sin escudo ni nombre de la universidad.
+- Sin escudo ni nombre de la universidad; única excepción: el logo «SGA UNAC» (`components/logo-sga.tsx`).
 - Las acciones principales siempre visibles, no escondidas en pestañas ni desplegables.
 - Créditos solo como texto, sin gráficos ni cuadrículas.
 - Accesibilidad: contraste AA en los pares de texto; objetivos táctiles de 44 px (el mínimo AA de WCAG 2.2 es
