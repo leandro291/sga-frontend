@@ -272,7 +272,9 @@ export interface paths {
         };
         /**
          * Yo
-         * @description La persona que inició sesión y sus roles (el front los usa para sus menús).
+         * @description La persona que inició sesión y sus roles (el front los usa para sus menús). Es
+         *     el único endpoint que crea: en el primer ingreso con `rol` en Clerk, crea la
+         *     persona, su subtipo y su cuenta.
          */
         get: operations["yo_api_v1_yo_get"];
         put?: never;
@@ -2946,6 +2948,27 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Yo"];
                 };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin rol, rol distinto al registrado o correo no válido. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin periodo de matrícula, sin concepto de matrícula o sin códigos de estudiante libres este año: no se pudo crear el registro. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
