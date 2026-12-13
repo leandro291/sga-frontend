@@ -18,3 +18,7 @@ El código y la contraseña deben verse juntos desde el principio; Clerk pedía 
 Es autenticación y los estados de Clerk (verificación, contraseña nueva, tarea pendiente, vuelta de Google) solo están
 probados con un Clerk simulado hasta la revisión a mano. La respuesta de la API de Clerk sigue distinguiendo en la
 pestaña de red una cuenta inexistente; se corta activando «user enumeration protection» en el Dashboard.
+
+Una cuenta sin contraseña no puede entrar con su código ni ponerse una desde «¿Olvidaste tu contraseña?». Decisión del
+director: toda cuenta debe tener usuario y contraseña (las de demo ya la tienen, con `app.seed.clerk`). La invitación
+(tarjeta 1.2) tendrá que exigir contraseña.

@@ -132,6 +132,9 @@ VITE_CLERK_PUBLISHABLE_KEY=
    contraseña y código por correo activos (recuperar la contraseña y verificar un equipo nuevo usan el código).
    **SSO connections → Google**, activo. Paso a paso en el SETUP del backend, que
    además pone a las cuentas de demo su código y contraseña.
+   **Toda cuenta necesita usuario y contraseña**: sin contraseña no se puede entrar con el código ni ponerse una desde
+   «¿Olvidaste tu contraseña?». `app.seed.clerk` se la pone a las de demo; a una creada a mano en el Dashboard hay que
+   ponerle las dos, y la invitación (tarjeta 1.2) tendrá que exigir contraseña.
 3. El backend necesita `CLERK_AUTHORIZED_PARTIES=http://localhost:5173` (ver el SETUP del backend).
 
 Cómo encaja con el router: [ARCHITECTURE.md](ARCHITECTURE.md#clerk-con-tanstack-router).
