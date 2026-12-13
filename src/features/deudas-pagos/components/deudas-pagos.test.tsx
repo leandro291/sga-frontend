@@ -197,11 +197,11 @@ it('al volver con `ok`: «Confirmando…», y al quedar sin deuda deja de releer
   expect(back.lecturas).toBe(hechas)
 })
 
-it('con `ok` escrito a mano por quien no debía nada, no dice «Pago registrado»', async () => {
+it('con `ok` y la primera lectura ya sin deuda (el webhook llegó antes), dice «Pago registrado.»: `?pago=ok` solo cambia el mensaje, la verdad es deuda_pendiente', async () => {
   server.use(deuda(false))
   montar('ok')
   await resumen()
-  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Pago registrado.')
 })
 
 it('al volver con `ok` y sin aviso de Stripe: a los 30 s lo dice y deja de releer', async () => {

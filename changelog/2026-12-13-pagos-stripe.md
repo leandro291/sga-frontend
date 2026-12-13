@@ -17,8 +17,7 @@
   ocupa el pie del diálogo (en el celular, «Copiar código» queda dentro de la caja del código).
 
 - Correcciones de la revisión: «Pagar» no manda dos peticiones con clics del mismo instante (`useRef`, se libera con
-  error o con `pageshow` persistido); `?pago=ok` sin deuda desde la primera lectura no muestra aviso; el fondo del
-  diálogo solo cierra si el pulsar y el soltar empezaron en él (no al soltar un arrastre de selección); un 409 al
+  error o con `pageshow` persistido); el fondo del diálogo solo cierra si el pulsar y el soltar empezaron en él (no al soltar un arrastre de selección); un 409 al
   pagar relee la deuda (`usePagar` pasa a `useMutation` + `fetchClient`, porque `$api` no da el código HTTP; el error
   lleva el `detail` de mensaje y el código en `cause`, y `mutate` recibe el id de la deuda).
 - Estilo de la orden alineado con el lienzo: `letter-spacing` del código (.02em celular, .06em escritorio), rejilla
