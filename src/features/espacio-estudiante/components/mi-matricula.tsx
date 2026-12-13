@@ -6,6 +6,7 @@ import type { components } from '@/lib/api/schema'
 import { cn } from '@/lib/utils'
 import { foco } from '@/utils/estilos'
 import { textoPlazo } from '@/utils/fecha'
+import { DERECHO_MATRICULA, soles } from '@/utils/moneda'
 
 type Inicio = components['schemas']['InicioEstudiante']
 
@@ -80,6 +81,23 @@ export function MiMatricula({
               </span>
             </Fila>
           </dl>
+        ) : deudaPendiente ? (
+          <p className="p-4 text-15 lg:p-0">
+            <span className="text-peligro">
+              Tienes pendiente el derecho de matrícula (
+              {soles(DERECHO_MATRICULA)}). Págalo para matricularte
+              {siguiente && ` en ${siguiente.periodo}`}.
+            </span>{' '}
+            <Link
+              to="/deudas"
+              className={cn(
+                'font-semibold text-accion hover:text-marino-2',
+                foco,
+              )}
+            >
+              Ir a Deudas y pagos
+            </Link>
+          </p>
         ) : (
           <p className="p-4 text-15 text-texto-2 lg:p-0">
             No tienes matrícula en este periodo.

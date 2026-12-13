@@ -90,10 +90,27 @@ it('mi matrícula: «Imprimir constancia» solo con la matrícula completada', a
   ).not.toBeInTheDocument()
 })
 
-it('mi matrícula: sin matrícula, el texto vacío', async () => {
-  await pintar({ matricula: null })
+it('mi matrícula: sin matrícula y sin deuda, el texto vacío', async () => {
+  await pintar({ matricula: null, deudaPendiente: false })
   expect(
     screen.getByText('No tienes matrícula en este periodo.'),
   ).toBeInTheDocument()
   expect(screen.queryByText('Completado')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'Ir a Deudas y pagos' }),
+  ).not.toBeInTheDocument()
+})
+
+it('mi matrícula: sin matrícula y con deuda, el aviso y el enlace a Deudas', async () => {
+  await pintar({ matricula: null, deudaPendiente: true })
+  const aviso = screen.getByText(
+    'Tienes pendiente el derecho de matrícula (S/ 120.00). Págalo para matricularte en 2027A.',
+  )
+  expect(aviso).toHaveClass('text-peligro')
+  expect(
+    screen.queryByText('No tienes matrícula en este periodo.'),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.getByRole('link', { name: 'Ir a Deudas y pagos' }),
+  ).toHaveAttribute('href', '/deudas')
 })
