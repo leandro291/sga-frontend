@@ -138,3 +138,12 @@
     @apply font-sans;
   }
 }
+
+/* Fuera de capas para ganar a `text-15`: con menos de 16 px, iOS hace zoom al tocar un campo. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
