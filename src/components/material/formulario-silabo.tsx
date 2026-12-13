@@ -5,6 +5,7 @@ import {
   BOTON,
   BOTON_PRINCIPAL,
   COLUMNA_ARCHIVO,
+  FILA_ARCHIVO,
   PANEL,
 } from './clases'
 import type { Edicion } from './edicion'
@@ -47,34 +48,36 @@ export function FormularioSilabo({
 
   return (
     <form onSubmit={publicar} aria-label="Sílabo" className={PANEL}>
-      <div className={COLUMNA_ARCHIVO}>
-        <CampoArchivo
-          id={`${id}-silabo`}
-          etiqueta="Archivo PDF del sílabo"
-          formatos={['PDF']}
-          error={rechazo}
-          alCambiar={(a) => {
-            setArchivo(a)
-            setRechazo('')
-          }}
-        />
-      </div>
-      <div className={ACCIONES}>
-        <button
-          type="submit"
-          disabled={!archivo || enviando}
-          className={`h-12 ${BOTON_PRINCIPAL}`}
-        >
-          Publicar sílabo
-        </button>
-        <button
-          type="button"
-          onClick={alCancelar}
-          disabled={enviando}
-          className={`h-12 ${BOTON}`}
-        >
-          Cancelar
-        </button>
+      <div className={FILA_ARCHIVO}>
+        <div className={COLUMNA_ARCHIVO}>
+          <CampoArchivo
+            id={`${id}-silabo`}
+            etiqueta="Archivo PDF del sílabo"
+            formatos={['PDF']}
+            error={rechazo}
+            alCambiar={(a) => {
+              setArchivo(a)
+              setRechazo('')
+            }}
+          />
+        </div>
+        <div className={ACCIONES}>
+          <button
+            type="submit"
+            disabled={!archivo || enviando}
+            className={`h-12 ${BOTON_PRINCIPAL}`}
+          >
+            Publicar sílabo
+          </button>
+          <button
+            type="button"
+            onClick={alCancelar}
+            disabled={enviando}
+            className={`h-12 ${BOTON}`}
+          >
+            Cancelar
+          </button>
+        </div>
       </div>
     </form>
   )

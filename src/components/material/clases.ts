@@ -24,15 +24,18 @@ export const COLUMNA_ARCHIVO = 'w-104 min-w-0 grow'
 
 /**
  * Columna del archivo o del enlace junto a los botones: si no caben en la fila,
- * pasan a la de abajo juntos y los botones no se quedan solos.
+ * pasan a la de abajo juntos y los botones no se quedan solos. Desde `sm` sin
+ * separación vertical: si los botones bajan de fila, les basta su relleno.
  */
-export const FILA_ARCHIVO = 'flex min-w-0 grow flex-wrap items-start gap-4'
+export const FILA_ARCHIVO =
+  'flex min-w-0 grow flex-wrap items-start gap-4 sm:gap-y-0'
 
 /**
- * Botones del panel. En escritorio el relleno de arriba (alto de una etiqueta,
- * `1lh`, más sus 8 px de separación) los baja a la línea de los controles.
+ * Botones del panel. Desde `sm` (por debajo nunca caben al lado del archivo) el
+ * relleno de arriba (alto de una etiqueta, `1lh`, más sus 8 px de separación)
+ * los baja a la línea de los controles.
  */
-export const ACCIONES = 'flex gap-3 text-15 lg:pt-[calc(1lh+--spacing(2))]'
+export const ACCIONES = 'flex gap-3 text-15 sm:pt-[calc(1lh+--spacing(2))]'
 
 /** Campo de texto; el borde cambia con el error. */
 export const campo = (error: string) =>
