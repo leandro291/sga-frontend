@@ -110,6 +110,7 @@ hay que volver a medir.
   que la página no se encoja al cambiar de sección o sesión.
 - **Tablas:** `Tabla` no parte líneas; la celda de un nombre (curso, docente) sí, con `whitespace-normal` y un ancho
   mínimo (`min-w-64` curso, `min-w-40` persona). Prueba con `muestras/nombres-largos.html`.
+- **Clic y manita:** una fila que elige algo es `Tabla` con `clicable` y su botón lleva `botonDeFila` (`utils/estilos.ts`): su `::after` cubre toda la fila y el foco la rodea. La manita sale de una sola regla en `@layer base` de `index.css` (botones, `summary`, `select`, casillas, radios, archivos y la `label` que envuelve uno, salvo `:disabled` o `[aria-disabled="true"]`); las utilidades `cursor-*` ganan, así que no hace falta `cursor-pointer` en cada componente.
 - El `meta theme-color` de `index.html` es `marino`.
 
 ## Reglas de contenido
