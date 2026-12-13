@@ -222,3 +222,49 @@ it('al recargar en needs_new_password se pide la contraseña nueva', () => {
   expect(screen.getByLabelText('Contraseña nueva')).toBeInTheDocument()
   expect(signIn.reset).not.toHaveBeenCalled()
 })
+
+// El límite solo salta en cuentas que existen: avisarlo las delataría.
+it.each(['create', 'sendCode'] as const)(
+  '%s limitado en una cuenta que existe: sigue como una que no existe',
+  async (paso) => {
+    if (paso === 'create')
+      signIn.create.mockImplementation(async () => fallo('user_locked'))
+    else
+      signIn.resetPasswordEmailCode.sendCode.mockImplementation(async () =>
+        fallo('too_many_requests'),
+      )
+    render(<FormularioIngreso />)
+    pedirCodigo()
+    await screen.findByRole('heading', { name: 'Revisa tu correo' })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  },
+)
+
+it('límite al verificar o reenviar: se ve igual que sin cuenta', async () => {
+  signIn.resetPasswordEmailCode.verifyCode.mockImplementation(async () =>
+    fallo('too_many_requests'),
+  )
+  render(<FormularioIngreso />)
+  pedirCodigo()
+  await screen.findByRole('heading', { name: 'Revisa tu correo' })
+  escribir('Código', '424242')
+  pulsar('Continuar')
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'El código es incorrecto o venció.',
+  )
+  signIn.resetPasswordEmailCode.sendCode.mockImplementation(async () =>
+    fallo('too_many_requests'),
+  )
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Reenviar código' }),
+    ).toBeEnabled(),
+  )
+  pulsar('Reenviar código')
+  await vi.waitFor(() =>
+    expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalledTimes(2),
+  )
+  await vi.waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  )
+})

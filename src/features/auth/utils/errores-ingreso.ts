@@ -12,6 +12,8 @@ const DEMASIADOS =
 const FILTRADA =
   'Esa contraseña apareció en una filtración de datos. Cámbiala por otra.'
 const DEBIL = 'La contraseña no es lo bastante segura. Usa otra.'
+const POCO_VARIADA =
+  'La contraseña necesita mayúsculas, minúsculas, números y símbolos.'
 export const SIN_ACCESO = 'Tu cuenta no tiene acceso.'
 
 const FRASES: Record<string, string> = {
@@ -58,7 +60,10 @@ export function codigoDe(error: unknown): string {
 }
 
 export function mensajeIngreso(error: unknown): string {
-  const frase = FRASES[codigoDe(error)]
+  const codigo = codigoDe(error)
+  // Reglas de composición del Dashboard: un código por cada una que falte.
+  if (codigo.startsWith('form_password_no_')) return POCO_VARIADA
+  const frase = FRASES[codigo]
   if (frase) return frase
   // Sin red, clerk-js lanza un Error sin código.
   const texto = error instanceof Error ? error.message : ''

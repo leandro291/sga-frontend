@@ -21,6 +21,9 @@ const SIN_CUENTA = new Set([
   'factor_not_found',
 ])
 
+// Los límites por cuenta solo saltan si existe: tampoco se avisan.
+const LIMITE = new Set(['too_many_requests', 'user_locked'])
+
 /** Código de estudiante o docente → código del correo → contraseña nueva. */
 export function RecuperarClave({
   enviando,
@@ -58,12 +61,17 @@ export function RecuperarClave({
     setAviso(identifier ? '' : 'Escribe tu código de estudiante o docente.')
     if (!identifier) return
     enviar(async () => {
+      let existe = false
       try {
         await exigir(signIn.create({ identifier }))
+        existe = true
         await exigir(signIn.resetPasswordEmailCode.sendCode())
         setEnviado('real')
       } catch (e) {
-        if (!SIN_CUENTA.has(codigoDe(e))) throw e
+        // `too_many_requests` en `create` sí se avisa: le pasa a cualquier código.
+        const codigo = codigoDe(e)
+        const delata = existe ? LIMITE.has(codigo) : codigo === 'user_locked'
+        if (!SIN_CUENTA.has(codigo) && !delata) throw e
         setEnviado('ficticio')
       }
       return undefined
@@ -142,14 +150,24 @@ export function RecuperarClave({
           enviar(async () => {
             // Sin cuenta no hay código que valga: la misma respuesta que uno malo.
             if (enviado === 'ficticio') throw { code: 'form_code_incorrect' }
-            await exigir(signIn.resetPasswordEmailCode.verifyCode({ code }))
+            await exigir(
+              signIn.resetPasswordEmailCode.verifyCode({ code }),
+            ).catch((e) => {
+              throw LIMITE.has(codigoDe(e))
+                ? { code: 'form_code_incorrect' }
+                : e
+            })
             return undefined
           })
         }
         onReenviar={() =>
           enviar(async () => {
             if (enviado === 'real')
-              await exigir(signIn.resetPasswordEmailCode.sendCode())
+              await exigir(signIn.resetPasswordEmailCode.sendCode()).catch(
+                (e) => {
+                  if (!LIMITE.has(codigoDe(e))) throw e
+                },
+              )
             return undefined
           })
         }

@@ -38,9 +38,10 @@ function Bloque({
  * La banda y la barra de título las pone la ruta.
  */
 export function DeudasPagos() {
-  const { data, error, isPending, refetch } = useDeuda()
+  const { data, isPending, refetch } = useDeuda()
   if (isPending) return <Cargando />
-  if (error)
+  // Si falla una relectura, lo ya leído se queda en pantalla.
+  if (!data)
     return (
       <ErrorCarga
         mensaje="No se pudieron cargar tus deudas y pagos."
