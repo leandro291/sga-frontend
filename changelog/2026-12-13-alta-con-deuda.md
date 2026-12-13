@@ -9,7 +9,8 @@
 en este periodo.» dice «Tienes pendiente el derecho de matrícula (S/ 120.00). Págalo para matricularte en {siguiente}.»
 (`text-peligro`, monto de `DERECHO_MATRICULA`) con el enlace «Ir a Deudas y pagos» a `/deudas`. Sin deuda, el texto de
 siempre. Prueba nueva en `mi-matricula.test.tsx`; el estado queda anotado en `muestras/lienzo/espacio-estudiante.html`
-(el lienzo no lo dibuja). Sin cambios en el OpenAPI: `schema.d.ts` no se regenera.
+(el lienzo no lo dibuja). El OpenAPI cambió solo en un texto: la descripción del `503` de `GET /yo` (sin periodo de
+matrícula, sin concepto o sin códigos libres); `schema.d.ts` se regeneró y solo cambia ese comentario, sin tipos nuevos.
 
 ## Por qué
 Con el backend, el estudiante nuevo nace con la deuda del derecho de matrícula y debe pagarla para matricular el primer
