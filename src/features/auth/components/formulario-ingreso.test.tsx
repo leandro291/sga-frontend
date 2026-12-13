@@ -241,7 +241,7 @@ it('cualquier otro estado: frase general y el intento a medias se descarta', asy
     'No se pudo ingresar. Inténtalo de nuevo.',
   )
   expect(boton('Ingresar')).toBeEnabled()
-  expect(signIn.reset).toHaveBeenCalled()
+  await vi.waitFor(() => expect(signIn.reset).toHaveBeenCalled())
 })
 
 it('Google: pide la vuelta, bloquea y al regresar con «atrás» se reactiva', async () => {
