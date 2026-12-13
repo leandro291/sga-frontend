@@ -10,8 +10,10 @@ import { ChipEstado, type TonoEstado } from './chip-estado'
 type Estado = { tono: TonoEstado; texto: string }
 type Variante = 'contorno' | 'resalte'
 
+// `text-[0.9375rem]` y no `text-15`: `cn` toma `text-15` por un color y lo descarta junto a `text-fondo`
+// (`ImprimirConstancia` mezcla estas clases con las suyas), y el botón quedaba en 16 px.
 const BASE_BOTON =
-  'flex h-10 min-h-0 cursor-pointer items-center justify-center rounded-lg border px-4.5 font-semibold text-15 focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress'
+  'flex h-10 min-h-0 cursor-pointer items-center justify-center rounded-lg border px-4.5 font-semibold text-[0.9375rem] focus-visible:outline-2 focus-visible:outline-fondo focus-visible:outline-offset-2 aria-disabled:cursor-progress'
 const VARIANTES: Record<Variante, string> = {
   contorno:
     'border-sobre-marino-tenue text-fondo hover:bg-fondo/10 hover:text-fondo aria-disabled:text-sobre-marino-tenue',

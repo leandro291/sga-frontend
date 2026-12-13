@@ -95,6 +95,26 @@ hay que volver a medir.
 - **Barra SGA:** fila superior de 58 px (`min-h-14.5`) y pestañas de 46 px (`h-11.5`) en escritorio; cabecera de
   56 px (`h-14`) en el celular, con controles de 44 px.
 
+## Banda de ventana
+
+Una sola tira marino por ventana: `BandaVentana` (escritorio) y `BarraTitulo` (celular) de `components/banda-ventana.tsx`.
+Ninguna pantalla escribe clases dentro de ella (`banda-ventana.guardia.test.ts` lo vigila).
+
+- **Alto:** la banda mide **60 px** (`min-h-15`, `py-2.5`, `px-8`) con o sin botones; el botón es de **40 px** (`h-10`,
+  `px-4.5`, 15 px/600, `rounded-lg`) como en el lienzo. Solo existe desde `lg`, con mouse: la regla de 44 px sigue en
+  el celular. Con un título largo se parte en dos líneas (`flex-wrap`).
+- **Botones:** `BotonBanda` y `EnlaceBanda`, con `variante`: `contorno` (por defecto, borde `sobre-marino-tenue`,
+  hover `bg-fondo/10`) o `resalte` (la acción principal de la pantalla: «Publicar», «Guardar asistencia», «Matricular»
+  cuando se puede). Cada pantalla elige la variante según su estado; `aria-disabled` atenúa el texto y deja el foco.
+  Foco: contorno de 2 px `fondo` con `outline-offset-2`. `clasesBotonBanda(variante)` es para quien pinta su botón
+  (`ImprimirConstancia`). `TextoBanda` es el texto de apoyo (`dato` = cifra en negrita).
+- **Título:** `titulo` y `contexto?` arman «Ventana · contexto» (periodo o, en el docente, sección); sin contexto, solo la
+  ventana. Sin el nombre del alumno. `carpeta` es «Gestión Educativa» o «Carga académica» (tipada).
+- **Celular:** `BarraTitulo` mide 56 px (`h-14`); `pie` pinta una fila bajo ella dentro de la misma tira
+  (`px-4 pb-3`), con controles de 44 px.
+- **Desviaciones del lienzo:** título de 20 px (la escala no tiene 19), celular en 56 px y «Sílabo y material» de
+  `/cursos` en `contorno` (el lienzo lo dibuja con relleno blanco).
+
 ## En el celular y con el dedo
 
 - **Campos a 16 px en táctil:** regla fuera de capas en `src/index.css` (`@media (pointer: coarse)`), que gana a
