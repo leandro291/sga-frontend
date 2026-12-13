@@ -13,7 +13,8 @@
   - La nota solo se pinta si la unidad está `publicada`. Si no, «—» con texto solo-lector según `estado` («pendiente», «sin publicar»);
     el lienzo solo conocía «sin nota». `PROM FINAL` sin valor: «—» y «sin nota final todavía» (como el lienzo); sin chip Aprobado.
   - Encabezados de la tabla U1 a U4 (el lienzo escribe «Unidad N»); el celular y las tarjetas del detalle ya usan «U1».
-  - Un periodo por vez en un `<select>` con chip «Periodo pasado» y «Volver al periodo actual», como Mis Cursos; el título de la banda y «Mis secciones · 5» son del dato.
+  - Un periodo por vez en un `<select>` con chip «Periodo pasado» y «Volver al periodo actual», como Mis Cursos; el título de la banda y «Mis secciones · 5» son del dato
+    (el 5 es el número de cursos del periodo elegido). En escritorio el selector va en la cabecera de «Mis secciones», en una sola línea, con «Periodo» a su lado.
   - El curso y el periodo elegidos son de la URL (`?periodo=&curso=`), no de `localStorage`. La fila elegida lleva `aria-current`.
   - Chips de «Estructura»: «Publicada · 02 oct» (`publicada_el`), «Pendiente · 18 dic» (`limite`) y «Sin publicar · cuenta 0» (el lienzo no dibuja este último;
     usa el tono `peligro` de `ChipEstado`; «Pendiente» usa `aviso`). El pie «Total 100 %» es literal y se quita «Escala de 0 a 20».

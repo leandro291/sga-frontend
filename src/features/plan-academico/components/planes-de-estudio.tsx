@@ -1,10 +1,21 @@
+import { Link, useNavigate } from '@tanstack/react-router'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
 
 type PlanDeLaCarrera = components['schemas']['PlanDeLaCarrera']
 
-/** Los planes de la carrera: el del alumno (`propio`) sale marcado con «Tu plan». */
-export function PlanesDeEstudio({ planes }: { planes: PlanDeLaCarrera[] }) {
+/**
+ * Los planes de la carrera. Se elige uno por su nombre (enlace) o con un clic en la fila;
+ * el elegido va marcado y el del alumno (`propio`) dice «Tu plan».
+ */
+export function PlanesDeEstudio({
+  planes,
+  elegido,
+}: {
+  planes: PlanDeLaCarrera[]
+  elegido: number | undefined
+}) {
+  const navigate = useNavigate()
   return (
     <section
       aria-labelledby="planes-titulo"
@@ -45,34 +56,50 @@ export function PlanesDeEstudio({ planes }: { planes: PlanDeLaCarrera[] }) {
             </tr>
           </thead>
           <tbody>
-            {planes.map((p) => (
-              <tr
-                key={p.nombre}
-                aria-current={p.propio || undefined}
-                className={`h-11 border-atenuado border-b last:border-b-0 ${
-                  p.propio
-                    ? 'bg-dorado-suave font-semibold'
-                    : p.estado === 'cerrado'
-                      ? 'text-texto-2'
-                      : ''
-                }`}
-              >
-                <td className="px-5.5">
-                  <span className="flex items-center gap-2.5">
-                    {p.nombre}
-                    {p.propio && (
-                      <span className="inline-flex h-5 items-center rounded-sm bg-marino px-2.5 font-semibold text-12 text-fondo">
-                        Tu plan
-                      </span>
-                    )}
-                  </span>
-                </td>
-                <td className="px-3.5 tabular-nums">{p.resolucion}</td>
-                <td className="px-3.5">{p.vigente_desde}</td>
-                <td className="px-3.5 text-right tabular-nums">{p.cursos}</td>
-                <td className="pr-5.5 pl-3.5 capitalize">{p.estado}</td>
-              </tr>
-            ))}
+            {planes.map((p) => {
+              const visto = p.id === elegido
+              const search = p.propio ? {} : { plan: p.id }
+              return (
+                // Con teclado se elige con el enlace del nombre.
+                <tr
+                  key={p.id}
+                  aria-current={visto || undefined}
+                  onClick={(e) => {
+                    // El enlace ya navega solo.
+                    if (!(e.target as Element).closest('a'))
+                      navigate({ to: '/plan', search, resetScroll: false })
+                  }}
+                  className={`h-11 cursor-pointer border-atenuado border-b last:border-b-0 ${
+                    visto ? 'bg-dorado-suave font-semibold' : 'hover:bg-fondo'
+                  } ${!visto && p.estado === 'cerrado' ? 'text-texto-2' : ''}`}
+                >
+                  <td
+                    className={`relative px-5.5 ${visto ? 'before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-resalte' : ''}`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Link
+                        to="/plan"
+                        search={search}
+                        resetScroll={false}
+                        activeOptions={{ exact: true }}
+                        className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-marino-2 underline-offset-4 hover:underline ${foco}`}
+                      >
+                        {p.nombre}
+                      </Link>
+                      {p.propio && (
+                        <span className="inline-flex h-5 items-center rounded-sm bg-marino px-2.5 font-semibold text-12 text-fondo">
+                          Tu plan
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                  <td className="px-3.5 tabular-nums">{p.resolucion}</td>
+                  <td className="px-3.5">{p.vigente_desde}</td>
+                  <td className="px-3.5 text-right tabular-nums">{p.cursos}</td>
+                  <td className="pr-5.5 pl-3.5 capitalize">{p.estado}</td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </section>

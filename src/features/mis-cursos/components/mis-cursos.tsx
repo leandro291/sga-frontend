@@ -14,13 +14,11 @@ const ESTADOS = {
     tono: 'en-curso',
     texto: 'En curso',
     opcion: 'Actual',
-    resumen: 'periodo en curso',
   },
   finalizado: {
     tono: 'exito',
     texto: 'Finalizado',
     opcion: 'Finalizado',
-    resumen: 'periodo terminado',
   },
 } as const
 
@@ -190,8 +188,11 @@ export function MisCursos({
       aria-label="Mis cursos del periodo"
       className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-borde lg:bg-superficie"
     >
-      <div className="border-borde border-b bg-superficie px-4 py-3 lg:flex lg:flex-wrap lg:items-end lg:gap-x-7 lg:gap-y-4 lg:px-5.5 lg:py-4">
-        <div className="flex flex-col gap-1.5">
+      <div className="border-borde border-b bg-superficie px-4 py-3 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-7 lg:gap-y-3 lg:px-5.5 lg:py-4">
+        <h2 className="font-semibold text-16 text-marino max-lg:hidden">
+          Mis cursos · {n}
+        </h2>
+        <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3">
           <label htmlFor={`${id}-periodo`} className="text-13 text-texto-2">
             Periodo
           </label>
@@ -227,9 +228,6 @@ export function MisCursos({
             )}
           </div>
         </div>
-        <p className="flex h-11 items-center text-15 text-texto-2 max-lg:hidden">
-          {cuantos} · {estado.resumen}
-        </p>
       </div>
 
       <div className="max-lg:hidden">

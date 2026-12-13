@@ -43,25 +43,6 @@ export function ErrorCarga({
   )
 }
 
-export function Vacio({
-  mensaje,
-  accion,
-}: {
-  mensaje: string
-  accion?: { texto: string; alPulsar: () => void }
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-4 px-5.5 py-7 text-15 text-texto-2">
-      <p>{mensaje}</p>
-      {accion && (
-        <button
-          type="button"
-          onClick={accion.alPulsar}
-          className={boton('text-15')}
-        >
-          {accion.texto}
-        </button>
-      )}
-    </div>
-  )
+export function Vacio({ mensaje }: { mensaje: string }) {
+  return <p className="px-5.5 py-7 text-15 text-texto-2">{mensaje}</p>
 }

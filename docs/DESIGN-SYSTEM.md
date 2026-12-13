@@ -41,6 +41,9 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | | `peligro-suave` | `#fce9e7` | fondo de error |
 | Notas | `nota-aprobada` | `#0b5ed7` | nota aprobatoria |
 
+El logo (`components/logo-sga.tsx`, «Baluarte» con «SGA») usa los colores de la universidad, solo de marca y sin token:
+`#0064ae` y `#ffca00`; sobre marino, `fondo` y el mismo amarillo.
+
 ### Letra (`--text-*`) y espacio
 
 | Token | Valor | Equivale a |
@@ -55,7 +58,7 @@ que un panel de administración típico). Parte de la estructura del SGA actual,
 | `--text-20` | `1.25rem` | 20 px |
 | `--text-22` | `1.375rem` | 22 px (título del menú Aplicación; anuncio en el celular) |
 | `--text-26` | `1.625rem` | 26 px (cifras del resumen de «Deudas y pagos») |
-| `--text-28` | `1.75rem` | 28 px (título de la portada) |
+| `--text-28` | `1.75rem` | 28 px (título de la portada del docente) |
 | `--text-44` | `2.75rem` | 44 px (título del anuncio en escritorio) |
 | `--spacing` | `0.25rem` | paso de 4 px: de él salen alturas, rellenos y márgenes |
 
@@ -75,7 +78,7 @@ hay que volver a medir.
 
 ## Tamaños en escritorio
 
-- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-26` en el resumen de «Deudas y pagos», `text-28` en la portada y en la orden de pago (monto y código) y `text-44` en la portada.
+- **Letra:** `text-12` a `text-22` (12, 13, 14, 15, 16, 17, 18, 20 y 22 px), más `text-26` en el resumen de «Deudas y pagos», `text-28` en la portada del docente y en la orden de pago (monto y código) y `text-44` en el anuncio de las portadas.
 - **Controles y filas:** de 40, 44, 52 y 54 px: `h-10`, `h-11`, `h-13` y `h-13.5`. Rellenos y separaciones en
   números pares de píxeles.
 - **Escala de `--spacing`:** el número de la clase multiplica 4 px: `h-11` = 44 px, `p-2.5` = 10 px. Tailwind v4
@@ -149,5 +152,6 @@ hay que volver a medir.
 - En el código propio, clases de función: `bg-accion`, `text-marino`.
 - Las clases de shadcn (`bg-primary`…) solo dentro de `components/ui`, tal como las genera shadcn (más la capa `@layer base` de `src/index.css`, que genera shadcn).
 - La conexión `--primary → accion` vive solo en `:root` de `src/index.css`.
-- Nunca hexadecimales sueltos. Única excepción: el rojo de la bandera del Perú (`#d91023`) en
-  `features/auth/components/fondo-fortaleza.tsx`.
+- Nunca hexadecimales sueltos. Únicas excepciones: el rojo de la bandera del Perú (`#d91023`) en
+  `features/auth/components/fondo-fortaleza.tsx` y los dos colores del logo (`#0064ae`, `#ffca00`) en
+  `components/logo-sga.tsx`.

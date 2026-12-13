@@ -487,6 +487,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estudiante/planes/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cursos De Un Plan
+         * @description Los cursos de un plan de su carrera (`planes[].id`), sin estados.
+         */
+        get: operations["cursos_de_un_plan_api_v1_estudiante_planes__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estudiante/merito/{periodo}/reconocimiento": {
         parameters: {
             query?: never;
@@ -974,6 +994,35 @@ export interface components {
             /** Horario */
             horario: components["schemas"]["BloqueCursado"][];
         };
+        /**
+         * CursoDeUnPlan
+         * @description Un curso de un plan, sin nada del alumno.
+         */
+        CursoDeUnPlan: {
+            /** Codigo */
+            codigo: string;
+            /** Nombre */
+            nombre: string;
+            /** Ciclo */
+            ciclo: number;
+            /** Creditos */
+            creditos: number;
+            /**
+             * Condicion
+             * @enum {string}
+             */
+            condicion: "obligatorio" | "electivo";
+            /** Horas Teoria */
+            horas_teoria: number;
+            /** Horas Practica */
+            horas_practica: number;
+            /** Horas Laboratorio */
+            horas_laboratorio: number;
+            /** Requisitos */
+            requisitos: string[];
+            /** Correquisitos */
+            correquisitos: string[];
+        };
         /** CursoEquivalente */
         CursoEquivalente: {
             /** Codigo */
@@ -1031,6 +1080,10 @@ export interface components {
             horas_practica: number;
             /** Horas Laboratorio */
             horas_laboratorio: number;
+            /** Requisitos */
+            requisitos: string[];
+            /** Correquisitos */
+            correquisitos: string[];
             /**
              * Estado
              * @enum {string}
@@ -1040,10 +1093,17 @@ export interface components {
             nota: number | null;
             /** Periodo */
             periodo: string | null;
-            /** Requisitos */
-            requisitos: string[];
-            /** Correquisitos */
-            correquisitos: string[];
+        };
+        /**
+         * CursosDeUnPlan
+         * @description Los cursos de un plan de la carrera: sin estados, y los conteos de `ciclos[]`
+         *     (`aprobados`, `cursando`, `por_llevar`) van en 0.
+         */
+        CursosDeUnPlan: {
+            /** Ciclos */
+            ciclos: components["schemas"]["CicloPlan"][];
+            /** Cursos */
+            cursos: components["schemas"]["CursoDeUnPlan"][];
         };
         /**
          * CursosEstudiante
@@ -1667,6 +1727,8 @@ export interface components {
              * @enum {string}
              */
             estado: "vigente" | "cerrado";
+            /** Id */
+            id: number;
             /** Cursos */
             cursos: number;
             /** Propio */
@@ -3355,6 +3417,58 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    cursos_de_un_plan_api_v1_estudiante_planes__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursosDeUnPlan"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No es estudiante. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ese plan de estudios no existe en tu carrera. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
