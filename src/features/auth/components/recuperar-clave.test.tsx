@@ -45,9 +45,15 @@ function guardar(nueva: string, repetida = nueva) {
 }
 
 it('recorrido completo: código, contraseña nueva, cierra las otras sesiones y entra', async () => {
-  signIn.create.mockImplementation(pasaA('needs_first_factor'))
+  signIn.create.mockImplementation(async ({ identifier }) => {
+    poner({ status: 'needs_first_factor', identifier })
+    return { error: null }
+  })
   render(<FormularioIngreso />)
   await hastaLaClave()
+  expect(document.querySelector('input[autocomplete="username"]')).toHaveValue(
+    '0000000000',
+  )
   expect(signIn.create).toHaveBeenCalledWith({ identifier: '0000000000' })
   expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalledTimes(1)
   expect(signIn.resetPasswordEmailCode.verifyCode).toHaveBeenCalledWith({
@@ -63,6 +69,17 @@ it('recorrido completo: código, contraseña nueva, cierra las otras sesiones y 
     password: 'Inventada-2026',
     signOutOfOtherSessions: true,
   })
+})
+
+it('mientras entra tras guardar, no vuelve a «Revisa tu correo»', async () => {
+  signIn.finalize.mockImplementation(() => new Promise(() => {}))
+  render(<FormularioIngreso />)
+  await hastaLaClave()
+  guardar('Inventada-2026')
+  await vi.waitFor(() => expect(signIn.finalize).toHaveBeenCalled())
+  expect(
+    screen.getByRole('heading', { name: 'Contraseña nueva' }),
+  ).toBeInTheDocument()
 })
 
 it('campo vacío y error al pedir el código', async () => {

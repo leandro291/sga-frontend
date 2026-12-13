@@ -17,6 +17,7 @@ export const SIN_ACCESO = 'Tu cuenta no tiene acceso.'
 const FRASES: Record<string, string> = {
   form_identifier_not_found: CREDENCIALES,
   form_password_incorrect: CREDENCIALES,
+  form_password_or_identifier_incorrect: CREDENCIALES,
   form_password_validation_failed: CREDENCIALES,
   strategy_for_user_invalid: CREDENCIALES,
   form_code_incorrect: CODIGO,
@@ -26,6 +27,11 @@ const FRASES: Record<string, string> = {
   user_locked: DEMASIADOS,
   form_password_pwned: FILTRADA,
   form_password_compromised: FILTRADA,
+  form_password_untrusted: FILTRADA,
+  form_new_password_matches_current:
+    'La contraseña nueva debe ser distinta de la actual.',
+  form_password_matches_identifier:
+    'La contraseña no puede ser igual a tu código.',
   form_password_length_too_short: 'La contraseña es demasiado corta.',
   form_password_length_too_long: DEBIL,
   form_password_not_strong_enough: DEBIL,

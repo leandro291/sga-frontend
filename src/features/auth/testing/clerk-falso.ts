@@ -38,6 +38,7 @@ export const falso = {
 export const signIn = {
   status: 'needs_identifier',
   id: undefined as string | undefined,
+  identifier: null as string | null,
   isTransferable: false,
   existingSession: undefined,
   supportedSecondFactors: [] as { strategy: string }[],
@@ -78,6 +79,7 @@ export function reiniciar() {
   Object.assign(signIn, {
     status: 'needs_identifier',
     id: undefined,
+    identifier: null,
     supportedSecondFactors: [{ strategy: 'email_code' }],
     firstFactorVerification: {
       error: null,

@@ -41,7 +41,11 @@ export function RecuperarClave({
   const [enviado, setEnviado] = useState<'real' | 'ficticio'>()
   const [aviso, setAviso] = useState('')
   const idError = useId()
-  const paso = signIn.status === 'needs_new_password' ? 'clave' : 'cuenta'
+  // `complete`: ya se guardó la contraseña y falta que `finalize` entre.
+  const paso =
+    signIn.status === 'needs_new_password' || signIn.status === 'complete'
+      ? 'clave'
+      : 'cuenta'
   const ref = useFoco(!enviando && paso)
 
   function pedirCodigo(evento: FormEvent<HTMLFormElement>) {
@@ -92,6 +96,14 @@ export function RecuperarClave({
     return (
       <Tarjeta ref={ref} titulo="Contraseña nueva" ocupado={enviando}>
         <form method="post" onSubmit={guardar} className="flex flex-col gap-4">
+          {/* Para que el gestor de contraseñas sepa de qué cuenta es la nueva. */}
+          <input
+            type="text"
+            autoComplete="username"
+            defaultValue={signIn.identifier ?? ''}
+            readOnly
+            hidden
+          />
           <CampoClave
             etiqueta="Contraseña nueva"
             name="nueva"

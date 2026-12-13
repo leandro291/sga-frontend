@@ -47,7 +47,7 @@ it('con tarea pendiente vuelve a /ingresar, que la avisa', () => {
 })
 
 it('pide verificación: envía el código y sigue en /ingresar', async () => {
-  poner({ status: 'needs_client_trust' })
+  poner({ status: 'needs_second_factor' })
   const vuelta = pintar()
   await act(async () => vuelta.navigateToSignIn())
   expect(signIn.mfa.sendEmailCode).toHaveBeenCalledTimes(1)
