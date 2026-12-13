@@ -64,7 +64,12 @@ código propio no los usa.
 ## Fuente
 
 Atkinson Hyperlegible Next, pesos 400 a 800, desde Google Fonts con `preconnect` (`index.html`). `--font-sans` la
-declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos incluidos.
+declara. Sirve para toda la interfaz, títulos incluidos.
+
+Mientras llega (o si no llega), se usa una **fuente de respaldo** definida en `src/index.css` sobre fuentes del
+equipo (`local()`): Arial / Liberation Sans y, aparte, Roboto. Solo ajusta `size-adjust`, medido para que el ancho de
+un texto en español difiera menos de 2 % (el peso 800 llega a 4 %); después cae a `system-ui`. Si cambia la fuente de la marca, hay que
+volver a medir.
 
 ## Tamaños en escritorio
 
@@ -84,6 +89,22 @@ declara y, si no carga, cae a `system-ui`. Sirve para toda la interfaz, títulos
   DOM y se ocultan con `max-lg:hidden` y `lg:hidden`.
 - **Barra SGA:** fila superior de 58 px (`min-h-14.5`) y pestañas de 46 px (`h-11.5`) en escritorio; cabecera de
   56 px (`h-14`) en el celular, con controles de 44 px.
+
+## En el celular y con el dedo
+
+- **Campos a 16 px en táctil:** regla fuera de capas en `src/index.css` (`@media (pointer: coarse)`), que gana a
+  `text-15`; con menos, iOS hace zoom al tocar. Cubre todo `input`, `select` y `textarea`: no hace falta ninguna clase.
+- **Al presionar:** los `button` bajan a `scale: 0.97` (160 ms), también por regla global; no los desactivados, los
+  `aria-disabled="true"`, los `role="tab"` ni con «reducir movimiento». Las marcas de asistencia, que son etiquetas,
+  lo repiten con clases. Los enlaces no.
+- **Entrada de ventanas:** solo al abrir y solo con `motion-safe`; cierran al instante. `ENTRADA_HOJA` (sube desde
+  abajo, 300 ms) y `ENTRADA_CONFIRMACION` (hoja en el celular, fundido y zoom de 200 ms en escritorio), en
+  `src/utils/estilos.ts`. El visor de PDF solo hace fundido. No se animan tablas, pestañas ni rutas.
+- **Carga:** `Cargando` fuera de una tarjeta ocupa `min-h-[60dvh]` (excepción a la regla de valores sueltos) para
+  que la página no se encoja al cambiar de sección o sesión.
+- **Tablas:** `Tabla` no parte líneas; la celda de un nombre (curso, docente) sí, con `whitespace-normal` y un ancho
+  mínimo (`min-w-64` curso, `min-w-40` persona). Prueba con `muestras/nombres-largos.html`.
+- El `meta theme-color` de `index.html` es `marino`.
 
 ## Reglas de contenido
 
