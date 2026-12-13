@@ -106,6 +106,7 @@ hay que volver a medir.
 - **Entrada de ventanas:** solo al abrir y solo con `motion-safe`; cierran al instante. `ENTRADA_HOJA` (sube desde
   abajo, 300 ms) y `ENTRADA_CONFIRMACION` (hoja en el celular, fundido y zoom de 200 ms en escritorio), en
   `src/utils/estilos.ts`. El visor de PDF solo hace fundido. No se animan tablas, pestañas ni rutas.
+- **Globo (`Globo`):** aviso de éxito fijo arriba al centro (bajo la barra, como `Avisos`), 8 s y se cierra solo; se pausa con mouse encima o foco dentro; entrada con `motion-safe`. Reusa `Aviso`.
 - **Carga:** `Cargando` fuera de una tarjeta ocupa `min-h-[60dvh]` (excepción a la regla de valores sueltos) para
   que la página no se encoja al cambiar de sección o sesión.
 - **Tablas:** `Tabla` no parte líneas; la celda de un nombre (curso, docente) sí, con `whitespace-normal` y un ancho
