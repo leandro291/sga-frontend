@@ -69,3 +69,15 @@ it('401 pide ingresar de nuevo', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ingresar de nuevo' }))
   expect(signOut).toHaveBeenCalledOnce()
 })
+
+it.each([
+  [
+    { detail: 'No hay una matrícula abierta.' },
+    'No hay una matrícula abierta.',
+  ],
+  [{}, 'No se pudo conectar con la API.'],
+])('503 con %o muestra «%s»', async (cuerpo, texto) => {
+  server.use(http.get(URL_YO, () => HttpResponse.json(cuerpo, { status: 503 })))
+  montar()
+  expect(await screen.findByRole('alert')).toHaveTextContent(texto)
+})
