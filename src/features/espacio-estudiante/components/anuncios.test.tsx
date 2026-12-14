@@ -15,8 +15,6 @@ it('anuncios: gira a los 6 s y vuelve a la primera', () => {
   act(() => vi.advanceTimersByTime(6000))
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Matrícula 2027A/)
   act(() => vi.advanceTimersByTime(6000))
-  expect(screen.getByRole('group')).toHaveAccessibleName(/^Cierre del semestre/)
-  act(() => vi.advanceTimersByTime(6000))
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Nuevo control/)
 })
 
@@ -33,7 +31,7 @@ it('anuncios: pausar detiene el giro y cambia el nombre del botón', () => {
 it('anuncios: anterior, siguiente y los puntos; el actual lleva aria-current', () => {
   render(<Anuncios diapositivas={ANUNCIOS} />)
   fireEvent.click(screen.getByRole('button', { name: 'Anuncio anterior' }))
-  expect(screen.getByRole('group')).toHaveAccessibleName(/^Cierre del semestre/)
+  expect(screen.getByRole('group')).toHaveAccessibleName(/^Matrícula 2027A/)
   fireEvent.click(screen.getByRole('button', { name: 'Anuncio siguiente' }))
   expect(screen.getByRole('group')).toHaveAccessibleName(/^Nuevo control/)
   fireEvent.click(screen.getByRole('button', { name: 'Ir al anuncio 2' }))

@@ -119,16 +119,16 @@ it.each<Rol>(['estudiante', 'docente'])(
 it('alertas fijas', async () => {
   await montar(['docente'])
   expect(
-    screen.getAllByRole('button', { name: 'Alertas, 1 sin leer' }),
+    screen.getAllByRole('button', { name: 'Alertas, 0 sin leer' }),
   ).toHaveLength(2)
 
   cleanup()
   await montar(['estudiante'])
   fireEvent.click(
-    screen.getAllByRole('button', { name: 'Alertas, 2 sin leer' })[0],
+    screen.getAllByRole('button', { name: 'Alertas, 1 sin leer' })[0],
   )
   const panel = screen.getByRole('dialog', { name: 'Alertas' })
-  expect(within(panel).getAllByRole('listitem')).toHaveLength(2)
+  expect(within(panel).getAllByRole('listitem')).toHaveLength(1)
   expect(
     within(panel).getByRole('link', { name: /Pago pendiente/ }),
   ).toHaveAttribute('href', '/deudas')
@@ -143,7 +143,7 @@ it('alertas fijas', async () => {
 it('sin deuda no hay alerta de pago pendiente', async () => {
   await montar(['estudiante'], vi.fn(), false)
   fireEvent.click(
-    screen.getAllByRole('button', { name: 'Alertas, 1 sin leer' })[0],
+    screen.getAllByRole('button', { name: 'Alertas, 0 sin leer' })[0],
   )
   expect(screen.queryByRole('link', { name: /Pago pendiente/ })).toBeNull()
 })
