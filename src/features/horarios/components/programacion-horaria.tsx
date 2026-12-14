@@ -26,12 +26,15 @@ export function ProgramacionHoraria({
   cursos,
   fecha,
   hora,
+  inicio,
 }: {
   periodo: string
   alumno?: string
   cursos: Curso[]
   fecha: string
   hora: string
+  /** Primer día del periodo, que puede no haber empezado. */
+  inicio?: string
 }) {
   const [id, setId] = useState<string>()
   const [vista, setVista] = useState<Vista>('semana')
@@ -53,9 +56,11 @@ export function ProgramacionHoraria({
         a.bloque.inicio.localeCompare(b.bloque.inicio),
     )
 
+  // Antes del primer día no hay «hoy»: se ve la primera semana, sin clases pasadas.
+  const sinEmpezar = !!inicio && fecha < inicio
   const { ahora, hoy, lunes, desde, hasta } = semanaDe(
-    fecha,
-    hora,
+    sinEmpezar ? inicio : fecha,
+    sinEmpezar ? '00:00' : hora,
     clases.some((c) => c.bloque.dia === 7),
   )
 
@@ -103,7 +108,7 @@ export function ProgramacionHoraria({
                   aula: bloque.aula,
                 }))}
                 lunes={lunes}
-                ahora={ahora}
+                ahora={sinEmpezar ? undefined : ahora}
                 seleccionada={elegida.id}
                 alElegir={elegir}
               />
