@@ -154,7 +154,11 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
       { detalle_id: 11, codigo: 'P1U4', nota: 12 },
     ],
   })
-  expect(await screen.findByText('Notas guardadas.')).toBeInTheDocument()
+  expect(
+    await screen.findByText(
+      'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
+    ),
+  ).toBeInTheDocument()
   expect(screen.getByText('2 de 2')).toBeInTheDocument()
   expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
 })
@@ -656,7 +660,11 @@ it('tras guardar, el PROM FINAL es el del servidor y desaparece la marca', async
   escribir(CASTILLO, '12')
   expect(promFinal(CASTILLO)).toHaveTextContent(PROVISIONAL)
   fireEvent.click(boton('Guardar notas'))
-  expect(await screen.findByText('Notas guardadas.')).toBeInTheDocument()
+  expect(
+    await screen.findByText(
+      'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
+    ),
+  ).toBeInTheDocument()
   expect(promFinal(CASTILLO)).toHaveTextContent(/^15$/)
 })
 
@@ -666,4 +674,21 @@ it('volver a escribir el valor guardado quita la marca', async () => {
   expect(promFinal(ALVARADO)).toHaveTextContent(PROVISIONAL)
   escribir(ALVARADO, '15')
   expect(promFinal(ALVARADO)).toHaveTextContent(/^14$/)
+})
+
+it('tras guardar y publicar, ya no dice que los alumnos aún no las ven', async () => {
+  await pintar()
+  server.use(
+    http.put(urlNotas(2), () => HttpResponse.json(GUARDADAS)),
+    http.post(urlPublicar(2, 4), () => HttpResponse.json(PUBLICADA)),
+    http.get(urlFormula(2), () => HttpResponse.json(FORMULA)),
+  )
+  escribir(CASTILLO, '12')
+  fireEvent.click(boton('Guardar notas'))
+  expect(await screen.findByText(/cuando publiques/)).toBeInTheDocument()
+  fireEvent.click(publicar())
+  const dialogo = await screen.findByRole('dialog')
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Publicar' }))
+  expect(await screen.findByText(/Publicaste las notas/)).toBeInTheDocument()
+  expect(screen.queryByText(/cuando publiques/)).toBeNull()
 })

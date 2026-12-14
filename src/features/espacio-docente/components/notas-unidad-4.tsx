@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { DIAS_LARGOS } from '@/components/horario-semanal'
 import { Tarjeta } from '@/components/tarjeta'
 import type { components } from '@/lib/api/schema'
-import { PLAZO_NOTAS } from '../utils/contenido'
 import type { RutasDocente } from './mis-secciones'
 
 type Seccion = components['schemas']['SeccionDelDocente']
@@ -30,12 +29,7 @@ export function NotasUnidad4({
   className?: string
 }) {
   return (
-    <Tarjeta
-      id="w-notas"
-      titulo="Notas de la Unidad 4"
-      className={className}
-      extra={<span className="text-13 text-texto-2">{PLAZO_NOTAS}</span>}
-    >
+    <Tarjeta id="w-notas" titulo="Registro de notas" className={className}>
       {secciones.length === 0 ? (
         <p className="p-4 text-15 text-texto-2">
           No tienes secciones este periodo.

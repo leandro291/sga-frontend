@@ -221,7 +221,7 @@ it('inicio por rol: el docente ve su portada y no pide el endpoint del estudiant
     'Tu clase de ahora',
     'Anuncios académicos',
     'Mis secciones · 2026B',
-    'Notas de la Unidad 4',
+    'Registro de notas',
     'Mis clases de hoy',
     'Calendario académico',
   ])
@@ -1556,8 +1556,8 @@ it('matrícula: si «Verificar pago» falla, la página conserva sus datos y lo 
 })
 
 it.each([
-  [false, 'Alertas, 1 sin leer'],
-  [true, 'Alertas, 2 sin leer'],
+  [false, 'Alertas, 0 sin leer'],
+  [true, 'Alertas, 1 sin leer'],
 ])(
   'la alerta «Pago pendiente» sale solo con deuda (%s)',
   async (deuda, name) => {

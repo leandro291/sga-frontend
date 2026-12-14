@@ -26,7 +26,7 @@ it('portada del docente: título y los bloques de cada ancho', async () => {
     'Tu clase de ahora',
     'Anuncios académicos',
     'Mis secciones · 2026B',
-    'Notas de la Unidad 4',
+    'Registro de notas',
     'Mis clases de hoy',
     'Calendario académico',
   ])

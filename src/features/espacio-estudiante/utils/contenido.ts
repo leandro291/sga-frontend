@@ -25,16 +25,6 @@ export const ANUNCIOS = [
     claseIcono: 'stroke-sobre-marino-tenue',
     icono: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2M12 17h2',
   },
-  {
-    rotulo: 'Calendario académico',
-    titulo: 'Cierre del semestre 2026B',
-    etiqueta: 'Fin de clases: 19 de diciembre',
-    fondo: 'bg-marino-2 text-fondo',
-    claseRotulo: 'text-accion-suave',
-    claseEtiqueta: 'bg-superficie text-marino',
-    claseIcono: 'stroke-sobre-marino-tenue',
-    icono: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',
-  },
 ]
 
 // Datos ficticios: `example.com` está reservado para ejemplos.

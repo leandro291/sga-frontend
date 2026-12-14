@@ -23,7 +23,6 @@ export interface Carpeta {
 export interface Alerta {
   titulo: string
   texto: string
-  fecha: string
   ventana: Ventana
 }
 
@@ -172,30 +171,17 @@ export const rutaDe = (id: string) =>
     .flatMap((c) => c.ventanas)
     .find((v) => v.id === id)?.ruta
 
-// Texto fijo (RF-44 simplificado): no reaccionan a datos reales.
+// Texto fijo (RF-44 simplificado): no reaccionan a datos reales, así que aquí no
+// van plazos ni «notas publicadas» inventados.
 export const ALERTAS: Record<Rol, Alerta[]> = {
   estudiante: [
     {
-      titulo: 'Notas publicadas',
-      texto: 'ISEE504 Sistemas Digitales · Unidad 3',
-      fecha: '27 nov',
-      ventana: V.notas,
-    },
-    {
       titulo: 'Pago pendiente',
-      texto: `Derecho de matrícula 2027A · ${soles(DERECHO_MATRICULA)}`,
-      fecha: '01 dic',
+      texto: `Derecho de matrícula · ${soles(DERECHO_MATRICULA)}`,
       ventana: V.deudas,
     },
   ],
-  docente: [
-    {
-      titulo: 'Plazo de notas',
-      texto: 'Unidad 4 de tus 3 secciones · vence el 18 dic',
-      fecha: '01 dic',
-      ventana: V.dnotas,
-    },
-  ],
+  docente: [],
 }
 
 export const ETIQUETA_ROL: Record<Rol, string> = {
