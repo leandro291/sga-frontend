@@ -1,33 +1,84 @@
-# SGA · Intranet académica (frontend)
+<div align="center">
 
-Interfaz web de una intranet universitaria para estudiantes y docentes: matrícula, horario, notas, asistencia,
-plan académico y material de clase. Es un proyecto académico; todo está en español y funciona en escritorio y celular.
+<img src="docs/banner.svg" alt="SGA · Intranet académica universitaria" width="100%">
 
-**App publicada:** https://sga.leandrorojas.tech (el ingreso solo admite cuentas habilitadas)
+### Matrícula, horarios, notas y asistencia en una sola intranet, para estudiantes y docentes.
 
-**API:** [sga-backend](https://github.com/leandro291/sga-backend)
+[![App publicada](https://img.shields.io/badge/app-sga.leandrorojas.tech-0064ae?style=for-the-badge&logo=vercel&logoColor=white)](https://sga.leandrorojas.tech)
+[![API](https://img.shields.io/badge/API-sga--backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://github.com/leandro291/sga-backend)
 
-## Capturas
+![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Clerk](https://img.shields.io/badge/Auth-Clerk-6c47ff?style=flat-square&logo=clerk&logoColor=white)
+![Vitest](https://img.shields.io/badge/Tests-Vitest-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Biome](https://img.shields.io/badge/Lint-Biome-60a5fa?style=flat-square&logo=biome&logoColor=white)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-lightgrey?style=flat-square)
+
+[Capturas](#-capturas) · [Funciones](#-funciones) · [Stack](#-stack) · [Cómo correrlo](#-cómo-correrlo) · [Estructura](#-estructura) · [Documentación](#-documentación)
+
+</div>
+
+---
+
+## ✨ Qué es
+
+**SGA** es una intranet universitaria completa, pensada para el día a día de dos personas: el **estudiante**, que
+arma su matrícula, paga sus deudas y sigue sus notas, y el **docente**, que dicta sus clases, pasa asistencia y
+registra calificaciones.
+
+Todo está en español, funciona en escritorio y en celular, y se conecta a una API propia que aplica las reglas
+académicas: prerrequisitos, créditos, cruces de horario, cupos, fórmula de notas, inhabilitación por faltas y orden
+de mérito. Es un proyecto académico, con datos ficticios.
+
+<div align="center">
+
+| 2 roles | 16 ventanas | 487 pruebas | 100 % en español |
+|:---:|:---:|:---:|:---:|
+| estudiante y docente | 10 del estudiante, 6 del docente | automáticas, sin red | de la interfaz a la documentación |
+
+</div>
+
+> **Pruébalo:** la app está publicada en **<https://sga.leandrorojas.tech>**. El ingreso solo admite cuentas habilitadas.
+
+## 📸 Capturas
 
 Todas con datos ficticios.
 
-| Inicio del estudiante | Matrícula |
-|---|---|
-| ![Espacio de trabajo del estudiante: clases de hoy, matrícula y accesos](docs/capturas/inicio-estudiante.png) | ![Matrícula: validación y cursos habilitados con sección y grupo](docs/capturas/matricula.png) |
-| **Registro de calificaciones** | **Horario** |
-| ![Registro de calificaciones: notas por unidad y fórmula](docs/capturas/calificaciones.png) | ![Horario semanal con el detalle de una clase](docs/capturas/horario.png) |
-| **Espacio del docente** | **Registro de notas** |
-| ![Espacio de trabajo del docente: secciones, clases y calendario](docs/capturas/espacio-docente.png) | ![Registro de notas de una sección](docs/capturas/registro-notas.png) |
+<div align="center">
+<img src="docs/capturas/inicio-estudiante.png" alt="Espacio de trabajo del estudiante: clases de hoy, matrícula y accesos" width="92%">
+<br><sub><b>Espacio de trabajo del estudiante</b> · clases de hoy, estado de la matrícula y de la deuda, accesos directos</sub>
+</div>
 
-**En el celular** (390 px):
+<br>
 
-<img src="docs/capturas/celular-inicio.png" alt="Espacio de trabajo del estudiante en el celular" width="300">
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/matricula.png" alt="Matrícula: validación y cursos habilitados con sección y grupo"><br><sub><b>Matrícula</b> · validación de requisitos, créditos, cruces y cupos</sub></td>
+    <td width="50%"><img src="docs/capturas/calificaciones.png" alt="Registro de calificaciones: notas por unidad y fórmula"><br><sub><b>Calificaciones</b> · nota por unidad, promedio y fórmula</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/horario.png" alt="Horario semanal con el detalle de una clase"><br><sub><b>Horario</b> · semana o lista, impresión y Excel</sub></td>
+    <td width="50%"><img src="docs/capturas/espacio-docente.png" alt="Espacio de trabajo del docente: secciones, clases y calendario"><br><sub><b>Espacio del docente</b> · secciones, clase de ahora y calendario</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/registro-notas.png" alt="Registro de notas de una sección"><br><sub><b>Registro de notas</b> · fórmula editable y exportación a Excel</sub></td>
+    <td width="50%" align="center"><img src="docs/capturas/celular-inicio.png" alt="Espacio de trabajo del estudiante en el celular" width="210"><br><sub><b>En el celular</b> · 390 px</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/capturas/ingreso.jpg" alt="Pantalla de ingreso al Sistema de Gestión Académica" width="62%"><br><sub><b>Ingreso</b> · con Google, o con código y contraseña</sub></td>
+  </tr>
+</table>
 
-## Funciones
+## 🧭 Funciones
 
-**Ingreso** (Clerk): con Google, o con código y contraseña; incluye recuperar la contraseña. El rol decide el menú.
+**Ingreso** con [Clerk](https://clerk.com): con Google, o con código y contraseña; incluye recuperar la contraseña.
+El rol decide el menú.
 
-**Estudiante**
+<details open>
+<summary><b>🎓 Estudiante</b> · 10 ventanas</summary>
+<br>
 
 | Ventana | Qué permite |
 |---|---|
@@ -42,7 +93,11 @@ Todas con datos ficticios.
 | Plan Académico | avance ciclo por ciclo, equivalencias, otros planes de la carrera e impresión |
 | Orden de Mérito | puesto y promedio por periodo; reconocimiento en PDF para el podio |
 
-**Docente**
+</details>
+
+<details open>
+<summary><b>👩‍🏫 Docente</b> · 6 ventanas</summary>
+<br>
 
 | Ventana | Qué permite |
 |---|---|
@@ -53,19 +108,36 @@ Todas con datos ficticios.
 | Registro de Asistencia | marcar la asistencia de cada sesión |
 | Material de clase | subir sílabo y archivos, agregar enlaces, renombrar y quitar |
 
-Además, `/verificar/<código>` es una página pública que comprueba un documento emitido (la que abre el QR).
+</details>
 
-Los anuncios, las alertas, los accesos directos y «Mi último trámite» son textos fijos de ejemplo. Las reglas de
-negocio las aplica el backend: ver su [README](https://github.com/leandro291/sga-backend#readme).
+**Verificación pública:** `/verificar/<código>` comprueba un documento emitido. Es la página que abre el QR de la
+constancia de matrícula.
 
-## Stack
+> Los anuncios, las alertas, los accesos directos y «Mi último trámite» son textos fijos de ejemplo. Las reglas de
+> negocio las aplica el backend: ver su [README](https://github.com/leandro291/sga-backend#readme).
 
-React 19 · Vite · TypeScript · TanStack Router, Query y Table · Tailwind CSS v4 · Clerk · openapi-fetch (tipos
-generados desde el OpenAPI de la API) · Vitest, Testing Library y MSW · Biome · Vercel.
+## 🧱 Stack
 
-## Cómo correrlo
+| Área | Tecnologías |
+|---|---|
+| Interfaz | React 19 · TypeScript · Tailwind CSS v4 · componentes sobre shadcn/ui |
+| Rutas y datos | TanStack Router, Query y Table · Zod |
+| Conexión con la API | openapi-fetch, con tipos generados desde el OpenAPI del backend |
+| Autenticación | Clerk |
+| Calidad | Vitest · Testing Library · MSW · Biome (con límites entre capas) |
+| Construcción y despliegue | Vite · pnpm · Vercel (y una imagen Docker opcional) |
 
-Necesitas Node 24, pnpm, el [backend](https://github.com/leandro291/sga-backend#cómo-correrlo) en
+```mermaid
+flowchart LR
+    U([Estudiante o docente]) --> F["SGA frontend<br/>React + Vite · Vercel"]
+    F -- "inicio de sesión" --> C[Clerk]
+    F -- "REST /api/v1 + token" --> A["sga-backend<br/>FastAPI"]
+    A --> DB[("PostgreSQL")]
+```
+
+## 🚀 Cómo correrlo
+
+Necesitas Node 24, pnpm, el [backend](https://github.com/leandro291/sga-backend#-cómo-correrlo) en
 `http://localhost:8000` y una aplicación de Clerk de desarrollo.
 
 ```bash
@@ -76,7 +148,9 @@ pnpm dev                # http://localhost:5173
 
 Requisitos, configuración de Clerk, Docker y despliegue: [docs/SETUP.md](docs/SETUP.md).
 
-## Scripts
+<details>
+<summary><b>Scripts disponibles</b></summary>
+<br>
 
 | Comando | Qué hace |
 |---|---|
@@ -87,9 +161,11 @@ Requisitos, configuración de Clerk, Docker y despliegue: [docs/SETUP.md](docs/S
 | `pnpm test` | pruebas con Vitest (no necesitan backend ni Clerk) |
 | `pnpm gen:api` | regenera los tipos de la API (con el backend encendido) |
 
-## Estructura
+</details>
 
-El código se importa en un solo sentido, `shared → features → app`.
+## 🗂️ Estructura
+
+El código se importa en un solo sentido, `shared → features → app`, y Biome lo hace cumplir.
 
 ```
 src/
@@ -105,9 +181,20 @@ docs/            # arquitectura, diseño, instalación y capturas
 changelog/       # una entrada por PR
 ```
 
-## Documentación
+## 📚 Documentación
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): capas, rutas, datos y sesión.
-- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): colores, letra, espacios y clases.
-- [docs/SETUP.md](docs/SETUP.md): instalación, calidad, ramas y despliegue.
-- [SYSTEM-DESIGN](https://github.com/leandro291/sga-backend/blob/develop/docs/SYSTEM-DESIGN.md): requisitos, reglas y flujos (en el backend).
+| Documento | Para qué |
+|---|---|
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | capas, rutas, datos y sesión |
+| [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md) | colores, letra, espacios y clases |
+| [SETUP](docs/SETUP.md) | instalación, calidad, ramas y despliegue |
+| [SYSTEM-DESIGN](https://github.com/leandro291/sga-backend/blob/develop/docs/SYSTEM-DESIGN.md) | requisitos, reglas y flujos (en el backend) |
+| [changelog](changelog/) | una entrada por cada cambio |
+
+---
+
+<div align="center">
+
+Hecho por [Leandro Rojas](https://github.com/leandro291) · [Licencia MIT](LICENSE)
+
+</div>
