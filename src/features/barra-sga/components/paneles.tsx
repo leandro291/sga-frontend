@@ -106,9 +106,6 @@ export function PanelAlertas({
                   </span>
                   <span className="text-15 text-texto-2">{a.texto}</span>
                 </span>
-                <span className="text-13 text-texto-2 tabular-nums">
-                  {a.fecha}
-                </span>
               </Destino>
             </li>
           ))}

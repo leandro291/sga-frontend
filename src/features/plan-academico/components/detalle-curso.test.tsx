@@ -39,9 +39,13 @@ it('en curso: dice el periodo y no ofrece enlaces', async () => {
   expect(screen.queryByRole('link')).not.toBeInTheDocument()
 })
 
-it('habilitado: «Ya aprobaste sus requisitos» y el enlace a /matricula', async () => {
+it('habilitado: dice que no falta requisito, qué más exige la matrícula y enlaza', async () => {
   await montar('ISEE304')
-  expect(screen.getByText(/Ya aprobaste sus requisitos/)).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      /No te falta ningún requisito. Para matricularlo debe ser de tu ciclo o anterior \(o electivo\) y tener sección abierta/,
+    ),
+  ).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Ir a Matrícula' })).toHaveAttribute(
     'href',
     '/matricula',

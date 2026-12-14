@@ -130,8 +130,11 @@ export function NotasPorAlumno({
           'Cambios sin guardar. El PROM FINAL de esas filas es provisional.',
           'text-dorado-texto',
         ]
-      : guardar.isSuccess
-        ? ['Notas guardadas.', 'text-exito']
+      : guardar.isSuccess && editables.length
+        ? [
+            'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
+            'text-exito',
+          ]
         : ['Sin cambios por guardar.', 'text-texto-2']
 
   return (
