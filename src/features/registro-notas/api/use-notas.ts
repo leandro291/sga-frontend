@@ -5,8 +5,6 @@ import type { Celda } from '../utils/notas'
 
 const RUTA = '/api/v1/secciones/{seccion_id}/notas'
 const RUTA_EXCEL = '/api/v1/secciones/{seccion_id}/notas/excel'
-const RUTA_PUBLICAR =
-  '/api/v1/secciones/{seccion_id}/unidades/{numero}/publicar'
 
 export function useClaveNotas(id: number) {
   const { userId } = useAuth()
@@ -77,36 +75,5 @@ export function useExcelNotas(id: number) {
       enlace.click()
       URL.revokeObjectURL(url)
     },
-  })
-}
-
-/**
- * Publica una unidad: el servidor devuelve las notas ya sin celdas editables. La fórmula
- * también cambia (queda bloqueada), así que se relee. Si lo rechaza, el error es su `detail`.
- */
-export function usePublicarUnidad(id: number) {
-  const queryClient = useQueryClient()
-  const { userId } = useAuth()
-  const queryKey = useClaveNotas(id)
-  return useMutation({
-    mutationFn: async (numero: number) => {
-      const { data, error, response } = await fetchClient.POST(RUTA_PUBLICAR, {
-        params: { path: { seccion_id: id, numero } },
-      })
-      if (data) return data
-      const detail = (error as { detail?: unknown } | undefined)?.detail
-      throw new Error(
-        typeof detail === 'string'
-          ? detail
-          : 'No se pudo publicar. Inténtalo de nuevo.',
-        { cause: response.status },
-      )
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(queryKey, data)
-      queryClient.invalidateQueries({ queryKey: ['formula', userId, id] })
-    },
-    // Pudo cambiar algo mientras se confirmaba: se relee antes de mostrar el error.
-    onError: () => queryClient.invalidateQueries({ queryKey }),
   })
 }

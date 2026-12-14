@@ -112,7 +112,7 @@ Ninguna pantalla escribe clases dentro de ella (`banda-ventana.guardia.test.ts` 
   el celular. La banda no se parte nunca (`flex-nowrap`): con un título largo este se recorta con «…» (`truncate`, nombre
   completo en `title`); los botones y el texto de apoyo no se encogen. Medido a 1024-1440 px: 60 px siempre.
 - **Botones:** `BotonBanda` y `EnlaceBanda`, con `variante`: `contorno` (por defecto, borde `sobre-marino-tenue`,
-  hover `bg-fondo/10`) o `resalte` (la acción principal de la pantalla: «Publicar», «Guardar asistencia», «Matricular»
+  hover `bg-fondo/10`) o `resalte` (la acción principal de la pantalla: «Guardar asistencia», «Matricular»
   cuando se puede). Cada pantalla elige la variante según su estado; `aria-disabled` atenúa el texto y deja el foco.
   `aria-busy` (trabajando) pone el cursor de progreso; `aria-disabled` por regla deja la flecha.
   Foco: contorno de 2 px `fondo` con `outline-offset-2`. `clasesBotonBanda(variante)` es para quien pinta su botón

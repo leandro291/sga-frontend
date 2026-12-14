@@ -131,7 +131,7 @@ const V = {
     titulo: 'Registro de Notas',
     icono: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
     ayuda:
-      'Registra y publica las notas de tus secciones. La fórmula define el promedio final.',
+      'Registra las notas de tus secciones. La fórmula define el promedio final.',
     ruta: '/notas',
   },
   dasis: {
@@ -172,7 +172,7 @@ export const rutaDe = (id: string) =>
     .find((v) => v.id === id)?.ruta
 
 // Texto fijo (RF-44 simplificado): no reaccionan a datos reales, así que aquí no
-// van plazos ni «notas publicadas» inventados.
+// van plazos ni «notas nuevas» inventados.
 export const ALERTAS: Record<Rol, Alerta[]> = {
   estudiante: [
     {

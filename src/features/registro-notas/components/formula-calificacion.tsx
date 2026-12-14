@@ -82,7 +82,7 @@ function Editor({
   )
 
   const [mensaje, color] = formula.bloqueada
-    ? ['Notas publicadas: fórmula bloqueada.', 'text-texto-2']
+    ? ['Unidades vencidas: fórmula bloqueada.', 'text-texto-2']
     : sinPeso.length
       ? [
           `Falta el peso (1 a 100) de: ${sinPeso.map((f) => nombres.get(f.codigo)).join(', ')}.`,
@@ -240,7 +240,7 @@ function Editor({
 
       {!formula.bloqueada && formula.evaluaciones.some((e) => e.bloqueada) && (
         <p className="text-15 text-texto-2">
-          Las unidades publicadas o vencidas no se pueden cambiar.
+          Las unidades vencidas no se pueden cambiar.
         </p>
       )}
 

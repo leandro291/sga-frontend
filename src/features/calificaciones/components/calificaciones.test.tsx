@@ -12,7 +12,7 @@ import {
   CALIFICACIONES,
   type Periodo,
   pendiente,
-  publicada,
+  vencida,
 } from '../testing/calificaciones'
 import { Calificaciones } from './calificaciones'
 
@@ -86,29 +86,41 @@ it('pinta U1–U4 y el promedio; bajo 11 en rojo con texto de lector; promedio n
   )
 })
 
-it('no pinta la nota de una unidad sin publicar', async () => {
+it('una unidad a medias sale en «—» y sus notas sueltas bajo las casillas', async () => {
   const [en_curso, ...resto] = CALIFICACIONES.periodos
+  const base = en_curso.cursos[0]
   const web = {
-    ...en_curso.cursos[0],
-    // Un dato mal filtrado: el front no debe mostrar esos números.
+    ...base,
+    // U2 vencida con huecos y U4 vigente, con dos evaluaciones cada una.
     unidades: [
-      publicada(1, 16, '2026-10-02'),
-      { ...pendiente(2), nota: 15 },
-      { ...pendiente(3), estado: 'sin_publicar' as const, nota: 17 },
+      vencida(1, 16, '2026-10-02'),
+      vencida(2, null, '2026-10-30'),
+      vencida(3, 17, '2026-11-27'),
       pendiente(4),
+    ],
+    evaluaciones: [
+      base.evaluaciones[0],
+      { ...base.evaluaciones[1], nota: 14 },
+      { ...base.evaluaciones[1], codigo: 'EP', nota: null },
+      base.evaluaciones[2],
+      { ...base.evaluaciones[3], nota: 9 },
+      { ...base.evaluaciones[3], codigo: 'EF' },
     ],
   }
   await pintar([{ ...en_curso, cursos: [web] }, ...resto])
-  const f = fila('ISEE503')
-  expect(celdas(f).slice(3, 7)).toStrictEqual([
+  expect(celdas(fila('ISEE503')).slice(3, 7)).toStrictEqual([
     '16',
-    '— pendiente',
-    '— sin publicar',
+    '— sin nota',
+    '17',
     '— pendiente',
   ])
-  expect(f).not.toHaveTextContent('15')
-  expect(f).not.toHaveTextContent('17')
-  expect(tarjeta('Programación Web II')).not.toHaveTextContent('17')
+  const sueltas = within(tarjeta('Programación Web II')).getAllByRole(
+    'listitem',
+  )
+  expect(sueltas.map((l) => l.textContent)).toStrictEqual([
+    'P1U2 14',
+    'P1U4 09 desaprobatoria',
+  ])
 })
 
 it('elige periodo y curso: cambia la tabla y el detalle', async () => {

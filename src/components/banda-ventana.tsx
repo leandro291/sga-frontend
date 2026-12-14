@@ -51,16 +51,14 @@ export function EnlaceBanda({
 
 /** Texto de apoyo de la banda; `dato` es una cifra en negrita tras el texto. */
 export function TextoBanda({
-  id,
   dato,
   children,
 }: {
-  id?: string
   dato?: string
   children: ReactNode
 }) {
   return (
-    <span id={id} className="text-15 text-sobre-marino-tenue">
+    <span className="text-15 text-sobre-marino-tenue">
       {children}
       {dato !== undefined && (
         <>

@@ -81,7 +81,7 @@ it('notas: abre la primera sección con su pestaña activa y, al elegir otra, ca
 
   fireEvent.click(screen.getByRole('button', { name: /01S/ }))
   expect(
-    await screen.findByText('Notas publicadas: fórmula bloqueada.'),
+    await screen.findByText('Unidades vencidas: fórmula bloqueada.'),
   ).toBeInTheDocument()
   expect(
     screen.getByRole('heading', {

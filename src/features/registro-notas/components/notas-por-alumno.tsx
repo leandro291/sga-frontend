@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import { foco } from '@/utils/estilos'
 import { claseNota, NOTA_MINIMA } from '@/utils/notas'
 import { useGuardarNotas } from '../api/use-notas'
@@ -14,16 +14,6 @@ import {
   textoNota,
 } from '../utils/notas'
 import { promediosPrevios } from '../utils/promedio'
-
-/** El botón «Publicar Unidad N» y, si no se puede, por qué. */
-export type Publicacion = {
-  texto: string
-  puede: boolean
-  motivo?: string
-  /** `id` del texto del motivo en esta pantalla (celular), para `aria-describedby`. */
-  idMotivo: string
-  alPulsar: () => void
-}
 
 /**
  * Una nota de solo lectura; el estado va también como texto para lectores de pantalla.
@@ -70,9 +60,6 @@ export function NotasPorAlumno({
   alGuardado,
   alVerFormula,
   excel,
-  publicacion,
-  publicada,
-  errorPublicar,
 }: {
   seccionId: number
   registro: Registro
@@ -82,46 +69,27 @@ export function NotasPorAlumno({
   alVerFormula: () => void
   /** Solo en el celular: en escritorio el botón va en la banda. */
   excel: { alPulsar: () => void; ocupado: boolean }
-  /** En escritorio el botón está en la banda; aquí solo el del celular y el motivo. */
-  publicacion?: Publicacion
-  /** Se acaba de publicar la unidad: el aviso lo celebra. */
-  publicada: boolean
-  errorPublicar: Error | null
 }) {
   const id = useId()
   const guardar = useGuardarNotas(seccionId)
-  // Al publicar, el botón desaparece: el foco pasa al aviso para no quedarse en `body`.
-  const avisoRef = useRef<HTMLParagraphElement>(null)
-  useEffect(() => {
-    if (publicada) avisoRef.current?.focus()
-  }, [publicada])
   const editables = registro.evaluaciones.filter((e) => e.editable)
   const { celdas, invalidos } = cambiosDe(registro, borrador)
   const previos = promediosPrevios(registro, { celdas, invalidos })
   const quieta = guardar.isPending
   const puedeGuardar = !quieta && celdas.length > 0 && invalidos.size === 0
-  const alumnosVen =
-    registro.alumnos.length === 1
-      ? 'Tu alumno ya las ve'
-      : `Tus ${registro.alumnos.length} alumnos ya las ven`
-  const [aviso, colorAviso] = publicada
+  const [aviso, colorAviso] = !editables.length
     ? [
-        `Publicaste las notas. ${alumnosVen} en su Registro de Calificaciones.`,
-        'bg-exito-suave text-exito',
+        'Las unidades vencidas no se pueden cambiar.',
+        'bg-atenuado text-texto-2',
       ]
-    : !editables.length
+    : invalidos.size
       ? [
-          'Las unidades publicadas o vencidas no se pueden cambiar.',
-          'bg-atenuado text-texto-2',
+          `Hay ${invalidos.size} ${invalidos.size > 1 ? 'alumnos con notas fuera' : 'alumno con una nota fuera'} de rango (0 a 20).`,
+          'bg-peligro-suave text-peligro',
         ]
-      : invalidos.size
-        ? [
-            `Hay ${invalidos.size} ${invalidos.size > 1 ? 'alumnos con notas fuera' : 'alumno con una nota fuera'} de rango (0 a 20).`,
-            'bg-peligro-suave text-peligro',
-          ]
-        : faltanNotas(registro, borrador)
-          ? ['', '']
-          : ['Notas completas.', 'bg-dorado-suave text-dorado-texto']
+      : faltanNotas(registro, borrador)
+        ? ['', '']
+        : ['Notas completas.', 'bg-dorado-suave text-dorado-texto']
 
   const [estado, colorEstado] = invalidos.size
     ? ['Corrige las notas fuera de rango para guardar.', 'text-peligro']
@@ -131,10 +99,7 @@ export function NotasPorAlumno({
           'text-dorado-texto',
         ]
       : guardar.isSuccess && editables.length
-        ? [
-            'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
-            'text-exito',
-          ]
+        ? ['Notas guardadas. Tus alumnos ya las ven.', 'text-exito']
         : ['Sin cambios por guardar.', 'text-texto-2']
 
   return (
@@ -149,13 +114,11 @@ export function NotasPorAlumno({
       className="flex flex-col"
     >
       <p
-        ref={avisoRef}
-        tabIndex={-1}
         role="status"
         // Vacío no ocupa sitio, pero sigue montado para que se anuncie al llenarse.
         className={
           aviso
-            ? `m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${foco} ${colorAviso}`
+            ? `m-4 mb-0 rounded-md px-4.5 py-4 text-15 leading-6 lg:mx-5.5 lg:mt-5.5 ${colorAviso}`
             : 'sr-only'
         }
       >
@@ -340,35 +303,7 @@ export function NotasPorAlumno({
           >
             Exportar a Excel
           </button>
-          {publicacion && (
-            <button
-              type="button"
-              aria-disabled={!publicacion.puede}
-              aria-describedby={
-                publicacion.motivo ? publicacion.idMotivo : undefined
-              }
-              onClick={publicacion.alPulsar}
-              className={`h-11 rounded-md border border-resalte bg-resalte px-5.5 font-semibold text-15 text-marino aria-disabled:border-borde-campo aria-disabled:bg-superficie aria-disabled:text-texto-2 lg:hidden max-lg:w-full ${foco}`}
-            >
-              {publicacion.texto}
-            </button>
-          )}
         </div>
-        {publicacion?.motivo && (
-          <p
-            id={publicacion.idMotivo}
-            className="text-15 text-texto-2 lg:hidden"
-          >
-            {publicacion.motivo}
-          </p>
-        )}
-        {errorPublicar && (
-          <p role="alert" className="font-semibold text-15 text-peligro">
-            {typeof errorPublicar.cause === 'number'
-              ? errorPublicar.message
-              : 'No se pudo conectar con la API.'}
-          </p>
-        )}
       </div>
     </form>
   )

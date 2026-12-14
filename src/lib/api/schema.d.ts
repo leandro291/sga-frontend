@@ -117,28 +117,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/secciones/{seccion_id}/unidades/{numero}/publicar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Publicar Unidad
-         * @description Publica la unidad vigente de una sección suya: sus notas pasan a verlas los
-         *     alumnos y la unidad se bloquea; las notas que falten quedan en blanco y cuentan 0.
-         *     No se puede deshacer desde la app.
-         */
-        post: operations["publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/secciones/{seccion_id}/sesiones": {
         parameters: {
             query?: never;
@@ -441,7 +419,8 @@ export interface paths {
         };
         /**
          * Calificaciones Estudiante
-         * @description «Registro de Calificaciones»: la nota publicada de cada unidad y el promedio.
+         * @description «Registro de Calificaciones»: cada nota guardada, la de cada unidad completa y
+         *     el promedio.
          */
         get: operations["calificaciones_estudiante_api_v1_estudiante_calificaciones_get"];
         put?: never;
@@ -963,7 +942,7 @@ export interface components {
         /**
          * CursoCalificado
          * @description Un curso con sus 4 unidades, su fórmula y su `promedio` final (entero), que solo
-         *     sale con todas las unidades resueltas.
+         *     sale con cada unidad completa o vencida.
          */
         CursoCalificado: {
             /** Codigo */
@@ -1227,7 +1206,8 @@ export interface components {
         };
         /**
          * EvaluacionCalificada
-         * @description Una evaluación de la fórmula del curso; los pesos suman 100.
+         * @description Una evaluación de la fórmula del curso (los pesos suman 100) y la nota guardada
+         *     del alumno, o `None`.
          */
         EvaluacionCalificada: {
             /** Codigo */
@@ -1238,6 +1218,8 @@ export interface components {
             unidad: number;
             /** Peso */
             peso: number;
+            /** Nota */
+            nota: number | null;
         };
         /** EvaluacionDeFormula */
         EvaluacionDeFormula: {
@@ -2129,24 +2111,18 @@ export interface components {
         };
         /**
          * UnidadCalificada
-         * @description Una unidad del alumno. `nota` (0 a 20) solo sale si la unidad está `publicada`;
-         *     `sin_publicar` es una unidad vencida que el docente no publicó (cuenta 0) y
-         *     `pendiente`, la que aún no toca o está vigente. `limite` es su `fin_unidad`.
+         * @description Una unidad del alumno. `nota` (0 a 20) sale con todas sus evaluaciones
+         *     calificadas; `vencida`, pasado su `limite` (`fin_unidad`).
          */
         UnidadCalificada: {
             /** Numero */
             numero: number;
             /** Nota */
             nota: number | null;
-            /**
-             * Estado
-             * @enum {string}
-             */
-            estado: "publicada" | "sin_publicar" | "pendiente";
+            /** Vencida */
+            vencida: boolean;
             /** Limite */
             limite: string | null;
-            /** Publicada El */
-            publicada_el: string | null;
         };
         /** UnidadDeNotas */
         UnidadDeNotas: {
@@ -2154,14 +2130,8 @@ export interface components {
             numero: number;
             /** Limite */
             limite: string | null;
-            /** Publicada */
-            publicada: boolean;
-            /** Publicada En */
-            publicada_en: string | null;
             /** Vencida */
             vencida: boolean;
-            /** Notas Faltantes */
-            notas_faltantes: number;
         };
         /** UnidadDocente */
         UnidadDocente: {
@@ -2499,7 +2469,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Una celda no es de la unidad vigente o está publicada. */
+            /** @description Una celda no es de la unidad vigente. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2550,57 +2520,6 @@ export interface operations {
                 content?: never;
             };
             /** @description El id no es un entero entre 1 y 2^63 - 1. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    publicar_unidad_api_v1_secciones__seccion_id__unidades__numero__publicar_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                seccion_id: number;
-                numero: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RegistroDeNotas"];
-                };
-            };
-            /** @description Inicia sesión para continuar. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No es docente, o la sección no existe o no es suya. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No es la unidad vigente, ya está publicada o venció, no tiene evaluaciones o la sección no tiene alumnos. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description El id o el número de unidad no valen. */
             422: {
                 headers: {
                     [name: string]: unknown;

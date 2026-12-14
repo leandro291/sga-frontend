@@ -4,39 +4,25 @@ import {
   BandaVentana,
   BarraTitulo,
   BotonBanda,
-  TextoBanda,
 } from '@/components/banda-ventana'
 import type { TonoEstado } from '@/components/chip-estado'
 import { Cargando, ErrorCarga } from '@/components/estados'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
-import { useExcelNotas, useNotas, usePublicarUnidad } from '../api/use-notas'
-import {
-  type Borrador,
-  cambiosDe,
-  fechaCorta,
-  type Registro,
-} from '../utils/notas'
-import { ConfirmarPublicacion } from './confirmar-publicacion'
+import { useExcelNotas, useNotas } from '../api/use-notas'
+import { type Borrador, fechaCorta, type Registro } from '../utils/notas'
 import { FormulaCalificacion } from './formula-calificacion'
-import { NotasPorAlumno, type Publicacion } from './notas-por-alumno'
+import { NotasPorAlumno } from './notas-por-alumno'
 
 type Seccion = components['schemas']['SeccionDocente']
 type Pestana = 'notas' | 'formula'
 
-const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
-const SIN_ALUMNOS = 'No hay alumnos en esta sección.'
-
-/** Borrador con una unidad abierta; con el acta cerrada, «Acta cerrada»; si no, «Publicada» (todas lo están) o «Cerrada» (vencida sin publicar). */
+/** «Abierta» con una unidad editable; sin ella, «Acta cerrada» o, si el acta no se cerró, «Cerrada». */
 function estadoDe(registro: Registro): { tono: TonoEstado; texto: string } {
   if (registro.evaluaciones.some((e) => e.editable))
-    return { tono: 'borrador', texto: 'Borrador' }
-  if (registro.acta_cerrada) return { tono: 'pendiente', texto: 'Acta cerrada' }
-  const conNotas = registro.unidades.filter((u) =>
-    registro.evaluaciones.some((e) => e.unidad === u.numero),
-  )
-  return conNotas.length && conNotas.every((u) => u.publicada)
-    ? { tono: 'exito', texto: 'Publicada' }
+    return { tono: 'borrador', texto: 'Abierta' }
+  return registro.acta_cerrada
+    ? { tono: 'pendiente', texto: 'Acta cerrada' }
     : { tono: 'aviso', texto: 'Cerrada' }
 }
 
@@ -56,8 +42,6 @@ export function RegistroNotas({
   const id = useId()
   const notas = useNotas(seccion.id)
   const excel = useExcelNotas(seccion.id)
-  const publicarUnidad = usePublicarUnidad(seccion.id)
-  const [confirmando, setConfirmando] = useState(false)
   // El borrador vive aquí, no en la pestaña: cambiar de pestaña no lo pierde.
   const [borrador, setBorrador] = useState<Borrador>({})
   const [pestana, setPestana] = useState<Pestana>('notas')
@@ -71,27 +55,6 @@ export function RegistroNotas({
   const plazo = registro?.unidades.find(
     (u) => u.numero === abierta?.unidad,
   )?.limite
-  // Se publica la unidad vigente (`abierta`) sin nada pendiente de guardar; las notas que falten cuentan 0.
-  const cambios = registro && cambiosDe(registro, borrador)
-  const sinGuardar =
-    !!cambios && (cambios.celdas.length > 0 || cambios.invalidos.size > 0)
-  const sinAlumnos = registro?.alumnos.length === 0
-  const faltantes =
-    registro?.unidades.find((u) => u.numero === abierta?.unidad)
-      ?.notas_faltantes ?? 0
-  const publicacion: Publicacion | undefined = abierta && {
-    texto: `Publicar Unidad ${abierta.unidad}`,
-    puede: !sinGuardar && !sinAlumnos && !publicarUnidad.isPending,
-    motivo: sinGuardar ? SIN_GUARDAR : sinAlumnos ? SIN_ALUMNOS : undefined,
-    idMotivo: `${id}-motivo`,
-    alPulsar: () => {
-      if (sinGuardar || sinAlumnos || publicarUnidad.isPending) return
-      publicarUnidad.reset()
-      // El botón de la banda también se ve desde «Fórmula»: el aviso y el error van en «Notas por alumno».
-      setPestana('notas')
-      setConfirmando(true)
-    },
-  }
   const datos: [string, string][] = [
     ['Periodo', periodo],
     ['Curso', `${seccion.curso_codigo} · ${seccion.curso_nombre}`],
@@ -106,7 +69,7 @@ export function RegistroNotas({
             .join(', ') || '—'
         : '—',
     ],
-    ['Plazo para publicar', plazo ? fechaCorta(plazo) : '—'],
+    ['Editable hasta', plazo ? fechaCorta(plazo) : '—'],
     ['Alumnos', String(registro?.resumen.alumnos ?? seccion.alumnos)],
     [
       'Notas registradas',
@@ -146,23 +109,6 @@ export function RegistroNotas({
         contexto={titulo}
         estado={estado}
       >
-        {publicacion?.motivo && (
-          <TextoBanda id={`${id}-motivo-banda`}>
-            {publicacion.motivo}
-          </TextoBanda>
-        )}
-        {publicacion && (
-          <BotonBanda
-            variante={publicacion.puede ? 'resalte' : 'contorno'}
-            aria-disabled={!publicacion.puede}
-            aria-describedby={
-              publicacion.motivo ? `${id}-motivo-banda` : undefined
-            }
-            onClick={publicacion.alPulsar}
-          >
-            {publicacion.texto}
-          </BotonBanda>
-        )}
         {registro && (
           // aria-disabled y no `disabled`: el foco no se pierde mientras baja.
           <BotonBanda
@@ -190,20 +136,6 @@ export function RegistroNotas({
           />
         )}
       </Avisos>
-
-      {registro && abierta && (
-        <ConfirmarPublicacion
-          unidad={abierta.unidad}
-          alumnos={registro.alumnos.length}
-          faltantes={faltantes}
-          abierto={confirmando}
-          alCerrar={() => setConfirmando(false)}
-          alConfirmar={() => {
-            setConfirmando(false)
-            publicarUnidad.mutate(abierta.unidad)
-          }}
-        />
-      )}
 
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-x-8 gap-y-4 border-borde border-b bg-superficie px-8 py-5.5 max-lg:hidden">
         {datos.map(([etiqueta, valor]) => (
@@ -267,9 +199,6 @@ export function RegistroNotas({
                 alGuardado={() => setBorrador({})}
                 alVerFormula={() => setPestana('formula')}
                 excel={{ alPulsar: bajarExcel, ocupado: excel.isPending }}
-                publicacion={publicacion}
-                publicada={publicarUnidad.isSuccess}
-                errorPublicar={publicarUnidad.error}
               />
             )}
           </div>

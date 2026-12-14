@@ -6,8 +6,6 @@ type Alumno = components['schemas']['AlumnoDeNotas']
 export const urlNotas = (id: number) =>
   `http://localhost:8000/api/v1/secciones/${id}/notas`
 export const urlExcel = (id: number) => `${urlNotas(id)}/excel`
-export const urlPublicar = (id: number, unidad: number) =>
-  `http://localhost:8000/api/v1/secciones/${id}/unidades/${unidad}/publicar`
 
 const evaluacion = (unidad: number, editable: boolean) => ({
   codigo: `P1U${unidad}`,
@@ -58,10 +56,7 @@ export const NOTAS: Registro = {
   unidades: [1, 2, 3, 4].map((numero) => ({
     numero,
     limite: `2026-${numero === 4 ? '12-18' : `0${numero + 5}-30`}`,
-    publicada: numero < 4,
-    publicada_en: numero < 4 ? `2026-0${numero + 5}-30T23:00:00Z` : null,
     vencida: numero < 4,
-    notas_faltantes: numero === 4 ? 1 : 0,
   })),
   resumen: { alumnos: 2, registradas: 1, esperadas: 2 },
   alumnos: [ALVARADO, CASTILLO],
@@ -70,7 +65,6 @@ export const NOTAS: Registro = {
 /** Lo que responde el servidor tras guardar 14,25 a Alvarado y 12 a Castillo. */
 export const GUARDADAS: Registro = {
   ...NOTAS,
-  unidades: NOTAS.unidades.map((u) => ({ ...u, notas_faltantes: 0 })),
   resumen: { alumnos: 2, registradas: 2, esperadas: 2 },
   alumnos: [
     // (12 + 14 + 13 + 14,25) / 4 = 13,31 y (9 + 10 + 8 + 12) / 4 = 9,75, como los calcula el servidor.
@@ -79,55 +73,18 @@ export const GUARDADAS: Registro = {
   ],
 }
 
-/** Lo que responde el servidor al publicar la U4 de `GUARDADAS`: nada queda editable. */
-export const PUBLICADA: Registro = {
-  ...GUARDADAS,
-  evaluaciones: GUARDADAS.evaluaciones.map((e) => ({ ...e, editable: false })),
-  unidades: GUARDADAS.unidades.map((u) => ({
-    ...u,
-    publicada: true,
-    publicada_en: u.publicada_en ?? '2026-12-11T15:00:00Z',
-  })),
+/** Vencidas las 4 unidades: nada se edita. La U4 sin nota vale 0 a Castillo: (9 + 10 + 8 + 0) / 4 = 6,75. */
+export const CERRADAS: Registro = {
+  ...NOTAS,
+  evaluaciones: NOTAS.evaluaciones.map((e) => ({ ...e, editable: false })),
+  unidades: NOTAS.unidades.map((u) => ({ ...u, vencida: true })),
   resumen: { alumnos: 2, registradas: 0, esperadas: 0 },
 }
 
-/** Sin unidades abiertas: nada se edita. La U4 publicada sin nota vale 0 a Castillo: (9 + 10 + 8 + 0) / 4 = 6,75. */
-export const CERRADAS: Registro = {
-  ...PUBLICADA,
-  alumnos: [ALVARADO, CASTILLO],
-}
-
-/** Vencida la U4 sin publicar: el acta ya está cerrada. */
-export const ACTA_CERRADA: Registro = {
-  ...CERRADAS,
-  acta_cerrada: true,
-  unidades: NOTAS.unidades.map((u) => ({ ...u, vencida: true })),
-  // La U4 vencida sin publicar cuenta 0: (12 + 14 + 13 + 0) / 4 = 9,75 y (9 + 10 + 8 + 0) / 4 = 6,75.
-  alumnos: [
-    { ...ALVARADO, prom_final: 10 },
-    { ...CASTILLO, prom_final: 7 },
-  ],
-}
-
-/** Venció una unidad sin publicarse y el acta sigue abierta. */
-export const VENCIDA_SIN_PUBLICAR: Registro = {
-  ...CERRADAS,
-  unidades: NOTAS.unidades.map((u) => ({
-    ...u,
-    vencida: true,
-    publicada: u.numero < 3,
-    publicada_en: u.numero < 3 ? u.publicada_en : null,
-  })),
-  // U3 y U4 vencidas sin publicar cuentan 0: (12 + 14) / 4 = 6,5 y (9 + 10) / 4 = 4,75.
-  alumnos: [
-    { ...ALVARADO, prom_final: 7 },
-    { ...CASTILLO, prom_final: 5 },
-  ],
-}
+export const ACTA_CERRADA: Registro = { ...CERRADAS, acta_cerrada: true }
 
 type UnidadDePrueba = {
   vencida?: boolean
-  publicada?: boolean
   /** Peso y nota de cada evaluación de la unidad (`null` = sin nota). */
   evaluaciones: [peso: number, nota: number | null][]
 }
@@ -155,7 +112,6 @@ export function registroDe(unidades: UnidadDePrueba[]) {
       ...NOTAS.unidades[0],
       numero: i + 1,
       vencida: u.vencida ?? false,
-      publicada: u.publicada ?? false,
     })),
     alumnos: [],
   }
