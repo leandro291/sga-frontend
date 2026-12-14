@@ -1,7 +1,7 @@
 # fix: sin plazos inventados y aviso de que las notas guardadas aún no se ven
 
 - **Fecha:** 2026-12-13
-- **PR:** PENDIENTE
+- **PR:** https://github.com/leandro291/sga-frontend/pull/70
 - **Spec:** build normal
 
 ## Qué cambió
