@@ -7,7 +7,7 @@ export const ANUNCIOS = [
   {
     rotulo: 'Registros académicos · Docentes',
     titulo: 'Registro de notas',
-    etiqueta: 'Publica la unidad para que el alumno la vea',
+    etiqueta: 'El alumno ve la nota al guardarla',
     fondo: 'bg-marino text-fondo',
     claseRotulo: 'text-sobre-marino-tenue',
     claseEtiqueta: 'bg-resalte text-marino',
