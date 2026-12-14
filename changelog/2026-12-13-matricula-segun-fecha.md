@@ -1,7 +1,7 @@
 # fix: muestra el motivo cuando el primer ingreso responde 503 (frontend)
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/66
 - **Spec:** 2026-12-13-matricula-segun-fecha.md
 
 ## Qué cambió
