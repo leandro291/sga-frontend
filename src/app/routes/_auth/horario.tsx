@@ -81,6 +81,7 @@ function HorarioEstudiante() {
         cursos={periodo.cursos}
         fecha={inicio.data.fecha}
         hora={inicio.data.hora}
+        inicio={periodo.inicio}
       />
     </>
   )

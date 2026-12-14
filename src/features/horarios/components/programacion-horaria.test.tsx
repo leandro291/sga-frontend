@@ -11,7 +11,7 @@ import { ProgramacionHoraria } from './programacion-horaria'
 
 // Escritorio (grilla y panel) y celular (lista del día) están los dos en el DOM.
 // El enlace al material es de TanStack Router: va dentro de un router.
-async function montar() {
+async function montar(inicio?: string) {
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (
@@ -21,6 +21,7 @@ async function montar() {
           cursos={CURSOS}
           fecha={FECHA}
           hora={HORA}
+          inicio={inicio}
         />
       ),
     }),
@@ -61,6 +62,16 @@ it('muestra la semana actual con «Ahora» y «Terminada», y abre en la clase e
     within(panel()).getByRole('link', { name: 'Ver sílabo y material' }),
   ).toHaveAttribute('href', '/material?curso=ISEE504')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('periodo sin empezar: muestra su primera semana, sin «hoy», «Ahora» ni «Terminada»', async () => {
+  await montar('2027-03-29')
+  expect(
+    screen.getByText('Semana del 29 de marzo al 3 de abril de 2027'),
+  ).toBeInTheDocument()
+  expect(screen.queryByText('Ahora')).not.toBeInTheDocument()
+  expect(screen.queryByText('Terminada')).not.toBeInTheDocument()
+  expect(screen.queryByText(/· hoy/)).not.toBeInTheDocument()
 })
 
 it('desde 1280 px, elegir una clase cambia el panel sin abrir la hoja', async () => {
