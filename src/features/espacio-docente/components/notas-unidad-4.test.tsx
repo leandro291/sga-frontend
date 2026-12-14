@@ -23,9 +23,12 @@ async function pintar(lista = secciones, rutas: RutasDocente = {}) {
   await screen.findByRole('heading', { level: 2 })
 }
 
-it('notas U4: el plazo y una fila por sección con sus días completos y el aula, sin conteos', async () => {
+it('notas: sin plazo inventado, una fila por sección con sus días completos y el aula, sin conteos', async () => {
   await pintar()
-  expect(screen.getByText('Plazo: 18 dic')).toBeVisible()
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+    /^Registro de notas$/,
+  )
+  expect(screen.queryByText(/Plazo|Unidad 4/)).toBeNull()
   const filas = screen.getAllByRole('listitem')
   expect(filas).toHaveLength(3)
   expect(filas[1]).toHaveTextContent('ISEE504 Sistemas Digitales · 01S')
