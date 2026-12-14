@@ -53,9 +53,7 @@ it('las unidades cerradas salen desactivadas y solo se guarda con cambios que su
   expect(peso('Práctica calificada 1 · Unidad 1')).toBeDisabled()
   expect(peso('Práctica calificada 1 · Unidad 4')).toBeEnabled()
   expect(
-    screen.getByText(
-      'Las unidades publicadas o vencidas no se pueden cambiar.',
-    ),
+    screen.getByText('Las unidades vencidas no se pueden cambiar.'),
   ).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Quitar/ })).toBeNull()
   expect(estado()).toHaveTextContent('Fórmula vigente.')
@@ -154,7 +152,7 @@ it('si el servidor rechaza, muestra su texto y conserva el borrador', async () =
   server.use(
     http.put(urlFormula(2), () =>
       HttpResponse.json(
-        { detail: 'Las unidades publicadas o vencidas no se pueden cambiar.' },
+        { detail: 'Las unidades vencidas no se pueden cambiar.' },
         { status: 409 },
       ),
     ),
@@ -163,7 +161,7 @@ it('si el servidor rechaza, muestra su texto y conserva el borrador', async () =
   fireEvent.click(boton('Guardar fórmula'))
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Las unidades publicadas o vencidas no se pueden cambiar.',
+    'Las unidades vencidas no se pueden cambiar.',
   )
   expect(peso('Examen final')).toHaveValue('10')
   expect(boton('Guardar fórmula')).toHaveAttribute('aria-disabled', 'false')
@@ -174,7 +172,7 @@ it('si la unidad se cerró mientras se editaba, relee y deja lo guardado sin edi
   server.use(
     http.put(urlFormula(2), () =>
       HttpResponse.json(
-        { detail: 'Las unidades publicadas o vencidas no se pueden cambiar.' },
+        { detail: 'Las unidades vencidas no se pueden cambiar.' },
         { status: 409 },
       ),
     ),
@@ -184,9 +182,9 @@ it('si la unidad se cerró mientras se editaba, relee y deja lo guardado sin edi
   fireEvent.click(boton('Guardar fórmula'))
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Las unidades publicadas o vencidas no se pueden cambiar.',
+    'Las unidades vencidas no se pueden cambiar.',
   )
-  expect(estado()).toHaveTextContent('Notas publicadas: fórmula bloqueada.')
+  expect(estado()).toHaveTextContent('Unidades vencidas: fórmula bloqueada.')
   expect(peso('Práctica calificada 1 · Unidad 4')).toBeDisabled()
   expect(peso('Práctica calificada 1 · Unidad 4')).toHaveValue('25')
   expect(screen.queryByText('Nueva')).toBeNull()
@@ -289,7 +287,7 @@ it('sin conexión, avisa en español', async () => {
 
 it('bloqueada: nada se edita', async () => {
   await pintar(BLOQUEADA)
-  expect(estado()).toHaveTextContent('Notas publicadas: fórmula bloqueada.')
+  expect(estado()).toHaveTextContent('Unidades vencidas: fórmula bloqueada.')
   for (const campo of screen.getAllByRole('textbox'))
     expect(campo).toBeDisabled()
   expect(screen.queryByRole('combobox')).toBeNull()

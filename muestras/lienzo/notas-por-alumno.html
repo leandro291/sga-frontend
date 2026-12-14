@@ -8,19 +8,11 @@
   Diferencias con el lienzo, ya aprobadas por el director:
   - Sin la fila de filtros («Todos», «Con notas pendientes», «Por revisar») ni el mensaje «Faltan notas por registrar (…). Plazo: …»
     (decisión del director, 2026-12-13); los demás mensajes se quedan.
-  - «Publicar» (6.3) publica en el servidor la unidad vigente no publicada y se llama «Publicar Unidad N» (el lienzo dice «Publicar
-    notas» si hay varias columnas editables). Se activa aunque falten notas, mientras no haya cambios sin guardar: si los hay, queda
-    desactivado y el motivo («Guarda tus cambios antes de publicar.») se ve junto al botón y lo describe (`aria-describedby`). Sin alumnos también queda desactivado («No hay alumnos en esta
-    sección.»). Si se pulsa desde «Fórmula de calificación» (el botón de la banda se ve en las dos pestañas), vuelve a «Notas por
-    alumno» para que el aviso y un posible error se vean.
-  - Pide confirmación en un diálogo modal (el lienzo publica al primer clic): «Publicar la Unidad N» (`h2`) · «Tus N alumnos verán
-    estas notas y no podrás cambiarlas.» y, si faltan notas, «Faltan N notas; quedarán en blanco y contarán 0.» («Falta 1 nota; quedará
-    en blanco y contará 0.»). Las notas que faltan quedan en blanco y cuentan 0.
-  - Después de publicar sale el mensaje del lienzo «Publicaste las notas. Tus N alumnos ya las ven…» (el foco pasa a ese mensaje), el
-    chip pasa a «Publicada» y campos y botones quedan fuera de servicio (el servidor responde sin celdas editables); la fórmula se
-    relee y queda bloqueada.
-  - Chip: «Borrador» con una unidad abierta, «Acta cerrada» si venció la U4 y el servidor la cerró, «Publicada» si todas lo están y
-    «Cerrada» si alguna venció sin publicar (el lienzo solo conoce Borrador y Publicada).
+  - Sin «Publicar» (spec 2026-12-13-notas-al-guardar.md): el alumno ve cada nota al guardarla. No hay botón, diálogo ni mensaje de
+    publicación; el de guardado dice «Notas guardadas. Tus alumnos ya las ven.» y el bloqueo, «Las unidades vencidas no se pueden
+    cambiar.».
+  - Chip: «Abierta» con una unidad editable (el lienzo dice «Borrador»), «Acta cerrada» si venció la U4 y el servidor la cerró y
+    «Cerrada» si no hay nada editable y el acta sigue abierta. No hay «Publicada».
   - Las notas admiten hasta 2 decimales (coma o punto); el lienzo es de enteros (`maxlength=2`, `/^\d{1,2}$/`).
   - Se guarda en el servidor con el botón «Guardar notas» (solo las celdas cambiadas); el lienzo no lo tiene y solo guarda en la
     página. El mensaje de estado del botón es «Cambios sin guardar. El PROM FINAL de esas filas es provisional.» / «Notas guardadas.».
@@ -28,14 +20,14 @@
     lectores de pantalla.
   - PROM FINAL lo calcula el backend con la mitad hacia arriba (regla 10); el lienzo calcula `Math.floor` en la página y solo lo
     muestra con las notas completas. En el front, mientras se escribe, `utils/promedio.ts` muestra una vista previa con la regla del
-    backend (mitad hacia arriba, unidades vencidas o sin completar) y la marca «Provisional» bajo el número; con un campo inválido o
+    backend (mitad hacia arriba; en una unidad vencida, la nota que falta vale 0) y la marca «Provisional» bajo el número; con un campo inválido o
     sin cambios queda el último valor guardado, y al guardar manda el del servidor.
-  - Qué se edita lo decide el backend (`editable`, unidad vigente y no publicada); el lienzo fija U1 a U3 y deja editable lo demás.
-  - «Por registrar» y «Plazo para publicar» salen de las evaluaciones y de la fecha límite de la unidad vigente.
+  - Qué se edita lo decide el backend (`editable`, unidad vigente); el lienzo fija U1 a U3 y deja editable lo demás.
+  - «Por registrar» y «Editable hasta» (el lienzo dice «Plazo para publicar») salen de las evaluaciones y de la fecha límite de la unidad vigente.
   - El selector es `SelectorSeccion` de `secciones-alumnos`; la fórmula (6.1) es la segunda pestaña y no pierde su borrador al
     cambiar de pestaña. Las pestañas se mueven con las flechas, Inicio y Fin.
   - Celular: el lienzo no lo dibuja. La tabla se desplaza hacia los lados, los datos de cabecera se omiten (periodo y sección van en la
-    barra de título), el chip va en la barra y «Exportar a Excel» y «Publicar Unidad N» pasan junto a «Guardar notas».
+    barra de título), el chip va en la barra y «Exportar a Excel» pasa junto a «Guardar notas».
 -->
 
 <!-- ===== Banda, datos, selector, mensaje y pestañas (DocNotas.dc.html) ===== -->

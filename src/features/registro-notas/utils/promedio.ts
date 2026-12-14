@@ -20,16 +20,14 @@ export function promedioDe(
   let pesos = 0
   let cuentaAlguna = false
   for (const unidad of registro.unidades) {
-    const { numero, vencida, publicada } = unidad
+    const { numero, vencida } = unidad
     for (const e of registro.evaluaciones) {
       if (e.unidad !== numero) continue
       pesos += e.peso
       const nota = notas[e.codigo]
-      if (nota == null && !vencida && !publicada) continue
+      if (nota == null && !vencida) continue
       cuentaAlguna = true
-      // Una unidad vencida sin publicar queda en blanco aunque tenga sus notas.
-      if (nota != null && (!vencida || publicada))
-        suma += e.peso * Math.round(nota * 100)
+      if (nota != null) suma += e.peso * Math.round(nota * 100)
     }
   }
   if (!cuentaAlguna) return null

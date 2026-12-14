@@ -1,19 +1,16 @@
 import { expect, it } from 'vitest'
-import { pendiente, publicada } from '../testing/calificaciones'
-import { chipUnidad, textoNota } from './formato'
+import { pendiente, vencida } from '../testing/calificaciones'
+import { chipSinNota, textoNota } from './formato'
 
-it('el chip de la unidad lleva su tono: Publicada éxito, Pendiente aviso, Sin publicar peligro', () => {
-  expect(chipUnidad(publicada(1, 13, '2026-10-02'))).toStrictEqual({
-    tono: 'exito',
-    texto: 'Publicada · 02 oct',
-  })
-  expect(chipUnidad(pendiente(4, '2026-12-18'))).toStrictEqual({
+it('el chip sin nota: Pendiente aviso; vencida, «cuenta 0» en peligro', () => {
+  expect(chipSinNota(pendiente(4, '2026-12-18'))).toStrictEqual({
     tono: 'aviso',
     texto: 'Pendiente · 18 dic',
   })
-  expect(chipUnidad({ ...pendiente(3), estado: 'sin_publicar' })).toStrictEqual(
-    { tono: 'peligro', texto: 'Sin publicar · cuenta 0' },
-  )
+  expect(chipSinNota(vencida(3, null, '2026-11-27'))).toStrictEqual({
+    tono: 'peligro',
+    texto: 'Sin nota · cuenta 0',
+  })
 })
 
 // Fija el formato actual: el entero lleva 2 dígitos; el decimal sale tal cual, con coma.

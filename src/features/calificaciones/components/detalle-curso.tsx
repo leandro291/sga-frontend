@@ -3,7 +3,12 @@ import { useId } from 'react'
 import { ChipEstado } from '@/components/chip-estado'
 import type { components } from '@/lib/api/schema'
 import { foco } from '@/utils/estilos'
-import { celdaPromedio, celdaUnidad, chipUnidad } from '../utils/formato'
+import {
+  celda,
+  celdaPromedio,
+  celdaUnidad,
+  chipSinNota,
+} from '../utils/formato'
 import { ValorNota } from './valor-nota'
 
 type Curso = components['schemas']['CursoCalificado']
@@ -28,7 +33,7 @@ function Flecha() {
   )
 }
 
-/** Escritorio: U1 a U4 y PROM FINAL del curso, la fórmula con sus pesos y qué evaluación está publicada. */
+/** Escritorio: U1 a U4 y PROM FINAL del curso, la fórmula con sus pesos y la nota de cada evaluación. */
 export function DetalleCurso({
   curso,
   rutaAsistencia,
@@ -143,7 +148,7 @@ export function DetalleCurso({
                     scope="col"
                     className="w-52 py-3 pr-5.5 pl-3.5 font-semibold"
                   >
-                    Publicación
+                    Nota
                   </th>
                 </tr>
               </thead>
@@ -152,7 +157,7 @@ export function DetalleCurso({
                   const unidad = curso.unidades.find(
                     (u) => u.numero === e.unidad,
                   )
-                  const chip = unidad && chipUnidad(unidad)
+                  const chip = e.nota === null && unidad && chipSinNota(unidad)
                   return (
                     <tr
                       key={e.codigo}
@@ -183,9 +188,11 @@ export function DetalleCurso({
                           </span>
                         </span>
                       </td>
-                      <td className="pr-5.5 pl-3.5">
-                        {chip && (
+                      <td className="pr-5.5 pl-3.5 font-semibold tabular-nums">
+                        {chip ? (
                           <ChipEstado tono={chip.tono}>{chip.texto}</ChipEstado>
+                        ) : (
+                          <ValorNota celda={celda(e.nota)} />
                         )}
                       </td>
                     </tr>

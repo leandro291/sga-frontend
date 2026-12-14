@@ -11,8 +11,9 @@
   - Sin «Notas por alumno», la franja «Fórmula», los datos de cabecera, el mensaje de notas, el chip «Borrador»,
     «Publicar» ni «Exportar a Excel» (6.2 y 6.3).
   - El selector es `SelectorSeccion` de `secciones-alumnos` (también muestra los días y la tarjeta mide 84 px, no 76).
-  - Bloqueo por unidad (el lienzo solo bloquea todo): en una unidad publicada o vencida el peso va desactivado, no hay
-    «Quitar» y sale la nota «Las unidades publicadas o vencidas no se pueden cambiar.».
+  - Bloqueo por unidad (el lienzo solo bloquea todo): en una unidad vencida el peso va desactivado, no hay «Quitar» y sale la
+    nota «Las unidades vencidas no se pueden cambiar.»; con todas vencidas, «Unidades vencidas: fórmula bloqueada.» (spec
+    2026-12-13-notas-al-guardar.md: ya no hay publicación).
   - «Volver a la fórmula original» se desactiva si una unidad cerrada tiene algo distinto de 4 × 25 %.
   - Si el servidor rechaza el guardado, se muestra su texto bajo el mensaje de estado y el borrador se conserva.
   - La sección elegida no se recuerda (el lienzo usa `localStorage` solo para la demo).
