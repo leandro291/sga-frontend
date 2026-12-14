@@ -100,7 +100,7 @@ src/
 ├── utils/       # fechas, notas, moneda y texto
 ├── config/      # variables de entorno validadas
 └── testing/     # servidor MSW de las pruebas
-muestras/        # cada componente aislado, solo en desarrollo
+muestras/        # componentes aislados, solo en desarrollo
 docs/            # arquitectura, diseño, instalación y capturas
 changelog/       # una entrada por PR
 ```
