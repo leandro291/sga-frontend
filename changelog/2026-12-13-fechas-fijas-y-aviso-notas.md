@@ -9,6 +9,7 @@
   semestre», el «Plazo: 18 dic» del docente y las alertas «Plazo de notas» y «Notas publicadas» (Unidad 3).
 - La tarjeta del celular del docente se llama «Registro de notas» (antes, «Notas de la Unidad 4»).
 - Al guardar notas: «Tus alumnos las verán cuando publiques la unidad».
+- La alerta «Pago pendiente» ya no nombra periodo («Derecho de matrícula · S/ …»): un alumno nuevo paga 2026B, no 2027A.
 
 ## Por qué
 Los plazos fijos contradecían el calendario real, y la alerta decía que había notas publicadas sin haberlas. Las notas

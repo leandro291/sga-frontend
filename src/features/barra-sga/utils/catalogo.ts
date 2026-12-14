@@ -177,7 +177,7 @@ export const ALERTAS: Record<Rol, Alerta[]> = {
   estudiante: [
     {
       titulo: 'Pago pendiente',
-      texto: `Derecho de matrícula 2027A · ${soles(DERECHO_MATRICULA)}`,
+      texto: `Derecho de matrícula · ${soles(DERECHO_MATRICULA)}`,
       ventana: V.deudas,
     },
   ],
