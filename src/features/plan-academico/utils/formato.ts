@@ -55,8 +55,8 @@ export const horasPorSemana = (c: CursoVisto) =>
 export const PALABRA_ESTADO: Record<Estado, string> = {
   aprobado: 'Aprobado',
   cursando: 'En curso',
-  habilitado: 'Habilitado',
-  pendiente: 'Pendiente',
+  habilitado: 'Requisitos listos',
+  pendiente: 'Falta requisito',
 }
 
 /** «Aprobado · 15» si hay nota; si no, solo el estado. */

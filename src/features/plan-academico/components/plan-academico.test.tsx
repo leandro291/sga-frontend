@@ -125,7 +125,7 @@ it('otro plan: sus cursos y el detalle, sin estado, resumen ni equivalencias', a
   const panel = screen.getByRole('complementary')
   expect(panel).toHaveTextContent('Es requisito de')
   expect(panel).toHaveTextContent('CA-201')
-  expect(panel).not.toHaveTextContent(/Aprobado|Pendiente|Matrícula/)
+  expect(panel).not.toHaveTextContent(/Aprobado|Falta requisito|Matrícula/)
 })
 
 it('otro plan: si falla avisa y reintenta; sin cursos lo dice', async () => {

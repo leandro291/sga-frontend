@@ -27,7 +27,8 @@ function Mensaje({ curso, cursos }: { curso: Curso; cursos: Curso[] }) {
   if (curso.estado === 'habilitado')
     return (
       <>
-        Ya aprobaste sus requisitos.{' '}
+        No te falta ningún requisito. Para matricularlo debe ser de tu ciclo o
+        anterior (o electivo) y tener sección abierta.{' '}
         <Link
           to="/matricula"
           className={`inline-flex min-h-11 items-center rounded-sm font-semibold text-marino-2 ${foco}`}
