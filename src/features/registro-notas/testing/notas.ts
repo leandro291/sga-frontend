@@ -43,7 +43,7 @@ export const CASTILLO = alumno(
   '2315210411',
   'Castillo Huerta, Kevin Jesús',
   [9, 10, 8, null],
-  9,
+  7,
 )
 
 // ISEE504 02S en el seed: U1 a U3 cerradas y la U4 abierta, con una nota sin registrar.
@@ -91,10 +91,10 @@ export const PUBLICADA: Registro = {
   resumen: { alumnos: 2, registradas: 0, esperadas: 0 },
 }
 
-/** Sin unidades abiertas: nada se edita. La U4 publicada cuenta 0 a Castillo: (9 + 10 + 8 + 0) / 4 = 6,75. */
+/** Sin unidades abiertas: nada se edita. La U4 publicada sin nota vale 0 a Castillo: (9 + 10 + 8 + 0) / 4 = 6,75. */
 export const CERRADAS: Registro = {
   ...PUBLICADA,
-  alumnos: [ALVARADO, { ...CASTILLO, prom_final: 7 }],
+  alumnos: [ALVARADO, CASTILLO],
 }
 
 /** Vencida la U4 sin publicar: el acta ya está cerrada. */

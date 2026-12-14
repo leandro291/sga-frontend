@@ -617,7 +617,7 @@ const PROVISIONAL = 'Provisional'
 
 it('al escribir una nota válida, el PROM FINAL de la fila cambia al instante y se marca provisional', async () => {
   await pintar()
-  expect(promFinal(CASTILLO)).toHaveTextContent(/^9 \(desaprobada\)$/)
+  expect(promFinal(CASTILLO)).toHaveTextContent(/^7 \(desaprobada\)$/)
   escribir(CASTILLO, '12')
   // (9 + 10 + 8 + 12) / 4 = 9,75 → 10
   expect(promFinal(CASTILLO)).toHaveTextContent(
@@ -637,7 +637,7 @@ it.each(['21', 'x'])(
     await pintar()
     escribir(CASTILLO, '12')
     escribir(CASTILLO, texto)
-    expect(promFinal(CASTILLO)).toHaveTextContent(/^9 \(desaprobada\)$/)
+    expect(promFinal(CASTILLO)).toHaveTextContent(/^7 \(desaprobada\)$/)
     expect(screen.getByText('De 0 a 20')).toBeInTheDocument()
   },
 )

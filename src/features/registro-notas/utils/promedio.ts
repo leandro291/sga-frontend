@@ -3,13 +3,14 @@ import type { cambiosDe, Registro } from './notas'
 type Cambios = ReturnType<typeof cambiosDe>
 
 /**
- * PROM FINAL provisional de un alumno: la regla de `notas_de_detalles`, `_nota_de_unidad`,
- * `_valor` y `_promedio` de `sga-backend/app/modules/evaluacion/service.py` (reglas 10 y 11 de
- * `SYSTEM-DESIGN.md`). Si cambia allí, cambia aquí; los casos de `promedio.test.ts` son espejo de
+ * PROM FINAL provisional de un alumno: la regla de `notas_de_detalles` y `_promedio` de
+ * `sga-backend/app/modules/evaluacion/service.py` (reglas 10 y 11 de `SYSTEM-DESIGN.md`). Si
+ * cambia allí, cambia aquí; los casos de `promedio.test.ts` son espejo de
  * `tests/modules/evaluacion/test_service.py`.
  *
- * `notas` es código → nota o `null`. Aritmética entera en centésimas (nada de decimales de coma
- * flotante: un 10,5 exacto debe subir a 11) y mitad hacia arriba. `null` si nada cuenta.
+ * `notas` es código → nota o `null`. Se divide entre el peso de todas las evaluaciones: lo que
+ * falta vale 0. Aritmética entera en centésimas (nada de decimales de coma flotante: un 10,5
+ * exacto debe subir a 11) y mitad hacia arriba. `null` si nada cuenta.
  */
 export function promedioDe(
   registro: Registro,
@@ -17,25 +18,21 @@ export function promedioDe(
 ) {
   let suma = 0
   let pesos = 0
+  let cuentaAlguna = false
   for (const unidad of registro.unidades) {
-    const evaluaciones = registro.evaluaciones.filter(
-      (e) => e.unidad === unidad.numero,
-    )
-    if (!evaluaciones.length) continue
-    const { vencida, publicada } = unidad
-    // Una unidad vencida sin publicar queda en blanco aunque tenga todas sus notas.
-    const tieneNota =
-      evaluaciones.every((e) => notas[e.codigo] != null) &&
-      (!vencida || publicada)
-    if (!tieneNota && !vencida && !publicada) continue
-    for (const e of evaluaciones) {
-      const nota = notas[e.codigo]
-      const aporta = nota != null && (tieneNota || publicada)
-      suma += e.peso * (aporta ? Math.round(nota * 100) : 0)
+    const { numero, vencida, publicada } = unidad
+    for (const e of registro.evaluaciones) {
+      if (e.unidad !== numero) continue
       pesos += e.peso
+      const nota = notas[e.codigo]
+      if (nota == null && !vencida && !publicada) continue
+      cuentaAlguna = true
+      // Una unidad vencida sin publicar queda en blanco aunque tenga sus notas.
+      if (nota != null && (!vencida || publicada))
+        suma += e.peso * Math.round(nota * 100)
     }
   }
-  if (!pesos) return null
+  if (!cuentaAlguna) return null
   // Mitad hacia arriba: floor(suma / (pesos·100) + 1/2) sin salir de los enteros.
   return Math.floor((2 * suma + pesos * 100) / (2 * pesos * 100))
 }
