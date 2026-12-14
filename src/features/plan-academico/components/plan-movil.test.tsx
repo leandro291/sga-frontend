@@ -23,6 +23,6 @@ it('abre en el ciclo actual con una tarjeta por curso y cambia de ciclo', () => 
 
   fireEvent.click(screen.getByRole('button', { name: 'Ciclo 03, por llevar' }))
   expect(screen.getAllByRole('article')).toHaveLength(7)
-  expect(screen.getByText('Habilitado')).toBeInTheDocument()
+  expect(screen.getByText('Requisitos listos')).toBeInTheDocument()
   expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
 })
