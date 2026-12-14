@@ -27,10 +27,12 @@ export function PuertaAcceso({ children }: { children: ReactNode }) {
   if (!error) return children
 
   const aviso = avisos[error.cause as number]
+  // Del 503 se muestra el motivo que da la API (p. ej., no hay matrícula abierta).
+  const motivo = error.cause === 503 ? error.message : ''
   return (
     <main className="mx-auto max-w-md p-6">
       <p role="alert" className="text-peligro">
-        {aviso?.mensaje ?? 'No se pudo conectar con la API.'}
+        {aviso?.mensaje ?? (motivo || 'No se pudo conectar con la API.')}
       </p>
       {aviso && <CerrarSesion texto={aviso.boton} />}
     </main>

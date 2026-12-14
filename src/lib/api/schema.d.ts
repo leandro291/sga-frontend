@@ -334,9 +334,10 @@ export interface paths {
         };
         /**
          * Ver Matricula
-         * @description La matrícula del próximo periodo: cursos que puede matricular y sus secciones.
-         *     Mientras su matrícula en curso sigue abierta, esa misma, solo lectura, con
-         *     `habilita_desde`.
+         * @description La matrícula que le toca: cursos que puede matricular y sus secciones. El
+         *     estudiante nuevo, en el periodo en curso (en vacaciones, el siguiente); los demás,
+         *     en el siguiente. Mientras su matrícula en curso sigue abierta, esa misma, solo
+         *     lectura, con `habilita_desde`.
          */
         get: operations["ver_matricula_api_v1_matricula_get"];
         /**
@@ -380,7 +381,7 @@ export interface paths {
         };
         /**
          * Inicio Estudiante
-         * @description La portada: clases de hoy, matrícula en curso, deuda y la siguiente matrícula.
+         * @description La portada: clases de hoy, matrícula en curso, deuda y la matrícula que toca.
          */
         get: operations["inicio_estudiante_api_v1_estudiante_inicio_get"];
         put?: never;
