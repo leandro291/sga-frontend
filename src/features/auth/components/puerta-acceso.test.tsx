@@ -72,12 +72,14 @@ it('401 pide ingresar de nuevo', async () => {
 
 it.each([
   [
+    503,
     { detail: 'No hay una matrícula abierta.' },
     'No hay una matrícula abierta.',
   ],
-  [{}, 'No se pudo conectar con la API.'],
-])('503 con %o muestra «%s»', async (cuerpo, texto) => {
-  server.use(http.get(URL_YO, () => HttpResponse.json(cuerpo, { status: 503 })))
+  [503, {}, 'No se pudo conectar con la API.'],
+  [500, { detail: 'Error interno' }, 'No se pudo conectar con la API.'],
+])('%i con %o muestra «%s»', async (status, cuerpo, texto) => {
+  server.use(http.get(URL_YO, () => HttpResponse.json(cuerpo, { status })))
   montar()
   expect(await screen.findByRole('alert')).toHaveTextContent(texto)
 })
