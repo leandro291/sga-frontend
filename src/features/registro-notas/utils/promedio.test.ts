@@ -64,7 +64,30 @@ describe('promedioDe', () => {
     ).toBe(0)
   })
 
-  it('la unidad vigente sin nota no cuenta', () => {
+  it('divide entre el peso total: lo que falta vale 0', () => {
+    // EP y EF de 20 %, cada uno en una unidad vigente o futura incompleta.
+    const conNotas = (ep: number | null, ef: number | null) =>
+      promedio(
+        { evaluaciones: [[30, null]] },
+        {
+          evaluaciones: [
+            [15, null],
+            [20, ep],
+          ],
+        },
+        {
+          evaluaciones: [
+            [15, null],
+            [20, ef],
+          ],
+        },
+      )
+    expect(conNotas(null, null)).toBeNull()
+    expect(conNotas(15, null)).toBe(3)
+    expect(conNotas(15, 15)).toBe(6)
+  })
+
+  it('la unidad vigente sin nota vale 0', () => {
     expect(
       promedio(
         { ...cerrada, evaluaciones: [[25, 13]] },
@@ -72,7 +95,7 @@ describe('promedioDe', () => {
         { ...cerrada, evaluaciones: [[25, 12]] },
         { evaluaciones: [[25, null]] },
       ),
-    ).toBe(11) // 33 / 3
+    ).toBe(8) // 33 / 4 = 8,25
   })
 
   it('la unidad vigente con nota cuenta, aunque no esté publicada', () => {
@@ -111,7 +134,7 @@ describe('promedioDe', () => {
     ).toBe(5)
   })
 
-  it('una unidad vigente con una evaluación sin escribir no cuenta', () => {
+  it('una unidad vigente incompleta cuenta las notas que tiene', () => {
     expect(
       promedio(
         { ...cerrada, evaluaciones: [[50, 10]] },
@@ -122,7 +145,7 @@ describe('promedioDe', () => {
           ],
         },
       ),
-    ).toBe(10)
+    ).toBe(10) // (50·10 + 25·20 + 25·0) / 100
   })
 
   it('sin nada que contar es null', () => {
@@ -144,9 +167,10 @@ describe('promediosPrevios', () => {
     expect(promediosPrevios(NOTAS, cambiosDe(NOTAS, {})).size).toBe(0)
   })
 
-  it('borrar la nota de la unidad vigente la saca del promedio', () => {
+  it('borrar la nota de la unidad vigente la deja en 0', () => {
     const cambios = cambiosDe(NOTAS, { [k(10)]: '' })
-    expect(promediosPrevios(NOTAS, cambios)).toEqual(new Map([[10, 13]]))
+    // (12 + 14 + 13 + 0) / 4 = 9,75
+    expect(promediosPrevios(NOTAS, cambios)).toEqual(new Map([[10, 10]]))
   })
 })
 
