@@ -1,8 +1,8 @@
 # fix: el PROM FINAL provisional divide entre el peso total del curso (frontend)
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
-- **Spec:** ninguno (cambio aprobado por el director en chat)
+- **PR:** https://github.com/leandro291/sga-frontend/pull/64
+- **Spec:** build normal
 
 ## Qué cambió
 `utils/promedio.ts` (`promedioDe`) sigue la regla nueva del backend: `Σ(peso·nota)` entre el peso de todas las evaluaciones,
