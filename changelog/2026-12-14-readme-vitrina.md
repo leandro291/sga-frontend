@@ -1,7 +1,7 @@
 # docs: README del frontend con capturas, arquitectura y decisiones
 
 - **Fecha:** 2026-12-14
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/79
 - **Spec:** build normal
 
 ## Qué cambió
