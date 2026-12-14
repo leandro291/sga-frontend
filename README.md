@@ -3,7 +3,7 @@
 Interfaz web de una intranet universitaria para estudiantes y docentes: matrícula, horario, notas, asistencia,
 plan académico y material de clase. Es un proyecto académico; todo está en español y funciona en escritorio y celular.
 
-**App publicada:** https://sga-frontend-silk.vercel.app (el ingreso solo admite cuentas habilitadas)
+**App publicada:** https://sga.leandrorojas.tech (el ingreso solo admite cuentas habilitadas)
 
 **API:** [sga-backend](https://github.com/leandro291/sga-backend)
 
