@@ -4,22 +4,20 @@ import {
   CERRADAS,
   GUARDADAS,
   NOTAS,
-  PUBLICADA,
   registroDe,
-  VENCIDA_SIN_PUBLICAR,
 } from '../testing/notas'
 import { cambiosDe, clave } from './notas'
 import { promedioDe, promediosPrevios } from './promedio'
 
 // Espejo de `tests/modules/evaluacion/test_service.py` del backend (reglas 10 y 11).
-const cerrada = { vencida: true, publicada: true }
+const cerrada = { vencida: true }
 const promedio = (...unidades: Parameters<typeof registroDe>[0]) => {
   const { registro, notas } = registroDe(unidades)
   return promedioDe(registro, notas)
 }
 
 describe('promedioDe', () => {
-  it('una unidad vencida sin publicar y sin nota cuenta 0', () => {
+  it('una unidad vencida sin nota cuenta 0', () => {
     // (14 + 12 + 15 + 0) / 4 = 10,25
     expect(
       promedio(
@@ -35,27 +33,23 @@ describe('promedioDe', () => {
     // (15·14 + 35·8 + 15·14 + 35·14) / 100 = 11,9; la media simple daría 12,5.
     expect(
       promedio(
-        { publicada: true, evaluaciones: [[15, 14]] },
-        { publicada: true, evaluaciones: [[35, 8]] },
-        { publicada: true, evaluaciones: [[15, 14]] },
-        { publicada: true, evaluaciones: [[35, 14]] },
+        { evaluaciones: [[15, 14]] },
+        { evaluaciones: [[35, 8]] },
+        { evaluaciones: [[15, 14]] },
+        { evaluaciones: [[35, 14]] },
       ),
     ).toBe(12)
   })
 
   it('redondea la mitad hacia arriba', () => {
     expect(
-      promedio(
-        { publicada: true, evaluaciones: [[25, 10]] },
-        { publicada: true, evaluaciones: [[25, 11]] },
-      ),
+      promedio({ evaluaciones: [[25, 10]] }, { evaluaciones: [[25, 11]] }),
     ).toBe(11)
     // 10,5 exacto: con decimales de coma flotante podría bajar a 10.
-    expect(promedio({ publicada: true, evaluaciones: [[100, 10.5]] })).toBe(11)
-    expect(promedio({ publicada: true, evaluaciones: [[100, 10.49]] })).toBe(10)
+    expect(promedio({ evaluaciones: [[100, 10.5]] })).toBe(11)
+    expect(promedio({ evaluaciones: [[100, 10.49]] })).toBe(10)
     expect(
       promedio({
-        publicada: true,
         evaluaciones: [
           [35, 0.07],
           [65, 0.07],
@@ -98,7 +92,7 @@ describe('promedioDe', () => {
     ).toBe(8) // 33 / 4 = 8,25
   })
 
-  it('la unidad vigente con nota cuenta, aunque no esté publicada', () => {
+  it('la unidad vigente con nota cuenta', () => {
     expect(
       promedio(
         { ...cerrada, evaluaciones: [[25, 12]] },
@@ -109,13 +103,13 @@ describe('promedioDe', () => {
     ).toBe(14) // 54 / 4 = 13,5
   })
 
-  it('una nota que falta en una unidad publicada cuenta 0', () => {
+  it('una nota que falta en una unidad vencida cuenta 0', () => {
     // (50·10 + 25·12 + 25·0) / 100
     expect(
       promedio(
         { ...cerrada, evaluaciones: [[50, 10]] },
         {
-          publicada: true,
+          ...cerrada,
           evaluaciones: [
             [25, 12],
             [25, null],
@@ -125,13 +119,13 @@ describe('promedioDe', () => {
     ).toBe(8)
   })
 
-  it('una unidad vencida sin publicar vale 0 aunque tenga notas', () => {
+  it('una unidad vencida con notas las cuenta', () => {
     expect(
       promedio(
         { ...cerrada, evaluaciones: [[50, 10]] },
-        { vencida: true, evaluaciones: [[50, 16]] },
+        { ...cerrada, evaluaciones: [[50, 16]] },
       ),
-    ).toBe(5)
+    ).toBe(13)
   })
 
   it('una unidad vigente incompleta cuenta las notas que tiene', () => {
@@ -177,10 +171,8 @@ describe('promediosPrevios', () => {
 it.each([
   ['NOTAS', NOTAS],
   ['GUARDADAS', GUARDADAS],
-  ['PUBLICADA', PUBLICADA],
   ['CERRADAS', CERRADAS],
   ['ACTA_CERRADA', ACTA_CERRADA],
-  ['VENCIDA_SIN_PUBLICAR', VENCIDA_SIN_PUBLICAR],
 ])('el prom_final de cada alumno de %s cumple la regla', (_, registro) => {
   for (const a of registro.alumnos)
     expect(a.prom_final).toBe(promedioDe(registro, a.notas))

@@ -25,12 +25,9 @@ import {
   CERRADAS,
   GUARDADAS,
   NOTAS,
-  PUBLICADA,
   type Registro,
   urlExcel,
   urlNotas,
-  urlPublicar,
-  VENCIDA_SIN_PUBLICAR,
 } from '../testing/notas'
 import { RegistroNotas } from './registro-notas'
 
@@ -46,8 +43,7 @@ const SECCION: components['schemas']['SeccionDocente'] = {
   alumnos: 2,
   dias: [4],
 }
-const CERRADA =
-  'Las notas de las unidades publicadas o vencidas no se pueden cambiar.'
+const CERRADA = 'Solo se editan las notas de la unidad vigente.'
 
 async function pintar(registro: Registro = NOTAS) {
   server.use(
@@ -114,7 +110,9 @@ it('solo la unidad abierta se edita; el resto, los datos de la sección y el est
   expect(fila).toHaveTextContent('12')
   expect(fila).toHaveTextContent('14')
   expect(fila).toHaveTextContent('13')
-  expect(screen.getAllByText('Borrador').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Abierta').length).toBeGreaterThan(0)
+  expect(screen.getByText('Editable hasta')).toBeInTheDocument()
+  expect(screen.queryByText(/publica/i)).toBeNull()
   expect(screen.getByText('1 de 2')).toBeInTheDocument()
   expect(screen.getByText('18-12-2026')).toBeInTheDocument()
   expect(screen.getByText('Jorge Villanueva Ríos')).toBeInTheDocument()
@@ -155,9 +153,7 @@ it('guarda solo las celdas cambiadas, con decimales, y muestra lo que devuelve e
     ],
   })
   expect(
-    await screen.findByText(
-      'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
-    ),
+    await screen.findByText('Notas guardadas. Tus alumnos ya las ven.'),
   ).toBeInTheDocument()
   expect(screen.getByText('2 de 2')).toBeInTheDocument()
   expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
@@ -243,15 +239,13 @@ it('sin conexión, el aviso sale en español', async () => {
   )
 })
 
-it('sin unidades abiertas no hay campos, el estado es «Publicada» y la fórmula solo se ve', async () => {
+it('sin unidades abiertas no hay campos, el estado es «Cerrada» y la fórmula solo se ve', async () => {
   await pintar(CERRADAS)
   expect(screen.queryAllByRole('textbox')).toHaveLength(0)
   expect(
-    panel().getByText(
-      'Las unidades publicadas o vencidas no se pueden cambiar.',
-    ),
+    panel().getByText('Las unidades vencidas no se pueden cambiar.'),
   ).toBeInTheDocument()
-  expect(screen.getAllByText('Publicada').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Cerrada').length).toBeGreaterThan(0)
   expect(boton('Ver fórmula')).toBeInTheDocument()
   expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
 })
@@ -399,218 +393,14 @@ it('si no cargan las notas, ofrece reintentar', async () => {
   expect(await screen.findByRole('table')).toBeInTheDocument()
 })
 
-const publicar = () =>
-  screen.getAllByRole('button', { name: 'Publicar Unidad 4' })[0]
-const SIN_GUARDAR = 'Guarda tus cambios antes de publicar.'
-const celular = () =>
-  screen.getAllByRole('button', { name: 'Publicar Unidad 4' })[1]
-
-it('«Publicar Unidad 4» se activa aunque falten notas y avisa en el diálogo cuántas', async () => {
-  await pintar()
-  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
-  expect(screen.queryByText(SIN_GUARDAR)).toBeNull()
-  expect(
-    screen.queryByText('Faltan notas por registrar para publicar.'),
-  ).toBeNull()
-  fireEvent.click(publicar())
-  const dialogo = await screen.findByRole('dialog', {
-    name: 'Publicar la Unidad 4',
-  })
-  expect(dialogo).toHaveTextContent(
-    'Falta 1 nota; quedará en blanco y contará 0.',
-  )
-  expect(dialogo).toHaveTextContent('Tus 2 alumnos verán estas notas')
-})
-
-it('con la unidad completa el diálogo no avisa de notas faltantes', async () => {
-  await pintar(GUARDADAS)
-  fireEvent.click(publicar())
-  const dialogo = await screen.findByRole('dialog')
-  expect(dialogo).not.toHaveTextContent('contará 0')
-})
-
-it('un cambio sin guardar desactiva «Publicar Unidad 4», dice por qué y no abre el diálogo', async () => {
-  await pintar(GUARDADAS)
-  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
-  expect(publicar()).not.toHaveAccessibleDescription()
-
-  escribir(ALVARADO, '10')
-  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(publicar()).toHaveAccessibleDescription(SIN_GUARDAR)
-  expect(celular()).toHaveAccessibleDescription(SIN_GUARDAR)
-  fireEvent.click(publicar())
-  expect(screen.queryByRole('dialog')).toBeNull()
-
-  escribir(ALVARADO, '14,25')
-  expect(publicar()).toHaveAttribute('aria-disabled', 'false')
-
-  escribir(ALVARADO, '21')
-  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(publicar()).toHaveAccessibleDescription(SIN_GUARDAR)
-})
-
-it('pide confirmación, publica una sola vez y deja la pantalla de solo lectura', async () => {
-  await pintar(GUARDADAS)
-  const enviado = vi.fn()
-  const formula = vi.fn()
-  server.use(
-    http.post(urlPublicar(2, 4), () => {
-      enviado()
-      return HttpResponse.json(PUBLICADA)
-    }),
-    http.get(urlFormula(2), () => {
-      formula()
-      return HttpResponse.json(FORMULA)
-    }),
-  )
-  fireEvent.click(publicar())
-  const dialogo = await screen.findByRole('dialog', {
-    name: 'Publicar la Unidad 4',
-  })
-  expect(within(dialogo).getByRole('heading', { level: 2 })).toHaveTextContent(
-    'Publicar la Unidad 4',
-  )
-  expect(dialogo).toHaveTextContent('Tus 2 alumnos verán estas notas')
-  expect(dialogo).toHaveTextContent('no podrás cambiarlas')
-
-  fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
-  await unRato()
-  expect(enviado).not.toHaveBeenCalled()
-  expect(screen.queryByRole('dialog')).toBeNull()
-
-  fireEvent.click(publicar())
-  fireEvent.click(
-    within(await screen.findByRole('dialog')).getByRole('button', {
-      name: 'Publicar',
-    }),
-  )
-  const aviso = await screen.findByText(
-    'Publicaste las notas. Tus 2 alumnos ya las ven en su Registro de Calificaciones.',
-  )
-  expect(aviso).toBeInTheDocument()
-  // El botón ya no existe: el foco pasa al aviso y no se queda en `body`.
-  await waitFor(() => expect(aviso).toHaveFocus())
-  expect(enviado).toHaveBeenCalledOnce()
-  expect(screen.queryAllByRole('textbox')).toHaveLength(0)
-  expect(screen.queryByRole('button', { name: 'Publicar Unidad 4' })).toBeNull()
-  expect(screen.getAllByText('Publicada').length).toBeGreaterThan(0)
-  expect(boton('Guardar notas')).toHaveAttribute('aria-disabled', 'true')
-  await waitFor(() => expect(formula).toHaveBeenCalled())
-})
-
-it('si el servidor rechaza la publicación, muestra su texto y relee', async () => {
-  await pintar(GUARDADAS)
-  const lecturas = vi.fn()
-  server.use(
-    http.get(urlNotas(2), () => {
-      lecturas()
-      return HttpResponse.json(GUARDADAS)
-    }),
-    http.post(urlPublicar(2, 4), () =>
-      HttpResponse.json(
-        { detail: 'Solo se puede publicar la unidad vigente.' },
-        { status: 409 },
-      ),
-    ),
-  )
-  fireEvent.click(publicar())
-  fireEvent.click(
-    within(await screen.findByRole('dialog')).getByRole('button', {
-      name: 'Publicar',
-    }),
-  )
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Solo se puede publicar la unidad vigente.',
-  )
-  await waitFor(() => expect(lecturas).toHaveBeenCalled())
-  expect(screen.queryByRole('dialog')).toBeNull()
-})
-
-it('sin conexión al publicar, el aviso sale en español', async () => {
-  await pintar(GUARDADAS)
-  server.use(http.post(urlPublicar(2, 4), () => HttpResponse.error()))
-  fireEvent.click(publicar())
-  fireEvent.click(
-    within(await screen.findByRole('dialog')).getByRole('button', {
-      name: 'Publicar',
-    }),
-  )
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'No se pudo conectar con la API.',
-  )
-})
-
-it('con 2 notas faltantes el diálogo usa el plural', async () => {
-  await pintar({
-    ...NOTAS,
-    unidades: NOTAS.unidades.map((u) =>
-      u.numero === 4 ? { ...u, notas_faltantes: 2 } : u,
-    ),
-  })
-  fireEvent.click(publicar())
-  expect(await screen.findByRole('dialog')).toHaveTextContent(
-    'Faltan 2 notas; quedarán en blanco y contarán 0.',
-  )
-})
-
-it('sin alumnos «Publicar Unidad 4» queda desactivado, dice por qué y no abre el diálogo', async () => {
-  await pintar({
-    ...GUARDADAS,
-    alumnos: [],
-    resumen: { alumnos: 0, registradas: 0, esperadas: 0 },
-  })
-  expect(publicar()).toHaveAttribute('aria-disabled', 'true')
-  expect(publicar()).toHaveAccessibleDescription(
-    'No hay alumnos en esta sección.',
-  )
-  fireEvent.click(publicar())
-  expect(screen.queryByRole('dialog')).toBeNull()
-})
-
-it('publicar desde la pestaña «Fórmula» vuelve a «Notas por alumno»: el aviso se ve y tiene el foco', async () => {
-  await pintar(GUARDADAS)
-  server.use(http.post(urlPublicar(2, 4), () => HttpResponse.json(PUBLICADA)))
-  fireEvent.click(screen.getByRole('tab', { name: 'Fórmula de calificación' }))
-  fireEvent.click(publicar())
-  fireEvent.click(
-    within(await screen.findByRole('dialog')).getByRole('button', {
-      name: 'Publicar',
-    }),
-  )
-  const aviso = await screen.findByText(/^Publicaste las notas/)
-  expect(aviso).toBeVisible()
-  await waitFor(() => expect(aviso).toHaveFocus())
-})
-
-it('si el servidor rechaza una publicación hecha desde «Fórmula», el error se ve', async () => {
-  await pintar(GUARDADAS)
-  server.use(
-    http.post(urlPublicar(2, 4), () =>
-      HttpResponse.json({ detail: 'Unidad ya publicada.' }, { status: 409 }),
-    ),
-  )
-  fireEvent.click(screen.getByRole('tab', { name: 'Fórmula de calificación' }))
-  fireEvent.click(publicar())
-  fireEvent.click(
-    within(await screen.findByRole('dialog')).getByRole('button', {
-      name: 'Publicar',
-    }),
-  )
-  const alerta = await screen.findByRole('alert')
-  expect(alerta).toHaveTextContent('Unidad ya publicada.')
-  expect(alerta).toBeVisible()
-})
-
-it('el chip distingue «Acta cerrada» de «Cerrada» (vencida sin publicar) y no hay qué publicar', async () => {
+it('el chip distingue «Acta cerrada» de «Cerrada»', async () => {
   await pintar(ACTA_CERRADA)
   expect(screen.getAllByText('Acta cerrada').length).toBeGreaterThan(0)
-  expect(screen.queryByRole('button', { name: /^Publicar/ })).toBeNull()
   cleanup()
 
-  await pintar(VENCIDA_SIN_PUBLICAR)
+  await pintar(CERRADAS)
   expect(screen.getAllByText('Cerrada').length).toBeGreaterThan(0)
   expect(screen.queryByText('Acta cerrada')).toBeNull()
-  expect(screen.queryByRole('button', { name: /^Publicar/ })).toBeNull()
 })
 
 const promFinal = (alumno: string) =>
@@ -661,9 +451,7 @@ it('tras guardar, el PROM FINAL es el del servidor y desaparece la marca', async
   expect(promFinal(CASTILLO)).toHaveTextContent(PROVISIONAL)
   fireEvent.click(boton('Guardar notas'))
   expect(
-    await screen.findByText(
-      'Notas guardadas. Tus alumnos las verán cuando publiques la unidad.',
-    ),
+    await screen.findByText('Notas guardadas. Tus alumnos ya las ven.'),
   ).toBeInTheDocument()
   expect(promFinal(CASTILLO)).toHaveTextContent(/^15$/)
 })
@@ -674,21 +462,4 @@ it('volver a escribir el valor guardado quita la marca', async () => {
   expect(promFinal(ALVARADO)).toHaveTextContent(PROVISIONAL)
   escribir(ALVARADO, '15')
   expect(promFinal(ALVARADO)).toHaveTextContent(/^14$/)
-})
-
-it('tras guardar y publicar, ya no dice que los alumnos aún no las ven', async () => {
-  await pintar()
-  server.use(
-    http.put(urlNotas(2), () => HttpResponse.json(GUARDADAS)),
-    http.post(urlPublicar(2, 4), () => HttpResponse.json(PUBLICADA)),
-    http.get(urlFormula(2), () => HttpResponse.json(FORMULA)),
-  )
-  escribir(CASTILLO, '12')
-  fireEvent.click(boton('Guardar notas'))
-  expect(await screen.findByText(/cuando publiques/)).toBeInTheDocument()
-  fireEvent.click(publicar())
-  const dialogo = await screen.findByRole('dialog')
-  fireEvent.click(within(dialogo).getByRole('button', { name: 'Publicar' }))
-  expect(await screen.findByText(/Publicaste las notas/)).toBeInTheDocument()
-  expect(screen.queryByText(/cuando publiques/)).toBeNull()
 })
