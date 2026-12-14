@@ -10,7 +10,7 @@ import { PestanasRegistro } from '@/components/pestanas-registro'
 import { type ColumnaTabla, Tabla } from '@/components/tabla'
 import type { components } from '@/lib/api/schema'
 import { botonDeFila, foco } from '@/utils/estilos'
-import { celdaPromedio, celdaUnidad } from '../utils/formato'
+import { celda, celdaPromedio, celdaUnidad } from '../utils/formato'
 import { DetalleCurso } from './detalle-curso'
 import { ValorNota } from './valor-nota'
 
@@ -78,10 +78,33 @@ function columnasDe(alElegir: (codigo: string) => void): ColumnaTabla<Curso>[] {
   ]
 }
 
+/** Las notas de las unidades que aún no tienen la suya, porque les falta alguna evaluación. */
+function NotasSueltas({ curso }: { curso: Curso }) {
+  const sueltas = curso.evaluaciones.filter(
+    (e) =>
+      e.nota !== null &&
+      curso.unidades.find((u) => u.numero === e.unidad)?.nota === null,
+  )
+  if (!sueltas.length) return null
+  return (
+    <ul
+      aria-label="Notas por evaluación"
+      className="flex flex-wrap gap-x-4 gap-y-1 text-14 tabular-nums"
+    >
+      {sueltas.map((e) => (
+        <li key={e.codigo} className="font-semibold">
+          <span className="text-marino-2">{e.codigo}</span>{' '}
+          <ValorNota celda={celda(e.nota)} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * «Registro de Calificaciones» del estudiante: un periodo a la vez, con la tabla de sus cursos
  * (tarjetas en el celular) y, en escritorio, el detalle del curso elegido. Todo lo que se pinta
- * llega del backend, que ya filtró lo publicado.
+ * llega del backend.
  */
 export function Calificaciones({
   periodos,
@@ -235,6 +258,7 @@ export function Calificaciones({
                     </div>
                   ))}
                 </dl>
+                <NotasSueltas curso={c} />
               </article>
             ))}
           </div>
