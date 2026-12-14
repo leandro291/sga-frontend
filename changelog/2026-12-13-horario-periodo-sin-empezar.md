@@ -1,7 +1,7 @@
 # fix: el horario de un periodo que aún no empieza no marca «hoy»
 
 - **Fecha:** 2026-12-13
-- **PR:** pendiente
+- **PR:** https://github.com/leandro291/sga-frontend/pull/68
 - **Spec:** build normal
 
 ## Qué cambió
