@@ -1,7 +1,7 @@
 # fix: textos más claros para los estados del plan académico
 
 - **Fecha:** 2026-12-13
-- **PR:** PENDIENTE
+- **PR:** https://github.com/leandro291/sga-frontend/pull/71
 - **Spec:** build normal
 
 ## Qué cambió
